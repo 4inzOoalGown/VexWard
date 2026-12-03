@@ -108,11 +108,11 @@ func ShowAutopsy(a *alerts.Alert) {
 	if ap.Sent == alerts.SentNothing {
 		icon = mbIconWarning
 	}
-	if !ask(title, ap.Headline, autopsyText(a), icon) {
+	if !ask(title, AutopsyHeadline(a), autopsyText(a), icon) {
 		return
 	}
 	if err := showReport(a); err != nil {
-		showBox(tr("ABA: the full report didn't open"), tr("ABA couldn't open the report in your web browser (%s).\n\nTo see it: %s.", err.Error(), report.Where()), mbOK|mbIconWarning)
+		showBox(tr("ABA: the full report didn't open"), tr("ABA couldn't open the report in your web browser (%s).\n\nTo see it: %s.", err.Error(), reportsWhere()), mbOK|mbIconWarning)
 	}
 }
 
@@ -126,21 +126,21 @@ func AutopsyTitle(a *alerts.Alert) string {
 
 // autopsyText is what the autopsy popup says under its headline.
 func autopsyText(a *alerts.Alert) string {
-	ap := a.Autopsy
+	_, summary, steps := autopsyWords(a)
 	var b strings.Builder
-	for i, l := range ap.Summary {
+	for i, l := range summary {
 		if i > 0 {
 			b.WriteString("\n")
 		}
 		b.WriteString(l)
 	}
-	if len(ap.Steps) > 0 {
+	if len(steps) > 0 {
 		b.WriteString(tr("\n\nFrom another device (your phone), now:"))
-		for i, st := range ap.Steps {
+		for i, st := range steps {
 			fmt.Fprintf(&b, "\n%d. %s", i+1, st)
 		}
 	}
-	b.WriteString(tr("\n\nThe full report shows everything ABA found: what it opened, where it sent it, what it left behind and how to report the thief. To see it later: %s.", report.Where()))
+	b.WriteString(tr("\n\nThe full report shows everything ABA found: what it opened, where it sent it, what it left behind and how to report the thief. To see it later: %s.", reportsWhere()))
 	return strings.TrimLeft(b.String(), "\n")
 }
 
@@ -159,7 +159,7 @@ var showReport = func(a *alerts.Alert) error {
 	if handled, _ := openAppFor(a); handled {
 		return nil
 	}
-	return report.Show(report.Page(a))
+	return report.Show(report.PageIn(a, ReportWords()))
 }
 
 // showReportLabel is the autopsy popup's button (askReport, desktop_<os>.go),

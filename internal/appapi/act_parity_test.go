@@ -60,6 +60,8 @@ var ParityCases = []ParityCase{
 	{"recent", "", "off", []string{"recent", "off", "--json", "--yes"}, ""},
 	{"phone-off", "", "", []string{"phone", "off", "--json", "--yes"}, ""},
 	{"phone-off", "", "extra", []string{"phone", "off", "--extra", "--json", "--yes"}, ""},
+	{"full-scan", "", "off", []string{"full-scan", "off", "--json", "--yes"}, ""},
+	{"self-test", "", "on", []string{"self-test", "on", "--json", "--yes"}, ""},
 	{"phone-tier", "", "critical", []string{"phone", "tier", "critical", "--json", "--yes"}, ""},
 	{"phone-set", "", `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"aba-k3m9q2x7wd"},"minTier":"warn"}`,
 		[]string{"phone", "set", "--json", "--yes"}, `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"aba-k3m9q2x7wd"},"pushover":{"appToken":"","userKey":""},"discord":{"webhookUrl":""},"telegram":{"botToken":"","chatId":""},"email":{"host":"","port":0,"username":"","password":"","from":"","to":"","implicitTls":false},"minTier":"warn"}`},

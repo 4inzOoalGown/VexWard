@@ -187,6 +187,45 @@ type TrayView struct {
 	OpenAtStartup bool `json:"openAtStartup"`
 }
 
+// ChecksView is the monthly full scan (Act full-scan on/off) and the
+// weekly self-test (Act self-test on/off), with how the last of each went.
+type ChecksView struct {
+	FullScan FullScanView `json:"fullScan"`
+	SelfTest SelfTestView `json:"selfTest"`
+}
+
+// FullScanView: Scanner is what scans ("" with nothing here: NoScanner
+// says why, "mac" or "linux", where ClamAV would do).
+type FullScanView struct {
+	On        bool          `json:"on"`
+	Scanner   string        `json:"scanner"`
+	NoScanner string        `json:"noScanner,omitempty"`
+	Last      *FullScanLast `json:"last,omitempty"`
+}
+
+// FullScanLast is how the last full scan went: Outcome is one of running,
+// clean, found, failed.
+type FullScanLast struct {
+	Started time.Time `json:"started"`
+	Outcome string    `json:"outcome"`
+	Found   int       `json:"found"`
+}
+
+// SelfTestView is the weekly self-test, and how the last one went.
+type SelfTestView struct {
+	On   bool          `json:"on"`
+	Last *SelfTestLast `json:"last,omitempty"`
+}
+
+// SelfTestLast: caught (OK, in LatencyMS), missed (ABA didn't react), or
+// neither (it couldn't run).
+type SelfTestLast struct {
+	Time      time.Time `json:"time"`
+	OK        bool      `json:"ok"`
+	Missed    bool      `json:"missed"`
+	LatencyMS int64     `json:"latencyMs"`
+}
+
 // AttentionView is how a catch gets your attention: the notification's
 // Sound (one of config.Sounds), whether the screen flashes (Flash), and
 // whether the popup waits for a game in full screen (GameMode).
@@ -860,6 +899,7 @@ type Settings struct {
 	Tray TrayView `json:"tray"`
 	// Attention is how a catch gets your attention on this computer.
 	Attention AttentionView `json:"attention"`
+	Checks    ChecksView    `json:"checks"`
 }
 
 // Responses are the actions per tier (each a config action ID:

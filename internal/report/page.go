@@ -17,6 +17,7 @@ package report
 
 import (
 	"bytes"
+	"fmt"
 	"html/template"
 	"regexp"
 	"strings"
@@ -57,6 +58,7 @@ type section struct {
 // reportView is one report, ready for the template.
 type reportView struct {
 	ID, Anchor, Program, Title, When string
+	AlertLine                        string // "alert <ID>"
 	Tone                             string
 	Headline                         string
 	Summary                          []line
@@ -66,39 +68,103 @@ type reportView struct {
 }
 
 type pageView struct {
-	Title     string
-	Index     bool // the list of every report
-	Reports   []reportView
-	Where     string // how to get back to the reports
-	Generated string
+	Title   string
+	Index   bool // the list of every report
+	Reports []reportView
+	Shown   string // when the page was made, in words
+	Footer  string // where the page is (nowhere) and how to get back to the reports
+	W       Words
+}
+
+// Words are the page's own words (its headings, buttons and notes) in the
+// reader's language, and the report's answer in it. What the sections list
+// is autopsy.Render's, in English: package notify has the other languages
+// (see notify.ReportWords), and English is English().
+type Words struct {
+	Lang string // the page's lang attribute
+	// Date and DateSeconds are how a date and a time are written (layouts
+	// for time.Format).
+	Date, DateSeconds string
+	ReportTitle       string // "ABA report: %s", the program
+	ReportsTitle      string
+	Reports           string
+	ReportsIntro      string
+	NoReports         string
+	AllReports        string
+	Shown             string // "Shown %s", the date
+	Alert             string // "alert %s", its ID
+	Footer            string // "… To see a report again: %s.", Where
+	FooterPrint       string
+	Where             string
+	// StepsNow and StepsSafe title the steps: of a report that found
+	// something read, of one that can't tell. Done marks a step ticked off.
+	StepsNow, StepsSafe, Done string
+	// Titles are the other sections' titles, by key, in place of Render's.
+	Titles map[string]string
+	// InEnglish is said above the sections when what they list stays in
+	// English ("" in English).
+	InEnglish string
+	// Answer is the report's title, its answer (headline and the lines that
+	// explain it) and its steps, one for each of the autopsy's Steps, in
+	// this language. nil: Render's.
+	Answer func(a *alerts.Alert) (title, headline string, summary, steps []string)
+}
+
+// English is the page's words in English.
+func English() Words {
+	return Words{
+		Lang: "en", Date: "Mon Jan 2 2006, 15:04", DateSeconds: "Mon Jan 2 2006, 15:04:05",
+		ReportTitle:  "ABA report: %s",
+		ReportsTitle: "ABA reports",
+		Reports:      "Reports",
+		ReportsIntro: "Every program ABA caught and looked into, newest first. Pick one to see its full report.",
+		NoReports:    "No reports yet. ABA writes one each time it catches a program and looks into what it did.",
+		AllReports:   "← All reports",
+		Shown:        "Shown %s",
+		Alert:        "alert %s",
+		Footer: "This page isn't saved anywhere on this computer. ABA keeps its reports where only administrators can read them, " +
+			"because they name ABA's bait files: a stealer that could read them would know which files to leave alone. To see a report again: %s.",
+		FooterPrint: "To keep one, print it (Ctrl+P, or ⌘P on a Mac). A copy saved on this computer could be read by any program running as you.",
+		Where:       Where(),
+		StepsNow:    "Do this now, from another device",
+		StepsSafe:   "To be safe",
+		Done:        "(done) ",
+	}
 }
 
 // Page is the full report of one alert, as a complete HTML page.
-func Page(a *alerts.Alert) []byte {
-	v := pageView{Title: "ABA report: " + a.ExeName(), Where: Where(), Generated: now().Format("Mon Jan 2 2006, 15:04")}
-	v.Reports = []reportView{view(a)}
-	return render(v)
+func Page(a *alerts.Alert) []byte { return PageIn(a, English()) }
+
+// PageIn is Page, in w's words.
+func PageIn(a *alerts.Alert, w Words) []byte {
+	v := pageView{Title: fmt.Sprintf(w.ReportTitle, a.ExeName())}
+	v.Reports = []reportView{view(a, w)}
+	return render(v, w)
 }
 
 // Index is every report, newest first, as one page: a list, and each report
 // shown when it's picked from the list (no script: the page's own links).
 // Alerts without an autopsy aren't reports and are left out.
-func Index(list []*alerts.Alert) []byte {
-	v := pageView{Title: "ABA reports", Index: true, Where: Where(), Generated: now().Format("Mon Jan 2 2006, 15:04")}
+func Index(list []*alerts.Alert) []byte { return IndexIn(list, English()) }
+
+// IndexIn is Index, in w's words.
+func IndexIn(list []*alerts.Alert, w Words) []byte {
+	v := pageView{Title: w.ReportsTitle, Index: true}
 	for _, a := range list {
 		if a.Autopsy != nil {
-			v.Reports = append(v.Reports, view(a))
+			v.Reports = append(v.Reports, view(a, w))
 		}
 	}
-	return render(v)
+	return render(v, w)
 }
 
 var now = time.Now
 
-func view(a *alerts.Alert) reportView {
-	r := reportView{ID: a.ID, Anchor: anchor(a.ID), Program: a.ExeName(), Title: a.Title, Tone: autopsy.Tone(a.Autopsy)}
+func view(a *alerts.Alert, w Words) reportView {
+	r := reportView{ID: a.ID, Anchor: anchor(a.ID), Program: a.ExeName(), Title: a.Title, Tone: autopsy.Tone(a.Autopsy),
+		AlertLine: fmt.Sprintf(w.Alert, a.ID)}
 	if !a.Time.IsZero() {
-		r.When = a.Time.Local().Format("Mon Jan 2 2006, 15:04:05")
+		r.When = a.Time.Local().Format(w.DateSeconds)
 	}
 	byKey := map[string]autopsy.Section{}
 	var keys []string
@@ -115,6 +181,22 @@ func view(a *alerts.Alert) reportView {
 	if s, ok := byKey[autopsy.SecSteps]; ok {
 		r.StepsTitle, r.Steps = s.Title, lines(s.Key, s.Lines)
 	}
+	if ap := a.Autopsy; w.Answer != nil && ap != nil {
+		title, headline, summary, steps := w.Answer(a)
+		r.Title, r.Headline, r.Summary, r.Steps = title, headline, lines(autopsy.SecAnswer, summary), nil
+		var ls []string
+		for i, st := range steps {
+			done := ""
+			if i < len(ap.Steps) && a.Ticked(alerts.StepKey(ap.Steps[i])) {
+				done = w.Done
+			}
+			ls = append(ls, fmt.Sprintf("%d. %s%s", i+1, done, st))
+		}
+		r.StepsTitle, r.Steps = w.StepsNow, lines(autopsy.SecSteps, ls)
+		if ap.Answer != alerts.AnswerRead {
+			r.StepsTitle = w.StepsSafe
+		}
+	}
 	done := map[string]bool{autopsy.SecAnswer: true, autopsy.SecSteps: true}
 	addSec := func(k string) {
 		s, ok := byKey[k]
@@ -122,7 +204,11 @@ func view(a *alerts.Alert) reportView {
 			return
 		}
 		done[k] = true
-		r.Sections = append(r.Sections, section{Key: k, Title: s.Title, Lines: lines(k, s.Lines)})
+		title := s.Title
+		if t := w.Titles[k]; t != "" {
+			title = t
+		}
+		r.Sections = append(r.Sections, section{Key: k, Title: title, Lines: lines(k, s.Lines)})
 	}
 	for _, k := range order {
 		addSec(k)
@@ -197,7 +283,10 @@ func looksLikePath(p string) bool {
 
 var pathStart = regexp.MustCompile(`^("?[A-Za-z]:\\|\\\\|/|~/|[a-z]+://)`)
 
-func render(v pageView) []byte {
+func render(v pageView, w Words) []byte {
+	v.W = w
+	v.Shown = fmt.Sprintf(w.Shown, now().Format(w.Date))
+	v.Footer = fmt.Sprintf(w.Footer, w.Where)
 	var b bytes.Buffer
 	if err := tmpl.Execute(&b, v); err != nil {
 		// The template is fixed and the data is plain strings: this doesn't
@@ -213,7 +302,7 @@ func render(v pageView) []byte {
 // them). No script, nothing loaded from anywhere, and the policy at the
 // top says so to the browser too.
 var tmpl = template.Must(template.New("page").Parse(`<!doctype html>
-<html lang="en">
+<html lang="{{.W.Lang}}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
@@ -279,38 +368,39 @@ body{font-size:11pt}main{max-width:none;padding:0}
 </head>
 <body>
 <main class="{{if .Index}}index{{end}}">
-<header class="top"><span class="brand">A Better Antivirus</span><span class="meta">Shown {{.Generated}}</span></header>
+<header class="top"><span class="brand">A Better Antivirus</span><span class="meta">{{.Shown}}</span></header>
 {{if .Index}}
 <section class="listing" id="list">
-<h1>Reports</h1>
-<p class="meta">Every program ABA caught and looked into, newest first. Pick one to see its full report.</p>
+<h1>{{.W.Reports}}</h1>
+<p class="meta">{{.W.ReportsIntro}}</p>
 <div class="card">
 {{if .Reports}}<nav class="list">{{range .Reports}}<a href="#{{.Anchor}}"><span class="dot {{.Tone}}"></span><span class="what">{{.Program}}</span> <span class="meta">· {{.When}}</span><br><span>{{.Headline}}</span></a>{{end}}</nav>
-{{else}}<p>No reports yet. ABA writes one each time it catches a program and looks into what it did.</p>{{end}}
+{{else}}<p>{{.W.NoReports}}</p>{{end}}
 </div>
 </section>
 {{end}}
 {{range .Reports}}
 <article class="report" id="{{.Anchor}}">
-{{if $.Index}}<a class="back" href="#list">← All reports</a>{{end}}
+{{if $.Index}}<a class="back" href="#list">{{$.W.AllReports}}</a>{{end}}
 <h1>{{.Title}}</h1>
-<p class="meta">{{.When}} · alert {{.ID}}</p>
+<p class="meta">{{.When}} · {{.AlertLine}}</p>
 <section class="card answer {{.Tone}}">
 <p class="headline">{{.Headline}}</p>
 {{range .Summary}}<p class="line">{{template "cells" .}}</p>{{end}}
 </section>
 {{if .Steps}}<section class="card steps"><h2>{{.StepsTitle}}</h2><ul class="lines">{{range .Steps}}<li>{{template "cells" .}}</li>{{end}}</ul></section>{{end}}
+{{if and .Sections $.W.InEnglish}}<p class="note">{{$.W.InEnglish}}</p>{{end}}
 {{range .Sections}}
 <section class="card sec-{{.Key}}"><h2>{{.Title}}</h2>
-{{if eq .Key "program"}}<dl>{{range .Lines}}<dt>{{.Label}}</dt><dd>{{template "cells" .}}</dd>{{end}}</dl>
-{{else}}<ul class="lines">{{range .Lines}}<li>{{template "cells" .}}</li>{{end}}</ul>{{end}}
+{{if eq .Key "program"}}<dl{{if $.W.InEnglish}} lang="en"{{end}}>{{range .Lines}}<dt>{{.Label}}</dt><dd>{{template "cells" .}}</dd>{{end}}</dl>
+{{else}}<ul class="lines"{{if $.W.InEnglish}} lang="en"{{end}}>{{range .Lines}}<li>{{template "cells" .}}</li>{{end}}</ul>{{end}}
 </section>
 {{end}}
 </article>
 {{end}}
 <footer>
-<p>This page isn't saved anywhere on this computer. ABA keeps its reports where only administrators can read them, because they name ABA's bait files: a stealer that could read them would know which files to leave alone. To see a report again: {{.Where}}.</p>
-<p>To keep one, print it (Ctrl+P, or ⌘P on a Mac). A copy saved on this computer could be read by any program running as you.</p>
+<p>{{.Footer}}</p>
+<p>{{.W.FooterPrint}}</p>
 </footer>
 </main>
 </body>

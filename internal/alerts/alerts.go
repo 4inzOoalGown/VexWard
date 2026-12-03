@@ -176,14 +176,17 @@ type ActionResult struct {
 }
 
 type Alert struct {
-	ID         string           `json:"id"`
-	Time       time.Time        `json:"time"`
-	Kind       string           `json:"kind"`
-	Tier       config.Tier      `json:"tier"`
-	Title      string           `json:"title"`
-	Summary    string           `json:"summary,omitempty"`
-	Learning   bool             `json:"learning,omitempty"`
-	Test       bool             `json:"test,omitempty"`
+	ID       string      `json:"id"`
+	Time     time.Time   `json:"time"`
+	Kind     string      `json:"kind"`
+	Tier     config.Tier `json:"tier"`
+	Title    string      `json:"title"`
+	Summary  string      `json:"summary,omitempty"`
+	Learning bool        `json:"learning,omitempty"`
+	Test     bool        `json:"test,omitempty"`
+	// SelfTest: the weekly self-test's catch (Test too): nobody is told,
+	// and it's removed once its result is on record (State.SelfTest).
+	SelfTest   bool             `json:"selfTest,omitempty"`
 	Baits      []BaitHit        `json:"baits,omitempty"`
 	Process    *Process         `json:"process,omitempty"`
 	Verdict    classify.Verdict `json:"verdict"`
@@ -624,6 +627,14 @@ func Save(a *Alert) error {
 		return err
 	}
 	return config.WriteFileAtomic(file(a.ID), b, 0o644)
+}
+
+// Remove deletes an alert's file (the weekly self-test's, once on record).
+func Remove(id string) error {
+	if !ValidID(id) {
+		return fmt.Errorf("no alert %q", id)
+	}
+	return os.Remove(file(id))
 }
 
 // Load reads an alert by full ID or unique prefix/suffix.

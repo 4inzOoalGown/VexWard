@@ -288,7 +288,7 @@ func (s *server) NotifyAutopsy(a *alerts.Alert) {
 	if sec == nil || !sec.AnyPhone() {
 		return
 	}
-	msg := notify.FromAutopsy(a)
+	msg := notify.FromAutopsyIn(notify.PhoneLang(), a)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
