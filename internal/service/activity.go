@@ -57,7 +57,7 @@ func (s *server) weeklyCheck() {
 	}
 	w := weekly.This(now, st, list, days, cfg.NetShield.On)
 	w.Computer = notify.MachineName()
-	title, body := weekly.Message(w, platform.PC)
+	title, body := notify.WeeklyIn(notify.PhoneLang(), w, platform.PC)
 	// The try is on record before it's made: a service that stops halfway
 	// doesn't send it twice.
 	config.UpdateState(func(st *config.State) error { st.Weekly = weekly.Tried(st.Weekly, now, false); return nil })

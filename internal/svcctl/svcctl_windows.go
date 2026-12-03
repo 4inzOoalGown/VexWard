@@ -223,6 +223,7 @@ func Stop() error {
 	if st, _ := Status(); st == Stopped || st == NotInstalled {
 		return nil
 	}
+	markPlanned()
 	if _, err := s.Control(svc.Stop); err != nil {
 		return err
 	}

@@ -436,8 +436,7 @@ func SendTest(p config.PhoneConfig) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	return notify.NewSender(p, notify.NewDialCache(cache)).Send(ctx, notify.Message{
-		Title: "A Better Antivirus is set up", Body: "Phone alerts work: if something takes the bait on your " + platform.PC + ", you'll hear about it here.", Priority: 3})
+	return notify.NewSender(p, notify.NewDialCache(cache)).Send(ctx, notify.SetUpMessage(notify.PhoneLang()))
 }
 
 // anyPlanted reports whether any bait is on record (not retired), whoever's.

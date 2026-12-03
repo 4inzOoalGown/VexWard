@@ -101,6 +101,7 @@ const (
 	// How a catch gets your attention (the notification's sound; the screen flashing, Windows).
 	ActAlertSound = "alert-sound" // arg: alarm, chime, off
 	ActAlertFlash = "alert-flash" // arg on/off
+	ActGameMode   = "game-mode"   // arg on/off
 )
 
 var (

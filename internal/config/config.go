@@ -303,6 +303,11 @@ type Config struct {
 	// AlertFlash flashes the screen a few times at a catch, so it's
 	// noticed over a game or a film (Windows). Off unless switched on.
 	AlertFlash bool `json:"alertFlash,omitempty"`
+	// GameModeOff: the popup at a catch opens over a game or a film in
+	// full screen at once, as it always did. By default (game mode) it
+	// waits until the full screen ends; the program is frozen meanwhile,
+	// and the sound and the phone alert come at once (Windows).
+	GameModeOff bool `json:"gameModeOff,omitempty"`
 }
 
 // TrayOn reports whether ABA shows in the taskbar's corner (see TrayOff).

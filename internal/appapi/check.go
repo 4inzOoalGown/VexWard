@@ -586,7 +586,7 @@ func prepareMore(kind, id, arg string, ex Exists) (args []string, stdin []byte, 
 			return nil, nil, fmt.Errorf("%s takes on or off", kind)
 		}
 		return []string{"phone", "weekly", arg}, nil, nil
-	case ActTray, ActOpenAtStartup, ActAlertFlash:
+	case ActTray, ActOpenAtStartup, ActAlertFlash, ActGameMode:
 		if id != "" || (arg != "on" && arg != "off") {
 			return nil, nil, fmt.Errorf("%s takes on or off", kind)
 		}

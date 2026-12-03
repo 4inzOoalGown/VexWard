@@ -85,6 +85,10 @@ type server struct {
 	// act is the day-by-day counts (package activity).
 	act *activity.Recorder
 
+	// systemShutdown: the service stops because Windows shuts down (see
+	// endRun).
+	systemShutdown atomic.Bool
+
 	watchers // this operating system's way of noticing bait opens: service_<os>.go
 	recorderState
 	undoState
@@ -171,6 +175,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	if err := s.reload(); err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
+	s.startRun()
 	config.UpdateState(func(st *config.State) error {
 		st.ServiceVersion = Version
 		st.Heartbeat = time.Now()
@@ -245,6 +250,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	for {
 		select {
 		case <-ctx.Done():
+			s.endRun()
 			s.saveProgress()
 			s.saveActivity()
 			s.stopWatching()
@@ -574,8 +580,8 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 	// anything else opens the desktop app, where it's installed, with a
 	// toast that names no file. Without the app: today's popup.
 	// The alert goes to the popup over a pipe: alert files are admin-only now.
-	sound, flash := s.attention()
-	b, err := json.Marshal(notify.Envelope{Alert: a, Lang: notify.ChosenLang(), Sound: sound, Flash: flash})
+	sound, flash, game := s.attention()
+	b, err := json.Marshal(notify.Envelope{Alert: a, Lang: notify.ChosenLang(), Sound: sound, Flash: flash, GameMode: game})
 	if err != nil {
 		s.log.Printf("desktop notify: %v", err)
 		return
@@ -602,7 +608,7 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 func (s *server) toast(a *alerts.Alert) {
 	ta := notify.ToastAlert(a)
 	ta.Title = "ABA: " + a.Title
-	sound, flash := s.attention()
+	sound, flash, _ := s.attention()
 	b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Lang: notify.ChosenLang(), Sound: sound, Flash: flash})
 	if err == nil {
 		_, err = session.LaunchWithInput(s.cliExe, b, "notify")
@@ -613,12 +619,13 @@ func (s *server) toast(a *alerts.Alert) {
 }
 
 // attention is how a catch gets the person's attention, as configured: the
-// notification's sound and whether the screen flashes.
-func (s *server) attention() (sound string, flash bool) {
+// notification's sound, whether the screen flashes, and whether the popup
+// waits for a game in full screen to end (game mode).
+func (s *server) attention() (sound string, flash, game bool) {
 	s.mu.Lock()
 	cfg := s.cfg
 	s.mu.Unlock()
-	return cfg.Sound(), cfg != nil && cfg.AlertFlash
+	return cfg.Sound(), cfg != nil && cfg.AlertFlash, cfg == nil || !cfg.GameModeOff
 }
 
 func (s *server) NotifyPhone(a *alerts.Alert) {

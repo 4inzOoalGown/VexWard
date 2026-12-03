@@ -153,6 +153,7 @@ func Stop() error {
 	if st, _ := Status(); st == NotInstalled || st == Stopped {
 		return nil
 	}
+	markPlanned()
 	_, err := systemctl("stop", Unit)
 	return err
 }
@@ -162,6 +163,7 @@ func Delete() error {
 	if _, err := os.Stat(unitFile); err != nil {
 		return nil
 	}
+	markPlanned()
 	systemctl("stop", Unit)
 	systemctl("disable", Unit)
 	if err := os.Remove(unitFile); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -224,6 +226,7 @@ func Show(prop string) (string, error) {
 
 // Restart stops and starts the service, waiting until it's protecting again.
 func Restart() error {
+	markPlanned()
 	if _, err := systemctl("restart", Unit); err != nil {
 		return fmt.Errorf("%w (see %s, and `journalctl -u %s`)", err, paths.LogFile(), Unit)
 	}

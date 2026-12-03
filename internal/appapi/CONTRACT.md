@@ -319,7 +319,8 @@ The rest of `aba configure` (PARITY.md has every step):
 - `attention` {sound, flash, flashSupported}: how a catch gets your
   attention: the notification's sound, `alarm` (the default) | `chime` |
   `off` (Act `alert-sound`), and whether the screen flashes (Act
-  `alert-flash`; only where `flashSupported`, Windows).
+  `alert-flash`) and whether the popup waits for a game or film in full
+  screen (`gameMode`, Act `game-mode`); these two only where `flashSupported`, Windows.
 - `canary` {on, email, tokens[] {kind `aws_keys|web`, bait, label}}.
 - `phone`: {on, via `ntfy|discord|pushover|email`, describe ("ntfy
   (https://ntfy.sh/********cd)"), minTier `info|warn|critical`, and for the
@@ -433,6 +434,7 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `open-at-startup` | | `on`/`off` | ABA's window opens as someone signs in (`aba open-at-startup`, Windows), with Windows' administrator prompt | |
 | `alert-sound` | | `alarm`/`chime`/`off` | the notification's sound at a catch (`aba alert-sound`) | |
 | `alert-flash` | | `on`/`off` | the screen flashes three times at a catch (`aba alert-flash`, Windows) | |
+| `game-mode` | | `on`/`off` | the popup at a catch waits while a game or film is in full screen (`aba game-mode`, Windows) | |
 
 `phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"email", "minTier"?:
 "info"|"warn"|"critical"}` plus the channel's own object:

@@ -263,6 +263,7 @@ func Stop() error {
 	if !loaded {
 		return nil
 	}
+	markPlanned()
 	if _, err := launchctl("bootout", target); err != nil {
 		if again, _, _ := job(); again {
 			return err
