@@ -807,10 +807,35 @@ func tricksRuleProblem(pattern, signer string, tricks bool) string {
 	if !tricks || signer != "" {
 		return ""
 	}
-	if (&classify.Classifier{Env: classify.DefaultEnv()}).UserWritable(pattern) {
+	c := &classify.Classifier{Env: classify.DefaultEnv()}
+	if i := strings.IndexAny(pattern, "*?["); i >= 0 {
+		// A pattern is judged by every path it matches, not as a path:
+		// `C:\Windows\**` takes in C:\Windows\Temp, which anyone can write
+		// to. Only one whose fixed start is inside Program Files (and the
+		// folder there is admin-only) may do without a publisher.
+		lit := pattern[:i]
+		dir := lit[:strings.LastIndexAny(lit, `\/`)+1]
+		if runtime.GOOS != "windows" || !underProgramFiles(dir) || c.UserWritable(dir+"x.exe") {
+			return words.tricks
+		}
+		return ""
+	}
+	if c.UserWritable(pattern) {
 		return words.tricks
 	}
 	return ""
+}
+
+// underProgramFiles: dir is a folder inside Program Files (not Program Files
+// itself).
+func underProgramFiles(dir string) bool {
+	for _, env := range []string{"ProgramFiles", "ProgramFiles(x86)", "ProgramW6432"} {
+		pf := strings.TrimRight(os.Getenv(env), `\`)
+		if pf != "" && len(dir) > len(pf)+1 && strings.EqualFold(dir[:len(pf)+1], pf+`\`) && strings.Trim(dir[len(pf)+1:], `\`) != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // ---- bait ----
