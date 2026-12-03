@@ -12,6 +12,7 @@ import (
 	"golang.org/x/sys/windows"
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 )
 
 // Creating "Discord\Update.exe" takes no admin rights. An empty or unsigned
@@ -187,7 +188,11 @@ func TestPlantedFilesLookUsed(t *testing.T) {
 			t.Errorf("%s: identical timestamps give a planted file away: %v / %v / %v", f, c, w, a)
 		}
 	}
-	ageTree(fs, root)
+	made := map[string]bool{}
+	for _, d := range []string{root, filepath.Join(root, "Local Storage"), leveldb} {
+		made[paths.Key(d)] = true
+	}
+	ageTree(fs, root, made)
 	for _, dir := range []string{root, filepath.Join(root, "Local Storage"), leveldb} {
 		dc, _, _ := times(t, dir)
 		filepath.Walk(dir, func(p string, fi os.FileInfo, err error) error {

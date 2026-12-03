@@ -66,6 +66,9 @@ func Apply(src string, logf func(string, ...any)) error {
 		return nil
 	}
 	if err := serviceStop(); err != nil {
+		// (A stop that gave up waiting may still finish: start it again,
+		// or it stays off, and a clean stop isn't restarted by anything.)
+		serviceStart()
 		return fmt.Errorf("stop the service: %w", err)
 	}
 	if err := swap(src); err != nil {

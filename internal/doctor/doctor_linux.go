@@ -89,8 +89,8 @@ func checkSELinux(add func(l Level, name, detail, fix string)) string {
 	}
 	if pid := servicePID(); pid > 0 {
 		if dom := selinux.ProcessType(pid); dom == "init_t" {
-			add(Problem, "SELinux", fmt.Sprintf("%s: the program files are labelled %s, but the service still runs as %s (started before they were)", mode, selinux.ProgramType, dom), "sudo systemctl restart "+svcctl.Unit)
-			return "sudo systemctl restart " + svcctl.Unit
+			add(Problem, "SELinux", fmt.Sprintf("%s: the program files are labelled %s, but the service still runs as %s (started before they were)", mode, selinux.ProgramType, dom), "sudo aba doctor --fix")
+			return "sudo aba doctor --fix" // (a restart ABA makes itself: no "ABA was switched off" on the phone)
 		} else if dom != "" {
 			add(OK, "SELinux", fmt.Sprintf("%s; the service runs as %s", mode, dom), "")
 			return ""

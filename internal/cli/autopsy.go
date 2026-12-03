@@ -171,10 +171,25 @@ func exportIOCCmd() *cobra.Command {
 					return err
 				}
 			} else {
+				write := func(name string) error { return os.WriteFile(name, b, 0o644) }
 				if out == "" {
 					out = "aba-ioc-" + a.ID + ".json"
+					// A name nobody chose, written with admin rights in whatever
+					// folder this runs in: only as a new file (a link left there
+					// under that name would send it anywhere).
+					write = func(name string) error {
+						f, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+						if err != nil {
+							return err
+						}
+						if _, err := f.Write(b); err != nil {
+							f.Close()
+							return err
+						}
+						return f.Close()
+					}
 				}
-				if err := os.WriteFile(out, b, 0o644); err != nil {
+				if err := write(out); err != nil {
 					return err
 				}
 				abs, _ = filepath.Abs(out)

@@ -12,6 +12,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -557,7 +558,14 @@ func writeJSONAtomic(path string, v any) error {
 	return writeFileAtomic(path, b)
 }
 
-func writeFileAtomic(path string, b []byte) error {
+func writeFileAtomic(path string, b []byte) error { return WriteFileAtomic(path, b, 0) }
+
+// WriteFileAtomic writes b to path whole or not at all: to a new file
+// beside it, flushed to the disk, then renamed over it. Without the flush a
+// power cut just after the rename can leave an empty or zeroed file (NTFS
+// and ext4 both may), and a config or state that won't parse keeps the
+// service from starting. mode 0 keeps the new file's 0600.
+func WriteFileAtomic(path string, b []byte, mode os.FileMode) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
@@ -566,20 +574,54 @@ func writeFileAtomic(path string, b []byte) error {
 		return err
 	}
 	name := tmp.Name()
-	if _, err := tmp.Write(b); err != nil {
+	fail := func(err error) error {
 		tmp.Close()
 		os.Remove(name)
 		return err
+	}
+	if mode != 0 {
+		if err := tmp.Chmod(mode); err != nil && runtime.GOOS != "windows" {
+			return fail(err)
+		}
+	}
+	if _, err := tmp.Write(b); err != nil {
+		return fail(err)
+	}
+	if err := tmp.Sync(); err != nil {
+		return fail(err)
 	}
 	if err := tmp.Close(); err != nil {
 		os.Remove(name)
 		return err
 	}
-	if err := os.Rename(name, path); err != nil {
+	// Windows refuses to replace a file someone has open to read (Go opens
+	// without FILE_SHARE_DELETE), and readers of state.json don't take the
+	// lock: a few short tries before giving up.
+	for i := 0; ; i++ {
+		err = os.Rename(name, path)
+		if err == nil || runtime.GOOS != "windows" || i == 5 {
+			break
+		}
+		time.Sleep(time.Duration(10*(i+1)) * time.Millisecond)
+	}
+	if err != nil {
 		os.Remove(name)
 		return err
 	}
+	syncDir(filepath.Dir(path))
 	return nil
+}
+
+// syncDir flushes a folder's entries (the rename) where that's done: not
+// on Windows, which can't open a folder that way.
+func syncDir(dir string) {
+	if runtime.GOOS == "windows" {
+		return
+	}
+	if d, err := os.Open(dir); err == nil {
+		d.Sync()
+		d.Close()
+	}
 }
 
 // Verb is the bare action ("freeze it"), for "Couldn't …" messages.

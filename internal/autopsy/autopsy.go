@@ -589,6 +589,11 @@ func storeOfWhat(stores []baits.Store, what string) (name, id, kind string) {
 // systemFile: the operating system's own files every program has open.
 func systemFile(p string) bool {
 	l := strings.ToLower(filepath.ToSlash(p))
+	// Except the places anyone may write in: what a stealer stages there
+	// (in Windows' Temp, in shared memory) is what the autopsy looks for.
+	if strings.HasPrefix(l, "c:/windows/temp/") || strings.HasPrefix(l, "/dev/shm/") {
+		return false
+	}
 	if l == "c:/windows" {
 		return true // the folder itself, which programs hold open as where they started
 	}

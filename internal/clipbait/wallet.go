@@ -31,7 +31,8 @@ type Keys struct {
 	Seed []byte
 	// Record (if set) is told about every address handed out, with the index
 	// it was made from: what `aba clipboard key` needs to find its key again.
-	Record func(c Coin, index uint64, address string)
+	// An address it couldn't record isn't handed out.
+	Record func(c Coin, index uint64, address string) error
 }
 
 // NewSeed is a fresh random seed for Keys.
@@ -41,14 +42,16 @@ func NewSeed() []byte {
 	return b
 }
 
-// Bait is a fresh, valid address of coin, recorded.
+// Bait is a fresh, valid address of coin, recorded. "" if it couldn't be
+// recorded: nobody could find its key again, so the guard puts out a
+// lookalike instead.
 func (k *Keys) Bait(c Coin) string {
 	var b [8]byte
 	rand.Read(b[:])
 	i := binary.BigEndian.Uint64(b[:]) >> 1
 	addr := k.Address(c, i)
-	if addr != "" && k.Record != nil {
-		k.Record(c, i, addr)
+	if addr != "" && k.Record != nil && k.Record(c, i, addr) != nil {
+		return ""
 	}
 	return addr
 }

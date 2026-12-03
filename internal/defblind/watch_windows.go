@@ -61,6 +61,11 @@ type pendingFile struct {
 // before it's checked (it's still being written meanwhile).
 const settleFor = 2 * time.Second
 
+// uncheckedTries is how many times a file that couldn't be checked (a busy
+// disk, too much else under way) is looked at again, each a little later,
+// before ABA gives up on it: about eight minutes in all.
+const uncheckedTries = 10
+
 // NoteWMI takes one of WMI-Activity's event 11 payloads (see ParseWMICall).
 // It's called from event tracing's callback: quick.
 func (w *Watcher) NoteWMI(at time.Time, d []byte) {
@@ -477,10 +482,10 @@ func (w *Watcher) settled(now time.Time) {
 			continue
 		}
 		sig := w.Verify(it.path)
-		if sig.NotItsDoing() && it.p.tries < 5 {
-			// (Couldn't be checked just then: once more in a moment.)
+		if sig.NotItsDoing() && it.p.tries < uncheckedTries {
+			// (Couldn't be checked just then: again in a while.)
 			it.p.tries++
-			it.p.last = now
+			it.p.last = now.Add(time.Duration(it.p.tries) * 8 * time.Second)
 			w.mu.Lock()
 			w.pending[it.path] = it.p
 			w.mu.Unlock()
@@ -492,6 +497,12 @@ func (w *Watcher) settled(now time.Time) {
 		}
 		w.checked[strings.ToLower(it.path)] = fi.ModTime()
 		w.mu.Unlock()
+		if sig.NotItsDoing() {
+			// Never checked: that says nothing against the file, so it isn't
+			// reported (or quarantined) as if it were planted.
+			w.logf("couldn't check %s in %s's folder (%s), %d times: left as it is", it.path, it.p.browser.Name, sig.Unchecked, uncheckedTries+1)
+			continue
+		}
 		if it.p.browser.Vouched(sig) {
 			continue
 		}

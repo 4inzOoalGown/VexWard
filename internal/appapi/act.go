@@ -264,6 +264,10 @@ func Prepare(kind, id, arg string, ex Exists) (Invocation, error) {
 	return Invocation{Args: append(args, "--json", "--yes"), Stdin: stdin}, nil
 }
 
+// Timeout is how long an action may take (the service, which runs it for
+// the app on macOS and Linux, gives it the same).
+func Timeout(kind string) time.Duration { return timeout(kind) }
+
 // timeout is how long an action may take.
 func timeout(kind string) time.Duration {
 	switch kind {

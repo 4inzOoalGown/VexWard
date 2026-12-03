@@ -33,7 +33,7 @@ var otherKeys = []string{
 	`macOS's own password window, naming A Better Antivirus`,
 	"your desktop's own administrator password window",
 	"the Start menu", "Applications, Launchpad or Spotlight", "your applications",
-	showReportLabel,
+	showReportLabel, AppArrivedTitle,
 }
 
 // literalKeys are the strings written in tr( and T( calls in the notify
