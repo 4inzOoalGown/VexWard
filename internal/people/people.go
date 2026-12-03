@@ -84,7 +84,7 @@ func OwnerOfPath(p string) string { return ownerOfPath(p) }
 
 // Under reports whether p is in one of u's own folders.
 func Under(p string, u config.UserInfo) bool {
-	for _, d := range []string{u.Profile, u.Desktop, u.Documents, u.Downloads, u.LocalAppData, u.RoamingAppData} {
+	for _, d := range []string{u.Profile, u.Desktop, u.Documents, u.Downloads, u.Pictures, u.LocalAppData, u.RoamingAppData} {
 		if d != "" && paths.Under(p, d) {
 			return true
 		}

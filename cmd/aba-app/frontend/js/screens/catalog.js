@@ -8,7 +8,7 @@ import { enter, button, toast, confirmDialog, field, words } from '../ui.js';
 import { ex, unix } from '../os.js';
 import { t, tx, has, goT, goN, num } from '../i18n.js';
 
-const CAT_ICON = { Files: ['doc', COLORS.teal], Browsers: ['chrome', COLORS.amber], Wallets: ['wallet', COLORS.green], Apps: ['discord', COLORS.ice], Credentials: ['key', COLORS.ink], Custom: ['folder', COLORS.teal] };
+const CAT_ICON = { Files: ['doc', COLORS.teal], Browsers: ['chrome', COLORS.amber], Wallets: ['wallet', COLORS.green], Apps: ['discord', COLORS.ice], Credentials: ['key', COLORS.ink], Ransomware: ['doc', COLORS.red], Custom: ['folder', COLORS.teal] };
 const KIND = { decoy: 'eye', file: 'hook', canary: 'bird' };
 const catName = n => has('cat.' + n) ? t('cat.' + n) : goT(n);
 

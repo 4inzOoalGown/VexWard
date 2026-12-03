@@ -88,13 +88,13 @@ func newFS(u config.UserInfo) *bfs {
 	if prof != "" {
 		f.roots = append(f.roots, fsRoot{path: filepath.Clean(prof)})
 	}
-	for _, d := range []string{u.Desktop, u.Documents, u.Downloads} {
+	for _, d := range []string{u.Desktop, u.Documents, u.Downloads, u.Pictures} {
 		if d != "" && filepath.IsAbs(d) {
 			f.own = append(f.own, filepath.Clean(d), paths.Long(filepath.Clean(d)))
 		}
 	}
 	if f.sid != nil {
-		for _, d := range []string{u.Desktop, u.Documents, u.Downloads, u.LocalAppData, u.RoamingAppData} {
+		for _, d := range []string{u.Desktop, u.Documents, u.Downloads, u.Pictures, u.LocalAppData, u.RoamingAppData} {
 			if d == "" || !filepath.IsAbs(d) {
 				continue
 			}

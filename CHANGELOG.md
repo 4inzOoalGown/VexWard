@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+**Ransomware early warning: decoy documents that come first in your folders (opt-in)**
+
+- Ransomware goes through a folder file by file; ABA's baits sat where stealers look, so it reached one only
+  after whatever came before it was encrypted. Four new baits put a Word document, a spreadsheet, a PDF and a photo
+  whose names begin with `!` at the top of Documents, Desktop, Pictures and Downloads (`early-documents`,
+  `early-desktop`, `early-pictures`, `early-downloads`). On Windows, where a folder is listed in name order, they
+  are the first file a program going through the folder opens, and it's frozen inside that open.
+- They're real files of their kind and each install names them its own way. They count as your documents: an
+  unknown program opening one is caught, and rewriting them in two folders is ransomware whatever the program.
+- Off unless chosen (`aba bait add early-documents`, or the app's catalog), since they're the first thing you see in
+  those folders. ABA now also knows where your Pictures folder is (Windows' known folder, `XDG_PICTURES_DIR`,
+  `~/Pictures`); a configuration from before it knew waits for `aba configure` to run once before planting there.
+- Not done: on Linux and macOS a folder is listed in hash order, so there the bait is somewhere in the folder, not
+  first; and only the four folders get one.
+
 **A stealer that blinds Defender or your browser first is caught, and what it changed is put back (Windows)**
 
 - Right after a stealer gets administrator rights, it often makes room for itself: it adds an exclusion to

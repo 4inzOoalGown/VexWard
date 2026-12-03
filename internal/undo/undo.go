@@ -135,7 +135,7 @@ func Scope(u config.UserInfo) (roots []string, skip func(path string) bool) {
 	if u.Profile != "" {
 		roots = append(roots, prof)
 	}
-	for _, d := range []string{u.Desktop, u.Documents, u.Downloads} {
+	for _, d := range []string{u.Desktop, u.Documents, u.Downloads, u.Pictures} {
 		if d == "" {
 			continue
 		}

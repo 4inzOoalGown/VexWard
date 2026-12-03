@@ -95,7 +95,7 @@ func allowCFA() string {
 // WaitingWhy says why the waiting baits aren't planted, as of now, and what
 // the person can do about it ("" if nothing but wait).
 func WaitingWhy(st *config.State, u config.UserInfo) (why, fix string) {
-	for _, d := range []struct{ name, path string }{{"Documents", u.Documents}, {"Desktop", u.Desktop}, {"Downloads", u.Downloads}} {
+	for _, d := range []struct{ name, path string }{{"Documents", u.Documents}, {"Desktop", u.Desktop}, {"Downloads", u.Downloads}, {"Pictures", u.Pictures}} {
 		if d.path == "" || !waitsIn(st, u, d.path) {
 			continue
 		}

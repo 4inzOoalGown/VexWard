@@ -821,6 +821,46 @@ func TestRewritingFolderAfterFolderIsRansomware(t *testing.T) {
 	}
 }
 
+// The early-warning documents (first in Pictures, Documents…) are your
+// documents to the engine: an unknown program opening one is a catch, and
+// rewriting them in two folders is ransomware whatever the program is.
+func TestEarlyWarningDocumentsCatchRansomware(t *testing.T) {
+	pics := `C:\Users\bob\Pictures\!IMG_0001.jpg`
+	docs := `C:\Users\bob\Documents\!Notes.docx`
+	withEarly := func() (*Engine, *fakeOps) {
+		e, f := setup("balanced")
+		st := stateWithAll()
+		st.Baits["early-pictures"] = &config.BaitState{ID: "early-pictures", Name: "ransomware early warning (Pictures)", Kind: "file", Files: []config.BaitFile{{Path: pics, Audit: true}}}
+		st.Baits["early-documents"] = &config.BaitState{ID: "early-documents", Name: "ransomware early warning (Documents)", Kind: "file", Files: []config.BaitFile{{Path: docs, Audit: true}}}
+		e.Configure(e.cfg, st)
+		return e, f
+	}
+
+	// Ransomware from Temp opens the first photo in Pictures to encrypt it.
+	e, f := withEarly()
+	e.HandleAccess(ev(1700, `C:\Users\bob\AppData\Local\Temp\x\locker.exe`, pics, 0x3))
+	if a := only(f); a == nil || a.Tier != config.TierCritical || !a.Did(config.ActionFreeze) {
+		t.Fatalf("an unknown program opening the early-warning photo: %+v", a)
+	}
+
+	// A signed program rewriting them in two folders.
+	e, f = withEarly()
+	tool := `C:\Program Files\Tool\tool.exe`
+	f.sigs[tool] = provenance.Result{Signed: true, Valid: true, Signer: "Tool Inc"}
+	e.HandleAccess(ev(1701, tool, pics, 0x2))
+	if a := lastAlert(f); a != nil && a.Tier == config.TierCritical {
+		t.Fatalf("one overwrite by a signed program: %+v", a)
+	}
+	e.HandleAccess(ev(1701, tool, docs, 0x2))
+	a := lastAlert(f)
+	if a == nil || a.Tier != config.TierCritical || !a.Did(config.ActionFreeze) || !strings.Contains(a.Summary, "2 different folders") {
+		t.Fatalf("overwrites of the early-warning documents in two folders: %+v", a)
+	}
+	if !strings.HasPrefix(a.Title, "Possible ransomware: ") {
+		t.Errorf("title: %q", a.Title)
+	}
+}
+
 func TestProtectedProcessesNeverFrozen(t *testing.T) {
 	e, f := setup("strict")
 	// explorer.exe unsigned (prelim) would be "warn" -> strict freezes warn; must refuse.

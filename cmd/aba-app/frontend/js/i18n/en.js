@@ -506,6 +506,7 @@ export default {
  "cat.Wallets": "Wallets",
  "cat.Apps": "Apps",
  "cat.Credentials": "Credentials",
+ "cat.Ransomware": "Ransomware",
  "cat.Custom": "Custom",
  "cat.plantedMissing": "Planted, missing",
  "cat.plantedLook": "Planted, needs a look",

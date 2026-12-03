@@ -37,13 +37,15 @@ func folders(home, uid string) config.UserInfo {
 	dirs := xdgUserDirs(home, cfgHome, uid)
 	return config.UserInfo{
 		Profile: home, Desktop: dirs["DESKTOP"], Documents: dirs["DOCUMENTS"], Downloads: dirs["DOWNLOAD"],
+		Pictures: dirs["PICTURES"],
 		// The nearest things Linux has to AppData: where apps keep their
 		// settings, and where they keep their data.
 		RoamingAppData: cfgHome, LocalAppData: dataHome,
 	}
 }
 
-// xdgUserDirs reads where the user's Desktop, Documents and Downloads are
+// xdgUserDirs reads where the user's Desktop, Documents, Downloads and
+// Pictures are
 // (~/.config/user-dirs.dirs), falling back to the usual names. The file is
 // the user's own, so what it says is only taken when it's a place of
 // theirs: inside their home folder, or a folder that belongs to them, after
@@ -51,7 +53,8 @@ func folders(home, uid string) config.UserInfo {
 // falls back to the usual name. ABA then plants and writes there with that
 // user's rights only (see baits.asPerson).
 func xdgUserDirs(home, cfgHome, uid string) map[string]string {
-	out := map[string]string{"DESKTOP": filepath.Join(home, "Desktop"), "DOCUMENTS": filepath.Join(home, "Documents"), "DOWNLOAD": filepath.Join(home, "Downloads")}
+	out := map[string]string{"DESKTOP": filepath.Join(home, "Desktop"), "DOCUMENTS": filepath.Join(home, "Documents"), "DOWNLOAD": filepath.Join(home, "Downloads"),
+		"PICTURES": filepath.Join(home, "Pictures")}
 	b, err := baits.ReadUserFile(filepath.Join(cfgHome, "user-dirs.dirs"), 64<<10)
 	if err != nil {
 		return out

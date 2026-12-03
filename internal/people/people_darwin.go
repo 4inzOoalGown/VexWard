@@ -34,6 +34,7 @@ func folders(home, uid string) config.UserInfo {
 	support := filepath.Join(home, "Library", "Application Support")
 	return config.UserInfo{
 		Profile: home, Desktop: filepath.Join(home, "Desktop"), Documents: filepath.Join(home, "Documents"), Downloads: filepath.Join(home, "Downloads"),
+		Pictures:       filepath.Join(home, "Pictures"),
 		RoamingAppData: support, LocalAppData: support,
 	}
 }
