@@ -23,6 +23,8 @@ func testUser(t *testing.T) config.UserInfo {
 		Profile:        filepath.Join(root, "bob"),
 		Desktop:        filepath.Join(root, "bob", "Desktop"),
 		Documents:      filepath.Join(root, "bob", "Documents"),
+		Pictures:       filepath.Join(root, "bob", "Pictures"),
+		Downloads:      filepath.Join(root, "bob", "Downloads"),
 		LocalAppData:   filepath.Join(root, "bob", "AppData", "Local"),
 		RoamingAppData: filepath.Join(root, "bob", "AppData", "Roaming"),
 	}

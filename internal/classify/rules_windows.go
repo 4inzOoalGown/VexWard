@@ -670,3 +670,15 @@ func userFolder(path string) string {
 	}
 	return "a folder you can write to"
 }
+
+// droppedProgram: image runs from a drop zone (Desktop, Downloads, Temp),
+// where a program nobody installed lands.
+func droppedProgram(image string) bool {
+	p := strings.ToLower(strings.ReplaceAll(image, "/", `\`))
+	for _, z := range dropZones {
+		if strings.Contains(p, z.seg) {
+			return true
+		}
+	}
+	return false
+}

@@ -825,3 +825,14 @@ func (c *Classifier) PassesOn(image string) bool { return false }
 
 // Surrogate is Windows' COM surrogate test: none here.
 func Surrogate(image string) bool { return false }
+
+// droppedProgram: image runs from where downloads and scratch files land
+// (Downloads, the Desktop, /tmp), where a program nobody installed does.
+func droppedProgram(image string) bool {
+	for _, d := range []string{"/tmp/", "/var/tmp/", "/dev/shm/", "/run/user/"} {
+		if strings.HasPrefix(image, d) {
+			return true
+		}
+	}
+	return strings.Contains(image, "/Downloads/") || strings.Contains(image, "/Desktop/")
+}

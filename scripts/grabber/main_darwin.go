@@ -25,6 +25,7 @@
 package main
 
 import (
+	"cmp"
 	"flag"
 	"fmt"
 	"io"
@@ -60,7 +61,7 @@ func main() {
 		err := http.ListenAndServe(*serve, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			body, _ := io.ReadAll(io.LimitReader(r.Body, 64<<10))
 			if f, err := os.OpenFile(*out, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
-				fmt.Fprintf(f, "%s %s | %s | %s\n", r.Method, r.URL.Path, r.Header.Get("Title"), strings.ReplaceAll(string(body), "\n", " / "))
+				fmt.Fprintf(f, "%s %s | %s | %s\n", r.Method, r.URL.Path, cmp.Or(r.URL.Query().Get("title"), r.Header.Get("Title")), strings.ReplaceAll(string(body), "\n", " / "))
 				f.Close()
 			}
 			w.Write([]byte("{}"))
