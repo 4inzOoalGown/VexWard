@@ -135,6 +135,13 @@ func Engage(fallback []netip.Addr) (changed bool, err error) {
 		}
 		servers = append(servers, a.String())
 	}
+	if len(servers) == 1 {
+		// Only ABA's own server: if the service hung or crashed, nothing
+		// would answer, and the PC would have no DNS until a restart. (A
+		// network whose only DNS servers are link-local IPv6 ones, which the
+		// rule can't name.)
+		return false, ErrNoFallback
+	}
 	base, _, err := registry.CreateKey(registry.LOCAL_MACHINE, nrptLocal, registry.ALL_ACCESS)
 	if err != nil {
 		return false, fmt.Errorf("NetShield's DNS rule: %w", err)
@@ -298,3 +305,8 @@ func ReleaseAddr(a netip.Addr) (bool, error) { return false, nil }
 func RunGuard() error { return errors.New("only on macOS") }
 
 var macSays map[string]string
+
+// ErrNoFallback: Engage was given no DNS server Windows' rule can name after
+// ABA's own, so it stays off rather than leave the PC without DNS should
+// ABA's service stop answering.
+var ErrNoFallback = errors.New("this network's DNS servers can't be put after NetShield's (only link-local IPv6 ones), so it would have nothing to fall back to")
