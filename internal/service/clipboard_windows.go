@@ -9,6 +9,7 @@ import (
 	"bufio"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -188,15 +189,20 @@ func (s *server) freeClipboard(frozen []uint32) {
 	}
 }
 
+// errSeedThere: ensureClipboardSeed has nothing to do.
+var errSeedThere = errors.New("the seed is there")
+
 // ensureClipboardSeed makes the seed the guards make bait addresses from, the
 // first time the bait is on. (Here, not in the guards: there may be several.)
 func (s *server) ensureClipboardSeed() {
-	sec, err := config.LoadSecrets()
-	if err != nil || sec.ClipboardSeed != "" {
-		return
-	}
-	sec.ClipboardSeed = hex.EncodeToString(clipbait.NewSeed())
-	if err := config.SaveSecrets(sec); err != nil {
+	err := config.UpdateSecrets(func(sec *config.Secrets) error {
+		if sec.ClipboardSeed != "" {
+			return errSeedThere
+		}
+		sec.ClipboardSeed = hex.EncodeToString(clipbait.NewSeed())
+		return nil
+	})
+	if err != nil && err != errSeedThere {
 		s.log.Printf("clipboard bait: saving the seed: %v (baits will be lookalikes)", err)
 	}
 }

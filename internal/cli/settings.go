@@ -162,8 +162,19 @@ func phoneSet(in config.PhoneSetting, test bool) error {
 		return err
 	}
 	changed := p != *slot
-	*slot = p
-	if err := config.SaveSecrets(sec); err != nil {
+	// Saved under the lock, on the secrets as they are now (the service may
+	// have changed something meanwhile, the Telegram look above takes time).
+	if err := config.UpdateSecrets(func(now *config.Secrets) error {
+		if extra {
+			if !now.Phone.Enabled() {
+				return exitf("set up your own phone alerts first; the second way alerts go is besides them")
+			}
+			now.PhoneExtra = p
+		} else {
+			now.Phone = p
+		}
+		return nil
+	}); err != nil {
 		return err
 	}
 	if in.MinTier != "" && in.MinTier != cfg.PhoneMinTier {
@@ -224,8 +235,7 @@ func phoneOffCmd() *cobra.Command {
 					fmt.Println(ui.Dim.Render("Alerts didn't go a second way."))
 					return nil
 				}
-				sec.PhoneExtra = config.PhoneConfig{}
-				if err := config.SaveSecrets(sec); err != nil {
+				if err := config.UpdateSecrets(func(now *config.Secrets) error { now.PhoneExtra = config.PhoneConfig{}; return nil }); err != nil {
 					return err
 				}
 				fmt.Println(ui.Good.Render(ui.IconOK) + " Alerts no longer go a second way.")
@@ -236,8 +246,10 @@ func phoneOffCmd() *cobra.Command {
 				return nil
 			}
 			// (Both: the second is besides yours.)
-			sec.Phone, sec.PhoneExtra = config.PhoneConfig{}, config.PhoneConfig{}
-			if err := config.SaveSecrets(sec); err != nil {
+			if err := config.UpdateSecrets(func(now *config.Secrets) error {
+				now.Phone, now.PhoneExtra = config.PhoneConfig{}, config.PhoneConfig{}
+				return nil
+			}); err != nil {
 				return err
 			}
 			fmt.Println(ui.Good.Render(ui.IconOK) + " Phone alerts off. " + ui.Hint("Set them up again:", "aba configure"))
