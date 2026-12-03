@@ -4,6 +4,7 @@ package config
 // control lists on the data folder, and a named mutex for the state lock.
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"runtime"
@@ -115,7 +116,10 @@ var lockPrivileges sync.Once
 // without them can't get into the real data folder anyway; only tests lock
 // a folder of their own that way.
 func openToLock(path string) (h windows.Handle, admin bool, err error) {
-	access := uint32(windows.WRITE_DAC | windows.FILE_READ_ATTRIBUTES)
+	// Reading the current list (and, for a folder, its contents) too: Windows
+	// works out what a folder's files inherit from them, and refuses a new
+	// list through a handle that can't read them.
+	access := uint32(windows.WRITE_DAC | windows.READ_CONTROL | windows.FILE_READ_ATTRIBUTES | windows.FILE_LIST_DIRECTORY | windows.SYNCHRONIZE)
 	if admin = windows.GetCurrentProcessToken().IsElevated(); admin {
 		// Take ownership and restore: whatever access list someone gave a
 		// folder they made, its owner and list can still be replaced.
@@ -165,7 +169,16 @@ func setLocked(h windows.Handle, admin bool, path, sddl string) error {
 		}
 		info |= windows.OWNER_SECURITY_INFORMATION
 	}
-	if err := windows.SetSecurityInfo(h, windows.SE_FILE_OBJECT, info, owner, nil, dacl, nil); err != nil {
+	err = windows.SetSecurityInfo(h, windows.SE_FILE_OBJECT, info, owner, nil, dacl, nil)
+	if err != nil && errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		// By name instead, as ABA always did. Still the same folder: h, held
+		// open without delete sharing, keeps it from being renamed or
+		// replaced meanwhile.
+		if windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, info, owner, nil, dacl, nil) == nil {
+			return nil
+		}
+	}
+	if err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
 	return nil
