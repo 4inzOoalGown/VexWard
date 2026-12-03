@@ -165,3 +165,21 @@ func TestAutopsyHeadlineInEveryLanguage(t *testing.T) {
 		}
 	}
 }
+
+// The app gets the headline in each language ABA speaks.
+func TestAutopsyHeadlines(t *testing.T) {
+	a := &alerts.Alert{Autopsy: &alerts.Autopsy{Answer: alerts.AnswerUnknown, Sent: alerts.SentNothing, Unsure: []string{"it ran before ABA was watching"},
+		Headline: "ABA can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this PC. You don't need to change anything."}}
+	got := autopsyHeadlinesIn(a, "de", "es", "fr", "pt-BR", "en")
+	for _, l := range []string{"de", "es", "fr", "pt-BR"} {
+		if got[l] == "" || got[l] == a.Autopsy.Headline {
+			t.Errorf("%s: %q", l, got[l])
+		}
+	}
+	if Lang != "en" {
+		t.Errorf("Lang left at %q", Lang)
+	}
+	if len(got) != 4 || len(autopsyHeadlinesIn(&alerts.Alert{}, "de")) != 0 {
+		t.Error("headlines without an autopsy")
+	}
+}

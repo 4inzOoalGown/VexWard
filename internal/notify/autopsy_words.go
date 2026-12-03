@@ -27,6 +27,32 @@ func AutopsyHeadline(a *alerts.Alert) string {
 	return h
 }
 
+// AutopsyHeadlines is the autopsy's headline in the language ABA's popups
+// speak (PhoneLang), by its code ("de", "pt-BR"…), for the app, which shows
+// it when that's its language too. Empty in English, or when the autopsy
+// can't be said again in that language.
+func AutopsyHeadlines(a *alerts.Alert) map[string]string {
+	return autopsyHeadlinesIn(a, PhoneLang())
+}
+
+func autopsyHeadlinesIn(a *alerts.Alert, langs ...string) map[string]string {
+	out := map[string]string{}
+	if a == nil || a.Autopsy == nil {
+		return out
+	}
+	for _, lang := range langs {
+		if catalogs[lang] == nil {
+			continue
+		}
+		inLang(lang, func() {
+			if h := AutopsyHeadline(a); h != "" && h != a.Autopsy.Headline {
+				out[lang] = h
+			}
+		})
+	}
+	return out
+}
+
 // autopsyWords are the autopsy's headline, the lines that explain it and
 // its steps (one for each of the autopsy's, in the same order) in Lang. In
 // English, or when the autopsy doesn't say enough to put them in other
