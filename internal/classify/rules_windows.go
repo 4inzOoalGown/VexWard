@@ -154,7 +154,7 @@ var builtinIgnore = []string{
 }
 
 // osVendor reports whether signer is the maker of the operating system.
-func osVendor(signer string) bool { return strings.Contains(signer, "Microsoft") }
+func osVendor(signer string) bool { return provenance.SignerIs(signer, "Microsoft") }
 
 type Env struct {
 	WinDir, WinTemp, ProgramFiles, ProgramFilesX86, ProgramData string
@@ -226,7 +226,7 @@ func (c *Classifier) byLocation(image, name string, pid uint32, loc location, si
 		// Being in the Windows folder proves little by itself (the few of
 		// its subfolders anyone can write to count as user folders: see
 		// userWritableWinDirs). What Windows ships is signed by Microsoft.
-		microsoft := valid && strings.Contains(signer, "Microsoft")
+		microsoft := valid && osVendor(signer)
 		if microsoft && (windowsReaders[name] || (c.UserSession != nil && !c.UserSession(pid))) {
 			return Verdict{Tier: config.TierInfo, Reasons: []string{"Windows component", sigNote}}
 		}

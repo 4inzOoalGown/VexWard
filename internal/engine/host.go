@@ -38,6 +38,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
 )
 
 // adoptWait is how long ABA gives a browser that went through a fake profile
@@ -485,7 +486,7 @@ func (e *Engine) hostRead(oa *detect.Access, baitID string) bool {
 		return false
 	}
 	sig := e.Ops.Verify(image)
-	return sig.Valid && strings.Contains(strings.ToLower(sig.Signer), strings.ToLower(ref.OwnerSigner))
+	return sig.Valid && provenance.SignerIs(sig.Signer, ref.OwnerSigner)
 }
 
 // embedded: the bait is a fake profile inside a real browser.
@@ -607,7 +608,7 @@ func (e *Engine) ownApps(cls *classify.Classifier, pids []uint32) map[uint32]str
 			if _, done := out[p]; done || ref.OwnerSigner == "" || !cls.OwnerCandidate(img, ref) {
 				continue
 			}
-			if sig := e.Ops.Verify(img); sig.Valid && strings.Contains(strings.ToLower(sig.Signer), strings.ToLower(ref.OwnerSigner)) {
+			if sig := e.Ops.Verify(img); sig.Valid && provenance.SignerIs(sig.Signer, ref.OwnerSigner) {
 				out[p] = s.ID
 			}
 		}
