@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+**Getting your attention at a catch: sound, screen flash, phone alerts in your language**
+
+- Choose the sound a catch makes (Settings › Display, or `aba alert-sound alarm|chime|off`): the alarm as before,
+  a short chime, or none. Windows, macOS and Linux notifications follow it.
+- Windows: `aba alert-flash on` (or the switch under Settings › Display) flashes the screen red three times when ABA
+  catches something, slowly (400 ms on, 400 ms off) and see-through, so it can't take a click or a key away from you.
+  Off by default; tests and info alerts never flash. A game in exclusive fullscreen may hide it.
+- Phone alerts (ntfy, Discord, Pushover, email) now say what happened, which program and what ABA did in the
+  language the popups use. Like before, they name a bait's file and never the folder it's in.
+
 **Popups and notifications in your language**
 
 - The popup at a catch and its notification were English only, while the app speaks five languages. They now

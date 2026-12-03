@@ -27,6 +27,8 @@ import (
 	"time"
 
 	"github.com/godbus/dbus/v5"
+
+	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
 const (
@@ -91,6 +93,14 @@ func (d *desktop) text(s string) string {
 // default, 0 for never.
 func (d *desktop) show(replaces uint32, icon, title, body string, actions []string, urgency byte, timeout int32) (uint32, error) {
 	hints := map[string]dbus.Variant{"urgency": dbus.MakeVariant(urgency)}
+	// The sound chosen for a catch (UseAttention; the alarm is the
+	// desktop's own sound for the notification, as before).
+	switch alertSound {
+	case config.SoundChime:
+		hints["sound-name"] = dbus.MakeVariant("message-new-instant")
+	case config.SoundOff:
+		hints["suppress-sound"] = dbus.MakeVariant(true)
+	}
 	if len(actions) > 0 {
 		hints["resident"] = dbus.MakeVariant(true)
 	}

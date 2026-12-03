@@ -532,7 +532,7 @@ export function createSettings(app) {
       h('div.dp-row', h('div.dp-l', h('h3', t('disp.theme')), h('p', t('disp.themeText'))), theme.el),
       h('div.dp-row', h('div.dp-l', h('h3', t('disp.language')), h('p', t('disp.languageText'))), langs.el),
       h('div.dp-row', h('div.dp-l', h('h3', t('disp.size')), h('p', t('disp.sizeText'))), zoom.el),
-      trayBox, dispNote);
+      trayBox, attnBox, dispNote);
     if (!app.prefsSaved()) fill(dispNote, t('disp.notSaved'));
   }
   // ABA in the taskbar's corner and its window as you sign in (Windows: Act tray, open-at-startup).
@@ -544,6 +544,24 @@ export function createSettings(app) {
     fill(trayBox,
       h('div.dp-row.dp-icon', h('div.dp-l', h('h3', t('disp.tray')), h('p', t('disp.trayText'))), toggle(tr.on, t('disp.trayLabel'), sw('tray', t('disp.trayLabel')))),
       h('div.dp-row.dp-startup', h('div.dp-l', h('h3', t('disp.startup')), h('p', t('disp.startupText'))), toggle(tr.openAtStartup, t('disp.startupLabel'), sw('open-at-startup', t('disp.startupLabel')))));
+  }
+  // How a catch gets your attention: the notification's sound (Act alert-sound), the screen flashing
+  // (Act alert-flash, Windows). Phone alerts have their own pane.
+  const attnBox = h('div.dp-tray.dp-attn');
+  const SOUNDS = [{ id: 'alarm', label: t('disp.soundAlarm'), icon: 'bell', color: COLORS.red }, { id: 'chime', label: t('disp.soundChime'), icon: 'bell', color: COLORS.teal }, { id: 'off', label: t('disp.soundOff') }];
+  const soundSeg = segmented(t('disp.sound'), SOUNDS, 'alarm', async v => {
+    const r = await app.bridge.act('alert-sound', '', v);
+    said(r, t('disp.soundSet', { sound: SOUNDS.find(o => o.id === v).label }), t('sw.cant', { name: t('disp.sound') }));
+    app.reload('settings', true);
+  }, { cls: 'sm dp-sound' });
+  function drawAttn() {
+    const at = S && S.attention;
+    attnBox.hidden = !at;
+    if (!at) { fill(attnBox); return; }
+    soundSeg.set(at.sound);
+    fill(attnBox,
+      h('div.dp-row.dp-soundrow', h('div.dp-l', h('h3', t('disp.sound')), h('p', t('disp.soundText'))), soundSeg.el),
+      at.flashSupported ? h('div.dp-row.dp-flash', h('div.dp-l', h('h3', t('disp.flash')), h('p', t('disp.flashText'))), toggle(at.flash, t('disp.flashLabel'), sw('alert-flash', t('disp.flashLabel')))) : null);
   }
   drawDisplay();
 
@@ -589,6 +607,7 @@ export function createSettings(app) {
     // updates
     drawUpdates();
     drawTray();
+    drawAttn();
     if (tab === 'upkeep') drawDoctor();
   }
   drawDoctor();

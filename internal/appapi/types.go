@@ -187,6 +187,15 @@ type TrayView struct {
 	OpenAtStartup bool `json:"openAtStartup"`
 }
 
+// AttentionView is how a catch gets your attention: the notification's
+// Sound (one of config.Sounds) and whether the screen flashes (Flash;
+// FlashSupported: this system can, Windows).
+type AttentionView struct {
+	Sound          string `json:"sound"`
+	Flash          bool   `json:"flash"`
+	FlashSupported bool   `json:"flashSupported"`
+}
+
 // UpdateView is the version and what the updater last did.
 type UpdateView struct {
 	Version    string     `json:"version"`
@@ -847,6 +856,8 @@ type Settings struct {
 	// Tray is ABA in the taskbar's corner and its window at sign-in
 	// (Windows, docs/tray.md): Act tray and open-at-startup.
 	Tray TrayView `json:"tray"`
+	// Attention is how a catch gets your attention on this computer.
+	Attention AttentionView `json:"attention"`
 }
 
 // Responses are the actions per tier (each a config action ID:
