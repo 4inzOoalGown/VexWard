@@ -878,3 +878,7 @@ func (c *Classifier) PassesOn(image string) bool { return false }
 
 // Surrogate is Windows' COM surrogate test: none here.
 func Surrogate(image string) bool { return false }
+
+// droppedProgram: image runs from where downloads, disk images and scratch
+// files land, where a program nobody installed does.
+func droppedProgram(image string) bool { return downloadPlace(image) }

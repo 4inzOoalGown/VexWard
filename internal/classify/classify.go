@@ -323,10 +323,13 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	// Credential files every SDK reads on startup (~/.aws): a validly signed
 	// app doing that is normal. Unsigned programs, script hosts and runtimes
 	// still trip it, which is what stealers are. So does a signed program
-	// running from where you can write (Temp, Downloads): a signed program
-	// dropped there with a DLL of the stealer's, or one signed with a stolen
-	// certificate, gets the same rules as anything else run from there.
-	if sig != nil && valid && bait.SharedSDK && !lolbins[name] && !runtimes[name] && loc != locUserWritable {
+	// running from where downloads and scratch files land (Downloads, the
+	// Desktop, Temp): a signed program dropped there with a DLL of the
+	// stealer's, or one signed with a stolen certificate, gets the same rules
+	// as anything else run from there. Tools installed for you alone (VS
+	// Code, npm and pip tools under AppData or ~/.local) are still waved
+	// through: they read ~/.aws all the time.
+	if sig != nil && valid && bait.SharedSDK && !lolbins[name] && !runtimes[name] && !droppedProgram(image) {
 		return Verdict{Tier: config.TierInfo, Ignored: true,
 			Reasons: []string{"signed program (" + signer + ") doing the standard SDK credential lookup"}}
 	}
