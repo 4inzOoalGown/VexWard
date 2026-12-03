@@ -72,7 +72,7 @@
 #endif
 
 #define AppName "A Better Antivirus"
-#define AppURL "https://github.com/vulnix0x4/a-better-antivirus"
+#define AppURL "https://github.com/giudicea/VexWard"
 ; Where ABA puts itself (internal/paths). Low-profile names, on purpose.
 #define ProgramDir "{commonpf}\File Access Monitor"
 #define InstalledExe ProgramDir + "\aba.exe"
