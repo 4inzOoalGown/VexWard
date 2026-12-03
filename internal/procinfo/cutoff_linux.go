@@ -110,6 +110,9 @@ func Disconnect(pid uint32) error {
 		os.Remove(rec)
 		return fmt.Errorf("cut off pid %d: %w", pid, err)
 	}
+	// What it had open before keeps the group it was made in: closed now
+	// (sockets_linux.go). Best effort.
+	CloseSockets(pid)
 	return nil
 }
 
