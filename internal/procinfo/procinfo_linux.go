@@ -135,12 +135,16 @@ func ImagePath(pid uint32) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// Deleted while running (a package upgrade does that to every running
-	// program, and a stealer may do it to itself): the name it had.
-	if strings.HasSuffix(p, " (deleted)") {
-		return strings.TrimSuffix(p, " (deleted)"), nil
-	}
 	var running, named unix.Stat_t
+	// Deleted while running (a package upgrade does that to every running
+	// program, and a stealer may do it to itself): the name it had, unless
+	// that would vouch for it by a file it isn't (see replacedByRoot).
+	if name, ok := strings.CutSuffix(p, " (deleted)"); ok {
+		if unix.Stat(link, &running) == nil && replacedByRoot(&running, name, true) {
+			return name, nil
+		}
+		return fmt.Sprintf("/proc/%d/root%s", pid, name), nil
+	}
 	if unix.Stat(link, &running) != nil {
 		return p, nil
 	}
@@ -151,6 +155,30 @@ func ImagePath(pid uint32) (string, error) {
 		return hp, nil
 	}
 	return fmt.Sprintf("/proc/%d/root%s", pid, p), nil
+}
+
+// replacedByRoot says whether a file a process still runs, deleted since (old,
+// as stat'ed through the process), may go by the name it had: either nothing
+// ABA would vouch for is at that name now, or the old file was root's own, as
+// a package upgrade leaves it. Otherwise the name is a lie: a program that
+// laid a file system of its own over /usr/bin in a mount namespace of its
+// own, ran its file from there and deleted it would be taken for the system
+// program now at that name. Its file is the user's (or, through FUSE, on
+// another device), never root's on the system's own disk. sameDev also asks
+// for the old file to be on the device the name is on now (an upgrade
+// replaces a file in its folder).
+func replacedByRoot(old *unix.Stat_t, name string, sameDev bool) bool {
+	if ok, _ := provenance.RootOnly(name); !ok {
+		return true // nothing vouches for it by that name anyway
+	}
+	var now unix.Stat_t
+	if unix.Stat(name, &now) != nil {
+		return true
+	}
+	if sameDev && old.Dev != now.Dev {
+		return false
+	}
+	return old.Uid == 0 && old.Mode&0o002 == 0 && (old.Mode&0o020 == 0 || old.Gid == 0)
 }
 
 type mount struct{ dev, root, point string }
@@ -530,7 +558,7 @@ func ForeignCode(pid uint32) (file string, found bool) {
 			continue
 		}
 		p := line[strings.Index(line, f[5]):]
-		p = strings.TrimSuffix(p, " (deleted)")
+		p, deleted := strings.CutSuffix(p, " (deleted)")
 		if !strings.HasPrefix(p, "/") || seen[p] {
 			continue
 		}
@@ -542,8 +570,30 @@ func ForeignCode(pid uint32) (file string, found bool) {
 		if ok, _ := provenance.RootOnly(p); !ok {
 			return p, true
 		}
+		// A library deleted since it was loaded is only root's if the file
+		// itself is (see replacedByRoot), looked at through the mapping. Not
+		// by device: a container's libraries are on its own.
+		if deleted {
+			var old unix.Stat_t
+			if unix.Stat(mapFile(pid, f[0]), &old) != nil || !replacedByRoot(&old, p, false) {
+				return p, true
+			}
+		}
 	}
 	return "", false
+}
+
+// mapFile is the file behind a mapping of pid ("7f1c…-7f1c…" as maps shows
+// it), even once deleted: /proc/<pid>/map_files names it without the zeros
+// maps pads it with.
+func mapFile(pid uint32, span string) string {
+	lo, hi, _ := strings.Cut(span, "-")
+	a, err1 := strconv.ParseUint(lo, 16, 64)
+	b, err2 := strconv.ParseUint(hi, 16, 64)
+	if err1 != nil || err2 != nil {
+		return ""
+	}
+	return fmt.Sprintf("/proc/%d/map_files/%x-%x", pid, a, b)
 }
 
 // InjectedCode looks inside a running process for code nobody vouches for

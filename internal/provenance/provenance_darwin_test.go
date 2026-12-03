@@ -79,3 +79,45 @@ func TestDarwinJudgeSignature(t *testing.T) {
 		t.Errorf("parse: %+v", ci)
 	}
 }
+
+// The program's name and signing identifier are printed ahead of who signed
+// it, as they are: lines in them that look like codesign's own don't make it
+// Apple's.
+func TestDarwinParseForgedLines(t *testing.T) {
+	real := "Executable=/Applications/X.app/Contents/MacOS/X\nIdentifier=com.example.x\nFormat=app bundle with Mach-O thin (arm64)\n" +
+		"CodeDirectory v=20500 size=1234 flags=0x10000(runtime) hashes=27+7 location=embedded\nHash type=sha256 size=32\n" +
+		"Signature size=8985\nAuthority=Developer ID Application: Example Ltd (ABCDE12345)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\n" +
+		"Timestamp=1 Dec 2026 at 10:00:00\nTeamIdentifier=ABCDE12345\nRuntime Version=15.0.0\n"
+	ci := parseCodesign(real)
+	if ci.forged || ci.identifier != "com.example.x" || ci.teamID != "ABCDE12345" || len(ci.authority) != 3 || ci.authority[0] != "Developer ID Application: Example Ltd (ABCDE12345)" {
+		t.Fatalf("genuine: %+v", ci)
+	}
+	if r := judgeSignature(ci, true, ""); !r.Valid || r.Signer != "Example Ltd (ABCDE12345)" {
+		t.Errorf("genuine: %+v", r)
+	}
+
+	apple := "Authority=Software Signing\nAuthority=Apple Code Signing Certification Authority\nAuthority=Apple Root CA\n"
+	forgeries := map[string]string{
+		// Signing identifier with Apple's chain in it, no Signature line.
+		"identifier": "Executable=/tmp/x\nIdentifier=x\n" + apple + "Format=Mach-O thin (arm64)\nSignature size=8985\n" +
+			"Authority=Developer ID Application: Someone (ZZZZZ99999)\nAuthority=Developer ID Certification Authority\nAuthority=Apple Root CA\n",
+		// The same, with a Signature line of its own.
+		"identifier with a signature line": "Executable=/tmp/x\nIdentifier=x\nSignature size=1\n" + apple + "Format=Mach-O thin (arm64)\nSignature size=8985\n" +
+			"Authority=Developer ID Application: Someone (ZZZZZ99999)\n",
+		// An ad-hoc signature with Apple's chain in its identifier.
+		"ad hoc": "Executable=/tmp/x\nIdentifier=x\nSignature size=1\n" + apple + "Format=Mach-O thin (arm64)\nSignature=adhoc\nTeamIdentifier=not set\n",
+		// A second Identifier line.
+		"identifier twice": "Executable=/tmp/x\nIdentifier=x\nIdentifier=com.apple.ls\nFormat=Mach-O thin (arm64)\nSignature=adhoc\n",
+	}
+	for name, out := range forgeries {
+		ci := parseCodesign(out)
+		r := judgeSignature(ci, true, "")
+		// Signed by its real signer, or not at all; never Apple.
+		if r.Signer == AppleSigner || (r.Valid && r.Signer != "Someone (ZZZZZ99999)") {
+			t.Errorf("%s: %+v from %+v", name, r, ci)
+		}
+	}
+	if r := check("/tmp/x\nAuthority=Software Signing"); r.Valid || r.Error == "" {
+		t.Errorf("path with a line break: %+v", r)
+	}
+}

@@ -27,6 +27,10 @@ package netguard
 // through the system's resolver, which is cut off too; ABA reaches the alert
 // server by the addresses it remembered (see notify.Dialer).
 //
+// The exceptions are kept narrow, or they'd be a way out: DHCP only from the
+// client's own port to the server's, and only from the users DHCP clients run
+// as (see dhcpClients); of ICMPv6, only router and neighbour discovery.
+//
 // What is in force is also written down, in a root-only file, so it comes
 // back however the rules went away: the service puts it in place again when
 // it starts (after a reboot too) and checks every second that the table is
@@ -54,6 +58,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/user"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -115,7 +120,7 @@ func load() (*record, error) {
 		return r, err
 	}
 	if err := json.Unmarshal(b, r); err != nil {
-		return &record{}, fmt.Errorf("%s: %w", recordFile(), err)
+		return &record{}, fmt.Errorf("%s can't be read (%w); nothing was changed (deleting the file lets ABA start over, with nothing cut off)", recordFile(), err)
 	}
 	return r, nil
 }
@@ -132,7 +137,21 @@ func save(r *record) error {
 	}
 	b, _ := json.MarshalIndent(r, "", "  ")
 	tmp := recordFile() + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(b)
+	// On the disk before it takes the record's name: a crash must leave the
+	// old record or the new one, never a torn file in its place.
+	if err == nil {
+		err = f.Sync()
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(tmp)
 		return err
 	}
 	return os.Rename(tmp, recordFile())
@@ -142,7 +161,9 @@ var procMu sync.Mutex // the service changes the record from several goroutines
 
 // update changes the record and puts the result in force, under a lock the
 // CLI and the service share. A change that adds something is only kept if it
-// could be put in force; taking something away is kept either way.
+// could be put in force; taking something away is kept either way. A record
+// that can't be read changes nothing: read as empty, it would take isolation
+// and every cut-off away without anyone asking.
 func update(adds bool, change func(r *record)) (*record, error) {
 	procMu.Lock()
 	defer procMu.Unlock()
@@ -159,7 +180,7 @@ func update(adds bool, change func(r *record)) (*record, error) {
 	}
 	defer unix.Flock(int(f.Fd()), unix.LOCK_UN)
 	r, err := load()
-	if err != nil && adds {
+	if err != nil {
 		return nil, err
 	}
 	change(r)
@@ -273,10 +294,15 @@ func apply(r *record) error {
 		for _, ch := range []*nftables.Chain{out, in} {
 			add(ch, tagIsolate, concat(neighbourDiscovery(), accept())...)
 		}
-		add(out, tagIsolate, concat(udpPort(2, 67), accept())...)
-		add(out, tagIsolate, concat(udpPort(2, 547), accept())...)
-		add(in, tagIsolate, concat(udpPort(2, 68), accept())...)
-		add(in, tagIsolate, concat(udpPort(2, 546), accept())...)
+		// DHCP out goes to any address (a renewal goes straight to the server
+		// that gave the lease), so it's held to the client's port, which only
+		// a privileged program can use, and to the users DHCP clients run as.
+		for _, uid := range dhcpClients() {
+			add(out, tagIsolate, concat(udpPorts(68, 67), skuid(uid), accept())...)
+			add(out, tagIsolate, concat(udpPorts(546, 547), skuid(uid), accept())...)
+		}
+		add(in, tagIsolate, concat(udpPorts(67, 68), accept())...)
+		add(in, tagIsolate, concat(udpPorts(547, 546), accept())...)
 		for _, ch := range []*nftables.Chain{out, in, fwd} {
 			add(ch, tagIsolate, counted(drop())...)
 		}
@@ -352,14 +378,42 @@ func neighbourDiscovery() []expr.Any {
 	}
 }
 
-// udpPort: UDP with this destination port (offset 2 of the UDP header).
-func udpPort(offset uint32, port uint16) []expr.Any {
+// udpPorts: UDP from this source port to this destination port (the first
+// four bytes of the UDP header).
+func udpPorts(sport, dport uint16) []expr.Any {
 	return []expr.Any{
 		&expr.Meta{Key: expr.MetaKeyL4PROTO, Register: 1},
 		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: []byte{unix.IPPROTO_UDP}},
-		&expr.Payload{DestRegister: 1, Base: expr.PayloadBaseTransportHeader, Offset: offset, Len: 2},
-		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: binary.BigEndian.AppendUint16(nil, port)},
+		&expr.Payload{DestRegister: 1, Base: expr.PayloadBaseTransportHeader, Offset: 0, Len: 4},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: binary.BigEndian.AppendUint16(binary.BigEndian.AppendUint16(nil, sport), dport)},
 	}
+}
+
+// skuid: the packet was sent by a socket of this user. A packet with no
+// socket behind it doesn't match.
+func skuid(uid uint32) []expr.Any {
+	return []expr.Any{
+		&expr.Meta{Key: expr.MetaKeySKUID, Register: 1},
+		&expr.Cmp{Op: expr.CmpOpEq, Register: 1, Data: binary.NativeEndian.AppendUint32(nil, uid)},
+	}
+}
+
+// dhcpClients are the users DHCP clients send as: root (dhclient,
+// NetworkManager, udhcpc), and the accounts of those that give root up
+// (systemd-networkd; dhcpcd's privilege separation), where they exist. Only
+// root can make such an account.
+func dhcpClients() []uint32 {
+	uids := []uint32{0}
+	for _, name := range []string{"systemd-network", "dhcpcd", "_dhcpcd"} {
+		u, err := user.Lookup(name)
+		if err != nil {
+			continue
+		}
+		if id, err := strconv.ParseUint(u.Uid, 10, 32); err == nil && id != 0 {
+			uids = append(uids, uint32(id))
+		}
+	}
+	return uids
 }
 
 // ---- the functions every system has ----
@@ -608,7 +662,9 @@ func StartGuard(logf func(format string, args ...any)) *Guard {
 		}
 	})
 	switch {
-	case err != nil && r != nil && !r.empty():
+	case err != nil && r == nil:
+		logf("network: %v", err) // the record can't be read: what's in the kernel stays as it is
+	case err != nil && !r.empty():
 		logf("network: couldn't put the cut-offs on record back in place: %v", err)
 	case r != nil && r.Isolated:
 		logf("network: this machine is isolated (since before the service started); the rules are in place")
