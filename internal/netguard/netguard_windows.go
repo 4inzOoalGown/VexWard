@@ -168,6 +168,13 @@ func Isolate(selfExe string) error {
 	}
 	defer s.Close()
 	appID, idErr := selfAppID(selfExe)
+	// ABA's file alone isn't enough: anything running as you can start it
+	// (suspended, say) and put its own code in it. Only that file running
+	// as LocalSystem, which is ABA's service, is let through.
+	system, sdErr := windows.SecurityDescriptorFromString("O:SYD:(A;;CCRC;;;SY)")
+	if idErr == nil && sdErr != nil {
+		idErr = fmt.Errorf("the service's security descriptor: %w", sdErr)
+	}
 	lastSelfErr.Store(&idErr)
 	// Permits go in before the blocks so ABA itself is never cut off, even briefly.
 	var permits, blocks []*wf.Rule
@@ -175,15 +182,30 @@ func Isolate(selfExe string) error {
 		permits = append(permits,
 			&wf.Rule{ID: ruleID("isolate", l.String(), "loopback"), Name: "ABA: isolate (allow loopback)", Layer: l, Weight: wPermitLoop, Action: wf.ActionPermit,
 				Conditions: []*wf.Match{{Field: wf.FieldFlags, Op: wf.MatchTypeFlagsAllSet, Value: wf.ConditionFlagIsLoopback}}})
-		if idErr == nil {
-			permits = append(permits,
-				&wf.Rule{ID: ruleID("isolate", l.String(), "self"), Name: "ABA: isolate (allow ABA alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
-					Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID}}})
-		}
 		blocks = append(blocks,
 			&wf.Rule{ID: ruleID("isolate", l.String(), "block"), Name: "ABA: isolate (block all)", Layer: l, Weight: wBlockAll, Action: wf.ActionBlock})
 	}
-	return addRules(s, append(permits, blocks...))
+	if err := addRules(s, permits); err != nil {
+		return err
+	}
+	if idErr == nil {
+		for _, l := range allLayers {
+			id := ruleID("isolate", l.String(), "self")
+			s.DeleteRule(id) // (one an older ABA made, on the app ID alone, is replaced)
+			mine := &wf.Rule{ID: id, Name: "ABA: isolate (allow ABA alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
+				Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID},
+					{Field: wf.FieldALEUserID, Op: wf.MatchTypeEqual, Value: system}}}
+			if err := addRules(s, []*wf.Rule{mine}); err != nil {
+				// A Windows that won't take the account condition: ABA's file
+				// alone, as before, rather than no alerts at all.
+				mine.Conditions = mine.Conditions[:1]
+				if err := addRules(s, []*wf.Rule{mine}); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return addRules(s, blocks)
 }
 
 var lastSelfErr atomic.Pointer[error]
