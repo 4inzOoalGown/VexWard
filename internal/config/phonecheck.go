@@ -16,7 +16,16 @@ import (
 type PhoneSetting struct {
 	PhoneConfig
 	MinTier Tier `json:"minTier,omitempty"`
+	// Slot is which of the two: "" (yours, Secrets.Phone) or SlotExtra
+	// (the second, Secrets.PhoneExtra).
+	Slot string `json:"slot,omitempty"`
 }
+
+// SlotExtra is PhoneSetting.Slot for the second way alerts go.
+const SlotExtra = "extra"
+
+// ValidSlot reports whether s is a PhoneSetting.Slot.
+func ValidSlot(s string) bool { return s == "" || s == SlotExtra }
 
 var (
 	ntfyTopicRe  = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
@@ -24,7 +33,16 @@ var (
 	hostnameRe   = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,62}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,62}[A-Za-z0-9])?)*$`)
 	discordPath  = regexp.MustCompile(`^/api/webhooks/[0-9]{5,25}/[A-Za-z0-9_-]{20,120}$`)
 	discordHosts = map[string]bool{"discord.com": true, "discordapp.com": true, "canary.discord.com": true, "ptb.discord.com": true}
+	telegramBot  = regexp.MustCompile(`^[0-9]{5,15}:[A-Za-z0-9_-]{30,50}$`)
+	telegramChat = regexp.MustCompile(`^-?[0-9]{1,20}$`)
 )
+
+// ValidTelegramToken reports whether s looks like a bot's token from
+// @BotFather (123456789:AA…).
+func ValidTelegramToken(s string) bool { return telegramBot.MatchString(s) }
+
+// ValidTelegramChat reports whether s is a chat's number.
+func ValidTelegramChat(s string) bool { return telegramChat.MatchString(s) }
 
 // plain: no control characters (no line breaks to smuggle a header into an
 // email or a request), at most max bytes.
@@ -175,6 +193,19 @@ func (p PhoneConfig) Check(partial bool) error {
 				return fmt.Errorf("%s is 30 letters and digits", what)
 			}
 		}
+	case "telegram":
+		tg := p.Telegram
+		if tg.BotToken == "" {
+			if err := need("the Telegram bot's token", ""); err != nil {
+				return err
+			}
+		} else if !ValidTelegramToken(tg.BotToken) {
+			return errors.New("that isn't a Telegram bot's token (@BotFather gives it: 123456789:AA…)")
+		}
+		// (No chat yet: ABA finds yours once you've written to the bot.)
+		if tg.ChatID != "" && !ValidTelegramChat(tg.ChatID) {
+			return errors.New("a Telegram chat ID is a number")
+		}
 	case "email":
 		e := p.Email
 		if len(e.Host) > 253 || !hostnameRe.MatchString(e.Host) {
@@ -200,10 +231,15 @@ func (p PhoneConfig) Check(partial bool) error {
 		if e.From != "" && !ValidEmail(e.From) {
 			return errors.New("\"from\" isn't an email address")
 		}
+		// With no "from", mail goes from the user name, which then has to be
+		// an address (a relay's "apikey" would have every alert refused).
+		if e.From == "" && !ValidEmail(e.Username) {
+			return errors.New("say which address alerts come \"from\" (the user name isn't one)")
+		}
 	case "":
-		return errors.New("say which way phone alerts go (ntfy, discord, pushover or email)")
+		return errors.New("say which way phone alerts go (ntfy, discord, pushover, telegram or email)")
 	default:
-		return fmt.Errorf("no phone alerts by %q (ntfy, discord, pushover or email)", p.Kind)
+		return fmt.Errorf("no phone alerts by %q (ntfy, discord, pushover, telegram or email)", p.Kind)
 	}
 	return nil
 }
@@ -219,6 +255,8 @@ func (p PhoneConfig) Only() bool {
 		q.Discord = p.Discord
 	case "pushover":
 		q.Pushover = p.Pushover
+	case "telegram":
+		q.Telegram = p.Telegram
 	case "email":
 		q.Email = p.Email
 	}
@@ -246,6 +284,13 @@ func (p PhoneConfig) KeepSecrets(old PhoneConfig) PhoneConfig {
 		}
 		if p.Pushover.UserKey == "" {
 			p.Pushover.UserKey = old.Pushover.UserKey
+		}
+	case "telegram":
+		if p.Telegram.BotToken == "" {
+			p.Telegram.BotToken = old.Telegram.BotToken
+		}
+		if p.Telegram.ChatID == "" && p.Telegram.BotToken == old.Telegram.BotToken {
+			p.Telegram.ChatID = old.Telegram.ChatID
 		}
 	case "email":
 		if p.Email.Password == "" && strings.EqualFold(p.Email.Host, old.Email.Host) && p.Email.Username == old.Email.Username {

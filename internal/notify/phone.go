@@ -1,5 +1,5 @@
 // Package notify delivers alerts: to your phone (ntfy, Pushover, Discord,
-// email) from the service, and as a toast + popup on your desktop.
+// Telegram, email) from the service, and as a toast + popup on your desktop.
 package notify
 
 import (
@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net"
 	"net/http"
 	"net/smtp"
@@ -20,6 +21,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
@@ -168,6 +170,8 @@ func (s *Sender) Hosts() []string {
 		return []string{"api.pushover.net"}
 	case "discord":
 		return []string{hostOf(s.Phone.Discord.WebhookURL)}
+	case "telegram":
+		return []string{telegramAPI}
 	case "email":
 		return []string{s.Phone.Email.Host}
 	}
@@ -200,6 +204,7 @@ func (s *Sender) Send(ctx context.Context, m Message) error {
 }
 
 func (s *Sender) send(ctx context.Context, m Message) error {
+	m = fit(m, s.Phone.Kind)
 	switch s.Phone.Kind {
 	case "":
 		return nil
@@ -209,10 +214,48 @@ func (s *Sender) send(ctx context.Context, m Message) error {
 		return s.pushover(ctx, m)
 	case "discord":
 		return s.discord(ctx, m)
+	case "telegram":
+		return s.telegram(ctx, m)
 	case "email":
 		return s.email(ctx, m)
 	}
 	return fmt.Errorf("unknown phone channel %q", s.Phone.Kind)
+}
+
+// fit makes a message one every channel takes. The title is one line
+// with no control characters (a program's name is in it, and a name like
+// "x\nContent-Type: …" mustn't start a mail header, nor a DEL make the
+// HTTP client refuse the request), and both are cut to what the channel
+// accepts: Discord refuses a title over 256 characters and a text over
+// 4096 (so does Telegram, title and text together), Pushover 250 and 1024.
+func fit(m Message, kind string) Message {
+	title, body := 250, 3800
+	if kind == "pushover" {
+		body = 1000
+	}
+	m.Title = clip(phoneLine(m.Title), title)
+	var b strings.Builder
+	for _, l := range strings.Split(m.Body, "\n") {
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteString(phoneLine(l))
+	}
+	m.Body = clip(b.String(), body)
+	return m
+}
+
+// phoneLine is s with control and invisible characters shown as codes
+// (alerts.Visible), so it stays on one line.
+func phoneLine(s string) string { return alerts.Visible(s) }
+
+// clip cuts s to n characters, ending it with "…" when it was longer.
+func clip(s string, n int) string {
+	if utf8.RuneCountInString(s) <= n {
+		return s
+	}
+	r := []rune(s)
+	return string(r[:n-1]) + "…"
 }
 
 func (s *Sender) do(req *http.Request) error {
@@ -242,28 +285,18 @@ func (s *Sender) ntfy(ctx context.Context, m Message) error {
 	if err := config.CheckNtfyServer(ntfyServer(n)); err != nil {
 		return fmt.Errorf("not sent: %w; change it with `aba phone` (or the app's Settings)", err)
 	}
-	req, err := http.NewRequestWithContext(ctx, "POST", ntfyServer(n)+"/"+url.PathEscape(n.Topic), strings.NewReader(m.Body))
+	// The title as a query parameter: a header is ASCII only, and a title in
+	// German or French ("Wochenübersicht", "gelé") would lose its letters.
+	req, err := http.NewRequestWithContext(ctx, "POST", ntfyServer(n)+"/"+url.PathEscape(n.Topic)+"?"+url.Values{"title": {m.Title}}.Encode(), strings.NewReader(m.Body))
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Title", asciiHeader(m.Title))
 	req.Header.Set("Priority", strconv.Itoa(m.Priority))
 	req.Header.Set("Tags", "rotating_light")
 	if n.Token != "" {
 		req.Header.Set("Authorization", "Bearer "+n.Token)
 	}
 	return s.do(req)
-}
-
-// asciiHeader keeps header values ASCII (ntfy decodes UTF-8 bodies, not headers).
-func asciiHeader(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		if r < 128 {
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
 }
 
 func (s *Sender) pushover(ctx context.Context, m Message) error {
@@ -313,13 +346,22 @@ func (s *Sender) email(ctx context.Context, m Message) error {
 	if from == "" {
 		from = e.Username
 	}
-	msg := "From: ABA <" + from + ">\r\nTo: " + e.To + "\r\nSubject: " + m.Title +
+	// The subject encoded (RFC 2047): letters beyond ASCII arrive whole, and
+	// nothing in it (a program's name) can end the line and add a header.
+	msg := "From: ABA <" + from + ">\r\nTo: " + e.To + "\r\nSubject: " + mime.QEncoding.Encode("utf-8", m.Title) +
 		"\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" + strings.ReplaceAll(m.Body, "\n", "\r\n")
 
 	conn, err := s.cache.DialContext(ctx, "tcp", addr)
 	if err != nil {
 		return err
 	}
+	// The context's deadline for the whole talk, not just the dial: a
+	// server that answers and then goes quiet mustn't hang the alert.
+	dl, ok := ctx.Deadline()
+	if !ok {
+		dl = time.Now().Add(time.Minute)
+	}
+	conn.SetDeadline(dl)
 	if e.ImplicitTLS {
 		conn = tls.Client(conn, &tls.Config{ServerName: e.Host})
 	}
@@ -497,6 +539,8 @@ func (s *Sender) secrets() []string {
 				}
 			}
 		}
+	case "telegram":
+		add(p.Telegram.BotToken, p.Telegram.ChatID)
 	case "email":
 		add(p.Email.Password)
 	}

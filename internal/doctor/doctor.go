@@ -214,6 +214,11 @@ func Run() []Result {
 			} else {
 				add(Note, "Phone alerts", "off", "aba configure")
 			}
+			if why := sec.PhoneExtra.SendProblem(); sec.PhoneExtra.Enabled() && why != "" {
+				add(Warning, "Phone alerts (second)", why, "aba phone")
+			} else if sec.PhoneExtra.Enabled() {
+				add(OK, "Phone alerts (second)", sec.PhoneExtra.Describe(), "aba phone test")
+			}
 		}
 	}
 	return out

@@ -22,7 +22,7 @@ import { presetName, presetCard } from '../words.js';
 const DOES = { alert: ['bell', COLORS.amber], freeze: ['snow', COLORS.ice], cut: ['netoff', COLORS.red], offline: ['pc', COLORS.red] };
 // ntfy's own server: the default, and the example of a plain address.
 const NTFY = 'https://ntfy.sh';
-const VIA = { ntfy: 'ntfy', pushover: 'Pushover', discord: 'Discord', email: 'via.email' };
+const VIA = { ntfy: 'ntfy', pushover: 'Pushover', discord: 'Discord', telegram: 'Telegram', email: 'via.email' };
 const viaName = v => VIA[v] ? (VIA[v].startsWith('via.') ? t(VIA[v]) : VIA[v]) : v;
 // your own response: what each action looks like
 const ACT = { freeze: ['snow', COLORS.ice], 'block-program': ['netoff', COLORS.red], kill: ['x', COLORS.red], isolate: ['pc', COLORS.red], 'disable-adapters': ['power', COLORS.amber] };
@@ -36,6 +36,7 @@ const CHANNELS = () => [
   { id: 'ntfy', label: 'ntfy', icon: 'bell', color: COLORS.green, sub: t('ch.ntfy') },
   { id: 'discord', label: 'Discord', icon: 'discord', color: COLORS.ice, sub: t('ch.discord') },
   { id: 'pushover', label: 'Pushover', icon: 'phone', color: COLORS.amber, sub: t('ch.pushover') },
+  { id: 'telegram', label: 'Telegram', icon: 'telegram', color: COLORS.ice, sub: t('ch.telegram') },
   { id: 'email', label: t('via.emailCap'), icon: 'mail', color: COLORS.teal, sub: t('ch.email') },
 ];
 const TABS = [['protection', 'shield'], ['traps', 'hook'], ['netshield', 'netshield'], ['undo', 'history'], ['phone', 'phone'], ['updates', 'update'], ['upkeep', 'wrench'], ['display', 'eye']];
@@ -48,6 +49,7 @@ export const checks = {
   topic: v => !v ? t('chk.topic') : /^[A-Za-z0-9_-]{1,64}$/.test(v) ? (v.length < 12 ? t('chk.topicShort') : '') : t('chk.topicChars'),
   webhook: v => /^https:\/\/(discord\.com|discordapp\.com|ptb\.discord\.com|canary\.discord\.com)\/api\/webhooks\/\d+\/[A-Za-z0-9_-]+$/.test(v) ? '' : t('chk.webhook'),
   pushKey: v => /^[A-Za-z0-9]{30}$/.test(v) ? '' : t('chk.pushKey'),
+  botToken: v => /^[0-9]{5,15}:[A-Za-z0-9_-]{30,50}$/.test(v) ? '' : t('chk.botToken'),
   host: v => /^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(v) ? '' : t('chk.host'),
   port: v => /^\d{1,5}$/.test(v) && +v >= 1 && +v <= 65535 ? '' : t('chk.port'),
   plain: v => /[\r\n]/.test(v) ? t('chk.oneLine') : '',
@@ -310,6 +312,7 @@ export function createSettings(app) {
     webhook: field(t('pf.webhook'), { secret: true, max: 300, placeholder: t('pf.webhookPh'), hint: t('pf.webhookHint') }),
     appToken: field(t('pf.appToken'), { secret: true, max: 30 }),
     userKey: field(t('pf.userKey'), { secret: true, max: 30 }),
+    botToken: field(t('pf.botToken'), { secret: true, max: 70, hint: t('pf.botHint') }),
     host: field(t('pf.host'), { placeholder: 'smtp.gmail.com', max: 253, check: checks.host }),
     port: field(t('pf.port'), { value: '587', kind: 'number', max: 5, check: checks.port }),
     user: field(t('pf.user'), { placeholder: 'you@example.com', max: 254, check: checks.plain }),
@@ -317,10 +320,18 @@ export function createSettings(app) {
     from: field(t('pf.from'), { placeholder: t('pf.fromPh'), kind: 'email', max: 254, check: v => v ? checks.email(v) : '' }),
     to: field(t('pf.to'), { placeholder: 'you@example.com', kind: 'email', max: 254, check: checks.email }),
   };
-  const SECRET = ['token', 'webhook', 'appToken', 'userKey', 'pass'];
+  const SECRET = ['token', 'webhook', 'appToken', 'userKey', 'botToken', 'pass'];
   for (const k2 of SECRET) f[k2].input.dataset.secret = '1';
   const tls = segmented(t('pf.security'), [{ id: 'starttls', label: 'STARTTLS (587)' }, { id: 'tls', label: t('pf.tls') }], 'starttls', v => { if (!f.port.dirty) f.port.value = v === 'tls' ? '465' : '587'; }, { cls: 'sm' });
   const chan = segmented(t('pf.how'), CHANNELS().map(c => ({ ...c })), '', v => { via = v; drawForm(); preview(); }, { cls: 'chan' });
+  // Whose: yours, or a second way alerts go (someone else, or you another way: "slot": "extra").
+  let slot = 'me';
+  const cur = () => slot === 'extra' ? (S && S.phone.extra) || { on: false } : S ? S.phone : { on: false };
+  const slotSeg = segmented(t('pf.forWho'), [{ id: 'me', label: t('pf.forMe'), icon: 'phone', color: COLORS.green }, { id: 'extra', label: t('pf.forExtra'), icon: 'heart', color: COLORS.teal }], 'me', v => {
+    slot = v; const c = cur(); via = c.on ? c.via : ''; chan.set(via); clearSecrets(); f.topic.clear(); syncFields(); drawForm(); status('', '');
+    offBtn.hidden = !c.on; offBtn.querySelector(':scope > span').textContent = slot === 'extra' ? t('pf.offExtra') : t('pf.off');
+  }, { cls: 'sm pf-slot' });
+  const slotNote = h('p.fine.pf-slotnote');
   for (const b of chan.buttons) { const c = CHANNELS().find(x => x.id === b.dataset.v); b.querySelector(':scope > span:not(.tile)').append(h('small', c.sub)); b.querySelector('.tile').classList.replace('t-sm', 't-lg'); }
   const tier = segmented(t('pf.which'), TIER_PICK(), 'warn', async v => {
     if (!S || !S.phone.on || v === S.phone.minTier) return;
@@ -331,24 +342,27 @@ export function createSettings(app) {
   const saveBtn = button(t('pf.save'), { icon: 'bell', cls: 'primary sm', onClick: savePhone });
   const offBtn = button(t('pf.off'), { cls: 'sm ghost', onClick: phoneOff });
   const weeklyBox = h('div.pf-weekly');
-  const pform = enter(h('div.panel.s-pform', h('div.ph', h('h3', t('pf.how')), h('span.hint', t('pf.pickOne'))), chan.el, formBox,
+  const pform = enter(h('div.panel.s-pform', h('div.ph', h('h3', t('pf.how')), h('span.hint', t('pf.pickOne'))), h('div.pf-slotrow', slotSeg.el, slotNote), chan.el, formBox,
     h('div.pf-tier', h('h4', t('pf.which')), tier.el), weeklyBox, h('div.pf-foot', pfStatus, offBtn, saveBtn)), 'up', .2);
   const phonePanel = enter(h('div.panel.s-phone'), 'right', .3);
   panes.phone.append(pform, phonePanel);
   const row = (...kids) => h('div.pf-row', kids);
   function drawForm() {
-    const ph = S ? S.phone : { on: false };
+    const ph = cur();
     const same = ph.on && ph.via === via;
     const keep = w => same ? t('pf.keepSuffix', { text: w }) : w;
     f.token.input.placeholder = same && ph.ntfy && ph.ntfy.hasToken ? t('pf.leaveKeep') : t('pf.leaveNone');
     f.webhook.input.placeholder = same ? t('pf.leaveKeep') : t('pf.webhookPh');
     f.appToken.input.placeholder = f.userKey.input.placeholder = same ? t('pf.leaveKeep') : t('chk.pushKey').replace(/\.$/, '');
     f.pass.input.placeholder = same && ph.email && ph.email.hasPassword ? t('pf.leaveKeep') : '';
+    f.botToken.input.placeholder = same ? t('pf.leaveKeep') : '123456789:AA…';
+    fill(slotNote, slot === 'extra' ? t('pf.extraText') : '');
     f.topic.input.placeholder = same ? t('pf.leaveTopic') : 'aba-…';
     const kids = {
       ntfy: [row(f.server.el, f.topic.el), row(f.token.el), same ? h('p.pf-note', line('lock'), ...tx('pf.topicHidden', { show: h('button.lnk', { type: 'button', on: { click: reveal } }, t('pf.showTopic')) })) : null],
       discord: [row(f.webhook.el), h('p.pf-note', line('lock'), keep(t('pf.webhookSecret')))],
       pushover: [row(f.appToken.el, f.userKey.el), h('p.pf-note', line('lock'), keep(t('pf.pushoverNote')))],
+      telegram: [row(f.botToken.el), h('p.pf-note', line('lock'), keep(t('pf.botNote')))],
       email: [row(f.host.el, f.port.el, h('div.fl', h('span.fl-l', t('pf.security')), tls.el)), row(f.user.el, f.pass.el), row(f.from.el, f.to.el)],
     }[via] || [h('div.pf-pick', line('chev'), t('pf.pickFour'))];
     fill(formBox, kids);
@@ -359,8 +373,9 @@ export function createSettings(app) {
     toast(r.ok ? t('pf.topicShown') : words(r, '', t('pf.cantShow')), r.ok ? 'info' : 'bad');
   }
   function phoneJSON() {
-    const ph = S.phone, same = ph.on && ph.via === via;
-    const out = { kind: via, minTier: tier.value || 'warn' };
+    const ph = cur(), same = ph.on && ph.via === via;
+    const out = { kind: via, minTier: slot === 'extra' ? S.phone.minTier : tier.value || 'warn' };
+    if (slot === 'extra') out.slot = 'extra';
     const need = (fl, w) => { if (fl.value || same) return true; return fl.error(w); };
     if (via === 'ntfy') {
       if (!f.server.ok()) return null;
@@ -375,6 +390,10 @@ export function createSettings(app) {
       if (f.appToken.value && !f.appToken.error(checks.pushKey(f.appToken.value))) return null;
       if (f.userKey.value && !f.userKey.error(checks.pushKey(f.userKey.value))) return null;
       out.pushover = { appToken: f.appToken.value, userKey: f.userKey.value };
+    } else if (via === 'telegram') {
+      if (!need(f.botToken, t('pf.pasteBot'))) return null;
+      if (f.botToken.value && !f.botToken.error(checks.botToken(f.botToken.value))) return null;
+      out.telegram = { botToken: f.botToken.value };
     } else if (via === 'email') {
       for (const fl of [f.host, f.port, f.user, f.from, f.to]) if (!fl.ok()) return null;
       out.email = { host: f.host.value, port: +f.port.value, implicitTls: tls.value === 'tls', username: f.user.value, password: f.pass.value, from: f.from.value, to: f.to.value };
@@ -382,6 +401,12 @@ export function createSettings(app) {
     return out;
   }
   function clearSecrets() { for (const k2 of SECRET) f[k2].clear(); }
+  // The form shows what's saved for the slot picked (secrets never come back).
+  function syncFields() {
+    const ph = cur();
+    if (ph.on && ph.via === 'ntfy' && ph.ntfy) f.server.sync(ph.ntfy.server);
+    if (ph.on && ph.via === 'email' && ph.email) { const e = ph.email; f.host.sync(e.host); f.port.sync(String(e.port)); f.user.sync(e.username); f.from.sync(e.from); f.to.sync(e.to); if (!f.port.dirty) tls.set(e.implicitTls ? 'tls' : 'starttls'); }
+  }
   async function savePhone() {
     const j = phoneJSON(); if (!j) return;
     status('run', t('pf.saving'));
@@ -395,6 +420,11 @@ export function createSettings(app) {
     app.reload('settings', true);
   }
   async function phoneOff() {
+    if (slot === 'extra') {
+      await confirmDialog(t('pf.offExtraQ'), t('pf.offExtraText'), { yes: t('pf.offExtraYes'), icon: 'heart', color: COLORS.amber,
+        doIt: async () => { const r = await app.bridge.act('phone-off', '', 'extra'); if (r.ok) { status('', ''); toast(words(r, t('pf.offExtraDone'), ''), 'ok'); app.reload('settings', true); } return r; } });
+      return;
+    }
     await confirmDialog(t('pf.offQ'), t('pf.offText'), { yes: t('pf.offYes'), icon: 'bell', color: COLORS.amber,
       doIt: async () => { const r = await app.bridge.act('phone-off'); if (r.ok) { status('', ''); toast(words(r, t('pf.offDone'), ''), 'ok'); app.reload('settings', true); } return r; } });
   }
@@ -405,7 +435,7 @@ export function createSettings(app) {
   // the phone on the right shows what an alert will look like
   function preview() {
     const ph = S.phone; const on = ph.on; const v = via || ph.via || 'ntfy';
-    const app_ = { ntfy: ['ntfy', 'bell'], discord: ['Discord', 'discord'], pushover: ['Pushover', 'phone'], email: [t('pf.mail'), 'mail'] }[v] || ['ntfy', 'bell'];
+    const app_ = { ntfy: ['ntfy', 'bell'], discord: ['Discord', 'discord'], pushover: ['Pushover', 'phone'], telegram: ['Telegram', 'telegram'], email: [t('pf.mail'), 'mail'] }[v] || ['ntfy', 'bell'];
     const tierWords = ph.minTier ? t('pf.tierWords.' + ph.minTier) : '';
     const fri = longDay(new Date(2026, 10, 27));
     fill(phonePanel,
@@ -414,7 +444,8 @@ export function createSettings(app) {
         h('div.push', { data: { via: v } }, tile(app_[1], v === 'discord' ? COLORS.ice : COLORS.green, 't-sm'), h('div', h('em', t('pf.pushNow', { app: app_[0].toUpperCase() })), h('b', t('push.froze')), h('p', t('push.frozeText', { name: 'NitroGen-Free.exe', bait: t('pf.discordBait') })))),
         on ? h('div.push.p2', { data: { via: v } }, tile(app_[1], v === 'discord' ? COLORS.ice : COLORS.green, 't-sm'), h('div', h('em', t('pf.push2min', { app: app_[0].toUpperCase() })), h('b', t('push.test')), h('p', t('push.testText')))) : null),
       on && ph.problem ? h('p.sp-problem', { role: 'alert' }, ...tx('pf.notSent', { why: goN(ph.problem.replace(/^alerts aren.t sent: /, '').replace(/([^.])$/, '$1.')) })) : null,
-      h('div.sp-foot', h('div', h('b', on ? (ph.describe || viaName(ph.via)) : t('pf.nothingSent')), on ? h('span', tierWords) : h('span', t('pf.pickLeft'))),
+      h('div.sp-foot', h('div', h('b', on ? (ph.describe || viaName(ph.via)) : t('pf.nothingSent')), on ? h('span', tierWords) : h('span', t('pf.pickLeft')),
+        on && ph.extra ? h('span.sp-also', t('pf.alsoTo', { via: ph.extra.describe || viaName(ph.extra.via) })) : null),
         on ? button(t('pf.sendTest'), { icon: 'bell', cls: 'sm', onClick: async () => { const r = await app.bridge.act('phone-test'); toast(words(r, t('pf.sent'), t('pf.cantSend')), r.ok ? 'ok' : 'bad'); } }) : null));
     fill(weeklyBox, weeklyRow(ph));
     if (on && ph.weekly) $('.phone', phonePanel).append(h('div.push.p3', { data: { via: v } }, tile(app_[1], v === 'discord' ? COLORS.ice : COLORS.green, 't-sm'),
@@ -599,12 +630,13 @@ export function createSettings(app) {
     if (st.undo && st.undo.supported) { drawUndoHow(); drawUndo(); } else if (tab === 'undo') show('protection');
     fitTabs(); // (a tab came or went)
     // phone
-    const ph = st.phone;
+    slotSeg.el.hidden = !st.phone.on; // (a second way only besides yours)
+    if (!st.phone.on && slot === 'extra') { slot = 'me'; slotSeg.set('me'); }
+    const ph = cur();
     if (!via || (ph.on && !document.activeElement.closest('.s-pform'))) { via = ph.on ? ph.via : via; chan.set(via); }
-    tier.set(ph.minTier || 'warn');
-    if (ph.on && ph.via === 'ntfy' && ph.ntfy) f.server.sync(ph.ntfy.server);
-    if (ph.on && ph.via === 'email' && ph.email) { const e = ph.email; f.host.sync(e.host); f.port.sync(String(e.port)); f.user.sync(e.username); f.from.sync(e.from); f.to.sync(e.to); if (!f.port.dirty) tls.set(e.implicitTls ? 'tls' : 'starttls'); }
-    offBtn.hidden = !ph.on;
+    tier.set(st.phone.minTier || 'warn');
+    syncFields();
+    offBtn.hidden = !ph.on; offBtn.querySelector(':scope > span').textContent = slot === 'extra' ? t('pf.offExtra') : t('pf.off');
     drawForm(); preview();
     // updates
     drawUpdates();

@@ -340,7 +340,7 @@ The other baits sit where stealers look. Ransomware doesn't look for anything: i
 
 ## Phone alerts
 
-ntfy (free, no account), Discord webhook, Pushover or email (SMTP with TLS). They're in the language of ABA's popups (the app's language, else your system's). Your phone also hears when ABA is switched off by anything but ABA itself (an update, an uninstall), and when it's back; never for a shutdown or a restart. Secrets are stored DPAPI-encrypted in a file only SYSTEM and Administrators can read. ABA remembers the alert server's IP addresses, so alerts still get out when the PC is isolated and DNS is blocked.
+ntfy (free, no account), Discord webhook, Pushover, Telegram (a bot of your own: paste the token @BotFather gives you, write to the bot once, ABA finds the chat) or email (SMTP with TLS). A second recipient (a parent, a partner, or a second way to you) can get everything yours gets. They're in the language of ABA's popups (the app's language, else your system's). Your phone also hears when ABA is switched off by anything but ABA itself (an update, an uninstall), and when it's back; never for a shutdown or a restart. Secrets are stored DPAPI-encrypted in a file only SYSTEM and Administrators can read. ABA remembers the alert server's IP addresses, so alerts still get out when the PC is isolated and DNS is blocked.
 
 Optional **weekly summary** (off unless you switch it on: Settings › Phone alerts, or `aba phone weekly on`): one short message on Sunday evening, counts only ("All quiet this week: 20 baits armed, 0 catches, NetShield blocked 1,240 unwanted sites"), never a file, a program or a site.
 

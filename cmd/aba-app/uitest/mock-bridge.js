@@ -106,6 +106,10 @@
     if (j.kind === 'discord') { p.discord = { host: 'discord.com' }; p.describe = 'Discord webhook'; }
     if (j.kind === 'pushover') { p.pushover = { set: true }; p.describe = 'Pushover'; }
     if (j.kind === 'email') { const e = j.email; p.email = { host: e.host, port: e.port, implicitTls: !!e.implicitTls, username: e.username || '', hasPassword: !!e.password || !!(settings.phone.email && settings.phone.email.hasPassword), from: e.from || '', to: e.to }; p.describe = 'Email to ' + e.to; }
+    if (j.kind === 'telegram') { p.telegram = { set: true, chat: '********42' }; p.describe = 'Telegram'; }
+    if (j.slot === 'extra') { p.minTier = settings.phone.minTier; p.weekly = settings.phone.weekly; settings.phone.extra = p; return; }
+    if (settings.phone.extra) p.extra = settings.phone.extra;
+    p.weekly = settings.phone.weekly;
     settings.phone = p;
   }
   async function act(kind, id, arg) {
@@ -185,7 +189,8 @@
       case 'phone-set': { await wait(1300); let j; try { j = JSON.parse(arg); } catch { break; } secretsSent.push(arg);
         if (Q.get('failtest') === '1') { phoneOn(j); return { ok: true, message: "Saved, but the test didn't arrive: the server said 401 Unauthorized.", details: { tested: false, testError: '401 Unauthorized' } }; }
         phoneOn(j); return { ok: true, message: 'Saved. A test is on its way to your phone.', details: { tested: true } }; }
-      case 'phone-off': await wait(400); settings.phone = { on: false, via: '', describe: '', minTier: settings.phone.minTier }; return { ok: true, message: 'Phone alerts are off.' };
+      case 'phone-off': await wait(400); if (arg === 'extra') { delete settings.phone.extra; return { ok: true, message: 'Alerts no longer go a second way.' }; }
+        settings.phone = { on: false, via: '', describe: '', minTier: settings.phone.minTier }; return { ok: true, message: 'Phone alerts are off.' };
       case 'phone-tier': await wait(350); settings.phone.minTier = arg; return { ok: true, message: '' };
       case 'phone-reveal': await wait(300); if (settings.phone.via !== 'ntfy') return { ok: false, message: 'Phone alerts are not set up with ntfy.' }; return { ok: true, message: 'Shown in a window of its own.' };
       case 'canary-on': { await wait(1500); let j; try { j = JSON.parse(arg); } catch { break; } secretsSent.push(arg); settings.canary = { on: true, email: j.email, tokens: [{ kind: 'aws_keys', bait: 'aws', label: 'Fake AWS keys' }, { kind: 'web', bait: 'passwords', label: 'A link in the password list' }] }; return { ok: true, message: 'Canary tokens made. Anyone who tries them is reported to you.' }; }

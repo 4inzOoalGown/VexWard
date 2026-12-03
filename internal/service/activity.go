@@ -42,7 +42,7 @@ func (s *server) weeklyCheck() {
 	s.mu.Lock()
 	cfg, sec, dial := s.cfg, s.secrets, s.dial
 	s.mu.Unlock()
-	if cfg == nil || !cfg.WeeklySummary || sec == nil || !sec.Phone.Enabled() || weeklySending.Load() {
+	if cfg == nil || !cfg.WeeklySummary || sec == nil || !sec.AnyPhone() || weeklySending.Load() {
 		return
 	}
 	now := time.Now()
@@ -64,7 +64,7 @@ func (s *server) weeklyCheck() {
 	weeklySending.Store(true)
 	go func() {
 		defer weeklySending.Store(false)
-		snd := notify.NewSender(sec.Phone, dial)
+		snd := notify.NewSenders(sec, dial)
 		var err error
 		for i := 0; i < 3; i++ {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
