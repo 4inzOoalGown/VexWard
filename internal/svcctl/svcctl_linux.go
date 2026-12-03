@@ -87,6 +87,11 @@ func Status() (State, error) {
 // (A restart: a reload doesn't drop the setting's global domain; resolved
 // keeps what VPNs and DHCP told it across a restart.)
 //
+// StartLimitIntervalSec=0: systemd otherwise gives up on a unit started 5
+// times in 10 seconds and leaves it stopped for good; a service that keeps
+// crashing should keep being started, every 2 seconds, not leave the machine
+// unprotected.
+//
 // WatchdogSec: the service tells systemd it's alive every 5 seconds, and
 // only while NetShield's resolver answers when NetShield is switched in; a
 // service that hangs is stopped (and so its DNS setting taken out) and
@@ -100,6 +105,7 @@ func unitText(exe string) string {
 	return `[Unit]
 Description=` + paths.ServiceDisplayName + `
 After=local-fs.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=notify
