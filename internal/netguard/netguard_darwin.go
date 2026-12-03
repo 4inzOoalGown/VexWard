@@ -85,13 +85,21 @@ func alertAddrs() []string {
 }
 
 // isolationRules is the whole-Mac block.
+//
+// What keeps the Mac's address is let through as narrowly as pf can say it,
+// or it's a way out for anything else: DHCP only from root (macOS's DHCP
+// client, IPConfiguration, runs as root; no one else can be "user root"),
+// to any address, since a renewal goes straight to the server that gave the
+// lease; and of ICMPv6, only router and neighbour discovery (not echo, which
+// can carry data to any host).
 func isolationRules(allow []string) string {
 	var b strings.Builder
 	b.WriteString("pass quick on lo0 all\n")
-	b.WriteString("pass out quick inet proto udp from any port 68 to any port 67 keep state\n")
+	b.WriteString("pass out quick inet proto udp from any port 68 to any port 67 user root keep state\n")
 	b.WriteString("pass in quick inet proto udp from any port 67 to any port 68\n")
-	b.WriteString("pass quick inet6 proto ipv6-icmp all\n")
-	b.WriteString("pass out quick inet6 proto udp from any port 546 to any port 547 keep state\n")
+	b.WriteString("pass quick inet6 proto ipv6-icmp all icmp6-type { routersol routeradv neighbrsol neighbradv }\n")
+	b.WriteString("pass out quick inet6 proto udp from any port 546 to any port 547 user root keep state\n")
+	b.WriteString("pass in quick inet6 proto udp from any port 547 to any port 546\n")
 	if len(allow) > 0 {
 		fmt.Fprintf(&b, "pass out quick proto tcp to { %s } user root keep state\n", strings.Join(allow, " "))
 	}

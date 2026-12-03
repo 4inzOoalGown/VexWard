@@ -160,24 +160,50 @@ type codesignInfo struct {
 	authority  []string // leaf first
 	teamID     string
 	identifier string
+	// forged: a line was there twice that codesign prints once. The
+	// program's file name (Executable=) and its signing identifier
+	// (Identifier=) are the program's own words, printed as they are, line
+	// breaks included, ahead of who signed it: one can hold lines that look
+	// like codesign's.
+	forged bool
 }
 
+// parseCodesign reads codesign's description, which goes: Executable=,
+// Identifier=, Format=, CodeDirectory…, hashes, "Signature size=" (or
+// "Signature=adhoc"), then the signer's certificates (Authority=), Timestamp=,
+// TeamIdentifier=. Who signed it is only taken from after the Signature line:
+// anything ahead of it may be the program's own words.
 func parseCodesign(out string) codesignInfo {
 	var ci codesignInfo
+	seen := map[string]int{}
+	signed := false
 	for _, line := range strings.Split(out, "\n") {
 		k, v, ok := strings.Cut(strings.TrimSpace(line), "=")
+		if k == "Signature size" {
+			k = "Signature" // signed with a certificate; "Signature=adhoc" without
+		}
+		if ok {
+			switch k {
+			case "Executable", "Identifier", "Format", "Signature":
+				if seen[k]++; seen[k] > 1 {
+					ci.forged = true
+				}
+			}
+		}
 		switch {
 		case strings.Contains(line, "code object is not signed at all"):
 			ci.unsigned = true
 		case !ok:
-		case k == "Signature" && v == "adhoc":
-			ci.adhoc = true
+		case k == "Signature":
+			signed, ci.adhoc = true, v == "adhoc"
+			ci.authority, ci.teamID = nil, ""
+		case k == "Identifier" && seen[k] == 1:
+			ci.identifier = v
+		case !signed:
 		case k == "Authority":
 			ci.authority = append(ci.authority, v)
 		case k == "TeamIdentifier" && v != "not set":
 			ci.teamID = v
-		case k == "Identifier":
-			ci.identifier = v
 		}
 	}
 	return ci
@@ -187,6 +213,8 @@ func parseCodesign(out string) codesignInfo {
 // matches the file) into a Result.
 func judgeSignature(ci codesignInfo, verified bool, verifyErr string) Result {
 	switch {
+	case ci.forged:
+		return Result{Error: "its signature can't be read: its name or signing identifier has a line break in it, made to look like codesign's own lines"}
 	case ci.unsigned:
 		return Result{}
 	case ci.adhoc || len(ci.authority) == 0:
@@ -228,12 +256,17 @@ func judgeSignature(ci codesignInfo, verified bool, verifyErr string) Result {
 }
 
 func check(path string) Result {
+	// codesign prints the path as it is: a line break in it would let the
+	// name pass for lines of codesign's own (see parseCodesign).
+	if strings.ContainsAny(path, "\n\r") {
+		return Result{Error: "its path has a line break in it, so its signature can't be read safely"}
+	}
 	var out bytes.Buffer
 	cmd := exec.Command("/usr/bin/codesign", "-dv", "--verbose=2", path)
 	cmd.Stdout, cmd.Stderr = &out, &out
 	cmd.Run()
 	ci := parseCodesign(out.String())
-	if ci.unsigned || ci.adhoc || len(ci.authority) == 0 {
+	if ci.forged || ci.unsigned || ci.adhoc || len(ci.authority) == 0 {
 		return judgeSignature(ci, false, "")
 	}
 	vout, err := exec.Command("/usr/bin/codesign", "--verify", "--strict", path).CombinedOutput()
