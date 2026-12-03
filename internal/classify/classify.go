@@ -28,7 +28,7 @@ import (
 type Bait struct {
 	ID          string
 	OwnerExes   []string // genuine app executables for a decoy (lowercase)
-	OwnerSigner string   // substring of the genuine app's signer
+	OwnerSigner string   // the genuine app's signer (provenance.SignerIs)
 	// OwnerDirs are the folders the genuine app installs into. Its name and
 	// signature aren't enough to be "the real app": anyone can copy the
 	// genuine, signed executable somewhere else and run their own DLL in it.
@@ -309,7 +309,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 			name + " is where the genuine app installs and read that app's (decoy) data, but ABA couldn't check its signature just then: not frozen for that, and the decoy stays", sig.String()}}
 	}
 	if sig != nil && valid && bait.OwnerSigner != "" && contains(bait.OwnerExes, name) &&
-		strings.Contains(strings.ToLower(signer), strings.ToLower(bait.OwnerSigner)) && c.installedAt(image, bait.OwnerDirs) {
+		provenance.SignerIs(signer, bait.OwnerSigner) && c.installedAt(image, bait.OwnerDirs) {
 		if bait.Unadopted {
 			return Verdict{Tier: config.TierWarn, Host: true, Reasons: []string{
 				name + " opened a fake profile that isn't one of its own: the browser only opens the profiles it knows, so this is something else going through its data (an add-on tool, or code running inside it)", sig.String()}}

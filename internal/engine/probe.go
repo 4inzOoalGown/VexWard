@@ -63,7 +63,7 @@ func signedBy(sig provenance.Result, specs []baits.Spec) bool {
 		return false
 	}
 	for _, s := range specs {
-		if strings.Contains(strings.ToLower(sig.Signer), strings.ToLower(s.Signer)) {
+		if provenance.SignerIs(sig.Signer, s.Signer) {
 			return true
 		}
 	}
