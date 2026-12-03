@@ -574,7 +574,8 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 	// anything else opens the desktop app, where it's installed, with a
 	// toast that names no file. Without the app: today's popup.
 	// The alert goes to the popup over a pipe: alert files are admin-only now.
-	b, err := json.Marshal(notify.Envelope{Alert: a, Lang: notify.ChosenLang()})
+	sound, flash := s.attention()
+	b, err := json.Marshal(notify.Envelope{Alert: a, Lang: notify.ChosenLang(), Sound: sound, Flash: flash})
 	if err != nil {
 		s.log.Printf("desktop notify: %v", err)
 		return
@@ -601,13 +602,23 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 func (s *server) toast(a *alerts.Alert) {
 	ta := notify.ToastAlert(a)
 	ta.Title = "ABA: " + a.Title
-	b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Lang: notify.ChosenLang()})
+	sound, flash := s.attention()
+	b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Lang: notify.ChosenLang(), Sound: sound, Flash: flash})
 	if err == nil {
 		_, err = session.LaunchWithInput(s.cliExe, b, "notify")
 	}
 	if err != nil {
 		s.log.Printf("desktop notify (toast): %v", err)
 	}
+}
+
+// attention is how a catch gets the person's attention, as configured: the
+// notification's sound and whether the screen flashes.
+func (s *server) attention() (sound string, flash bool) {
+	s.mu.Lock()
+	cfg := s.cfg
+	s.mu.Unlock()
+	return cfg.Sound(), cfg != nil && cfg.AlertFlash
 }
 
 func (s *server) NotifyPhone(a *alerts.Alert) {
@@ -617,7 +628,7 @@ func (s *server) NotifyPhone(a *alerts.Alert) {
 	if sec == nil || !sec.Phone.Enabled() {
 		return
 	}
-	msg := notify.FromAlert(a)
+	msg := notify.FromAlertIn(notify.PhoneLang(), a)
 	go func() {
 		snd := notify.NewSender(sec.Phone, dial)
 		var err error

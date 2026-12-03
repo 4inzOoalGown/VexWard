@@ -1171,6 +1171,7 @@ func notifyCmd() *cobra.Command {
 				}
 			}
 			notify.UseLanguage(env.Lang)
+			notify.UseAttention(env.Sound, env.Flash)
 			if env.AppArrived {
 				notify.Note(notify.T(notify.AppArrivedTitle), notify.AppArrivedBody())
 				time.Sleep(3 * time.Second) // let the toast process start before we exit
@@ -1193,8 +1194,10 @@ func notifyCmd() *cobra.Command {
 				return nil
 			}
 			if env.ToastOnly {
+				flashed := notify.Attention(a)
 				notify.Toast(notify.ToastText(a, true))
 				time.Sleep(3 * time.Second) // let the toast process start before we exit
+				<-flashed
 				return nil
 			}
 			if env.Autopsy && a.Autopsy != nil {
@@ -1202,6 +1205,7 @@ func notifyCmd() *cobra.Command {
 				notify.ShowAutopsy(a)
 				return nil
 			}
+			flashed := notify.Attention(a)
 			notify.Toast(notify.ToastText(a, false))
 			// Info is just noted. Everything else (learning alerts included) gets
 			// the popup, so marking an app as yours is one click.
@@ -1215,6 +1219,7 @@ func notifyCmd() *cobra.Command {
 				cli, _ = os.Executable()
 			}
 			notify.ShowPopup(a, cli)
+			<-flashed
 			return nil
 		},
 	}

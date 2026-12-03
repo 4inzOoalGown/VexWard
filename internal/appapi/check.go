@@ -586,9 +586,14 @@ func prepareMore(kind, id, arg string, ex Exists) (args []string, stdin []byte, 
 			return nil, nil, fmt.Errorf("%s takes on or off", kind)
 		}
 		return []string{"phone", "weekly", arg}, nil, nil
-	case ActTray, ActOpenAtStartup:
+	case ActTray, ActOpenAtStartup, ActAlertFlash:
 		if id != "" || (arg != "on" && arg != "off") {
 			return nil, nil, fmt.Errorf("%s takes on or off", kind)
+		}
+		return []string{kind, arg}, nil, nil
+	case ActAlertSound:
+		if id != "" || !slices.Contains(config.Sounds, arg) {
+			return nil, nil, fmt.Errorf("%s takes %s", kind, strings.Join(config.Sounds, ", "))
 		}
 		return []string{kind, arg}, nil, nil
 	case ActUninstall:

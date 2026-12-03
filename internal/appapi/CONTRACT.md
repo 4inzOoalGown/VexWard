@@ -316,6 +316,10 @@ The rest of `aba configure` (PARITY.md has every step):
   (on unless switched off: Act `tray`) and its window as someone signs in
   (off unless switched on: Act `open-at-startup`). Only where `supported`
   (Windows; docs/tray.md).
+- `attention` {sound, flash, flashSupported}: how a catch gets your
+  attention: the notification's sound, `alarm` (the default) | `chime` |
+  `off` (Act `alert-sound`), and whether the screen flashes (Act
+  `alert-flash`; only where `flashSupported`, Windows).
 - `canary` {on, email, tokens[] {kind `aws_keys|web`, bait, label}}.
 - `phone`: {on, via `ntfy|discord|pushover|email`, describe ("ntfy
   (https://ntfy.sh/********cd)"), minTier `info|warn|critical`, and for the
@@ -427,6 +431,8 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `weekly-summary` | | `on`/`off` | the weekly phone summary (`aba phone weekly`): only with phone alerts set up | |
 | `tray` | | `on`/`off` | ABA's icon in the taskbar's corner (`aba tray`, Windows): the service starts or ends it in each session | |
 | `open-at-startup` | | `on`/`off` | ABA's window opens as someone signs in (`aba open-at-startup`, Windows), with Windows' administrator prompt | |
+| `alert-sound` | | `alarm`/`chime`/`off` | the notification's sound at a catch (`aba alert-sound`) | |
+| `alert-flash` | | `on`/`off` | the screen flashes three times at a catch (`aba alert-flash`, Windows) | |
 
 `phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"email", "minTier"?:
 "info"|"warn"|"critical"}` plus the channel's own object:

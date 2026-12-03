@@ -7,6 +7,8 @@ package notify
 import (
 	"os/exec"
 	"strings"
+
+	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
 // osascript runs an AppleScript that takes its text as arguments (never
@@ -22,7 +24,14 @@ func osascript(lines []string, args ...string) (string, error) {
 
 // Toast shows a notification (best effort, non-blocking).
 func Toast(title, body string) {
-	_, err := osascript([]string{"on run argv", "display notification (item 2 of argv) with title (item 1 of argv)", "end run"}, title, body)
+	script := "display notification (item 2 of argv) with title (item 1 of argv)"
+	switch alertSound {
+	case config.SoundAlarm:
+		script += ` sound name "Sosumi"`
+	case config.SoundChime:
+		script += ` sound name "Glass"`
+	}
+	_, err := osascript([]string{"on run argv", script, "end run"}, title, body)
 	if err != nil {
 		lastToastErr = err.Error()
 	}

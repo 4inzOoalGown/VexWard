@@ -273,5 +273,10 @@
     "supported": true,
     "on": true,
     "openAtStartup": false
+  },
+  "attention": {
+    "sound": "alarm",
+    "flash": false,
+    "flashSupported": true
   }
 }

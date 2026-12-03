@@ -10,6 +10,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
+	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 )
 
@@ -17,14 +18,14 @@ import (
 // and body it finds in the ABA_TOAST_TITLE and ABA_TOAST_BODY environment
 // variables, from app ID appID with sound: the same script as ever (PR #49),
 // whose only parts that vary are two literals, each one of a fixed few
-// (powershellAppID or paths.ToastAppID; soundAlarm or soundNote). What an
+// (powershellAppID or paths.ToastAppID; soundAlarm, soundNote or soundSilent). What an
 // alert says reaches it only as data (XML text nodes, so nothing in it is
 // markup or code), never as part of the command.
 func toastScript(appID, sound string) string {
 	return `[void][Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]; ` +
 		`[void][Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime]; ` +
 		`$x = New-Object Windows.Data.Xml.Dom.XmlDocument; ` +
-		`$x.LoadXml('<toast><visual><binding template=''ToastGeneric''><text/><text/></binding></visual><audio src=''` + sound + `''/></toast>'); ` +
+		`$x.LoadXml('<toast><visual><binding template=''ToastGeneric''><text/><text/></binding></visual>` + audioXML(sound) + `</toast>'); ` +
 		`$t = $x.GetElementsByTagName('text'); ` +
 		`[void]$t.Item(0).AppendChild($x.CreateTextNode($env:ABA_TOAST_TITLE)); ` +
 		`[void]$t.Item(1).AppendChild($x.CreateTextNode($env:ABA_TOAST_BODY)); ` +
@@ -33,11 +34,32 @@ func toastScript(appID, sound string) string {
 }
 
 // The sounds a notification can make: a catch's alarm, or Windows' usual
-// chime for news.
+// chime for news, or none (config.SoundOff).
 const (
-	soundAlarm = "ms-winsoundevent:Notification.Looping.Alarm2"
-	soundNote  = "ms-winsoundevent:Notification.Default"
+	soundAlarm  = "ms-winsoundevent:Notification.Looping.Alarm2"
+	soundNote   = "ms-winsoundevent:Notification.Default"
+	soundSilent = "silent"
 )
+
+// audioXML is the toast's audio element for sound (one of the three).
+func audioXML(sound string) string {
+	if sound == soundSilent {
+		return `<audio silent=''true''/>`
+	}
+	return `<audio src=''` + sound + `''/>`
+}
+
+// catchSound is the sound of a catch's notification, as chosen
+// (UseAttention).
+func catchSound() string {
+	switch alertSound {
+	case config.SoundChime:
+		return soundNote
+	case config.SoundOff:
+		return soundSilent
+	}
+	return soundAlarm
+}
 
 // powershellAppID is who a notification is from when ABA's own app ID isn't
 // registered (an install from before, not refreshed yet): Windows always
@@ -59,7 +81,7 @@ func toastAppID() string {
 }
 
 // Toast shows a Windows notification about a catch (best effort, non-blocking).
-func Toast(title, body string) { toast(title, body, soundAlarm) }
+func Toast(title, body string) { toast(title, body, catchSound()) }
 
 // Note shows a Windows notification that's only news (Windows' usual sound).
 func Note(title, body string) { toast(title, body, soundNote) }
@@ -74,7 +96,7 @@ func toast(title, body, sound string) {
 
 // toastCmd is the PowerShell run that shows one notification.
 func toastCmd(title, body, sound string) *exec.Cmd {
-	if sound != soundNote {
+	if sound != soundNote && sound != soundSilent {
 		sound = soundAlarm
 	}
 	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", toastScript(toastAppID(), sound))
