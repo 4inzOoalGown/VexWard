@@ -147,3 +147,23 @@ func TestBeforeItWasABait(t *testing.T) {
 		t.Error("a bait's time was reset by a later sync")
 	}
 }
+
+// Moving a folder above a bait moves the bait without naming it: reported as
+// the bait's own move, with where it is now.
+func TestFolderAboveBaitMoved(t *testing.T) {
+	bait := "/Users/a/Library/Application Support/Exodus/exodus.wallet/seed.seco"
+	mv := `{"process":{"audit_token":{"euid":501,"pid":42},"executable":{"path":"/bin/mv"}},"event_type":25,"time":"2026-11-21T12:09:22Z","event":{"rename":{"source":{"path":"/Users/a/Library/Application Support/Exodus"},"destination_type":1,"destination":{"new_path":{"dir":{"path":"/tmp"},"filename":"x"}}}}}`
+	rm := `{"process":{"audit_token":{"euid":501,"pid":43},"executable":{"path":"/bin/rm"}},"event_type":32,"time":"2026-11-21T12:09:22Z","event":{"unlink":{"target":{"path":"/Users/a/Library/Application Support/Exodus/exodus.wallet"}}}}`
+	other := `{"process":{"audit_token":{"euid":501,"pid":44},"executable":{"path":"/bin/mv"}},"event_type":25,"time":"2026-11-21T12:09:22Z","event":{"rename":{"source":{"path":"/Users/a/Library/Application Support/Exodus2"},"destination_type":1,"destination":{"new_path":{"dir":{"path":"/tmp"},"filename":"y"}}}}}`
+	home := `{"process":{"audit_token":{"euid":501,"pid":45},"executable":{"path":"/bin/mv"}},"event_type":25,"time":"2026-11-21T12:09:22Z","event":{"rename":{"source":{"path":"/Users/a"},"destination_type":1,"destination":{"new_path":{"dir":{"path":"/Users"},"filename":"b"}}}}}`
+	evs, _ := collect(t, []string{bait}, mv, rm, other, home)
+	if len(evs) != 2 {
+		t.Fatalf("%+v", evs)
+	}
+	if evs[0].Op != Delete || evs[0].Path != bait || evs[0].Alias != "/tmp/x/exodus.wallet/seed.seco" || evs[0].Proc.PID != 42 {
+		t.Errorf("mv: %+v", evs[0])
+	}
+	if evs[1].Op != Delete || evs[1].Path != bait || evs[1].Alias != "" || evs[1].Kind != "unlink" {
+		t.Errorf("rm: %+v", evs[1])
+	}
+}
