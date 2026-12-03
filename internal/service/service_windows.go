@@ -85,7 +85,8 @@ func (h *handler) Execute(args []string, req <-chan svc.ChangeRequest, status ch
 			case svc.Interrogate:
 				status <- c.CurrentStatus
 			case svc.Stop, svc.Shutdown:
-				status <- svc.Status{State: svc.StopPending}
+				s.systemShutdown.Store(c.Cmd == svc.Shutdown)
+				status <- svc.Status{State: svc.StopPending, WaitHint: 25000}
 				cancel()
 				select {
 				case <-done:

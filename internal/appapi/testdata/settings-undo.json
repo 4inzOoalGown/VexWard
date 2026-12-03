@@ -272,6 +272,7 @@
   "attention": {
     "sound": "alarm",
     "flash": false,
+    "gameMode": true,
     "flashSupported": true
   }
 }

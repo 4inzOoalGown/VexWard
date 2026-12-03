@@ -40,6 +40,9 @@ type Envelope struct {
 	// (config.Config's AlertSound and AlertFlash; see UseAttention).
 	Sound string `json:"sound,omitempty"`
 	Flash bool   `json:"flash,omitempty"`
+	// GameMode: the popup waits while a game or a film is in full screen
+	// (see WaitForFullScreen).
+	GameMode bool `json:"gameMode,omitempty"`
 }
 
 // What the one notification says after an update brought the desktop app

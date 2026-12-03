@@ -16,7 +16,7 @@ import { tile, line, COLORS } from '../icons.js';
 import { enter, knob, toggle, button, toast, spinner, confirmDialog, field, segmented, tick, said, words } from '../ui.js';
 import { createShield } from './netshield.js';
 import { ex, host } from '../os.js';
-import { t, tx, goT, goN, num, LANGS, NATIVE, longDay, language } from '../i18n.js';
+import { t, tx, goT, goN, num, LANGS, NATIVE, longDay } from '../i18n.js';
 import { presetName, presetCard } from '../words.js';
 
 const DOES = { alert: ['bell', COLORS.amber], freeze: ['snow', COLORS.ice], cut: ['netoff', COLORS.red], offline: ['pc', COLORS.red] };
@@ -332,7 +332,7 @@ export function createSettings(app) {
   const offBtn = button(t('pf.off'), { cls: 'sm ghost', onClick: phoneOff });
   const weeklyBox = h('div.pf-weekly');
   const pform = enter(h('div.panel.s-pform', h('div.ph', h('h3', t('pf.how')), h('span.hint', t('pf.pickOne'))), chan.el, formBox,
-    h('div.pf-tier', h('h4', t('pf.which')), tier.el), weeklyBox, language() === 'en' ? null : h('p.fine.pf-en', t('pf.english')), h('div.pf-foot', pfStatus, offBtn, saveBtn)), 'up', .2);
+    h('div.pf-tier', h('h4', t('pf.which')), tier.el), weeklyBox, h('div.pf-foot', pfStatus, offBtn, saveBtn)), 'up', .2);
   const phonePanel = enter(h('div.panel.s-phone'), 'right', .3);
   panes.phone.append(pform, phonePanel);
   const row = (...kids) => h('div.pf-row', kids);
@@ -546,7 +546,8 @@ export function createSettings(app) {
       h('div.dp-row.dp-startup', h('div.dp-l', h('h3', t('disp.startup')), h('p', t('disp.startupText'))), toggle(tr.openAtStartup, t('disp.startupLabel'), sw('open-at-startup', t('disp.startupLabel')))));
   }
   // How a catch gets your attention: the notification's sound (Act alert-sound), the screen flashing
-  // (Act alert-flash, Windows). Phone alerts have their own pane.
+  // (Act alert-flash, Windows), the popup waiting for a game in full screen (Act game-mode, Windows).
+  // Phone alerts have their own pane.
   const attnBox = h('div.dp-tray.dp-attn');
   const SOUNDS = [{ id: 'alarm', label: t('disp.soundAlarm'), icon: 'bell', color: COLORS.red }, { id: 'chime', label: t('disp.soundChime'), icon: 'bell', color: COLORS.teal }, { id: 'off', label: t('disp.soundOff') }];
   const soundSeg = segmented(t('disp.sound'), SOUNDS, 'alarm', async v => {
@@ -561,7 +562,8 @@ export function createSettings(app) {
     soundSeg.set(at.sound);
     fill(attnBox,
       h('div.dp-row.dp-soundrow', h('div.dp-l', h('h3', t('disp.sound')), h('p', t('disp.soundText'))), soundSeg.el),
-      at.flashSupported ? h('div.dp-row.dp-flash', h('div.dp-l', h('h3', t('disp.flash')), h('p', t('disp.flashText'))), toggle(at.flash, t('disp.flashLabel'), sw('alert-flash', t('disp.flashLabel')))) : null);
+      at.flashSupported ? h('div.dp-row.dp-flash', h('div.dp-l', h('h3', t('disp.flash')), h('p', t('disp.flashText'))), toggle(at.flash, t('disp.flashLabel'), sw('alert-flash', t('disp.flashLabel')))) : null,
+      at.flashSupported ? h('div.dp-row.dp-game', h('div.dp-l', h('h3', t('disp.game')), h('p', t('disp.gameText'))), toggle(at.gameMode, t('disp.gameLabel'), sw('game-mode', t('disp.gameLabel')))) : null);
   }
   drawDisplay();
 

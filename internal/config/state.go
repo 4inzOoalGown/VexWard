@@ -73,6 +73,9 @@ type State struct {
 	// Weekly is what the service keeps about the weekly phone summary
 	// (package weekly).
 	Weekly WeeklyState `json:"weekly,omitzero"`
+	// Run is how the service's last run began and ended, for the phone
+	// warning when ABA was switched off (package service).
+	Run RunRecord `json:"run,omitzero"`
 	// Undo is ransomware undo's record (docs/ransomware-undo.md): the copies
 	// ABA made (only those are ever deleted), what it changed in Windows'
 	// shadow storage limits, and the copies held for a catch.
@@ -163,6 +166,23 @@ type WeeklyState struct {
 	Tried time.Time `json:"tried,omitzero"`
 	Tries int       `json:"tries,omitempty"`
 }
+
+// RunRecord is the service's last run: when it started, and when and how
+// it ended (one of the End* values; none: it hasn't, or it didn't end
+// properly).
+type RunRecord struct {
+	Started time.Time `json:"started,omitzero"`
+	Ended   time.Time `json:"ended,omitzero"`
+	End     string    `json:"end,omitempty"`
+}
+
+// How a run of the service ended (RunRecord.End).
+const (
+	EndShutdown = "shutdown" // the computer shut down or restarted
+	EndPlanned  = "planned"  // ABA stopped it itself: an update, a reinstall, an uninstall, a repair
+	EndStopped  = "stopped"  // stopped some other way (the phone was warned)
+	EndUnsure   = "unsure"   // stopped, and the system doesn't say whether it was shutting down (macOS)
+)
 
 // State.AppNews.
 const (

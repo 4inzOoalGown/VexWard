@@ -26,12 +26,32 @@ var langMu sync.Mutex
 // or in a language with no catalog; otherwise what happened, which program
 // and what ABA did, in that language. Like FromAlert it names a bait's file,
 // never its folder.
-func FromAlertIn(lang string, a *alerts.Alert) Message {
+func FromAlertIn(lang string, a *alerts.Alert) (m Message) {
+	inLang(lang, func() { m = fromAlertLocalized(a) })
+	return m
+}
+
+// inLang runs fn with Lang set to lang (the service's phone messages: Lang
+// is otherwise the notify command's, a process of its own).
+func inLang(lang string, fn func()) {
 	langMu.Lock()
 	defer langMu.Unlock()
 	old := Lang
 	Lang = lang
 	defer func() { Lang = old }()
+	fn()
+}
+
+// titled is title with the computer's name after it, for whoever gets alerts
+// from more than one.
+func titled(title string) string {
+	if host := machineName(); host != "" {
+		return title + " (" + host + ")"
+	}
+	return title
+}
+
+func fromAlertLocalized(a *alerts.Alert) Message {
 	if !localized() {
 		return FromAlert(a)
 	}
@@ -42,10 +62,7 @@ func FromAlertIn(lang string, a *alerts.Alert) Message {
 	if rest, ok := strings.CutPrefix(title, "ABA"); ok {
 		title = strings.TrimLeft(rest, ": \u00a0\u202f")
 	}
-	m := Message{Title: title, Priority: 3}
-	if host := machineName(); host != "" {
-		m.Title += " (" + host + ")"
-	}
+	m := Message{Title: titled(title), Priority: 3}
 	var b strings.Builder
 	b.WriteString(headline(a) + "\n")
 	for _, h := range a.Baits {
