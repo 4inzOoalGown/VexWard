@@ -321,6 +321,13 @@ The rest of `aba configure` (PARITY.md has every step):
   `off` (Act `alert-sound`), and whether the screen flashes (Act
   `alert-flash`) and whether the popup waits for a game or film in full
   screen (`gameMode`, Act `game-mode`); these two only where `flashSupported`, Windows.
+- `checks` {fullScan, selfTest}: the checks ABA does by itself, both on unless
+  switched off. `fullScan` {on (Act `full-scan`), scanner (the system's own
+  scanner's name, "Microsoft Defender" | "ClamAV", "" when there's none),
+  noScanner (`mac` | `linux`, when `scanner` is ""), last? {started, outcome
+  `running|clean|found|failed`, found}}; `selfTest` {on (Act `self-test`),
+  last? {time, ok, missed, latencyMs}} (`missed`: it ran and ABA didn't react;
+  neither `ok` nor `missed`: it couldn't run).
 - `canary` {on, email, tokens[] {kind `aws_keys|web`, bait, label}}.
 - `phone`: {on, via `ntfy|discord|pushover|telegram|email`, describe ("ntfy
   (https://ntfy.sh/********cd)"), minTier `info|warn|critical`, and for the
@@ -436,6 +443,8 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `alert-sound` | | `alarm`/`chime`/`off` | the notification's sound at a catch (`aba alert-sound`) | |
 | `alert-flash` | | `on`/`off` | the screen flashes three times at a catch (`aba alert-flash`, Windows) | |
 | `game-mode` | | `on`/`off` | the popup at a catch waits while a game or film is in full screen (`aba game-mode`, Windows) | |
+| `full-scan` | | `on`/`off` | the monthly full scan with the system's own scanner (`aba full-scan`) | |
+| `self-test` | | `on`/`off` | the weekly self-test (`aba self-test`) | |
 
 `phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"telegram"|"email", "minTier"?:
 "info"|"warn"|"critical", "slot"?: ""|"extra"}` plus the channel's own object

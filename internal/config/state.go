@@ -76,6 +76,10 @@ type State struct {
 	// Run is how the service's last run began and ended, for the phone
 	// warning when ABA was switched off (package service).
 	Run RunRecord `json:"run,omitzero"`
+	// FullScan: the last monthly full scan.
+	FullScan FullScanState `json:"fullScan,omitzero"`
+	// SelfTest: the last weekly self-test.
+	SelfTest SelfTestState `json:"selfTest,omitzero"`
 	// Undo is ransomware undo's record (docs/ransomware-undo.md): the copies
 	// ABA made (only those are ever deleted), what it changed in Windows'
 	// shadow storage limits, and the copies held for a catch.
@@ -165,6 +169,34 @@ type WeeklyState struct {
 	Sent  time.Time `json:"sent,omitzero"`
 	Tried time.Time `json:"tried,omitzero"`
 	Tries int       `json:"tries,omitempty"`
+}
+
+// FullScanState is the last monthly full scan (package fullscan): when it
+// was tried, started and ended, and what it found.
+type FullScanState struct {
+	Tried   time.Time `json:"tried,omitzero"`
+	Started time.Time `json:"started,omitzero"`
+	Ended   time.Time `json:"ended,omitzero"`
+	// Outcome is one of the fullscan.Outcome* values ("": none yet).
+	Outcome string `json:"outcome,omitempty"`
+	Scanner string `json:"scanner,omitempty"` // "Microsoft Defender", "ClamAV"
+	Found   int    `json:"found,omitempty"`
+	// Items: what was found (a few, as the scanner names them: a threat's
+	// name, or a file's), Detail: why it failed.
+	Items  []string `json:"items,omitempty"`
+	Detail string   `json:"detail,omitempty"`
+}
+
+// SelfTestState is the last weekly self-test: when it was tried, and
+// whether ABA caught its harmless fake stealer (how fast; why not).
+type SelfTestState struct {
+	Tried     time.Time `json:"tried,omitzero"`
+	Time      time.Time `json:"time,omitzero"`
+	OK        bool      `json:"ok,omitempty"`
+	LatencyMS int64     `json:"latencyMs,omitempty"`
+	// Missed: it ran and ABA didn't react (not a test that couldn't run).
+	Missed bool   `json:"missed,omitempty"`
+	Detail string `json:"detail,omitempty"`
 }
 
 // RunRecord is the service's last run: when it started, and when and how

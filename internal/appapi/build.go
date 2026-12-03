@@ -39,6 +39,11 @@ type Source struct {
 	MinersSupported    bool
 	// TraySupported: ABA can sit in the taskbar's corner here (Windows).
 	TraySupported bool
+	// FullScanner is what does the monthly full scan here (fullscan.Scanner:
+	// "Microsoft Defender", "ClamAV"; "": nothing).
+	FullScanner string
+	// NoFullScanner: why there's none ("mac", "linux": ClamAV would do).
+	NoFullScanner string
 	// Shield is NetShield's files (nil: none).
 	Shield *ShieldData
 	// Updatable: a release build. Newer reports whether tag is newer than

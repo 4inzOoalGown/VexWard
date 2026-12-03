@@ -327,7 +327,8 @@ func addIgnore(rules ...config.IgnoreRule) error {
 // ---- test ----
 
 func testCmd() *cobra.Command {
-	return &cobra.Command{
+	var self bool
+	c := &cobra.Command{
 		Use:   "test",
 		Short: "Watch it catch a harmless fake stealer",
 		Long: "Copies ABA to your Temp folder (where stealers run from) and reads a bait with it.\n" +
@@ -336,9 +337,15 @@ func testCmd() *cobra.Command {
 			if err := requireAdmin(); err != nil {
 				return err
 			}
+			if self {
+				return runSelfTest()
+			}
 			return runTest()
 		},
 	}
+	c.Flags().BoolVar(&self, "self-test", false, "the weekly self-test: quietly, nobody is told (the service runs it)")
+	c.Flags().MarkHidden("self-test")
+	return c
 }
 
 // appInstalled: the desktop app is there (the service opens it on a catch,
@@ -346,6 +353,24 @@ func testCmd() *cobra.Command {
 var appInstalled = func() bool {
 	fi, err := os.Stat(paths.InstalledApp())
 	return err == nil && fi.Mode().IsRegular() && runtime.GOOS == "windows"
+}
+
+// testTarget is the bait the safe tests read ("": none).
+func testTarget(st *config.State) string {
+	for _, pref := range []string{"desktop-passwords", "documents-passwords", "home-passwords"} {
+		if bs := st.Baits[pref]; bs != nil && bs.Status != "retired" && len(bs.Files) > 0 {
+			return bs.Files[0].Path
+		}
+	}
+	target := ""
+	for _, bs := range st.Baits {
+		for _, f := range bs.Files {
+			if f.Audit && bs.Status != "retired" {
+				target = f.Path
+			}
+		}
+	}
+	return target
 }
 
 func runTest() error {
@@ -356,22 +381,7 @@ func runTest() error {
 	if err != nil {
 		return err
 	}
-	target := ""
-	for _, pref := range []string{"desktop-passwords", "documents-passwords", "home-passwords"} {
-		if bs := st.Baits[pref]; bs != nil && bs.Status != "retired" && len(bs.Files) > 0 {
-			target = bs.Files[0].Path
-			break
-		}
-	}
-	if target == "" {
-		for _, bs := range st.Baits {
-			for _, f := range bs.Files {
-				if f.Audit && bs.Status != "retired" {
-					target = f.Path
-				}
-			}
-		}
-	}
+	target := testTarget(st)
 	if target == "" {
 		return exitf("no active baits to test with")
 	}
@@ -1208,7 +1218,7 @@ func notifyCmd() *cobra.Command {
 				return nil
 			}
 			if env.Autopsy && a.Autopsy != nil {
-				notify.Toast(notify.AutopsyTitle(a), a.Autopsy.Headline)
+				notify.Toast(notify.AutopsyTitle(a), notify.AutopsyHeadline(a))
 				notify.ShowAutopsy(a)
 				return nil
 			}

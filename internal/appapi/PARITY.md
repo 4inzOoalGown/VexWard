@@ -99,6 +99,9 @@ command line (where any program on the PC can read them).
 | `aba open-at-startup on/off` (Windows) | `Settings().tray.openAtStartup` | `open-at-startup` (arg `on`/`off`) | new: ABA's window as someone signs in; off unless switched on |
 | `aba alert-sound alarm/chime/off` | `Settings().attention.sound` | `alert-sound` (arg `alarm`/`chime`/`off`) | new: the notification's sound at a catch |
 | `aba alert-flash on/off` (Windows) | `Settings().attention.flash` | `alert-flash` (arg `on`/`off`) | new: the screen flashes at a catch; off unless switched on |
+| `aba full-scan on/off` | `Settings().checks.fullScan` | `full-scan` (arg `on`/`off`) | new: the monthly full scan with Defender or ClamAV; on unless switched off |
+| `aba full-scan now` | | | CLI only: it can take hours |
+| `aba self-test on/off` | `Settings().checks.selfTest` | `self-test` (arg `on`/`off`) | new: the weekly quiet self-test; on unless switched off |
 | `aba game-mode on/off` (Windows) | `Settings().attention.gameMode` | `game-mode` (arg `on`/`off`) | new: the popup waits while a game or film fills the screen; on unless switched off |
 | setup's "Add canary tokens?" + email | `Settings().canary` | `canary-on` (arg: JSON `{email}`) | new: `aba canary` (status), `aba canary on` (email on standard input, or `--email` in a terminal) |
 | setup's "Keep baits out of your Recent files?" | `Settings().cleanRecent` | `recent` (`on`/`off`) | new: `aba recent on/off` |

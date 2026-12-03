@@ -28,7 +28,14 @@ from Portugal gets the Brazilian words.
   and they're the same in the terminal (`aba alerts show`). In another
   language the app shows its own short summary first (from what the
   report found: "nothing left this PC", "can't tell"), then the report's
-  words, marked as English for screen readers.
+  words, marked as English for screen readers. The autopsy popup, its
+  notification, its phone message and the full report page (`aba report`,
+  "Show full report") say the headline, the lines under it and the steps
+  in the person's language, composed again from what the autopsy found
+  (`internal/notify/autopsy_words.go`; a step or a reason it can't put in
+  other words stays English, said to be). The page's headings are
+  translated too; the details its sections list stay English, and the
+  page says so.
 - **Messages from ABA's command-line tool** that the app relays (the
   reason an action failed, the health check's details): the app says what
   happened in its language and adds the tool's reason in English.

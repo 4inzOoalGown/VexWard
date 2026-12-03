@@ -279,5 +279,14 @@
     "flash": false,
     "gameMode": true,
     "flashSupported": true
+  },
+  "checks": {
+    "fullScan": {
+      "on": true,
+      "scanner": ""
+    },
+    "selfTest": {
+      "on": true
+    }
   }
 }

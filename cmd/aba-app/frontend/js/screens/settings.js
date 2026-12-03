@@ -506,7 +506,30 @@ export function createSettings(app) {
   const docPanel = enter(h('div.panel.s-doctor'), 'up', .2);
   const relPanel = enter(h('div.panel.s-release'), 'right', .28), tourPanel = enter(h('div.panel.s-tour'), 'right', .36);
   const danger = enter(h('div.panel.s-danger'), 'up', .44);
-  panes.upkeep.append(docPanel, relPanel, tourPanel, danger);
+  const checksPanel = enter(h('div.panel.s-checks'), 'up', .24);
+  panes.upkeep.append(docPanel, checksPanel, relPanel, tourPanel, danger);
+  // ABA checking on itself and the computer: the monthly full scan (Act full-scan: Defender's on
+  // Windows, ClamAV's on Linux) and the weekly self-test (Act self-test), with how each last went.
+  function drawChecks() {
+    const c = S && S.checks;
+    checksPanel.hidden = !c;
+    if (!c) { fill(checksPanel); return; }
+    const fs = c.fullScan, st = c.selfTest, fl = fs.last, sl = st.last;
+    const scanLast = !fs.scanner ? t(fs.noScanner === 'mac' ? 'scan.noneMac' : 'scan.noneLinux')
+      : !fl ? t('scan.notYet')
+        : fl.outcome === 'running' ? t('scan.running', { ago: ago(fl.started) })
+          : fl.outcome === 'clean' ? t('scan.clean', { ago: ago(fl.started) })
+            : fl.outcome === 'found' ? t('scan.found', { ago: ago(fl.started), n: fl.found })
+              : t('scan.failed', { ago: ago(fl.started) });
+    const selfLast = !sl ? t('self.notYet') : sl.ok ? t('self.ok', { ago: ago(sl.time), ms: sl.latencyMs })
+      : sl.missed ? t('self.missed', { ago: ago(sl.time) }) : t('self.couldnt', { ago: ago(sl.time) });
+    fill(checksPanel, h('div.ph', h('h3', t('checks.title'))),
+      h('div.ck-rows',
+        h('div.ck-row.ck-scan', h('div.ck-l', h('h3', t('scan.title')), h('p', fs.scanner ? t('scan.text', { scanner: fs.scanner }) : t('scan.textNone')), h('p.ck-last', { data: { bad: fl && (fl.outcome === 'found' || fl.outcome === 'failed') ? '1' : '0' } }, scanLast)),
+          fs.scanner ? toggle(fs.on, t('scan.label'), sw('full-scan', t('scan.label'))) : null),
+        h('div.ck-row.ck-self', h('div.ck-l', h('h3', t('self.title')), h('p', t('self.text')), h('p.ck-last', { data: { bad: sl && sl.missed ? '1' : '0' } }, selfLast)),
+          toggle(st.on, t('self.label'), sw('self-test', t('self.label'))))));
+  }
   const LV = { ok: ['check', 'ok'], note: ['eye', 'note'], warning: ['warn', 'warn'], problem: ['warn', 'bad'] };
   function drawDoctor() {
     const bad = doc.checks.filter(c => c.level === 'warning' || c.level === 'problem');
@@ -642,6 +665,7 @@ export function createSettings(app) {
     drawUpdates();
     drawTray();
     drawAttn();
+    drawChecks();
     if (tab === 'upkeep') drawDoctor();
   }
   drawDoctor();

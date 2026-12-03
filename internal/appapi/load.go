@@ -3,6 +3,7 @@ package appapi
 import (
 	"errors"
 	"fmt"
+	"github.com/vulnix0x4/a-better-antivirus/internal/fullscan"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -106,7 +107,7 @@ func Load(version string) (*Source, error) {
 	}
 	s := &Source{Version: version, Now: time.Now(), Config: cfg, State: st, Alerts: list,
 		ClipboardSupported: runtime.GOOS == "windows", MinersSupported: runtime.GOOS == "windows", TraySupported: runtime.GOOS == "windows",
-		Updatable: Updatable(version), Newer: Newer, Shield: LoadShield()}
+		FullScanner: fullscan.Scanner(), NoFullScanner: map[string]string{"darwin": "mac", "linux": "linux"}[runtime.GOOS], Updatable: Updatable(version), Newer: Newer, Shield: LoadShield()}
 	if svc, err := svcctl.Status(); err == nil && svc == svcctl.Running {
 		s.ServiceRunning = true
 	}

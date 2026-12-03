@@ -34,6 +34,8 @@ var otherKeys = []string{
 	"your desktop's own administrator password window",
 	"the Start menu", "Applications, Launchpad or Spotlight", "your applications",
 	showReportLabel, AppArrivedTitle,
+	// report.Where, on each system.
+	"Start menu > ABA", "Start menu > ABA reports", "in Terminal, run sudo aba reports", "in a terminal, run sudo aba reports",
 }
 
 // literalKeys are the strings written in tr( and T( calls in the notify
@@ -276,12 +278,29 @@ func everyPopup() []string {
 	}
 	for _, w := range []weekly.Week{{Baits: 20, Healthy: 20, ShieldOn: true, Blocked: 1240, Computer: "DESKTOP-1"},
 		{Baits: 20, Healthy: 18, Catches: 1, Quiet: 3, Waiting: 1}, {Baits: 1, Healthy: 1, Catches: 2, Quiet: 1, Waiting: 2},
-		{Baits: 2, Healthy: 1, ShieldOn: true, Blocked: 1}, {}} {
+		{Baits: 2, Healthy: 1, ShieldOn: true, Blocked: 1}, {},
+		{Baits: 3, Healthy: 3, SelfTest: "ok", Scan: "clean"}, {Baits: 3, Healthy: 3, SelfTest: "missed", Scan: "found", ScanFound: 1},
+		{Baits: 3, Healthy: 3, Scan: "found", ScanFound: 4}, {Baits: 3, Healthy: 3, Scan: "failed"}, {Baits: 3, Healthy: 3, Scan: "running"}} {
 		title, body := WeeklyIn(Lang, w, "PC")
+		shown = append(shown, title+"\n"+body)
+	}
+	for _, st := range []config.FullScanState{{Scanner: "Microsoft Defender", Found: 1, Items: []string{"Trojan:Win32/Wacatac"}},
+		{Scanner: "ClamAV", Found: 3, Items: []string{"Win.Trojan.Agent (x.exe)"}}} {
+		title, body := FullScanFoundIn(Lang, st, "PC")
+		shown = append(shown, title+"\n"+body)
+	}
+	{
+		title, body := SelfTestMissedIn(Lang, "PC")
 		shown = append(shown, title+"\n"+body)
 	}
 	title, body := AutopsyToast(ToastAlert(a))
 	shown = append(shown, title+"\n"+body, AutopsyTitle(a)+"\n"+autopsyText(a), appArrivedBody("windows"), isolatedNote())
+	// The autopsy's popup, its phone message and its full report page.
+	for _, a := range autopsyCases() {
+		m := FromAutopsyIn(Lang, a)
+		shown = append(shown, AutopsyTitle(a)+"\n"+AutopsyHeadline(a)+"\n"+autopsyText(a), m.Title+"\n"+m.Body)
+	}
+	ReportWords()
 	for _, r := range []config.Action{config.ActionFreeze, config.ActionKill, config.ActionBlockProgram, config.ActionIsolate} {
 		actionVerb(r)
 	}

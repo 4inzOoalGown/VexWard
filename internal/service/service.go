@@ -330,6 +330,8 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 			s.safe("learning check", s.learningCheck)
 			s.safe("app news", s.appNewsCheck)
 			s.safe("weekly summary", s.weeklyCheck)
+			s.safe("full scan", func() { s.fullScanCheck(ctx) })
+			s.safe("self-test", func() { s.selfTestCheck(ctx) })
 		case <-beat.C:
 			s.saveProgress()
 			s.safe("activity", s.saveActivity)

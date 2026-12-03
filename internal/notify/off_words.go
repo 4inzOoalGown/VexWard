@@ -129,6 +129,22 @@ func WeeklyIn(lang string, w weekly.Week, pc string) (title, body string) {
 		} else if w.Catches > 0 {
 			body += " " + tr("The reports are in ABA on the %s.", tr(pc))
 		}
+		switch w.SelfTest {
+		case "ok":
+			body += " " + tr("The weekly self-test was caught, as it should be.")
+		case "missed":
+			body += " " + tr("ABA didn't react to its weekly self-test: run `aba doctor` on the %s.", tr(pc))
+		}
+		switch w.Scan {
+		case "clean":
+			body += " " + tr("The monthly full scan found nothing.")
+		case "found":
+			body += " " + tr("The monthly full scan found %s.", count(w.ScanFound, tr("1 threat"), tr("%s threats", num(w.ScanFound))))
+		case "failed":
+			body += " " + tr("The monthly full scan didn't finish (it's tried again).")
+		case "running":
+			body += " " + tr("The monthly full scan is running.")
+		}
 	})
 	return title, body
 }

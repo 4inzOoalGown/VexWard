@@ -2,9 +2,10 @@ package cli
 
 // A caught program's full report as a page in the web browser (`aba
 // report`), and every report, newest first (`aba reports`, the Start
-// menu's "ABA reports"). What the page says is `aba autopsy`'s report; how
-// it gets to the browser without a copy being left anywhere is package
-// report.
+// menu's "ABA reports"). What the page says is `aba autopsy`'s report (its
+// headings and its answer in the language picked in the app, or the
+// system's: see notify.ReportWords); how it gets to the browser without a
+// copy being left anywhere is package report.
 
 import (
 	"errors"
@@ -13,6 +14,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
 	"github.com/vulnix0x4/a-better-antivirus/internal/report"
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 )
@@ -41,7 +43,8 @@ func reportCmd() *cobra.Command {
 			if a.Autopsy == nil {
 				return exitf("alert %s has no report: ABA writes one when it catches a program and looks into what it did (see `aba alerts show %s`)", args[0], args[0])
 			}
-			return showPage(report.Page(a), noBrowser)
+			notify.UseLanguage("")
+			return showPage(report.PageIn(a, notify.ReportWords()), noBrowser)
 		},
 	}
 	c.Flags().BoolVar(&noBrowser, "no-browser", false, "don't open the browser: print the page's one-time address instead")
@@ -64,7 +67,8 @@ func reportsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return showPage(report.Index(list), noBrowser)
+			notify.UseLanguage("")
+			return showPage(report.IndexIn(list, notify.ReportWords()), noBrowser)
 		},
 	}
 	c.Flags().BoolVar(&noBrowser, "no-browser", false, "don't open the browser: print the page's one-time address instead")

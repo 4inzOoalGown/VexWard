@@ -95,6 +95,14 @@ type Week struct {
 	ShieldOn       bool
 	Blocked        int // what NetShield blocked this week
 	Computer       string
+	// SelfTest: how this week's self-test went ("ok", "missed"; "": none,
+	// or one that couldn't run).
+	SelfTest string
+	// Scan: the monthly full scan, when one ended this week (or runs now):
+	// its fullscan outcome ("clean", "found", "failed", "running"), and
+	// how many it found.
+	Scan      string
+	ScanFound int
 }
 
 // Message is the summary's title and text.
@@ -128,6 +136,22 @@ func Message(w Week, pc string) (title, body string) {
 		body += " " + plural(w.Waiting, "alert waits", "alerts wait") + " for your answer on the " + pc + "."
 	} else if w.Catches > 0 {
 		body += " The reports are in ABA on the " + pc + "."
+	}
+	switch w.SelfTest {
+	case "ok":
+		body += " The weekly self-test was caught, as it should be."
+	case "missed":
+		body += " ABA didn't react to its weekly self-test: run `aba doctor` on the " + pc + "."
+	}
+	switch w.Scan {
+	case "clean":
+		body += " The monthly full scan found nothing."
+	case "found":
+		body += " The monthly full scan found " + plural(w.ScanFound, "threat", "threats") + "."
+	case "failed":
+		body += " The monthly full scan didn't finish (it's tried again)."
+	case "running":
+		body += " The monthly full scan is running."
 	}
 	return title, body
 }
@@ -194,5 +218,18 @@ func This(now time.Time, st *config.State, list []*alerts.Alert, days []activity
 		w.Blocked += d.Blocked
 	}
 	w.ShieldOn = shieldOn
+	if t := st.SelfTest; t.Time.After(from) && !t.Time.After(now) {
+		switch {
+		case t.OK:
+			w.SelfTest = "ok"
+		case t.Missed:
+			w.SelfTest = "missed"
+		}
+	}
+	if fs := st.FullScan; fs.Outcome == "running" && now.Sub(fs.Started) < 12*time.Hour {
+		w.Scan = "running"
+	} else if fs.Ended.After(from) && !fs.Ended.After(now) {
+		w.Scan, w.ScanFound = fs.Outcome, fs.Found
+	}
 	return w
 }

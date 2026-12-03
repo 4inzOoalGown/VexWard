@@ -872,3 +872,8 @@ func (s *server) waitingHealth(cfg *config.Config, st *config.State) (bool, stri
 	}
 	return true, why
 }
+
+// hideConsole runs cmd (the CLI, from the service) with no console window.
+func hideConsole(cmd *exec.Cmd) {
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
+}

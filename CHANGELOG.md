@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+**A monthly full scan, a weekly self-test, reports in your language, and a review of the whole code**
+
+- Once a month ABA has the system's own scanner look at the whole computer: Microsoft Defender's full scan on
+  Windows, ClamAV on Linux where it's installed (macOS has none a program can start). It starts in the day, at the
+  lowest priority, and gives up after 12 hours. What it found goes to your phone and into the weekly summary;
+  `aba full-scan` says how the last one went, `aba full-scan now` runs one, `aba full-scan off` stops them
+  (Settings › Upkeep › Checks ABA does by itself).
+- Once a week ABA tests itself: a harmless fake stealer quietly reads one of its baits, with no popup and no phone
+  alert, and is cleaned up after. The weekly summary says whether it was caught, and in how many milliseconds; your
+  phone hears at once if it wasn't. `aba self-test off` stops it.
+- What a program had already opened before ABA caught it (the autopsy) is in your language too: its popup, its
+  notification, its phone alert and the report page (`aba report`), in German, Spanish, French and Portuguese.
+  The page's detailed lists stay English for now, marked as such.
+- Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave
+  half a file; an install or update that fails half-way starts the service again; the public health check no
+  longer shows paths; the Linux firewall lets only the DHCP client's own traffic through while cut off; macOS' pf
+  rules let IPv6 neighbour discovery through; a program whose process number is reused is no longer taken for the
+  one ABA froze; Windows Defender is never asked to quarantine a file ABA hadn't checked; a forged code signature
+  on macOS is no longer read as signed; the app's popup game-mode wait gives up after 15 minutes.
+
 **Telegram, a second recipient for phone alerts**
 
 - Phone alerts by Telegram: make a bot with @BotFather, paste its token, write to the bot once; ABA finds your chat
