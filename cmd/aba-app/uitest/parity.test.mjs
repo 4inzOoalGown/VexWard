@@ -98,7 +98,7 @@ for (const which of ['', 'custom']) {
     assert.ok(t.includes('On, by ' + ({ ntfy: 'ntfy', email: 'email' })[st.phone.via]));
     assert.equal(await o.page.locator('.seg.chan button.on').getAttribute('data-v'), st.phone.via);
     assert.equal(await o.page.locator('.seg.tier button.on').getAttribute('data-v'), st.phone.minTier);
-    if (st.phone.via === 'email') { assert.equal(await o.page.locator('#sp-phone input').nth(0).inputValue(), st.phone.email.host); assert.equal(await o.page.locator('#sp-phone .seg.sm button.on').getAttribute('data-v'), 'tls'); }
+    if (st.phone.via === 'email') { assert.equal(await o.page.locator('#sp-phone input').nth(0).inputValue(), st.phone.email.host); assert.equal(await o.page.locator('#sp-phone .seg.sm button.on:not([data-v="me"]):not([data-v="extra"])').getAttribute('data-v'), 'tls'); }
     // a stored secret is never in the page
     const html = await o.page.evaluate(() => document.body.innerText + [...document.querySelectorAll('input')].map(i => i.value).join('|'));
     for (const secret of ['tk_secret_never_shown', 'aba-k3m9q2x7wd', 'SECRET']) assert.ok(!html.includes(secret), 'shown: ' + secret);
