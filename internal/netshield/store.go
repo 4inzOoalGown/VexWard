@@ -188,6 +188,12 @@ var httpClient = &http.Client{
 		if len(via) > 3 {
 			return errors.New("too many redirects")
 		}
+		// Only within the list's own host: a redirect elsewhere could hand
+		// ABA a list that blocks what it likes (security vendors' updates,
+		// your bank) for days.
+		if len(via) > 0 && !strings.EqualFold(req.URL.Hostname(), via[0].URL.Hostname()) {
+			return errors.New("refusing a redirect to another host (" + req.URL.Hostname() + ")")
+		}
 		return nil
 	},
 }
