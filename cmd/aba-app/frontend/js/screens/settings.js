@@ -342,7 +342,9 @@ export function createSettings(app) {
   const saveBtn = button(t('pf.save'), { icon: 'bell', cls: 'primary sm', onClick: savePhone });
   const offBtn = button(t('pf.off'), { cls: 'sm ghost', onClick: phoneOff });
   const weeklyBox = h('div.pf-weekly');
-  const pform = enter(h('div.panel.s-pform', h('div.ph', h('h3', t('pf.how')), h('span.hint', t('pf.pickOne'))), h('div.pf-slotrow', slotSeg.el, slotNote), chan.el, formBox,
+  // (Whose alerts, once yours are set up, takes the hint's place in the heading.)
+  const pickHint = h('span.hint', t('pf.pickOne'));
+  const pform = enter(h('div.panel.s-pform', h('div.ph', h('h3', t('pf.how')), pickHint, slotSeg.el), slotNote, chan.el, formBox,
     h('div.pf-tier', h('h4', t('pf.which')), tier.el), weeklyBox, h('div.pf-foot', pfStatus, offBtn, saveBtn)), 'up', .2);
   const phonePanel = enter(h('div.panel.s-phone'), 'right', .3);
   panes.phone.append(pform, phonePanel);
@@ -541,7 +543,7 @@ export function createSettings(app) {
         h('div.dc-btns', button(doc.ran ? t('doc.again') : t('doc.check'), { icon: 'refresh', cls: 'sm', onClick: () => runDoctor(false) }),
           bad.length && !doc.busy ? button(t('doc.fix'), { icon: 'wrench', cls: 'sm primary', onClick: () => runDoctor(true) }) : null)),
       doc.fixed.length ? h('ul.dc-fixed', doc.fixed.map(w => h('li', line('check'), h('span', goN(w))))) : null,
-      doc.busy ? h('div.dc-wait', spinner()) : h('ul.dc-list', doc.checks.map(c => {
+      doc.busy ? h('div.dc-wait', spinner()) : h('ul.dc-list', { tabindex: '0', 'aria-label': t('doc.title') }, doc.checks.map(c => {
         const [ic, s] = LV[c.level] || LV.note;
         return h('li', { data: { s } }, line(ic), h('div', h('b', goN(c.name)), h('span', c.detail ? goN(c.detail) : ''), c.fix ? h('em', goN(c.fix)) : null));
       })));
@@ -653,7 +655,7 @@ export function createSettings(app) {
     if (st.undo && st.undo.supported) { drawUndoHow(); drawUndo(); } else if (tab === 'undo') show('protection');
     fitTabs(); // (a tab came or went)
     // phone
-    slotSeg.el.hidden = !st.phone.on; // (a second way only besides yours)
+    slotSeg.el.hidden = !st.phone.on; pickHint.hidden = st.phone.on; // (a second way only besides yours)
     if (!st.phone.on && slot === 'extra') { slot = 'me'; slotSeg.set('me'); }
     const ph = cur();
     if (!via || (ph.on && !document.activeElement.closest('.s-pform'))) { via = ph.on ? ph.via : via; chan.set(via); }

@@ -982,7 +982,7 @@ export default {
  "disp.size": "Tamaño del texto",
  "disp.percent": "{n} %",
  "disp.themeText": "ABA sigue el modo claro u oscuro de tu sistema, salvo que elijas uno aquí.",
- "disp.languageText": "ABA habla el idioma de tu sistema cuando lo conoce, también en sus ventanas de aviso y en las alertas en el móvil. Sus informes siguen en inglés.",
+ "disp.languageText": "ABA habla el idioma de tu sistema cuando lo conoce, también en sus ventanas de aviso, en las alertas en el móvil y en sus informes.",
  "disp.sizeText": "Lo hace todo más grande. {os, select, darwin {⌘ y + o − hacen lo mismo.} other {Ctrl y + o − hacen lo mismo.}}",
  "disp.reloading": "Cambiando el idioma…",
  "disp.notSaved": "Solo un administrador puede guardarlos: duran hasta que se cierre ABA.",
