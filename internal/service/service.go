@@ -342,13 +342,13 @@ func (s *server) refreshDial(ctx context.Context) {
 	sec := s.secrets
 	dial := s.dial
 	s.mu.Unlock()
-	if sec == nil || !sec.Phone.Enabled() || dial == nil {
+	if sec == nil || !sec.AnyPhone() || dial == nil {
 		return
 	}
 	if st, _ := config.LoadState(); st != nil && st.Isolation != nil {
 		return // DNS is blocked; keep the cache we have
 	}
-	dial.Refresh(ctx, notify.NewSender(sec.Phone, dial).Hosts())
+	dial.Refresh(ctx, notify.NewSenders(sec, dial).Hosts())
 	snap := dial.Snapshot()
 	config.UpdateState(func(st *config.State) error { st.DialCache = snap; return nil })
 }
@@ -632,12 +632,12 @@ func (s *server) NotifyPhone(a *alerts.Alert) {
 	s.mu.Lock()
 	sec, dial := s.secrets, s.dial
 	s.mu.Unlock()
-	if sec == nil || !sec.Phone.Enabled() {
+	if sec == nil || !sec.AnyPhone() {
 		return
 	}
 	msg := notify.FromAlertIn(notify.PhoneLang(), a)
 	go func() {
-		snd := notify.NewSender(sec.Phone, dial)
+		snd := notify.NewSenders(sec, dial)
 		var err error
 		for i := 0; i < 3; i++ {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Telegram, a second recipient for phone alerts**
+
+- Phone alerts by Telegram: make a bot with @BotFather, paste its token, write to the bot once; ABA finds your chat
+  by itself. The token is kept encrypted like the other secrets.
+- A second recipient (Settings › Phone › Second recipient, or `aba phone set` with `"slot": "extra"`): a parent, a
+  partner, or a second way to you gets everything your phone gets, by any of the five channels. A retry reaches
+  only the one that missed the alert. `aba phone off --extra` removes only the second.
+- Phone alerts can't be stopped by a program's name any more: a name with control characters (a DEL, a line break)
+  made ntfy refuse the alert and could add lines to the alert mail's header; a very long one made Discord refuse it.
+  Titles are one line now, and every channel's text is cut to what it takes. Mail to an SMTP server that answers and
+  then goes quiet gives up at the alert's deadline, and email setup asks for a "from" when the user name isn't an
+  address.
+
 **Game mode, a phone warning when ABA is switched off, the weekly summary in your language**
 
 - Game mode (Windows, on unless switched off: `aba game-mode off`, or Settings › Display): while a game or a film

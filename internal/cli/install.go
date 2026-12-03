@@ -299,6 +299,9 @@ func renderDoneCard(cfg *config.Config, st *config.State, sec *config.Secrets, f
 	}
 	if sec != nil && sec.Phone.Enabled() {
 		rows = append(rows, [2]string{"Phone", sec.Phone.Describe()})
+		if sec.PhoneExtra.Enabled() {
+			rows = append(rows, [2]string{"Also to", sec.PhoneExtra.Describe()})
+		}
 	} else {
 		rows = append(rows, [2]string{"Phone", ui.Fainter.Render("off  ·  ") + ui.Code.Render("aba configure")})
 	}

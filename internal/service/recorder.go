@@ -285,14 +285,14 @@ func (s *server) NotifyAutopsy(a *alerts.Alert) {
 	s.mu.Lock()
 	sec, dial := s.secrets, s.dial
 	s.mu.Unlock()
-	if sec == nil || !sec.Phone.Enabled() {
+	if sec == nil || !sec.AnyPhone() {
 		return
 	}
 	msg := notify.FromAutopsy(a)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		if err := notify.NewSender(sec.Phone, dial).Send(ctx, msg); err != nil {
+		if err := notify.NewSenders(sec, dial).Send(ctx, msg); err != nil {
 			s.log.Printf("phone alert (autopsy) failed for %s: %v", a.ID, err)
 		}
 	}()

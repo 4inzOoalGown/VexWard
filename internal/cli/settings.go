@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 	"github.com/vulnix0x4/a-better-antivirus/internal/doctor"
 	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
 	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
@@ -81,10 +83,14 @@ func phoneSetCmd() *cobra.Command {
 		Short: "Set up phone alerts from JSON on standard input",
 		Long: "Reads phone alerts' settings as JSON on standard input, saves them and sends a test.\n" +
 			"A secret left out (token, webhook, keys, password) keeps the one saved now, if phone alerts\n" +
-			"already go the same way. The guided way is `aba configure`.",
+			"already go the same way. The guided way is `aba configure`.\n\n" +
+			"\"slot\":\"extra\" sets up a second way alerts go (someone else, or you another way): it gets\n" +
+			"everything the first gets. Telegram: make a bot with @BotFather, write to it once, then give\n" +
+			"its token; ABA finds your chat with it.",
 		Example: `  echo {"kind":"ntfy","ntfy":{"topic":"my-secret-topic"}} | aba phone set` + "\n" +
 			`  aba phone set < discord.json      {"kind":"discord","discord":{"webhookUrl":"<the webhook address you copied from Discord>"}}` + "\n" +
-			`  aba phone set < email.json        {"kind":"email","email":{"host":"smtp.gmail.com","port":587,"username":"…","password":"…","to":"me@example.com"},"minTier":"critical"}`,
+			`  aba phone set < email.json        {"kind":"email","email":{"host":"smtp.gmail.com","port":587,"username":"…","password":"…","to":"me@example.com"},"minTier":"critical"}` + "\n" +
+			`  aba phone set < telegram.json     {"kind":"telegram","telegram":{"botToken":"123456789:AA…"},"slot":"extra"}`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdminHere(); err != nil {
@@ -119,6 +125,10 @@ func phoneSet(in config.PhoneSetting, test bool) error {
 	if in.MinTier != "" && !config.ValidTier(in.MinTier) {
 		return exitf("minTier is info, warn or critical")
 	}
+	if !config.ValidSlot(in.Slot) {
+		return exitf("slot is \"\" (yours) or \"extra\" (a second way alerts go)")
+	}
+	extra := in.Slot == config.SlotExtra
 	if err := p.Check(true); err != nil {
 		return err
 	}
@@ -130,12 +140,29 @@ func phoneSet(in config.PhoneSetting, test bool) error {
 	if err != nil {
 		return err
 	}
-	p = p.KeepSecrets(sec.Phone)
+	slot := &sec.Phone
+	if extra {
+		if !sec.Phone.Enabled() {
+			return exitf("set up your own phone alerts first; the second way alerts go is besides them")
+		}
+		slot = &sec.PhoneExtra
+	}
+	p = p.KeepSecrets(*slot)
+	if p.Kind == "telegram" && p.Telegram.ChatID == "" {
+		// Your chat with the bot: there once you've written to it.
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		id, err := notify.TelegramChat(ctx, p.Telegram.BotToken, nil)
+		cancel()
+		if err != nil {
+			return exitf("%v", err)
+		}
+		p.Telegram.ChatID = id
+	}
 	if err := p.Check(false); err != nil {
 		return err
 	}
-	changed := p != sec.Phone
-	sec.Phone = p
+	changed := p != *slot
+	*slot = p
 	if err := config.SaveSecrets(sec); err != nil {
 		return err
 	}
@@ -145,7 +172,11 @@ func phoneSet(in config.PhoneSetting, test bool) error {
 			return err
 		}
 	}
-	fmt.Println(ui.Good.Render(ui.IconOK) + " Phone alerts: " + p.Describe() + ui.Dim.Render(" ("+tierWords(cfg.PhoneMinTier)+")"))
+	if extra {
+		fmt.Println(ui.Good.Render(ui.IconOK) + " Alerts also go: " + p.Describe() + ui.Dim.Render(" ("+tierWords(cfg.PhoneMinTier)+")"))
+	} else {
+		fmt.Println(ui.Good.Render(ui.IconOK) + " Phone alerts: " + p.Describe() + ui.Dim.Render(" ("+tierWords(cfg.PhoneMinTier)+")"))
+	}
 	details := map[string]any{"tested": false}
 	if err := install.Reload(); err != nil {
 		fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved, but the service didn't pick it up yet ("+err.Error()+")."))
@@ -174,8 +205,9 @@ func tierWords(t config.Tier) string {
 }
 
 func phoneOffCmd() *cobra.Command {
-	return &cobra.Command{
-		Use: "off", Short: "No more phone alerts", Args: cobra.NoArgs,
+	var extra bool
+	c := &cobra.Command{
+		Use: "off", Short: "No more phone alerts (--extra: only the second way they go)", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
 				return err
@@ -187,11 +219,24 @@ func phoneOffCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if !sec.Phone.Enabled() {
+			if extra {
+				if !sec.PhoneExtra.Enabled() {
+					fmt.Println(ui.Dim.Render("Alerts didn't go a second way."))
+					return nil
+				}
+				sec.PhoneExtra = config.PhoneConfig{}
+				if err := config.SaveSecrets(sec); err != nil {
+					return err
+				}
+				fmt.Println(ui.Good.Render(ui.IconOK) + " Alerts no longer go a second way.")
+				return install.Reload()
+			}
+			if !sec.Phone.Enabled() && !sec.PhoneExtra.Enabled() {
 				fmt.Println(ui.Dim.Render("Phone alerts were already off."))
 				return nil
 			}
-			sec.Phone = config.PhoneConfig{}
+			// (Both: the second is besides yours.)
+			sec.Phone, sec.PhoneExtra = config.PhoneConfig{}, config.PhoneConfig{}
 			if err := config.SaveSecrets(sec); err != nil {
 				return err
 			}
@@ -199,6 +244,8 @@ func phoneOffCmd() *cobra.Command {
 			return install.Reload()
 		},
 	}
+	c.Flags().BoolVar(&extra, "extra", false, "only the second way alerts go")
+	return c
 }
 
 func phoneTierCmd() *cobra.Command {
@@ -266,7 +313,7 @@ func phoneWeeklyCmd() *cobra.Command {
 			}
 			if on {
 				sec, err := config.LoadSecrets()
-				if err != nil || !sec.Phone.Enabled() {
+				if err != nil || !sec.AnyPhone() {
 					return exitf("phone alerts aren't set up: set them up first (aba phone set, or the app's Settings), then switch the weekly summary on")
 				}
 			}

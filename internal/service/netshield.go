@@ -172,7 +172,7 @@ func (s *server) netShield(cfg *config.Config) {
 	sec := s.secrets
 	s.mu.Unlock()
 	if sec != nil {
-		netshield.Protect(notify.NewSender(sec.Phone, nil).Hosts())
+		netshield.Protect(notify.NewSenders(sec, nil).Hosts())
 	}
 
 	// The lists: (re)built when the categories or the stored copies changed.

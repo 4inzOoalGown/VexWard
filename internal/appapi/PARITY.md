@@ -89,6 +89,8 @@ command line (where any program on the PC can read them).
 | setup's phone alerts: Discord webhook | `Settings().phone.discord` (only that it's set) | `phone-set` | |
 | setup's phone alerts: Pushover (app token, user key) | `Settings().phone.pushover` | `phone-set` | |
 | setup's phone alerts: email (SMTP host, port, TLS, username, password, to) | `Settings().phone.email` (no password) | `phone-set` | `implicitTls` true = TLS from the start (465), false = STARTTLS (587) |
+| new: phone alerts by Telegram (your own bot's token; the chat is found) | `Settings().phone.telegram` (only that it's set, chat masked) | `phone-set` | `aba phone set` |
+| new: a second recipient (a parent, a partner, or a second way to you) | `Settings().phone.extra` | `phone-set` with `"slot": "extra"`, `phone-off` `extra` | `aba phone off --extra` |
 | setup's "Get alerts on your phone too?" → Not now | `Settings().phone.on` | `phone-off` | new: `aba phone off` |
 | setup's "Which alerts should reach your phone?" | `Settings().phone.minTier` | `phone-tier` (arg `info`/`warn`/`critical`) | new: `aba phone tier` |
 | (see the ntfy topic you set) | | `phone-reveal` | shown in a window of the app's own |
@@ -150,7 +152,8 @@ On top of the CLI's own checks (Command in act.go):
   text, at most 200 characters.
 - Phone settings: ntfy server a plain `https://` (or `http://`) address,
   topic `A–Z a–z 0–9 _ -` up to 64; Discord a `https://discord.com/api/webhooks/<id>/<token>`
-  address; Pushover keys 30 letters and digits; email host a host name,
+  address; Pushover keys 30 letters and digits; a Telegram bot token
+  `<digits>:<30–50 of A–Z a–z 0–9 _ ->`, its chat a number; email host a host name,
   port 1–65535, addresses plain `name@domain`, no line breaks anywhere.
 - Canary email: a plain address. Clipboard key: a Bitcoin, Ethereum or Tron
   address's shape.
