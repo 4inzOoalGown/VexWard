@@ -39,7 +39,8 @@ func TestPublicStatusGivesNothingAway(t *testing.T) {
 	st.Blocked = []BlockedProgram{{Path: `C:\Users\bob\Downloads\crack.exe`}}
 	// A fixed time: a clock reading can contain any digits, "4242" included.
 	st.Isolation = &Isolation{Since: time.Date(2026, 1, 2, 3, 5, 7, 0, time.UTC), AlertID: "20260101-000000-abcd"}
-	st.Health = []HealthItem{{Name: "Baits", OK: false, Detail: "1 of 2 healthy"}}
+	st.Health = []HealthItem{{Name: "Baits", OK: false, Detail: "1 of 2 healthy"},
+		{Name: "Watching baits", OK: false, Detail: `watch C:\Users\bob\x: denied`}, {Name: "Baits waiting", Detail: "1 not planted yet (bank logins.txt)"}}
 	st.Bookmark = "<BookmarkList/>"
 
 	cfg.LearningUntil = time.Now().Add(48 * time.Hour)

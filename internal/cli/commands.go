@@ -1174,7 +1174,11 @@ func notifyCmd() *cobra.Command {
 				}
 			}
 			notify.UseLanguage(env.Lang)
-			notify.UseAttention(env.Sound, env.Flash)
+			snd := env.Sound
+			if (env.AppArrived || env.LearningEnded) && snd != config.SoundOff {
+				snd = config.SoundChime // news, not a catch: never the alarm
+			}
+			notify.UseAttention(snd, env.Flash)
 			if env.AppArrived {
 				notify.Note(notify.T(notify.AppArrivedTitle), notify.AppArrivedBody())
 				time.Sleep(3 * time.Second) // let the toast process start before we exit
@@ -1222,7 +1226,14 @@ func notifyCmd() *cobra.Command {
 				cli, _ = os.Executable()
 			}
 			if env.GameMode {
-				notify.WaitForFullScreen()
+				var pids []int
+				if a.Process != nil {
+					pids = append(pids, int(a.Process.PID))
+					for _, p := range a.Process.TreePIDs {
+						pids = append(pids, int(p))
+					}
+				}
+				notify.WaitForFullScreen(pids...)
 			}
 			notify.ShowPopup(a, cli)
 			<-flashed

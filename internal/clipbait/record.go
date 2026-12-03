@@ -25,14 +25,18 @@ func KeysFromSeed(seedHex, dir string, logf func(string, ...any)) *Keys {
 		return nil
 	}
 	path := RecordFile(dir)
-	return &Keys{Seed: seed, Record: func(c Coin, i uint64, addr string) {
+	return &Keys{Seed: seed, Record: func(c Coin, i uint64, addr string) error {
 		f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
-		if err != nil {
-			logf("clipboard bait: recording %s: %v", addr, err)
-			return
+		if err == nil {
+			_, err = fmt.Fprintf(f, "%s %s %d %s\n", time.Now().UTC().Format(time.RFC3339), c, i, addr)
+			if e := f.Close(); err == nil {
+				err = e
+			}
 		}
-		defer f.Close()
-		fmt.Fprintf(f, "%s %s %d %s\n", time.Now().UTC().Format(time.RFC3339), c, i, addr)
+		if err != nil {
+			logf("clipboard bait: recording %s: %v (not used)", addr, err)
+		}
+		return err
 	}}
 }
 

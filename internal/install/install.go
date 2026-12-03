@@ -270,8 +270,10 @@ func Steps(o Options) []Step {
 			// then takes it off ABA's list (a file you had is kept).
 			custom, leftOut := customBaits(o.CustomBaits, cfg.User)
 			cfg.Baits = append(cfg.Baits, custom...)
-			sec, _ = config.LoadSecrets()
-			if sec == nil {
+			if sec, err = config.LoadSecrets(); err != nil {
+				// Unreadable (a failed decrypt): kept aside, not written over,
+				// so the canary tokens and the rest can still be had back.
+				os.Rename(paths.SecretsFile(), paths.SecretsFile()+".unreadable")
 				sec = &config.Secrets{}
 			}
 			sec.Phone = o.Phone

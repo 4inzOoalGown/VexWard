@@ -72,7 +72,7 @@ func MakePublic(cfg *Config, st *State, version string, alerts, open int) *Publi
 	if st == nil {
 		return p
 	}
-	p.Heartbeat, p.Health, p.Update = st.Heartbeat, st.Health, st.Update
+	p.Heartbeat, p.Health, p.Update = st.Heartbeat, publicHealth(st.Health), st.Update
 	p.Frozen, p.Blocked = len(st.Frozen), len(st.Blocked)
 	if st.Isolation != nil {
 		since := st.Isolation.Since
@@ -88,6 +88,22 @@ func MakePublic(cfg *Config, st *State, version string, alerts, open int) *Publi
 		}
 	}
 	return p
+}
+
+// publicHealth is each health item's name and whether it's fine, with its
+// detail only when that can't name a bait: no path in it, and not the list
+// of baits waiting to be planted. (A watcher's error says the bait's path,
+// and a stealer reading this file would learn where not to look.)
+func publicHealth(in []HealthItem) []HealthItem {
+	var out []HealthItem
+	for _, h := range in {
+		d := h.Detail
+		if strings.ContainsAny(d, `/\`) || h.Name == "Baits waiting" {
+			d = ""
+		}
+		out = append(out, HealthItem{Name: h.Name, OK: h.OK, Detail: d})
+	}
+	return out
 }
 
 // View turns Public back into the shapes the dashboard draws from. Counts

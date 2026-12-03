@@ -378,7 +378,7 @@ func (c *Classifier) ruleMatches(r config.IgnoreRule, image string, pid uint32, 
 		return false
 	}
 	if r.Signer != "" {
-		if !sigKnown || !strings.Contains(strings.ToLower(signer), strings.ToLower(r.Signer)) {
+		if !sigKnown || !SignerMatches(signer, r.Signer) {
 			return false
 		}
 	}
@@ -449,3 +449,14 @@ func contains(xs []string, x string) bool {
 }
 
 func shortDir(image string) string { return filepath.Dir(image) }
+
+// SignerMatches: a rule's signer is the signer's name, or its first words
+// ("Google" for "Google LLC"). Not any part of it: "Not Microsoft Ltd"
+// would pass a rule for "Microsoft".
+func SignerMatches(signer, rule string) bool {
+	signer, rule = strings.ToLower(strings.TrimSpace(signer)), strings.ToLower(strings.TrimSpace(rule))
+	if rule == "" {
+		return false
+	}
+	return signer == rule || strings.HasPrefix(signer, rule+" ") || strings.HasPrefix(signer, rule+",")
+}

@@ -450,7 +450,9 @@ type Address struct {
 
 // NewID returns a sortable, unique alert ID.
 func NewID(t time.Time) string {
-	b := make([]byte, 2)
+	// 32 random bits: a burst of catches in one second (a sweep, ransomware)
+	// mustn't give two alerts one ID, the second written over the first.
+	b := make([]byte, 4)
 	rand.Read(b)
 	return t.Format("20060102-150405") + "-" + hex.EncodeToString(b)
 }
@@ -511,6 +513,22 @@ func BrowserName(image string) string {
 
 func file(id string) string { return filepath.Join(paths.AlertsDir(), id+".json") }
 
+// ValidID: what an alert's ID may be made of. An ID reaches the file name,
+// and IDs come from outside (a popup's answer, the CLI's argument, an
+// envelope anyone can hand `aba notify`): "..\\..\\x" would have root read
+// or write an alert anywhere.
+func ValidID(id string) bool {
+	if id == "" || len(id) > 64 {
+		return false
+	}
+	for _, r := range id {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r == '-' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+
 // SaveFromService is how the service saves an alert, every time, including
 // again later (an autopsy finished, more of what the program did): it keeps
 // what was written to the alert's file meanwhile by you, through the CLI
@@ -521,6 +539,9 @@ func SaveFromService(a *Alert) error {
 	// the alert matters more.)
 	if unlock, err := config.LockAlerts(); err == nil {
 		defer unlock()
+	}
+	if !ValidID(a.ID) {
+		return fmt.Errorf("no alert can be called %q", a.ID)
 	}
 	if b, err := os.ReadFile(file(a.ID)); err == nil {
 		var disk Alert
@@ -592,24 +613,24 @@ func Merge(disk, svc *Alert) *Alert {
 	return &out
 }
 
-// Save writes the alert (admin only).
+// Save writes the alert (admin only): whole, through a temp file of its
+// own (the service and the CLI may save one alert at once).
 func Save(a *Alert) error {
-	if err := os.MkdirAll(paths.AlertsDir(), 0o755); err != nil {
-		return err
+	if !ValidID(a.ID) {
+		return fmt.Errorf("no alert can be called %q", a.ID)
 	}
 	b, err := json.MarshalIndent(a, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := file(a.ID) + ".tmp"
-	if err := os.WriteFile(tmp, b, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, file(a.ID))
+	return config.WriteFileAtomic(file(a.ID), b, 0o644)
 }
 
 // Load reads an alert by full ID or unique prefix/suffix.
 func Load(id string) (*Alert, error) {
+	if !ValidID(id) {
+		return nil, fmt.Errorf("no alert %q", id)
+	}
 	b, err := os.ReadFile(file(id))
 	if errors.Is(err, os.ErrNotExist) {
 		all, _ := ids()

@@ -638,28 +638,52 @@ var ttyName = regexp.MustCompile(`^/dev/(pts/\d+|tty\d+)$`)
 // A server has no desktop to show an alert on, and a command that silently
 // stops in the middle of someone's terminal explains nothing. (It doesn't say
 // which file: that's for `aba alerts`, as root.)
+//
+// The terminal is opened through /proc/PID/fd/N, not by the name the link
+// shows: that name is only meaningful in the program's own mount namespace,
+// and a program with its own /dev/pts could have "/dev/pts/0" mean someone
+// else's terminal here. The /proc link reaches the very terminal it has open.
 func tellTerminal(pid uint32) {
 	for fd := 0; fd <= 2; fd++ {
-		p, err := os.Readlink(fmt.Sprintf("/proc/%d/fd/%d", pid, fd))
+		link := fmt.Sprintf("/proc/%d/fd/%d", pid, fd)
+		p, err := os.Readlink(link)
 		if err != nil || !ttyName.MatchString(p) {
 			continue
 		}
-		t, err := unix.Open(p, unix.O_WRONLY|unix.O_NOCTTY|unix.O_NONBLOCK|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
+		// Look before opening: opening some other device as root can do
+		// something by itself.
+		var before unix.Stat_t
+		if unix.Stat(link, &before) != nil || !isTerminal(&before) {
+			continue
+		}
+		t, err := unix.Open(link, unix.O_WRONLY|unix.O_NOCTTY|unix.O_NONBLOCK|unix.O_CLOEXEC, 0)
 		if err != nil {
 			continue
 		}
 		var st unix.Stat_t
-		if unix.Fstat(t, &st) == nil && st.Mode&unix.S_IFMT == unix.S_IFCHR {
+		if unix.Fstat(t, &st) == nil && isTerminal(&st) && st.Rdev == before.Rdev {
 			img, _ := procinfo.ImagePath(pid)
+			// The program named itself, and a name can carry escape
+			// sequences that would work the terminal.
 			msg := fmt.Sprintf("\r\n[A Better Antivirus] %s (pid %d) was frozen: it opened a decoy file that only a password stealer has a reason to open.\r\n"+
 				"  What happened:  sudo aba alerts\r\n"+
 				"  It was you:     sudo aba trust <id>     Not sure: sudo aba resume <id>     End it: sudo aba kill <id>\r\n",
-				filepath.Base(img), pid)
+				alerts.Visible(filepath.Base(img)), pid)
 			unix.Write(t, []byte(msg))
 		}
 		unix.Close(t)
 		return
 	}
+}
+
+// isTerminal: a pseudo-terminal (majors 136-143) or a virtual console
+// (major 4, minors below 64), the kinds ttyName allows.
+func isTerminal(st *unix.Stat_t) bool {
+	if st.Mode&unix.S_IFMT != unix.S_IFCHR {
+		return false
+	}
+	major, minor := unix.Major(uint64(st.Rdev)), unix.Minor(uint64(st.Rdev))
+	return major >= 136 && major <= 143 || major == 4 && minor < 64
 }
 
 // detach lets a program this service starts outlive it. systemd ends

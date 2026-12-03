@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net"
 	"os"
+	"sync"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -19,7 +20,23 @@ import (
 // Client is the app's side (and `aba app grant`'s).
 type Client struct {
 	Socket string // "" is SocketPath()
-	Ticket string
+	Ticket string // (set it with SetTicket once calls may be running)
+	mu     sync.Mutex
+}
+
+// SetTicket changes the ticket while other calls may be running (the app
+// calls from several goroutines at once).
+func (c *Client) SetTicket(t string) {
+	c.mu.Lock()
+	c.Ticket = t
+	c.mu.Unlock()
+}
+
+// HasTicket reports whether there's a ticket.
+func (c *Client) HasTicket() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.Ticket != ""
 }
 
 // ErrNoService: nothing answers on the socket (ABA isn't running).
@@ -36,7 +53,9 @@ func (c *Client) socket() string {
 // it, if any (the caller closes it).
 func (c *Client) Call(r Request) (Response, *os.File, error) {
 	if r.Op != OpMint {
+		c.mu.Lock()
 		r.Ticket = c.Ticket
+		c.mu.Unlock()
 	}
 	d := net.Dialer{Timeout: 3 * time.Second}
 	nc, err := d.Dial("unix", c.socket())

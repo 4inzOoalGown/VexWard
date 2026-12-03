@@ -81,6 +81,11 @@ func ToastAlert(a *alerts.Alert) *alerts.Alert {
 	if n := len(a.Verdict.Swept); n > 1 {
 		t.Verdict.Swept = make([]string, n)
 	}
+	// That it went through your files in several folders (the ransomware
+	// rule), without which folders: the toast says so, not "a bait".
+	if wreck(a) {
+		t.Verdict.Reasons = []string{" different folders within "}
+	}
 	// What ABA did, without its details (they can name other programs):
 	// the toast says "frozen" in the person's language from this.
 	for _, r := range a.Actions {

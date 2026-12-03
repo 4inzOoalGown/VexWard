@@ -14,6 +14,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/install"
 	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
 	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
+	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
 	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 	"github.com/vulnix0x4/a-better-antivirus/internal/undo"
@@ -207,6 +208,13 @@ func runInstall(reconfigure bool, f installFlags) error {
 		title = "Updating your setup"
 	}
 	if err := ui.RunSteps(title, install.Steps(o)); err != nil {
+		// A step after "Stopping the running service" failed (a locked bait,
+		// a file in use): the service mustn't stay off until a restart.
+		if st, _ := svcctl.Status(); st == svcctl.Stopped {
+			if svcctl.Start() == nil {
+				fmt.Println(ui.Hint("Protection is back on,", "with what was installed before."))
+			}
+		}
 		return err
 	}
 	fmt.Println()

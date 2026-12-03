@@ -430,6 +430,9 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 	if done == nil {
 		return false, image + " is already being handled (another bait or the event log got there first)"
 	}
+	// Each way out below ends the decision itself; this one is for a panic,
+	// which would otherwise leave pid marked as being decided for good.
+	defer done(false)
 	// Instant freeze only touches programs in a user session: services go
 	// through the event-log path.
 	if !e.Ops.UserSession(pid) {
@@ -592,7 +595,8 @@ const claimDedupe = 2 * time.Second
 
 // beginDecision starts an instant decision about pid, or returns nil if pid
 // is already being decided, was just claimed, or was frozen by the event-log
-// path. The returned func ends the decision; claimed=true claims pid.
+// path. The returned func ends the decision; claimed=true claims pid. Only
+// its first call counts, so it can also be deferred as a backstop.
 //
 // Exactly one of the two paths may freeze a process: Windows stacks
 // suspensions, so a double freeze leaves it suspended after one unfreeze.
@@ -610,16 +614,19 @@ func (e *Engine) beginDecision(pid uint32) func(claimed bool) {
 	}
 	ch := make(chan struct{})
 	e.pending[pid] = ch
+	var once sync.Once
 	return func(claimed bool) {
-		e.mu.Lock()
-		if claimed {
-			e.claimed[pid] = time.Now()
-		}
-		if e.pending[pid] == ch {
-			delete(e.pending, pid)
-		}
-		e.mu.Unlock()
-		close(ch)
+		once.Do(func() {
+			e.mu.Lock()
+			if claimed {
+				e.claimed[pid] = time.Now()
+			}
+			if e.pending[pid] == ch {
+				delete(e.pending, pid)
+			}
+			e.mu.Unlock()
+			close(ch)
+		})
 	}
 }
 
@@ -811,6 +818,12 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		baitID, ok = PromptTrap, true
 	}
 	if !ok || oa.PID == e.SelfPID {
+		if instant && len(preFrozen) > 0 {
+			// Frozen in the open of a bait that a reload took away since:
+			// nothing left to judge it on, and nothing else would let it go.
+			e.Ops.Resume(preFrozen)
+			e.Ops.Logf("let %d go: %s is no longer a bait", oa.PID, oa.Path)
+		}
 		return
 	}
 	access := "read"
@@ -833,6 +846,21 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// fake password window. What the program did there is the whole
 	// verdict, whatever it is.
 	trap := access == "swap" || access == "mine" || access == "password"
+	// Windows' event doesn't say when the program started, and one read from
+	// where ABA left off can be hours old: if the process at its PID now
+	// started after the event, the one that did it has exited and the PID is
+	// another program's. That one is never looked at, frozen or killed for it.
+	gone := false
+	if !instant {
+		switch ct := e.Ops.CreateTime(oa.PID); {
+		case ct == 0:
+		case oa.Created != 0:
+			gone = ct != oa.Created
+		case runtime.GOOS == "windows":
+			st := fileTime(ct)
+			gone = !st.IsZero() && st.After(oa.Time.Add(time.Second))
+		}
+	}
 
 	if oa.UserID != "" {
 		e.mu.Lock()
@@ -869,7 +897,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	scripted := false
 	if access == "delete" {
 		img := oa.Image
-		if live, err := e.Ops.ImagePath(oa.PID); err == nil && live != "" {
+		if live, err := e.Ops.ImagePath(oa.PID); err == nil && live != "" && !gone {
 			img = live
 		}
 		scripted = classify.ScriptHost(img)
@@ -941,7 +969,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// Aggregate repeat hits into the open alert, except for instant catches: a
 	// new freeze always gets its own alert and its own record in state (the
 	// earlier alert may already be resolved, e.g. the user resumed the process).
-	if inc := e.incidents[oa.PID]; !instant && inc != nil && time.Since(inc.last) < window &&
+	if inc := e.incidents[oa.PID]; !instant && !gone && inc != nil && time.Since(inc.last) < window &&
 		(inc.createTime == 0 || inc.createTime == e.Ops.CreateTime(oa.PID)) {
 		inc.last = time.Now()
 		a := inc.alert
@@ -972,7 +1000,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// at the old path, so that checking "its" signature checks the wrong file.
 	// While it's alive, Windows says which file is really running: go by that.
 	image, startedAs := oa.Image, ""
-	if live, err := e.Ops.ImagePath(oa.PID); err == nil && live != "" {
+	if live, err := e.Ops.ImagePath(oa.PID); err == nil && live != "" && !gone {
 		if strings.Contains(image, `\`) && !paths.Same(paths.Long(live), paths.Long(image)) {
 			startedAs = image
 		}
@@ -991,6 +1019,9 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		disguise = d
 	}
 	createTime := e.Ops.CreateTime(oa.PID)
+	if gone {
+		createTime = 0
+	}
 	ref := e.baitRef(baitID)
 	learning := cfg.Learning(now) && !test
 	actionsFor := func(t config.Tier) []config.Action {
@@ -1051,7 +1082,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	}
 	frozen := preFrozen
 	var latency time.Duration
-	canTouch := e.touchable(oa.PID, image)
+	canTouch := !gone && e.touchable(oa.PID, image)
 	// What looks like the genuine browser going through a fake profile isn't
 	// frozen before its signature is known: a browser installed in your own
 	// folders looks like any unsigned program there until then, and if it's
@@ -1149,7 +1180,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// A Windows program reading app data is how injected stealers look: check
 	// whether it's running code that isn't from any file on disk. (Trust rules
 	// don't skip this; Defender and Windows Search do.)
-	if !test && !v.Builtin && !v.DecoyOwner && v.Tier != config.TierCritical && access == "read" &&
+	if !test && !gone && !v.Builtin && !v.DecoyOwner && v.Tier != config.TierCritical && access == "read" &&
 		cls.SystemBinary(image) && e.Ops.UserSession(oa.PID) && !e.Ops.Elevated(oa.PID) {
 		switch detail, found := e.Ops.InjectedCode(oa.PID); {
 		case found:
@@ -1176,7 +1207,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		// from that same folder that nothing vouches for: the stealer is the
 		// DLL (sideloading). That also means it isn't "the real app reading
 		// its own data".
-		if !v.Evasion && !v.ByRule && sig.Valid && cls.UserWritable(image) && (v.DecoyOwner || (!v.Ignored && v.Tier != config.TierCritical)) {
+		if !gone && !v.Evasion && !v.ByRule && sig.Valid && cls.UserWritable(image) && (v.DecoyOwner || (!v.Ignored && v.Tier != config.TierCritical)) {
 			budget := sideLoadQuick
 			if longDone != nil {
 				budget = sideLoadLong
@@ -1229,7 +1260,9 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// (See host.go.) Its other processes' reads join the one alert.
 	var host *hostPlan
 	var hostInst *procinfo.BrowserInstance // the browser instance, whatever came of it
-	if v.Host && !test {
+	if v.Host && !test && gone {
+		host = &hostPlan{gone: true} // (its PID is another program's now: see gone)
+	} else if v.Host && !test {
 		inst, err := e.hostFacts(oa.PID, image)
 		if inst != nil && err == nil {
 			hostInst = inst
@@ -1489,6 +1522,8 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 				}
 			}
 			a.AddAction(config.ActionFreeze, nil, detail)
+		} else if gone {
+			a.AddAction(config.ActionFreeze, fmt.Errorf("it had already exited"), "")
 		} else if !canTouch {
 			a.AddAction(config.ActionFreeze, fmt.Errorf("refused"), "protected system process")
 		} else {
@@ -1504,8 +1539,10 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	a.DeliveryMS = received.Sub(oa.Time).Milliseconds()
 
 	// 5. Forensics while frozen.
-	e.Ops.Forensics(oa.PID, a.Process)
-	if host != nil && host.gone {
+	if !gone {
+		e.Ops.Forensics(oa.PID, a.Process)
+	}
+	if gone || (host != nil && host.gone) {
 		a.Process.Exited = true
 	}
 
@@ -1550,6 +1587,10 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 				a.AddAction(act, nil, config.AlsoBlocked+strings.Join(did, ", "))
 			}
 		case config.ActionKill:
+			if gone {
+				a.AddAction(act, fmt.Errorf("it had already exited"), "")
+				continue
+			}
 			if !canTouch {
 				a.AddAction(act, fmt.Errorf("refused"), "protected system process")
 				continue
@@ -2094,9 +2135,7 @@ func (e *Engine) autopsy(a *alerts.Alert, c autopsy.Case, kill ...uint32) {
 			e.Ops.Logf("PANIC in the autopsy of %s: %v", c.AlertID, r)
 		}
 		for _, k := range kill {
-			if err := e.Ops.KillTree(k); err != nil {
-				e.Ops.Logf("alert %s: ending pid %d after the autopsy: %v", c.AlertID, k, err)
-			}
+			e.killIfStillFrozen(c.AlertID, k)
 		}
 	}()
 	// What it ran, what it had loaded and who started it, while it's still
@@ -2128,6 +2167,36 @@ func (e *Engine) autopsy(a *alerts.Alert, c autopsy.Case, kill ...uint32) {
 	}
 	if res.Answer == alerts.AnswerRead && !c.Test {
 		e.Ops.NotifyAutopsy(&cp)
+	}
+}
+
+// killIfStillFrozen ends pid, for a kill response that waited for the
+// autopsy, only while it's still on record as frozen for alertID: you may
+// have let it go meanwhile (resume, trust), and a pid that has exited may
+// belong to another program by now. The look and the kill happen under the
+// state lock, so a resume can't slip in between them.
+func (e *Engine) killIfStillFrozen(alertID string, pid uint32) {
+	ct := e.Ops.CreateTime(pid)
+	still := false
+	var err error
+	lockErr := e.Ops.UpdateState(func(st *config.State) error {
+		for _, f := range st.Frozen {
+			if f.PID == pid && f.AlertID == alertID && (f.CreateTime == 0 || f.CreateTime == ct) {
+				still = true
+			}
+		}
+		if still {
+			err = e.Ops.KillTree(pid)
+		}
+		return errReadOnly
+	})
+	switch {
+	case !still && lockErr != nil && lockErr != errReadOnly:
+		e.Ops.Logf("alert %s: didn't end pid %d after the autopsy: couldn't read the frozen list (%v); it stays frozen", alertID, pid, lockErr)
+	case !still:
+		e.Ops.Logf("alert %s: didn't end pid %d after the autopsy: it's no longer frozen for this alert", alertID, pid)
+	case err != nil:
+		e.Ops.Logf("alert %s: ending pid %d after the autopsy: %v", alertID, pid, err)
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
 	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
+	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/session"
 )
@@ -49,14 +50,21 @@ func (s *server) openApp(a *alerts.Alert, fallback func(session uint32)) bool {
 			os.Remove(f)
 		}
 	}
-	launched, err := session.LaunchApp(paths.InstalledApp(), "--alert", a.ID, "--from-service")
+	// Game mode: the app waits for a game or film in full screen to end
+	// before it shows (as the popup does), and the service gives it that
+	// long before it falls back to the popup.
+	args, wait := []string{"--alert", a.ID, "--from-service"}, appShowTimeout
+	if _, _, game := s.attention(); game {
+		args, wait = append(args, "--game"), appShowTimeout+notify.FullScreenMax
+	}
+	launched, err := session.LaunchApp(paths.InstalledApp(), args...)
 	for _, l := range launched {
 		s.log.Printf("desktop app: opened for alert %s in session %d (pid %d, %s)", a.ID, l.Session, l.PID, l.Pick)
 		go s.safe("desktop app watch", func() {
 			defer l.Close()
 			marker := paths.AppShownFile(l.Session, a.ID)
 			shown := func() bool { _, err := os.Lstat(marker); return err == nil }
-			ok := waitAppShown(l, shown, l.Pick.Elevated(), true, appShowTimeout, 500*time.Millisecond, time.Sleep)
+			ok := waitAppShown(l, shown, l.Pick.Elevated(), true, wait, 500*time.Millisecond, time.Sleep)
 			os.Remove(marker)
 			if !ok {
 				_, code := l.Exited()

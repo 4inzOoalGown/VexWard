@@ -111,8 +111,9 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 	}
 	// Folders ABA made: owned by you and older than what's in them, like a
 	// real app's. (Last, because creating a file updates its folder's dates.)
+	made := madeSet(bs)
 	for _, d := range bs.CreatedDirs {
-		ageTree(fs, d)
+		ageTree(fs, d, made)
 	}
 	return bs, nil
 }
@@ -165,10 +166,12 @@ func ageFile(fs *bfs, path string) {
 	fs.setTimes(path, created, accessed, written)
 }
 
-// ageTree makes a folder ABA created (and the folders inside it) look as old
-// as its contents: created a while before its oldest entry, last changed when
-// its newest was. It returns the folder's creation time.
-func ageTree(fs *bfs, dir string) time.Time {
+// ageTree makes a folder ABA created (and the folders inside it ABA made too,
+// listed in made by paths.Key) look as old as its contents: created a while
+// before its oldest entry, last changed when its newest was. A folder inside
+// it that something else made since (another app's, in ~/.config) only counts
+// towards the dates; it's left as it is. It returns the folder's creation time.
+func ageTree(fs *bfs, dir string, made map[string]bool) time.Time {
 	if !fs.plainDir(dir) {
 		return time.Time{}
 	}
@@ -187,8 +190,8 @@ func ageTree(fs *bfs, dir string) time.Time {
 	}
 	for _, e := range entries {
 		p := filepath.Join(dir, e.Name())
-		if e.IsDir() {
-			c := ageTree(fs, p)
+		if e.IsDir() && made[paths.Key(p)] {
+			c := ageTree(fs, p, made)
 			note(c, c)
 			continue
 		}
@@ -238,9 +241,14 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 		if err != nil {
 			continue
 		}
-		fs.ownedBy(f.Path)
-		fs.indexedLikeFolder(f.Path)
 		untouched := fi.Size() == f.Size && fi.ModTime().Equal(f.ModTime)
+		// Handed to the person only while it's still the file ABA made: a
+		// file that's been changed, or put at this name since, may be
+		// somebody else's (see bfs.ownedBy).
+		if untouched {
+			fs.ownedBy(f.Path)
+		}
+		fs.indexedLikeFolder(f.Path)
 		// Older versions gave a bait one timestamp for created, modified and
 		// opened alike: spread them out.
 		if c, w, ok := getTimes(f.Path); ok && untouched && c.Equal(w) {
@@ -268,6 +276,7 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 		}
 		changed = true
 	}
+	made := madeSet(bs)
 	for _, d := range bs.CreatedDirs {
 		// A folder newer than something in it is one ABA made in a hurry.
 		newer := false
@@ -285,7 +294,7 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 			return nil
 		})
 		if newer {
-			ageTree(fs, d)
+			ageTree(fs, d, made)
 		}
 	}
 	// Owner: only of folders ABA made itself, not of whatever else turned up
@@ -327,6 +336,15 @@ func madeDirs(bs *config.BaitState) []string {
 		}
 	}
 	return out
+}
+
+// madeSet is madeDirs as a set of paths.Key, for ageTree.
+func madeSet(bs *config.BaitState) map[string]bool {
+	m := map[string]bool{}
+	for _, d := range madeDirs(bs) {
+		m[paths.Key(d)] = true
+	}
+	return m
 }
 
 // Problem found by Check.
@@ -393,6 +411,14 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 		case "missing":
 			spec, ok := specs[strings.ToLower(p.File)]
 			if !ok {
+				continue
+			}
+			if !bf.Created && (bf.Text == "" || !spec.Text) {
+				// A file of yours ABA kept no copy of (too big): fake
+				// content under your file's name would be no help to you.
+				if firstErr == nil {
+					firstErr = fmt.Errorf("%s is missing: it's a file of yours ABA kept no copy of, so it wasn't put back", p.File)
+				}
 				continue
 			}
 			// Put back the way it was planted: through bfs, so a junction

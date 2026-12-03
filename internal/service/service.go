@@ -247,9 +247,41 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	go s.updateLoop(ctx)
 	go s.undoLoop(ctx)
 
+	// The health check looks at every bait and takes seconds: it runs off
+	// this loop, so that bait events keep being taken in meanwhile (the
+	// watchers drop what doesn't fit in s.accesses). One at a time; asked
+	// for while one runs, it runs once more after it.
+	var checkMu sync.Mutex
+	var checking, checkAgain bool
+	var checks sync.WaitGroup
+	checkHealth := func() {
+		checkMu.Lock()
+		defer checkMu.Unlock()
+		if checking {
+			checkAgain = true
+			return
+		}
+		checking = true
+		checks.Add(1)
+		go func() {
+			defer checks.Done()
+			for {
+				s.safe("health check", func() { s.healthCheck(false) })
+				checkMu.Lock()
+				again := checkAgain && ctx.Err() == nil
+				checking, checkAgain = again, false
+				checkMu.Unlock()
+				if !again {
+					return
+				}
+			}
+		}()
+	}
+
 	for {
 		select {
 		case <-ctx.Done():
+			checks.Wait() // (it may re-arm guards: not after they're stopped)
 			s.endRun()
 			s.saveProgress()
 			s.saveActivity()
@@ -292,9 +324,9 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 					s.publishSoon()
 				}
 			}
-			s.safe("health check", func() { s.healthCheck(false) })
+			checkHealth()
 		case <-health.C:
-			s.safe("health check", func() { s.healthCheck(false) })
+			checkHealth()
 			s.safe("learning check", s.learningCheck)
 			s.safe("app news", s.appNewsCheck)
 			s.safe("weekly summary", s.weeklyCheck)
@@ -626,6 +658,12 @@ func (s *server) attention() (sound string, flash, game bool) {
 	cfg := s.cfg
 	s.mu.Unlock()
 	return cfg.Sound(), cfg != nil && cfg.AlertFlash, cfg == nil || !cfg.GameModeOff
+}
+
+// sound is the sound chosen for notifications (attention's).
+func (s *server) sound() string {
+	snd, _, _ := s.attention()
+	return snd
 }
 
 func (s *server) NotifyPhone(a *alerts.Alert) {

@@ -3,6 +3,7 @@ package clipbait
 import (
 	"encoding/hex"
 	"math/big"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -88,7 +89,7 @@ func TestWIF(t *testing.T) {
 // and the same key again from the same seed and index.
 func TestKeyedBaits(t *testing.T) {
 	var recorded []string
-	k := &Keys{Seed: NewSeed(), Record: func(c Coin, i uint64, a string) { recorded = append(recorded, a) }}
+	k := &Keys{Seed: NewSeed(), Record: func(c Coin, i uint64, a string) error { recorded = append(recorded, a); return nil }}
 	seen := map[string]bool{}
 	for _, c := range Coins {
 		for i := 0; i < 20; i++ {
@@ -150,5 +151,14 @@ func TestRecordAndLookup(t *testing.T) {
 	}
 	if KeysFromSeed("nonsense", dir, t.Logf) != nil {
 		t.Fatal("a bad seed should give no keys")
+	}
+}
+
+// An address that couldn't be recorded isn't handed out: its key could never
+// be found again.
+func TestUnrecordedBaitNotHandedOut(t *testing.T) {
+	k := KeysFromSeed(hex.EncodeToString(NewSeed()), filepath.Join(t.TempDir(), "missing"), t.Logf)
+	if a := k.Bait(Ethereum); a != "" {
+		t.Fatalf("handed out %s with no record of it", a)
 	}
 }

@@ -62,7 +62,7 @@ func (s *server) learningCheck() {
 	if time.Since(cfg.LearningUntil) > 7*24*time.Hour {
 		// Ended long ago (service was off): just record it, no stale toast.
 	} else {
-		note, _ := json.Marshal(notify.Envelope{LearningEnded: true, Trusted: len(cfg.Ignore), Lang: notify.ChosenLang()})
+		note, _ := json.Marshal(notify.Envelope{LearningEnded: true, Trusted: len(cfg.Ignore), Lang: notify.ChosenLang(), Sound: s.sound()})
 		if n, err := session.LaunchWithInput(s.cliExe, note, "notify"); err != nil || n == 0 {
 			return // nobody signed in yet: try again at the next check
 		}

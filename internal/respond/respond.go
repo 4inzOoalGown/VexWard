@@ -34,11 +34,15 @@ func Release(alertID string) (*Report, error) {
 	// stuck holding the lock, isolation would otherwise stay in place.
 	snap, _ := config.LoadState() // lock-free read (writes are atomic renames)
 	ours := alertID == "" || (snap != nil && snap.Isolation != nil && snap.Isolation.AlertID == alertID)
+	netOK := false
 	if ours {
 		if err := netguard.Unisolate(); err != nil {
 			rep.bad("remove isolation: %v", err)
-		} else if snap == nil || snap.Isolation != nil || alertID == "" {
-			rep.ok("network isolation removed")
+		} else {
+			netOK = true
+			if snap == nil || snap.Isolation != nil || alertID == "" {
+				rep.ok("network isolation removed")
+			}
 		}
 		if snap != nil && len(snap.DisabledAdapters) > 0 {
 			if err := netguard.EnableAdapters(snap.DisabledAdapters); err != nil {
@@ -60,12 +64,23 @@ func Release(alertID string) (*Report, error) {
 		return nil
 	})
 	if err != nil {
-		// Still undo what we can without the bookkeeping.
+		// Still undo what we can without the bookkeeping. But the record
+		// still lists it all, and the service keeps holding what's listed as
+		// frozen (see released), so none of it counts as done.
 		if snap != nil {
-			resumeWhere(snap.Frozen, alertID, rep)
-			unblockWhere(snap.Blocked, alertID, rep)
+			tried := &Report{}
+			resumeWhere(snap.Frozen, alertID, tried)
+			unblockWhere(snap.Blocked, alertID, tried)
+			rep.Errors = append(rep.Errors, tried.Errors...)
+			for _, l := range tried.Lines {
+				rep.bad("%s, but it's still on ABA's records, so it may stay frozen or blocked", l)
+			}
 		}
-		rep.bad("couldn't update ABA's records (%v); the network was restored anyway", err)
+		restored := ""
+		if netOK {
+			restored = "; the network was restored anyway"
+		}
+		rep.bad("couldn't update ABA's records (%v): run this again%s", err, restored)
 		return rep, nil
 	}
 	released()
