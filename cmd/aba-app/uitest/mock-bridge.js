@@ -181,6 +181,7 @@
       case 'open-at-startup': await wait(350); settings.tray.openAtStartup = arg === 'on'; return { ok: true, message: '' };
       case 'alert-sound': await wait(350); settings.attention.sound = arg; return { ok: true, message: '' };
       case 'alert-flash': await wait(350); settings.attention.flash = arg === 'on'; return { ok: true, message: '' };
+      case 'game-mode': await wait(350); settings.attention.gameMode = arg === 'on'; return { ok: true, message: '' };
       case 'phone-set': { await wait(1300); let j; try { j = JSON.parse(arg); } catch { break; } secretsSent.push(arg);
         if (Q.get('failtest') === '1') { phoneOn(j); return { ok: true, message: "Saved, but the test didn't arrive: the server said 401 Unauthorized.", details: { tested: false, testError: '401 Unauthorized' } }; }
         phoneOn(j); return { ok: true, message: 'Saved. A test is on its way to your phone.', details: { tested: true } }; }

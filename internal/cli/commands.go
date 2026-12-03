@@ -1127,8 +1127,7 @@ func phoneCmd() *cobra.Command {
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
-			err = notify.NewSender(sec.Phone, notify.NewDialCache(cache)).Send(ctx, notify.Message{
-				Title: "A Better Antivirus test alert", Body: "If you can read this, phone alerts work.", Priority: 3})
+			err = notify.NewSender(sec.Phone, notify.NewDialCache(cache)).Send(ctx, notify.TestMessage(notify.PhoneLang()))
 			if err != nil {
 				return err
 			}
@@ -1217,6 +1216,9 @@ func notifyCmd() *cobra.Command {
 			cli := paths.InstalledCLI()
 			if _, err := os.Stat(cli); err != nil {
 				cli, _ = os.Executable()
+			}
+			if env.GameMode {
+				notify.WaitForFullScreen()
 			}
 			notify.ShowPopup(a, cli)
 			<-flashed

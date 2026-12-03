@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
 	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
@@ -20,6 +21,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/vulnix0x4/a-better-antivirus/internal/weekly"
 )
 
 // otherKeys are the words tr is given from a variable or a constant, not a
@@ -262,6 +264,22 @@ func everyPopup() []string {
 	a.Autopsy = &alerts.Autopsy{Headline: "x", Summary: []string{"y"}, Steps: []string{"z"}}
 	ph := FromAlertIn(Lang, sampleAlert())
 	shown = append(shown, ph.Title+"\n"+ph.Body)
+	// The service's phone messages about itself.
+	for _, m := range []Message{TestMessage(Lang), SetUpMessage(Lang)} {
+		shown = append(shown, m.Title+"\n"+m.Body)
+	}
+	now := time.Date(2026, 12, 3, 15, 4, 0, 0, time.Local)
+	for _, m := range []Message{StoppedMessage(Lang, now), BackOnMessage(Lang, now.Add(-90*time.Minute), now),
+		BackOnMessage(Lang, now.Add(-time.Minute), now), BackOnMessage(Lang, now.Add(-50*time.Hour), now),
+		EndedMessage(Lang, now.Add(-3*time.Minute), now)} {
+		shown = append(shown, m.Title+"\n"+m.Body)
+	}
+	for _, w := range []weekly.Week{{Baits: 20, Healthy: 20, ShieldOn: true, Blocked: 1240, Computer: "DESKTOP-1"},
+		{Baits: 20, Healthy: 18, Catches: 1, Quiet: 3, Waiting: 1}, {Baits: 1, Healthy: 1, Catches: 2, Quiet: 1, Waiting: 2},
+		{Baits: 2, Healthy: 1, ShieldOn: true, Blocked: 1}, {}} {
+		title, body := WeeklyIn(Lang, w, "PC")
+		shown = append(shown, title+"\n"+body)
+	}
 	title, body := AutopsyToast(ToastAlert(a))
 	shown = append(shown, title+"\n"+body, AutopsyTitle(a)+"\n"+autopsyText(a), appArrivedBody("windows"), isolatedNote())
 	for _, r := range []config.Action{config.ActionFreeze, config.ActionKill, config.ActionBlockProgram, config.ActionIsolate} {
@@ -320,6 +338,44 @@ func TestPhoneInGerman(t *testing.T) {
 	}
 	if en := FromAlertIn("en", a); en.Body != FromAlert(a).Body {
 		t.Error("in English, the phone alert is FromAlert's")
+	}
+}
+
+// The weekly summary in German, and in English as it always was.
+func TestWeeklyInGerman(t *testing.T) {
+	w := weekly.Week{Baits: 20, Healthy: 18, Catches: 1, Quiet: 3, Waiting: 1, ShieldOn: true, Blocked: 1240, Computer: "DESKTOP-1"}
+	title, body := WeeklyIn("de", w, "PC")
+	if title != "ABA-Wochenübersicht (DESKTOP-1)" || body != "Diese Woche: 18 von 20 Ködern scharf (2 brauchen Aufmerksamkeit), 1 Fang, "+
+		"3 harmlose Zugriffe notiert, NetShield hat 1.240 unerwünschte Seiten gesperrt. 1 Warnung wartet am PC auf Ihre Antwort." {
+		t.Errorf("%q\n%q", title, body)
+	}
+	if _, body := WeeklyIn("de", weekly.Week{Baits: 1, Healthy: 1}, "Mac"); body != "Ruhige Woche: 1 Köder scharf, 0 Fänge." {
+		t.Error(body)
+	}
+	et, eb := weekly.Message(w, "PC")
+	if gt, gb := WeeklyIn("en", w, "PC"); gt != et || gb != eb {
+		t.Errorf("English: %q %q", gt, gb)
+	}
+}
+
+// ABA switched off, back, ended: in German, with how long and since when.
+func TestOffMessagesInGerman(t *testing.T) {
+	now := time.Date(2026, 12, 3, 15, 4, 0, 0, time.Local)
+	m := StoppedMessage("de", now)
+	if !strings.HasPrefix(m.Title, "ABA wurde ausgeschaltet") || m.Priority != 5 || !strings.Contains(m.Body, "wurde um 15:04 ausgeschaltet") {
+		t.Errorf("%q\n%s", m.Title, m.Body)
+	}
+	if m := BackOnMessage("de", now.Add(-150*time.Minute), now); !strings.Contains(m.Body, "ABA war 3 Stunden lang aus (seit 12:34).") {
+		t.Error(m.Body)
+	}
+	if m := BackOnMessage("de", now.Add(-26*time.Hour), now); !strings.Contains(m.Body, "(seit 02.12. 13:04)") {
+		t.Error(m.Body)
+	}
+	if m := EndedMessage("en", now.Add(-4*time.Minute), now); !strings.Contains(m.Body, "last sign of life was at 15:00) and started again at 15:04.") || m.Priority != 4 {
+		t.Error(m.Body)
+	}
+	if span(30*time.Second) != "1 minute" || span(49*time.Hour) != "2 days" {
+		t.Error(span(30 * time.Second))
 	}
 }
 

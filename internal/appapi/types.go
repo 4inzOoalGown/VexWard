@@ -188,11 +188,13 @@ type TrayView struct {
 }
 
 // AttentionView is how a catch gets your attention: the notification's
-// Sound (one of config.Sounds) and whether the screen flashes (Flash;
-// FlashSupported: this system can, Windows).
+// Sound (one of config.Sounds), whether the screen flashes (Flash), and
+// whether the popup waits for a game in full screen (GameMode).
+// FlashSupported: this system can do the last two (Windows).
 type AttentionView struct {
 	Sound          string `json:"sound"`
 	Flash          bool   `json:"flash"`
+	GameMode       bool   `json:"gameMode"`
 	FlashSupported bool   `json:"flashSupported"`
 }
 

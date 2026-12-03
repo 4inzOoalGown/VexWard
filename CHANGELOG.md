@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+**Game mode, a phone warning when ABA is switched off, the weekly summary in your language**
+
+- Game mode (Windows, on unless switched off: `aba game-mode off`, or Settings › Display): while a game or a film
+  fills the screen, the popup at a catch waits until it's closed or you switch away, instead of throwing you out
+  of it. The program is frozen at once as before; a short sound (Windows holds the notification's back in full
+  screen), the flash and the phone alert come at once.
+- Your phone hears when ABA is switched off, where phone alerts are set up: at once when the service is stopped
+  some other way than ABA's own (an update, a reinstall, an uninstall, a repair announce theirs), and when it runs
+  again, for how long it was off. A service that ended without stopping (killed, or a crash) while the computer
+  kept running is reported once it has started again. A shutdown or a restart of the computer is never reported.
+  (macOS can't tell a shutdown from a stop, so there the phone hears only when ABA is back.)
+- The weekly summary (`aba phone weekly on`), the test alerts and the message as phone alerts are set up are in
+  your language too. The app no longer says phone alerts are in English, and its previews of them are translated.
+
 **Getting your attention at a catch: sound, screen flash, phone alerts in your language**
 
 - Choose the sound a catch makes (Settings › Display, or `aba alert-sound alarm|chime|off`): the alarm as before,

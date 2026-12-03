@@ -15,7 +15,8 @@ import (
 )
 
 // How a catch gets your attention on this computer: the notification's
-// sound, and (Windows) the screen flashing a few times.
+// sound, (Windows) the screen flashing a few times, and the popup waiting
+// for a game in full screen (game mode).
 
 // flashSupported: only Windows draws the flash for now.
 var flashSupported = runtime.GOOS == "windows"
@@ -49,7 +50,21 @@ func attentionCmds() []*cobra.Command {
 		},
 		func(c *config.Config, v string) { c.AlertFlash = v == "on" },
 		map[string]string{"on": "The screen flashes at a catch.", "off": "The screen doesn't flash at a catch."})
-	return []*cobra.Command{sound, flash}
+	game := choiceSetting("game-mode", "Game mode",
+		"While a game or a film fills the screen, the popup at a catch waits until it's closed or you\n"+
+			"switch away, instead of throwing you out of it. The program is frozen meanwhile; the sound, the\n"+
+			"flash and the phone alert come at once. On unless switched off. (Windows.)",
+		[]string{"on", "off"}, flashSupported,
+		func(c *config.Config) string {
+			if c.GameModeOff {
+				return "off"
+			}
+			return "on"
+		},
+		func(c *config.Config, v string) { c.GameModeOff = v == "off" },
+		map[string]string{"on": "The popup waits until the game or film in full screen is closed.",
+			"off": "The popup opens at once, over a game in full screen too."})
+	return []*cobra.Command{sound, flash, game}
 }
 
 // choiceSetting is `aba <name> [choice]` for a setting in the config that
