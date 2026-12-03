@@ -29,24 +29,25 @@ import (
 )
 
 const (
-	Repo      = "vulnix0x4/a-better-antivirus"
+	Repo      = "giudicea/VexWard"
 	userAgent = "aba-updater"
 	maxExe    = 200 << 20
 	maxSmall  = 1 << 20
 )
 
 // PublicKey verifies release signatures (base64 ed25519). The private half
-// signs SHA256SUMS.txt in the release workflow.
-var PublicKey = "VLEZ7MWwcu4LFSYPzA71J9M0WWbqQryOGki0GSvuihU="
+// signs SHA256SUMS.txt in the release workflow (the ABA_SIGNING_KEY secret
+// of the repository above). This build takes only VexWard's own releases:
+// not the original project's, whose key isn't trusted here.
+var PublicKey = "gll+7fLGt7Kp3NvkyN+lDk1Fb/vQGMWcDtqH1tJRUK4="
 
 // NextKeys are release keys accepted besides PublicKey: the public halves of
 // keys made ahead of time and kept offline, so that ABA can move to one of
 // them if PublicKey is lost or stolen. A version that ships with a next key
 // already trusts releases signed by it; the release that rotates makes that
 // key PublicKey and puts the old one in RevokedKeys (docs/release-security.md).
-// The private half of this one was made 2026-12-02 and is kept offline by
-// the maintainer, never on GitHub.
-var NextKeys = []string{"SC7IC0R0KPMKpJ3WN8sxEIO1RnQYPUrJAtif/8SvdTE="}
+// None yet for VexWard (scripts/keygen makes one).
+var NextKeys []string
 
 // RevokedKeys are release keys that must never be accepted again, even if
 // they're still listed above (a key that leaked). base64, like PublicKey.

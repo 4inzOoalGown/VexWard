@@ -99,9 +99,12 @@ jobs:
           if ($env:ABA_WINDOWS_SIGNING) { ./installer/verify.ps1 -Signed } else { ./installer/verify.ps1 }
       # Build provenance (SLSA) for every file in the signed checksum list:
       # anyone can check that a published file was built by this workflow from
-      # this commit (gh attestation verify <file> --repo vulnix0x4/a-better-antivirus).
+      # this commit (gh attestation verify <file> --repo giudicea/VexWard).
       - name: Attest build provenance
         uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        # (GitHub offers attestations only to public repositories on a free
+        # plan: a private VexWard publishes without them.)
+        continue-on-error: true
         with:
           subject-checksums: dist/SHA256SUMS.txt
 
@@ -176,6 +179,9 @@ jobs:
         run: bash scripts/packages-linux.sh dist-linux
       - name: Attest build provenance
         uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        # (GitHub offers attestations only to public repositories on a free
+        # plan: a private VexWard publishes without them.)
+        continue-on-error: true
         with:
           subject-checksums: dist-linux/SHA256SUMS-linux.txt
 
@@ -214,6 +220,9 @@ jobs:
           NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
       - name: Attest build provenance
         uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f # v3.2.0
+        # (GitHub offers attestations only to public repositories on a free
+        # plan: a private VexWard publishes without them.)
+        continue-on-error: true
         with:
           subject-checksums: dist-macos/SHA256SUMS-macos.txt
 
