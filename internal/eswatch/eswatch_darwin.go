@@ -32,6 +32,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -100,6 +101,7 @@ type Watcher struct {
 	added   map[string]time.Time // bait path (lower case) -> when it became one
 	aliases map[string][2]string // another name for a bait (a hard link), in lower case -> as written, the bait
 	needles [][]byte
+	folders map[string][]string // a folder above baits (up to the home folder), in lower case -> the baits in it
 	baitM   *matcher
 	stores  [][]byte // the real stores' path prefixes, as needles (see SyncStores)
 	storeM  *matcher
@@ -178,7 +180,48 @@ func (w *Watcher) rebuild() {
 		all = append(all, a[0])
 	}
 	w.needles = needlesFold(all)
-	w.baitM = newMatcher(w.needles)
+	// The folders above each bait: moving one moves the bait along without
+	// a word about the bait's own path. Only a line naming the folder
+	// itself (its path ending there) is read: not every open inside it.
+	w.folders = map[string][]string{}
+	var dirs []string
+	for _, f := range w.files {
+		for d := filepath.Dir(f); aboveBait(d); d = filepath.Dir(d) {
+			k := strings.ToLower(d)
+			if _, seen := w.folders[k]; !seen {
+				dirs = append(dirs, d)
+			}
+			w.folders[k] = append(w.folders[k], f)
+		}
+	}
+	all2 := append([][]byte(nil), w.needles...)
+	for _, n := range needlesFold(dirs) {
+		all2 = append(all2, append(n, '"'))
+	}
+	w.baitM = newMatcher(all2)
+}
+
+// aboveBait: d is a folder whose move would take a bait with it, and that a
+// program running as you could move: below the home folder (/Users/name).
+func aboveBait(d string) bool {
+	return d != "/" && d != "." && filepath.IsAbs(d) && filepath.Dir(d) != "/Users" && filepath.Dir(d) != "/" &&
+		strings.Count(d, "/") > 2
+}
+
+// inFolder lists the baits in folder path (see rebuild), and where each is
+// once the folder is at to.
+func (w *Watcher) inFolder(path, to string) (baits, now []string) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	for _, b := range w.folders[strings.ToLower(path)] {
+		baits = append(baits, b)
+		if to != "" {
+			now = append(now, to+b[len(path):])
+		} else {
+			now = append(now, "")
+		}
+	}
+	return baits, now
 }
 
 // bait says which bait path is, by its own name or another one.
@@ -449,7 +492,9 @@ func (w *Watcher) line(line []byte) {
 	if !isBait {
 		return
 	}
-	for _, ev := range e.touches(got, w.bait, w.DropAlias) {
+	evs := e.touches(got, w.bait, w.DropAlias)
+	evs = append(evs, e.folderMoves(got, w.inFolder)...)
+	for _, ev := range evs {
 		if w.before(ev) {
 			continue
 		}
@@ -546,6 +591,40 @@ func (w *Watcher) storeOf(ss [][]byte) func(string) (string, string, bool) {
 		}
 		return "", "", false
 	}
+}
+
+// folderMoves lists the baits moved (or removed) with a folder above them
+// that this event renames or unlinks: each as a Delete of the bait, with
+// where it is now as its Alias.
+func (e *rawEvent) folderMoves(got time.Time, inFolder func(path, to string) ([]string, []string)) []Event {
+	at, err := time.Parse(time.RFC3339Nano, e.Time)
+	if err != nil {
+		at = got
+	}
+	var out []Event
+	for kind, raw := range e.Event {
+		var x map[string]json.RawMessage
+		if json.Unmarshal(raw, &x) != nil {
+			continue
+		}
+		var from, to string
+		switch kind {
+		case "rename":
+			from, to = pathOf(x["source"]), renameTarget(x["destination"])
+		case "unlink":
+			from = pathOf(x["target"])
+		default:
+			continue
+		}
+		if from == "" {
+			continue
+		}
+		baits, now := inFolder(from, to)
+		for i, b := range baits {
+			out = append(out, Event{At: at, Got: got, Proc: e.Process.facts(), Kind: kind, Op: Delete, Path: b, Alias: now[i]})
+		}
+	}
+	return out
 }
 
 // touches lists the baits this event is about.
