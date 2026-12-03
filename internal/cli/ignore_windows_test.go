@@ -14,6 +14,9 @@ func TestAllowTricksNeedsAPinnedProgram(t *testing.T) {
 		{`C:\Users\bob\AppData\Local\Programs\SyncTool\sync.exe`, "Sync Tool", true, true},
 		{`C:\Program Files\Backup\agent.exe`, "", true, true},
 		{`C:\Users\bob\tools\mytool.exe`, "", false, true}, // an ordinary rule: as before
+		{`C:\Windows\**`, "", true, false},                 // takes in C:\Windows\Temp
+		{`C:\Windows\Tasks*\x.exe`, "", true, false},
+		{`C:\Windows\**`, "Contoso", true, true},
 	} {
 		if why := tricksRuleProblem(c.pattern, c.signer, c.tricks); (why == "") != c.ok {
 			t.Errorf("%s signer=%q tricks=%v: %q", c.pattern, c.signer, c.tricks, why)
