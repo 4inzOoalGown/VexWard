@@ -154,6 +154,27 @@ func LoadSecrets() (*Secrets, error) {
 	return s, json.Unmarshal(plain, s)
 }
 
+// UpdateSecrets loads the secrets, has fn change them and saves them, all
+// under a lock the service and the CLI share, so neither writes over what
+// the other changed in between (the clipboard seed, a phone set up).
+// Secrets that couldn't be read are never saved over. Nothing slow (the
+// network) in fn: everyone else waits.
+func UpdateSecrets(fn func(*Secrets) error) error {
+	unlock, err := lockSecrets()
+	if err != nil {
+		return err
+	}
+	defer unlock()
+	s, err := LoadSecrets()
+	if err != nil {
+		return err
+	}
+	if err := fn(s); err != nil {
+		return err
+	}
+	return SaveSecrets(s)
+}
+
 func SaveSecrets(s *Secrets) error {
 	plain, err := json.Marshal(s)
 	if err != nil {

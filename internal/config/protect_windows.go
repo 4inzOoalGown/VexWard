@@ -226,3 +226,12 @@ func lockMutex(inProcess *sync.Mutex, lockName, what string) (func(), error) {
 
 // readableByAll opens the published status file to everyone. The public folder's permissions are inherited by what's written into it.
 func readableByAll(path string) error { return nil }
+
+// secretsLockName: UpdateSecrets (the service and the CLI, as stateLockName).
+var secretsLockName = `Global\ABASecretsLock`
+
+var secretsInProcess sync.Mutex
+
+func lockSecrets() (func(), error) {
+	return lockMutex(&secretsInProcess, secretsLockName, "secrets lock")
+}

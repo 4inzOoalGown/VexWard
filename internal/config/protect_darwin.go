@@ -139,3 +139,10 @@ func lockFile(inProcess *sync.Mutex, name, what string) (func(), error) {
 		inProcess.Unlock()
 	}, nil
 }
+
+// secretsInProcess and .secrets.lock: UpdateSecrets.
+var secretsInProcess sync.Mutex
+
+func lockSecrets() (func(), error) {
+	return lockFile(&secretsInProcess, ".secrets.lock", "secrets lock")
+}
