@@ -486,6 +486,9 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 	}
 }
 
+// restartForWatch: the service asks for its restart once.
+var restartForWatch sync.Once
+
 // watchHealth reports whether every bait file is watched, after the check of
 // the baits marked what's there now.
 func (s *server) watchHealth(add func(name string, ok bool, detail string)) {
@@ -493,6 +496,18 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string)) {
 		return
 	}
 	armed, want := s.fan.Counts()
+	if s.fan.Dead() {
+		// fanotify stopped on an error and took every mark with it: only a
+		// fresh start watches the baits again.
+		add("Watching baits", false, "stopped on an error: ABA's service is starting again to watch the baits")
+		restartForWatch.Do(func() {
+			s.log.Printf("fanotify: the watcher stopped; restarting the service")
+			if err := svcctl.RestartSelf(); err != nil {
+				s.log.Printf("restart: %v", err)
+			}
+		})
+		return
+	}
 	s.watchMu.Lock()
 	werr := s.watchErr
 	s.watchMu.Unlock()

@@ -35,6 +35,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -89,6 +90,7 @@ type Watcher struct {
 	Timeout  time.Duration
 	Logf     func(format string, args ...any)
 
+	dead    atomic.Bool // Run ended without Close: nothing is watched any more
 	fd      int
 	held    bool
 	holdErr error  // why openers aren't held (see HoldErr)
@@ -248,8 +250,13 @@ func (w *Watcher) Sync(files []string) (errs []error) {
 }
 
 // Counts reports how many bait files are marked right now, and how many
-// should be.
+// should be. None are once Run has stopped on an error (Dead).
 func (w *Watcher) Counts() (armed, want int) {
+	if w.dead.Load() {
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		return 0, w.want
+	}
 	w.mu.Lock()
 	paths := make([]string, 0, len(w.byPath))
 	for p := range w.byPath {
@@ -264,6 +271,10 @@ func (w *Watcher) Counts() (armed, want int) {
 	}
 	return armed, want
 }
+
+// Dead: Run stopped on an error, not by Close, so no bait is watched any
+// more (the service has to start again to watch them).
+func (w *Watcher) Dead() bool { return w.dead.Load() }
 
 // Close stops Run and lets go of everything. The kernel answers "allow" for
 // any opener still waiting.
@@ -291,6 +302,12 @@ const metaLen = 24 // sizeof(struct fanotify_event_metadata)
 // and everything else is handed to a goroutine.
 func (w *Watcher) Run() {
 	defer func() {
+		w.mu.Lock()
+		if !w.closed {
+			// (a poll or read error: the group and every mark go with it)
+			w.dead.Store(true)
+		}
+		w.mu.Unlock()
 		unix.Close(w.fd)
 		unix.Close(w.wake[0])
 		unix.Close(w.wake[1])
