@@ -258,6 +258,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 		if c.Hijacked != "" {
 			f.ownBusy = addBusy(f.ownBusy, c.Stores, c.Hijacked)
 		}
+		res.Stores = dropDecoys(res.Stores, c)
 		f.res, f.recorderOn, f.recorderWhy = res, why == "", why
 		if why != "" {
 			// Without the recorder, coverage is still listed (all unwatched).
@@ -646,4 +647,42 @@ func sortStaged(s []*alerts.Staged) {
 		}
 		return s[i].Appeared.After(s[j].Appeared)
 	})
+}
+
+// dropDecoys leaves ABA's own fake app data out of the stores a report
+// weighs: a store for an app ABA planted a decoy of, whose folder holds that
+// decoy's files. The recorder can take one for a real store for a moment
+// (its list is worked out again from the saved state, and that can be read
+// mid-write, as it is at a catch), and the report then said ABA couldn't be
+// sure the program hadn't read "your" Exodus wallet: ABA's own bait.
+func dropDecoys(in []recorder.Coverage, c Case) []recorder.Coverage {
+	roots := map[string]string{}
+	for _, s := range c.Stores {
+		roots[s.ID] = s.Root
+	}
+	var out []recorder.Coverage
+	for _, cv := range in {
+		if spec, ok := baits.ByID(cv.Store); ok && spec.Inside == nil {
+			root := roots[cv.Store]
+			if root == "" && spec.Root != nil {
+				root = spec.Root(c.User)
+			}
+			if root != "" && decoyIn(c.BaitFiles, spec.Name, root) {
+				continue
+			}
+		}
+		out = append(out, cv)
+	}
+	return out
+}
+
+// decoyIn says whether the bait called name (the decoy of that app) has a
+// file in root.
+func decoyIn(baitFiles map[string]string, name, root string) bool {
+	for p, n := range baitFiles {
+		if n == name && (paths.Same(p, root) || paths.Under(p, root)) {
+			return true
+		}
+	}
+	return false
 }

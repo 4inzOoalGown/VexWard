@@ -472,7 +472,7 @@ export function createReport(app) {
       h('button.back.lnk', { type: 'button', on: { click: () => app.go('caught', { id: a.id }) } }, line('back'), t(a.notice ? 'report.backNotice' : 'report.back')),
       h('h1', { class: title.length > 30 ? 'long' : '' }, title),
       h('p', r && r.pending ? [spinner(), t('report.pending')]
-        : ready ? [language() === 'en' ? h('span', r.headline) : h('span', h('b', gist(r)), ' ', goN(r.headline)), n ? h('span', t(r.stepsUrgent ? 'report.stepsNow' : 'report.stepsSafe', { n })) : null]
+        : ready ? [language() === 'en' ? h('span', r.headline) : r.headlines && r.headlines[language()] ? h('span', r.headlines[language()]) : h('span', h('b', gist(r)), ' ', goN(r.headline)), n ? h('span', t(r.stepsUrgent ? 'report.stepsNow' : 'report.stepsSafe', { n })) : null]
           : [h('span', p ? didWhat(a, h('b', p.name)) : goN(a.summary)), h('span', t('report.noLook'))]));
     head.append(tools(a));
     const two = (cls, ...kids) => { kids = kids.filter(Boolean); return kids.length ? h('div.r-two', { class: cls + (kids.length === 1 ? ' one' : '') }, kids) : null; };
