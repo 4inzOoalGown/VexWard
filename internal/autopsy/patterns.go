@@ -479,7 +479,10 @@ func Shareable(kind, value, where string) bool {
 		if where == "file" || where == "memory+file" {
 			return true
 		}
-		if u, err := url.Parse(value); err == nil && net.ParseIP(u.Hostname()) != nil {
+		// A bare IP address only it had in memory: not when it carries a
+		// user name and password or a query (your router's login page, a
+		// link of yours the stealer collected).
+		if u, err := url.Parse(value); err == nil && net.ParseIP(u.Hostname()) != nil && u.User == nil && u.RawQuery == "" {
 			return true
 		}
 	}
