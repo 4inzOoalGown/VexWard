@@ -12,6 +12,7 @@ import (
 	"bufio"
 	"bytes"
 	"compress/gzip"
+	"errors"
 	"hash/crc32"
 	"io"
 	"os"
@@ -211,11 +212,24 @@ func (k *known) listArchive(p, kind string) (entries []alerts.ArchiveEntry, more
 	}
 	switch kind {
 	case "zip":
-		zr, err := zip.OpenReader(p)
+		// The same safe open as for the other kinds (no link, no FIFO that
+		// would hang the autopsy): never by its name again.
+		fh, err := baits.OpenCaughtFile(p)
 		if err != nil {
 			return nil, 0, err
 		}
-		defer zr.Close()
+		defer fh.Close()
+		fi, err := fh.Stat()
+		if err != nil {
+			return nil, 0, err
+		}
+		if !fi.Mode().IsRegular() {
+			return nil, 0, errors.New("not a regular file")
+		}
+		zr, err := zip.NewReader(fh, fi.Size())
+		if err != nil {
+			return nil, 0, err
+		}
 		for _, f := range zr.File {
 			if f.FileInfo().IsDir() {
 				continue
