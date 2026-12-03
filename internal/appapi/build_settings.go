@@ -59,7 +59,16 @@ func (s *Source) phoneView() Phone {
 	if s.Secrets == nil || !s.Secrets.Phone.Enabled() {
 		return out
 	}
-	p := s.Secrets.Phone
+	fillPhone(&out, s.Secrets.Phone)
+	if x := s.Secrets.PhoneExtra; x.Enabled() {
+		out.Extra = &Phone{MinTier: tier, Weekly: out.Weekly}
+		fillPhone(out.Extra, x)
+	}
+	return out
+}
+
+// fillPhone puts p's settings in out, without their secrets.
+func fillPhone(out *Phone, p config.PhoneConfig) {
 	out.On, out.Via, out.Describe, out.Problem = true, p.Kind, p.Describe(), p.SendProblem()
 	switch p.Kind {
 	case "ntfy":
@@ -76,12 +85,13 @@ func (s *Source) phoneView() Phone {
 		out.Discord = &PhoneDiscord{Host: host}
 	case "pushover":
 		out.Pushover = &PhonePushover{Set: p.Pushover.AppToken != "" && p.Pushover.UserKey != ""}
+	case "telegram":
+		out.Telegram = &PhoneTelegram{Set: p.Telegram.BotToken != "", Chat: config.Mask(p.Telegram.ChatID)}
 	case "email":
 		e := p.Email
 		out.Email = &PhoneEmail{Host: e.Host, Port: e.Port, ImplicitTLS: e.ImplicitTLS, Username: e.Username,
 			HasPassword: e.Password != "", From: e.From, To: e.To}
 	}
-	return out
 }
 
 var canaryLabels = map[string]string{"aws_keys": "Fake AWS keys", "web": "A link in the password list"}

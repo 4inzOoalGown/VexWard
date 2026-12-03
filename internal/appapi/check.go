@@ -271,7 +271,16 @@ func prepareMore(kind, id, arg string, ex Exists) (args []string, stdin []byte, 
 	case ActBaitRename:
 		return []string{"bait", "rename"}, nil, none()
 	case ActPhoneOff:
-		return []string{"phone", "off"}, nil, none()
+		switch arg {
+		case "":
+			return []string{"phone", "off"}, nil, none()
+		case config.SlotExtra:
+			if id != "" {
+				return nil, nil, errors.New("phone-off takes no ID")
+			}
+			return []string{"phone", "off", "--extra"}, nil, nil
+		}
+		return nil, nil, errors.New("phone-off takes nothing, or extra (the second way alerts go)")
 	case ActClipboardTest:
 		return []string{"clipboard", "test"}, nil, none()
 	case ActMinersTest:
@@ -415,6 +424,9 @@ func prepareMore(kind, id, arg string, ex Exists) (args []string, stdin []byte, 
 		}
 		if in.MinTier != "" && !config.ValidTier(in.MinTier) {
 			return nil, nil, errors.New("minTier is info, warn or critical")
+		}
+		if !config.ValidSlot(in.Slot) {
+			return nil, nil, errors.New("slot is \"\" or extra")
 		}
 		if err := in.Check(true); err != nil {
 			return nil, nil, err

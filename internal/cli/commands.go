@@ -1117,7 +1117,7 @@ func phoneCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if !sec.Phone.Enabled() {
+			if !sec.AnyPhone() {
 				return exitf("phone alerts are off; set them up with `aba configure`")
 			}
 			st, _ := config.LoadState()
@@ -1127,11 +1127,15 @@ func phoneCmd() *cobra.Command {
 			}
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
-			err = notify.NewSender(sec.Phone, notify.NewDialCache(cache)).Send(ctx, notify.TestMessage(notify.PhoneLang()))
+			err = notify.NewSenders(sec, notify.NewDialCache(cache)).Send(ctx, notify.TestMessage(notify.PhoneLang()))
 			if err != nil {
 				return err
 			}
-			fmt.Println(ui.Good.Render(ui.IconOK) + " Sent via " + sec.Phone.Describe())
+			var via []string
+			for _, p := range sec.Phones() {
+				via = append(via, p.Describe())
+			}
+			fmt.Println(ui.Good.Render(ui.IconOK) + " Sent via " + strings.Join(via, " and "))
 			return nil
 		},
 	})

@@ -909,7 +909,7 @@ type PresetOption struct {
 // filled in.
 type Phone struct {
 	On  bool   `json:"on"`
-	Via string `json:"via,omitempty"` // ntfy | discord | pushover | email
+	Via string `json:"via,omitempty"` // ntfy | discord | pushover | telegram | email
 	// Describe is it in a few words: "ntfy (https://ntfy.sh/ab******cd)".
 	Describe string `json:"describe,omitempty"`
 	// MinTier: which alerts reach the phone (info = everything, warn =
@@ -918,7 +918,12 @@ type Phone struct {
 	Ntfy     *PhoneNtfy     `json:"ntfy,omitempty"`
 	Discord  *PhoneDiscord  `json:"discord,omitempty"`
 	Pushover *PhonePushover `json:"pushover,omitempty"`
+	Telegram *PhoneTelegram `json:"telegram,omitempty"`
 	Email    *PhoneEmail    `json:"email,omitempty"`
+	// Extra is the second way alerts go (Act phone-set with "slot":
+	// "extra", phone-off "extra"): the same fields, for it (its MinTier and
+	// Weekly are the first's). Absent when there's none.
+	Extra *Phone `json:"extra,omitempty"`
 	// Problem: why alerts aren't sent as set up ("" when nothing stops
 	// them), e.g. an ntfy server on plain http:// over the internet.
 	Problem string `json:"problem,omitempty"`
@@ -942,6 +947,12 @@ type PhoneDiscord struct {
 // PhonePushover is Pushover's (both keys are secret).
 type PhonePushover struct {
 	Set bool `json:"set"`
+}
+
+// PhoneTelegram is Telegram's (the bot's token is a password).
+type PhoneTelegram struct {
+	Set  bool   `json:"set"`
+	Chat string `json:"chat"` // masked
 }
 
 // PhoneEmail is email's.

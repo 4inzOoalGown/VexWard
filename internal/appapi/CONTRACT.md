@@ -322,11 +322,12 @@ The rest of `aba configure` (PARITY.md has every step):
   `alert-flash`) and whether the popup waits for a game or film in full
   screen (`gameMode`, Act `game-mode`); these two only where `flashSupported`, Windows.
 - `canary` {on, email, tokens[] {kind `aws_keys|web`, bait, label}}.
-- `phone`: {on, via `ntfy|discord|pushover|email`, describe ("ntfy
+- `phone`: {on, via `ntfy|discord|pushover|telegram|email`, describe ("ntfy
   (https://ntfy.sh/********cd)"), minTier `info|warn|critical`, and for the
   channel in use one of: `ntfy` {server, topic (masked: at most its last 2 characters), hasToken},
-  `discord` {host}, `pushover` {set}, `email` {host, port, implicitTls,
-  username, hasPassword, from, to}, and `problem` when alerts set up this way
+  `discord` {host}, `pushover` {set}, `telegram` {set, chat (masked)}, `email` {host, port, implicitTls,
+  username, hasPassword, from, to}, `extra` (the second recipient, the
+  same shape without `weekly` and `extra`, when there is one), and `problem` when alerts set up this way
   aren't sent (an ntfy server on plain http:// over the internet: "alerts
   aren't sent: ..."), and `weekly` (the weekly summary is on: Act
   `weekly-summary`; it goes only while phone alerts are on). **No stored secret is ever in it**:
@@ -406,7 +407,7 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `responses` | | JSON `{"warn": [...], "critical": [...]}` | your own responses (preset becomes `custom`) | |
 | `recent` | | `on`/`off` | keep baits out of Recent files | |
 | `phone-set` | | JSON, below | set up phone alerts, then send a test (when they changed; `tested` false and no `testError` when they didn't) | `{"tested": bool, "testError"?}` |
-| `phone-off` | | | no phone alerts | |
+| `phone-off` | | `""`/`extra` | no phone alerts (`extra`: only the second recipient's) | |
 | `phone-tier` | | `info`/`warn`/`critical` | which alerts reach the phone | |
 | `phone-reveal` | | | the app shows the ntfy topic in its own window | |
 | `canary-on` | | JSON `{"email"}` | make canary tokens (asks canarytokens.org; your address is shared with it) | |
@@ -436,12 +437,15 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `alert-flash` | | `on`/`off` | the screen flashes three times at a catch (`aba alert-flash`, Windows) | |
 | `game-mode` | | `on`/`off` | the popup at a catch waits while a game or film is in full screen (`aba game-mode`, Windows) | |
 
-`phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"email", "minTier"?:
-"info"|"warn"|"critical"}` plus the channel's own object:
+`phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"telegram"|"email", "minTier"?:
+"info"|"warn"|"critical", "slot"?: ""|"extra"}` plus the channel's own object
+(`slot` `extra` sets up the second recipient, who gets everything yours
+gets; it needs yours set up first):
 `"ntfy": {"server": "https://ntfy.sh", "topic", "token"?}`,
 `"discord": {"webhookUrl"}`, `"pushover": {"appToken", "userKey"}`,
+`"telegram": {"botToken", "chatId"?}` (with no chat ABA finds it: the newest private chat that wrote to the bot),
 `"email": {"host", "port", "implicitTls", "username"?, "password"?, "from"?, "to"}`.
-A secret left out or "" (ntfy token, webhook, Pushover keys, password)
+A secret left out or "" (ntfy token, webhook, Pushover keys, bot token, password)
 keeps the stored one when phone alerts already go the same way.
 
 Events: `{event: "step"|"done", text, time}`.

@@ -18,6 +18,9 @@ import (
 type Secrets struct {
 	Phone  PhoneConfig  `json:"phone"`
 	Canary CanaryConfig `json:"canary"`
+	// PhoneExtra is a second way alerts go, to someone else (a parent, a
+	// partner) or the same person another way: it gets what Phone gets.
+	PhoneExtra PhoneConfig `json:"phoneExtra,omitzero"`
 
 	// ClipboardSeed (hex) is what the clipboard bait's addresses and their
 	// keys are made from (see clipbait.Keys).
@@ -25,11 +28,19 @@ type Secrets struct {
 }
 
 type PhoneConfig struct {
-	Kind     string         `json:"kind"` // "" | ntfy | pushover | discord | email
+	Kind     string         `json:"kind"` // "" | ntfy | pushover | discord | telegram | email
 	Ntfy     NtfyConfig     `json:"ntfy,omitempty"`
 	Pushover PushoverConfig `json:"pushover,omitempty"`
 	Discord  DiscordConfig  `json:"discord,omitempty"`
+	Telegram TelegramConfig `json:"telegram,omitempty"`
 	Email    EmailConfig    `json:"email,omitempty"`
+}
+
+// TelegramConfig is a Telegram bot of your own (made with @BotFather) and
+// the chat it writes to: yours with it (found once you've written to it).
+type TelegramConfig struct {
+	BotToken string `json:"botToken"`
+	ChatID   string `json:"chatId"`
 }
 
 type NtfyConfig struct {
@@ -74,6 +85,23 @@ type CanaryToken struct {
 
 func (p PhoneConfig) Enabled() bool { return p.Kind != "" }
 
+// Phones are the ways alerts go that are set up: Phone, then PhoneExtra.
+func (s *Secrets) Phones() []PhoneConfig {
+	var out []PhoneConfig
+	if s == nil {
+		return nil
+	}
+	for _, p := range []PhoneConfig{s.Phone, s.PhoneExtra} {
+		if p.Enabled() {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// AnyPhone reports whether alerts go to a phone at all.
+func (s *Secrets) AnyPhone() bool { return len(s.Phones()) > 0 }
+
 func (p PhoneConfig) Describe() string {
 	switch p.Kind {
 	case "ntfy":
@@ -86,6 +114,8 @@ func (p PhoneConfig) Describe() string {
 		return "Pushover"
 	case "discord":
 		return "Discord webhook"
+	case "telegram":
+		return "Telegram"
 	case "email":
 		return "Email to " + p.Email.To
 	}

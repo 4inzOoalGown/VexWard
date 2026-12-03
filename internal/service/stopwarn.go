@@ -122,10 +122,10 @@ func (s *server) sendPhone(msg notify.Message, what string, tries int) {
 	s.mu.Lock()
 	sec, dial := s.secrets, s.dial
 	s.mu.Unlock()
-	if sec == nil || !sec.Phone.Enabled() {
+	if sec == nil || !sec.AnyPhone() {
 		return
 	}
-	snd := notify.NewSender(sec.Phone, dial)
+	snd := notify.NewSenders(sec, dial)
 	var err error
 	for i := 0; i < tries; i++ {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -145,12 +145,12 @@ func (s *server) sendPhoneWithin(msg notify.Message, what string, d time.Duratio
 	s.mu.Lock()
 	sec, dial := s.secrets, s.dial
 	s.mu.Unlock()
-	if sec == nil || !sec.Phone.Enabled() {
+	if sec == nil || !sec.AnyPhone() {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), d)
 	defer cancel()
-	if err := notify.NewSender(sec.Phone, dial).Send(ctx, msg); err != nil {
+	if err := notify.NewSenders(sec, dial).Send(ctx, msg); err != nil {
 		s.log.Printf("phone not told (%s): %v", what, err)
 		return
 	}
