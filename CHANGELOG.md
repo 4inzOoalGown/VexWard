@@ -21,6 +21,19 @@
   rules let IPv6 neighbour discovery through; a program whose process number is reused is no longer taken for the
   one ABA froze; Windows Defender is never asked to quarantine a file ABA hadn't checked; a forged code signature
   on macOS is no longer read as signed; the app's popup game-mode wait gives up after 15 minutes.
+- More from that review, on what a stealer could do to get past ABA:
+  - Windows: while the PC is isolated, only ABA's service itself gets out, not any program started from ABA's
+    file; a certificate that merely has "Microsoft" (or an app's maker) somewhere in its name no longer passes
+    for theirs; several programs calling Defender's settings at once can't hide which one changed them.
+  - Linux: a program cut off the network loses the connections it already had; a bait watch that stopped on an
+    error is reported and the service starts again.
+  - macOS: moving or removing a folder above a bait is reported like moving the bait.
+  - A signed program run from Temp or Downloads no longer reads the `~/.aws` bait unnoticed; `aba ignore
+    --allow-tricks` with a wildcard needs `--signer`; block lists only follow redirects on their own server;
+    NetShield on Windows stays off rather than leave the PC without DNS.
+  - The app shows a real catch that happens during the safe test once the test is over (it was dropped), the
+    phone settings and the clipboard seed can't overwrite each other, and the autopsy no longer offers your
+    router's login page (a web address with a password, in the stealer's memory) as the thief's.
 
 **Telegram, a second recipient for phone alerts**
 
