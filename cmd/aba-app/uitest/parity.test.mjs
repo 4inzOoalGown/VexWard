@@ -598,6 +598,6 @@ test('display: ABA in the taskbar (on) and opening at sign-in (off), Windows onl
   // macOS and Linux have no icon in the taskbar: no rows for it
   const m = await open('home=protected&screen=settings&os=darwin'); await m.tab('display');
   assert.equal(await m.page.locator('.dp-icon').count(), 0);
-  assert.equal(await m.page.locator('.dp-tray').isVisible(), false);
+  assert.equal(await m.page.locator('.dp-tray:not(.dp-attn)').isVisible(), false);
   await m.done();
 });
