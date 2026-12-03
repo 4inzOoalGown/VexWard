@@ -215,7 +215,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
 
 - `pending` (still looking: show a spinner, poll), `started`, `finished`.
 - `answer` to "did it take my real data?": `read` | `no-sign` | `cannot-tell`;
-  `tone` `bad|warn|good`; `headline`; `summary[]`.
+  `tone` `bad|warn|good`; `headline`; `headlines` (optional: `headline` in the language ABA's popups speak, keyed by its code, e.g. `{"de": "…"}`; absent in English or when it can't be said again in that language: the app shows it when that's its language too); `summary[]`.
 - `steps[]` "Do these now" (urgent when `stepsUrgent`, else "To be safe").
 - `unsure[]` why ABA can't be sure; `leads[]` hints without proof.
 - `dataLeft`: `sent` (assume taken) | `nothing` (proved nothing left once it

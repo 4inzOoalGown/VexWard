@@ -13,6 +13,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/autopsy"
 	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
 	"github.com/vulnix0x4/a-better-antivirus/internal/takedown"
 	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
 )
@@ -773,7 +774,7 @@ func dir(p string) string {
 func report(a *alerts.Alert, st *config.State) *Report {
 	ap := a.Autopsy
 	out := &Report{Pending: ap.Finished.IsZero(), Started: ap.Started, Finished: tp(ap.Finished), Answer: ap.Answer,
-		Tone: autopsy.Tone(ap), Headline: ap.Headline, Summary: nonNil(ap.Summary), Steps: nonNil(ap.Steps),
+		Tone: autopsy.Tone(ap), Headline: ap.Headline, Headlines: notify.AutopsyHeadlines(a), Summary: nonNil(ap.Summary), Steps: nonNil(ap.Steps),
 		StepsUrgent: ap.Answer == alerts.AnswerRead, Unsure: nonNil(ap.Unsure), Leads: nonNil(ap.Leads),
 		DataLeft: ap.Sent, DataLeftWhy: nonNil(ap.SentWhy), BaitAt: tp(ap.BaitAt), ProcessStart: tp(ap.ProcessStart),
 		Timeline: []TimelineEvent{}, Reads: []Read{}, Sends: []Send{}, Addresses: []Address{}, Staged: []Staged{},

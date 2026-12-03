@@ -612,9 +612,12 @@ type Report struct {
 	Answer string `json:"answer"`
 	// Tone: bad (it read real data and may have sent it), warn (read but
 	// nothing left, or can't tell), good (no sign it read anything of yours).
-	Tone     string   `json:"tone"`
-	Headline string   `json:"headline"`
-	Summary  []string `json:"summary"`
+	Tone     string `json:"tone"`
+	Headline string `json:"headline"`
+	// Headlines is Headline in the other languages ABA speaks (by code),
+	// where it could be said again in them.
+	Headlines map[string]string `json:"headlines,omitempty"`
+	Summary   []string          `json:"summary"`
 	// Steps are what to do now (the "Do these now" list), in words.
 	Steps []string `json:"steps"`
 	// StepsUrgent: Steps are "Do this now, from another device" (it read
