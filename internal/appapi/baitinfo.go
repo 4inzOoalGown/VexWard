@@ -43,9 +43,13 @@ var baitTable = map[string]info{
 	"filezilla":           {"FileZilla servers", "server", "Apps", "Fake saved server logins", 21},
 	"git-credentials":     {"Git passwords", "git", "Credentials", "Saved git passwords", 22},
 	"gcloud":              {"Google Cloud keys", "cloud", "Credentials", "Fake cloud credentials", 23},
+	"early-documents":     {"Early warning: Documents", "doc", "Ransomware", "Comes first in Documents, before your own files", 24},
+	"early-pictures":      {"Early warning: Pictures", "doc", "Ransomware", "Comes first in Pictures, before your photos", 25},
+	"early-desktop":       {"Early warning: Desktop", "doc", "Ransomware", "Comes first on your Desktop", 26},
+	"early-downloads":     {"Early warning: Downloads", "doc", "Ransomware", "Comes first in Downloads", 27},
 }
 
-var categoryOrder = []string{"Files", "Browsers", "Wallets", "Apps", "Credentials", "Custom"}
+var categoryOrder = []string{"Files", "Browsers", "Wallets", "Apps", "Credentials", "Ransomware", "Custom"}
 
 func categoryRank(c string) int {
 	for i, x := range categoryOrder {

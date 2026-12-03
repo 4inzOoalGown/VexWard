@@ -2533,7 +2533,7 @@ func (e *Engine) unitNames(units []string) []string {
 		n := e.baitNames[id]
 		switch {
 		case id == filesUnit:
-			n = "your password/recovery files"
+			n = "your password/recovery files and documents"
 		case n == "":
 			n = id
 		}
@@ -2548,8 +2548,9 @@ const wreckFolders = 2
 
 // wreck records that pid opened the document bait at path to change it, and
 // returns the folders it has done that in within the window. Only your
-// documents count (the files in your Desktop, Documents and home folder):
-// that's where ransomware goes, and nothing legitimate rewrites files it
+// documents count (the file baits in your Desktop, Documents, Downloads,
+// Pictures and home folder, the early-warning documents among them): that's
+// where ransomware goes, and nothing legitimate rewrites files it
 // didn't make in one folder after another. An app's own data doesn't count:
 // the app, a cleaner or a sync client rewrites that all the time. Deletes
 // are only counted for a script host (see handle): you delete files in
