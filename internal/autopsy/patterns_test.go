@@ -74,6 +74,9 @@ func TestShareable(t *testing.T) {
 		{KindURL, "https://mail.example.com/inbox", "memory", false}, // could be the person's own
 		{KindURL, "https://panel.example.com/gate", "file", true},
 		{KindURL, "http://185.199.1.7/upload", "memory", true},
+		{KindURL, "http://admin:hunter2@192.168.1.1/", "memory", false}, // your router's login
+		{KindURL, "http://192.168.1.1/cgi?session=1", "memory", false},
+		{KindURL, "http://u:p@185.199.1.7/upload", "file", true},
 		{KindConn, "185.199.1.7:443", "connection", true},
 	}
 	for _, c := range cases {
