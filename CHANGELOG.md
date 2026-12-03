@@ -15,6 +15,8 @@
 - What a program had already opened before ABA caught it (the autopsy) is in your language too: its popup, its
   notification, its phone alert and the report page (`aba report`), in German, Spanish, French and Portuguese.
   The page's detailed lists stay English for now, marked as such.
+- VexWard updates itself from its own releases (github.com/giudicea/VexWard), checked with VexWard's own release
+  key: Settings › Updates › Check now, or `aba update`. Releases of the original project aren't taken.
 - Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave
   half a file; an install or update that fails half-way starts the service again; the public health check no
   longer shows paths; the Linux firewall lets only the DHCP client's own traffic through while cut off; macOS' pf
