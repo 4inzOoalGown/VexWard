@@ -130,9 +130,9 @@ func buttons(text string, flags uint32) (string, []answer) {
 	var all []answer
 	switch flags & 0xf {
 	case mbYesNoCancel:
-		all = []answer{{"yes", idYes, "Yes"}, {"no", idNo, "No"}, {"cancel", 2, "Cancel"}}
+		all = []answer{{"yes", idYes, tr("Yes")}, {"no", idNo, tr("No")}, {"cancel", 2, tr("Cancel")}}
 	case mbYesNo:
-		all = []answer{{"yes", idYes, "Yes"}, {"no", idNo, "No"}}
+		all = []answer{{"yes", idYes, tr("Yes")}, {"no", idNo, tr("No")}}
 	default:
 		return text, nil
 	}
@@ -176,7 +176,7 @@ func messageBox(title, text string, flags uint32) int32 {
 	body, answers := buttons(text, flags)
 	if len(answers) == 0 || !d.actions {
 		if len(answers) > 0 {
-			body += "\n\nThis desktop doesn't show buttons on notifications: answer in a terminal (sudo aba alerts)."
+			body += tr("\n\nThis desktop doesn't show buttons on notifications: answer in a terminal (sudo aba alerts).")
 		}
 		d.show(lastID, icon, title, body, nil, urgency, 0)
 		return 0
@@ -262,8 +262,8 @@ func RunElevated(exe string, args ...string) error {
 		}
 	}
 	if d, derr := openDesktop(); derr == nil {
-		d.show(0, "dialog-warning", "ABA: that needs administrator rights",
-			"ABA couldn't ask for them here ("+err.Error()+"). In a terminal, run:\n"+typed, nil, 1, 0)
+		d.show(0, "dialog-warning", tr("ABA: that needs administrator rights"),
+			tr("ABA couldn't ask for them here (%s). In a terminal, run:\n%s", err.Error(), typed), nil, 1, 0)
 		d.conn.Close()
 	}
 	return err
@@ -281,7 +281,7 @@ const elevatePrompt = "your desktop's own administrator password window"
 // full report" (the answer is true) and "Close", where the desktop shows
 // buttons.
 func askReport(title, headline, text string, icon uint32) bool {
-	return messageBox(title, headline+"\n\n"+text+"\n\nYes = "+showReportLabel+"\nNo = Close", mbYesNo|icon) == idYes
+	return messageBox(title, headline+"\n\n"+text+"\n\n"+tr("Yes")+" = "+tr(showReportLabel)+"\n"+tr("No")+" = "+tr("Close"), mbYesNo|icon) == idYes
 }
 
 // Note shows a notification that's only news (here: the same as Toast).

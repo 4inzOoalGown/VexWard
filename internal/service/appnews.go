@@ -92,7 +92,7 @@ func (s *server) appNewsCheck() {
 		}
 		return
 	}
-	note, _ := json.Marshal(notify.Envelope{AppArrived: true})
+	note, _ := json.Marshal(notify.Envelope{AppArrived: true, Lang: notify.ChosenLang()})
 	if n, err := session.LaunchWithInput(s.cliExe, note, "notify"); err != nil || n == 0 {
 		return // nobody signed in yet: try again at the next check
 	}
