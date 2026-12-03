@@ -980,7 +980,7 @@ export default {
  "disp.size": "Text size",
  "disp.percent": "{n}%",
  "disp.themeText": "ABA follows your system’s light or dark setting unless you pick one here.",
- "disp.languageText": "ABA speaks your system’s language when it knows it, in its popups and phone alerts too. Its reports stay in English.",
+ "disp.languageText": "ABA speaks your system’s language when it knows it, in its popups, phone alerts and reports too.",
  "disp.sizeText": "Makes everything bigger. {os, select, darwin {⌘ and + or − do the same.} other {Ctrl and + or − do the same.}}",
  "disp.reloading": "Changing the language…",
  "disp.notSaved": "Only an administrator can keep these: they last until ABA closes.",
