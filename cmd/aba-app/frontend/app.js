@@ -59,7 +59,7 @@ $('#wClose').addEventListener('click', () => win.quit());
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());
 
 /* ---------------- state ---------------- */
-const S = { info: null, snap: null, screen: '', alert: null, alertId: '', testing: false, presented: new Set(), sceneCatch: '' };
+const S = { info: null, snap: null, screen: '', alert: null, alertId: '', testing: false, presented: new Set(), later: [], sceneCatch: '' };
 const screens = {};
 const app = {
   bridge, go, openAlert, runTest, setPreset, answer, reload, watchProgress, replay, goodbye,
@@ -271,10 +271,14 @@ async function setPreset(id) {
 }
 
 // A catch that happens while the app is open: show it happen, then the decision.
+// The service stops waiting (its popup) as soon as the app takes the alert,
+// so one that can't be shown now isn't dropped: a real catch during the safe
+// test waits for it to end; one that wouldn't load is tried again (poll).
 async function present(id) {
-  if (!id || S.presented.has(id)) return; S.presented.add(id);
-  if (S.testing) return; // the safe test shows its own
-  const a = await bridge.alert(id).catch(() => null); if (!a) return;
+  if (!id || S.presented.has(id)) return;
+  if (S.testing) { if (!S.later.includes(id)) S.later.push(id); return; } // the safe test shows its own
+  S.presented.add(id);
+  const a = await bridge.alert(id).catch(() => null); if (!a) { S.presented.delete(id); return; }
   announce(catchWords(a));
   const live = a.frozenNow && scene && !gfx.reduced;
   if (live) {
@@ -319,6 +323,8 @@ async function runTest() {
     S.testing = false; await loadSnap();
   }
   screens.home.setTestRunning(false); screens.settings.setTestRunning(false);
+  // what was caught for real meanwhile
+  for (const later of S.later.splice(0)) if (later !== id) await present(later);
 }
 
 /* ---------------- keeping up to date ---------------- */
