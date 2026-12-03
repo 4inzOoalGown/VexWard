@@ -130,6 +130,7 @@ var wordsDE = map[string]string{
 	"taken as unsigned: ABA couldn't check it (%s)": "als nicht signiert behandelt: ABA konnte es nicht prüfen (%s)",
 	"the data of %d different apps":                 "die Daten von %d verschiedenen Apps",
 	"this file":                                     "diese Datei",
+	"%s: %s":                                        "%s: %s",
 	"PC":                                            "PC",
 	"Mac":                                           "Mac",
 	"machine":                                       "Rechner",
