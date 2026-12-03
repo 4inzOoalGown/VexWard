@@ -4,8 +4,9 @@ package clipbait
 //
 // A Guard owns a hidden message-only window on its own thread. A cycle saves
 // what's on the clipboard, puts a bait on it and watches for a few seconds;
-// if a clipper swaps it, the cycle works out which program did (identify) and
-// leaves that program paused, and Finish puts the person's clipboard back.
+// if a clipper swaps it, the cycle works out which program did (identify),
+// leaves that program paused and puts the person's clipboard back, and Finish
+// lets the program go.
 //
 // Whatever the clipboard had is only ever saved when it can be put back
 // exactly (plain text, and the formats browsers and editors put next to it);
@@ -174,7 +175,7 @@ type Guard struct {
 	self  uint32
 	saved []clipFormat // the person's clipboard, kept until Finish
 	have  bool         // saved holds something to put back
-	baits []string     // baits out this cycle
+	baits []string     // baits out this cycle, and the addresses seen swapped in for them: what restore may replace
 	held  uint32       // the clipper, paused until Finish
 	input uint32       // LastInput when the cycle began
 	coin  int          // next coin to try in a pause test
@@ -295,14 +296,16 @@ func (g *Guard) do(fn func()) {
 // Cycle puts one bait of coin out and watches it. It returns nil, nil when
 // nothing swapped it, a Skipped error when no bait went out, and a Finding
 // when a clipper swapped it. After a Finding, call Finish once the clipper
-// has been dealt with: it stays paused, and the bait on the clipboard, until then.
+// has been dealt with: it stays paused until then. (The person's clipboard is
+// put back before Cycle returns: the attacker's address isn't left to paste.)
 func (g *Guard) Cycle(c Coin) (f *Finding, err error) {
 	g.do(func() { f, err = g.cycle(c) })
 	return f, err
 }
 
 // Finish lets go of a clipper the last cycle left paused (pause it yourself
-// first to keep it frozen) and puts the person's clipboard back.
+// first to keep it frozen) and puts the person's clipboard back, if that
+// wasn't done already.
 func (g *Guard) Finish() { g.do(g.finish) }
 
 func (g *Guard) cycle(c Coin) (*Finding, error) {
@@ -313,10 +316,15 @@ func (g *Guard) cycle(c Coin) (*Finding, error) {
 		return nil, err
 	}
 	g.saved, g.have = saved, true
-	bait := g.newBait(c)
+	bait, keyed := g.newBait(c)
 	at, err := g.setBait(bait, start)
 	if err != nil {
-		g.have = false
+		var skipped Skipped
+		if errors.As(err, &skipped) {
+			g.have = false // the clipboard wasn't touched
+		} else {
+			g.finish() // it was emptied: put back what was there
+		}
 		return nil, err
 	}
 	o := g.watch(bait, at, g.Window)
@@ -333,7 +341,7 @@ func (g *Guard) cycle(c Coin) (*Finding, error) {
 		g.have, g.baits = false, nil
 		return nil, Skipped("something else was copied")
 	}
-	f := &Finding{Time: time.Now(), Coin: c, Bait: bait, Replacement: o.text, Latency: o.latency, Keyed: g.NewBait != nil}
+	f := &Finding{Time: time.Now(), Coin: c, Bait: bait, Replacement: o.text, Latency: o.latency, Keyed: keyed}
 	g.identify(f, o)
 	if f.Replacement == "" && f.PID == 0 {
 		// Wiped, but by nothing that could be pinned down: that alone isn't
@@ -342,16 +350,24 @@ func (g *Guard) cycle(c Coin) (*Finding, error) {
 		g.finish()
 		return nil, nil
 	}
+	// The person's clipboard goes back now, not at Finish: until then they'd
+	// have the attacker's address (or a bait) to paste. A clipper that's held
+	// is paused, so it can't swap it meanwhile.
+	if g.restore() {
+		g.have, g.saved = false, nil
+	}
 	return f, nil
 }
 
-func (g *Guard) newBait(c Coin) string {
+// newBait is a bait address of c, and whether it's a real one whose key ABA
+// holds (NewBait's) rather than a lookalike.
+func (g *Guard) newBait(c Coin) (string, bool) {
 	if g.NewBait != nil {
 		if b := g.NewBait(c); b != "" {
-			return b
+			return b, true
 		}
 	}
-	return Lookalike(c)
+	return Lookalike(c), false
 }
 
 func (g *Guard) finish() {
@@ -419,23 +435,28 @@ func readClipboard(hwnd uintptr) ([]clipFormat, uint32, error) {
 }
 
 // restore puts the saved clipboard back, unless something new was copied in
-// the meantime: then that stays.
-func (g *Guard) restore() {
+// the meantime: then that stays. It reports false if it couldn't get at the
+// clipboard.
+func (g *Guard) restore() bool {
 	if g.AsUser != nil {
 		err := g.keeperRestore()
 		if err == nil {
-			return
+			return true
 		}
 		g.Logf("clipboard bait: putting the clipboard back as the person: %v (trying as SYSTEM)", err)
 	}
 	if !writeClipboard(g.hwnd, g.saved, g.isBait) {
 		g.Logf("clipboard bait: couldn't open the clipboard to put it back")
+		return false
 	}
+	return true
 }
 
 // writeClipboard puts saved back on the clipboard, opened with hwnd, unless
-// something new was copied in the meantime (isBait tells a bait from that).
-// It reports false if the clipboard couldn't be opened.
+// something new was copied in the meantime (isBait tells a bait, or an
+// address a clipper was seen swapping in, from that: any other address may be
+// one the person just copied). It reports false if the clipboard couldn't be
+// opened.
 //
 // It waits longer for the clipboard than anything else here: giving up leaves
 // the person a bait (or, after a catch, the attacker's address) to paste. The
@@ -448,7 +469,7 @@ func writeClipboard(hwnd uintptr, saved []clipFormat, isBait func(string) bool) 
 	defer closeClip()
 	now := readText()
 	wiped := now == "" && countFormats() == 0
-	if !isBait(now) && !Looks(now) && !wiped {
+	if !isBait(now) && !wiped {
 		return true // not ours, nor a clipper's swap: someone copied something since
 	}
 	pEmptyClipboard.Call()
@@ -564,6 +585,9 @@ func (g *Guard) watch(bait string, start uint32, timeout time.Duration) observat
 		o.ownerAfter = hwndPid(h)
 		if text != bait {
 			o.swapped = true
+			if Looks(text) {
+				g.baits = append(g.baits, text) // a clipper's: restore may replace it
+			}
 			return o
 		}
 		start, first, emptySince = seq(), 0, time.Time{}
@@ -658,7 +682,7 @@ func (g *Guard) inputNote() string {
 // So the Guard opens the clipboard and takes it over first, and pauses the
 // program while it has the clipboard open itself (see takeOver).
 func (g *Guard) pauseTest(pid uint32) (proven, interrupted bool) {
-	bait := g.newBait(Coins[g.coin%len(Coins)])
+	bait, _ := g.newBait(Coins[g.coin%len(Coins)])
 	g.coin++
 	at, ok := g.takeOver(bait, pid)
 	if !ok {
@@ -684,7 +708,9 @@ func (g *Guard) pauseTest(pid uint32) (proven, interrupted bool) {
 		g.Logf("clipboard bait: pid %d let go, and the bait wasn't swapped", pid)
 		return false, false
 	}
-	if _, ok := g.takeOver(o.text, pid); !ok {
+	// Paused again over the bait, not its swap: the attacker's address isn't
+	// left on the clipboard (cycle puts the person's back right after).
+	if _, ok := g.takeOver(bait, pid); !ok {
 		g.Logf("clipboard bait: pid %d is the clipper, but couldn't be paused again", pid)
 		return false, false
 	}

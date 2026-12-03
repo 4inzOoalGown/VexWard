@@ -643,7 +643,9 @@ func (f *bfs) setTimes(p string, created, accessed, written time.Time) {
 // ownedBy makes the person the owner of p, when they aren't already: for a
 // folder ABA made, or a bait an older version made (writeNew hands over what
 // it makes itself). (Needs the restore privilege, which an elevated
-// installer and the service have.)
+// installer and the service have.) Only from SYSTEM or Administrators, who
+// ABA made it as: anything else at that name now (a file of TrustedInstaller's
+// or another user's moved there) isn't ABA's to give away.
 func (f *bfs) ownedBy(p string) {
 	if f.sid == nil || winsec.EnablePrivilege("SeRestorePrivilege") != nil {
 		return
@@ -653,8 +655,12 @@ func (f *bfs) ownedBy(p string) {
 		return
 	}
 	defer windows.CloseHandle(h)
-	if !oneName(h) || f.ownedByPerson(h) {
+	if !oneName(h) {
 		return
+	}
+	o := owner(h)
+	if o == nil || !(o.IsWellKnown(windows.WinLocalSystemSid) || o.IsWellKnown(windows.WinBuiltinAdministratorsSid)) {
+		return // the person's already, or not ABA's
 	}
 	windows.SetSecurityInfo(h, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION, f.sid, nil, nil, nil)
 }

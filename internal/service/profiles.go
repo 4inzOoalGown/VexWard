@@ -3,12 +3,21 @@ package service
 import (
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
 var moving sync.Mutex
+
+// lastMove is when fake profiles were last moved (under moving). A fake
+// profile's folder is one you can write to, so two files dropped in it make
+// it look taken over: moves are kept to one per moveEvery, or something
+// running as you could have the baits replanted over and over.
+var lastMove time.Time
+
+const moveEvery = 3 * time.Hour
 
 // A fake profile inside a real browser has to stay out of that browser's
 // way. A Chromium browser names the profile you add "Profile N", N from how
@@ -54,7 +63,22 @@ func (s *server) moveCrowdedProfiles(cfg *config.Config) bool {
 	if err != nil {
 		return false
 	}
-	return s.moveProfiles(profilesToMove(cfg, st))
+	ids := profilesToMove(cfg, st)
+	if len(ids) == 0 {
+		return false
+	}
+	if !lastMove.IsZero() && time.Since(lastMove) < moveEvery {
+		if s.once("profile move put off", time.Hour) {
+			s.log.Printf("WARNING: fake profiles want moving again %v after the last move (%v): put off until %s. A browser adding profiles that fast is unusual; something dropping files into a fake profile's folder could be trying to get the baits replanted",
+				time.Since(lastMove).Round(time.Minute), ids, lastMove.Add(moveEvery).Format(time.RFC3339))
+		}
+		return false
+	}
+	if !s.moveProfiles(ids) {
+		return false
+	}
+	lastMove = time.Now()
+	return true
 }
 
 // moveProfiles plants the fake profiles ids (id -> why) afresh under new
@@ -93,7 +117,7 @@ func (s *server) moveProfiles(ids map[string]string) bool {
 		s.log.Printf("moving fake profiles out of the browsers' way: %v", err)
 		return false
 	}
-	s.guard(nil) // let go of the files about to be removed; reload re-arms the rest
+	s.guard(guardedExcept(c2, from)) // let go of the files about to be removed; reload re-arms the rest
 	config.UpdateState(func(st *config.State) error {
 		g := baits.GenFromPersona(st.Persona)
 		for id, old := range from {
@@ -120,6 +144,29 @@ func (s *server) moveProfiles(ids map[string]string) bool {
 		s.log.Printf("reload after moving fake profiles: %v", err)
 	}
 	return true
+}
+
+// guardedExcept lists the bait files to keep guarded while the baits skip
+// are moved: all the others (as reload arms them), so that moving one fake
+// profile doesn't leave every bait unguarded meanwhile. With no state to go
+// by, none.
+func guardedExcept(cfg *config.Config, skip map[string]string) []string {
+	st, err := config.LoadState()
+	if err != nil || !cfg.InstantFreeze {
+		return nil
+	}
+	var files []string
+	for id, bs := range st.Baits {
+		if _, moved := skip[id]; moved || bs.Status == "retired" {
+			continue
+		}
+		for _, f := range bs.Files {
+			if f.Audit {
+				files = append(files, f.Path)
+			}
+		}
+	}
+	return files
 }
 
 // tookProfile reports whether path is a file of a fake profile whose folder

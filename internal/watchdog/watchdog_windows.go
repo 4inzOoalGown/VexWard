@@ -2,13 +2,18 @@ package watchdog
 
 import (
 	"bytes"
+	"crypto/rand"
 	"encoding/binary"
+	"encoding/hex"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"unicode/utf16"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
@@ -179,13 +184,10 @@ func install() (string, error) {
 	if err := writeIfChanged(scriptFile(), []byte(script())); err != nil {
 		return "", err
 	}
-	// The task's definition goes through a file in the data folder (only
-	// administrators can reach it), gone again once the task is made.
-	tmp := filepath.Join(paths.DataDir(), "watchdog-task.xml")
-	if err := os.MkdirAll(paths.DataDir(), 0o755); err != nil {
-		return "", err
-	}
-	if err := os.WriteFile(tmp, utf16File(taskXML()), 0o600); err != nil {
+	// The task's definition goes through a file (schtasks reads it from
+	// nowhere else), gone again once the task is made.
+	tmp, err := writeTaskFile(utf16File(taskXML()))
+	if err != nil {
 		return "", err
 	}
 	defer os.Remove(tmp)
@@ -193,6 +195,42 @@ func install() (string, error) {
 		return "", err
 	}
 	return "Task Scheduler checks ABA at sign-in and every hour, and says if it isn't running", nil
+}
+
+// writeTaskFile writes b to a new file, under a name nobody could guess,
+// next to ABA's programs (only administrators can change that folder) and
+// administrators' alone from the start: nobody else can swap or change it
+// before schtasks reads it. Not in the data folder: a person may have made
+// that one before ABA did.
+func writeTaskFile(b []byte) (string, error) {
+	var r [8]byte
+	if _, err := rand.Read(r[:]); err != nil {
+		return "", err
+	}
+	p := filepath.Join(paths.InstallDir(), "watchdog-task-"+hex.EncodeToString(r[:])+".xml")
+	sd, err := windows.SecurityDescriptorFromString("D:P(A;;FA;;;SY)(A;;FA;;;BA)")
+	if err != nil {
+		return "", err
+	}
+	sa := &windows.SecurityAttributes{Length: uint32(unsafe.Sizeof(windows.SecurityAttributes{})), SecurityDescriptor: sd}
+	u, err := windows.UTF16PtrFromString(p)
+	if err != nil {
+		return "", err
+	}
+	h, err := windows.CreateFile(u, windows.GENERIC_WRITE, 0, sa, windows.CREATE_NEW, windows.FILE_ATTRIBUTE_NORMAL, 0)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", p, err)
+	}
+	f := os.NewFile(uintptr(h), p)
+	_, err = f.Write(b)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(p)
+		return "", err
+	}
+	return p, nil
 }
 
 func writeIfChanged(p string, b []byte) error {

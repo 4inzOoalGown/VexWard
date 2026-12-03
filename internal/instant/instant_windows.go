@@ -29,6 +29,7 @@ package instant
 
 import (
 	"errors"
+	"runtime"
 	"sort"
 	"sync"
 	"time"
@@ -172,6 +173,13 @@ func (g *Guard) Event() windows.Handle { return g.event }
 // Release lets go: the paused opener's open completes.
 func (g *Guard) Release() {
 	if g.h != 0 {
+		// The oplock request may still be pending (stopping before anyone
+		// opened the file): cancel it and wait for it to finish, so the
+		// kernel is done writing to g.ov and g.out before they can be freed.
+		// Already finished, this returns at once.
+		windows.CancelIoEx(g.h, g.ov)
+		var n uint32
+		windows.GetOverlappedResult(g.h, g.ov, &n, true)
 		windows.CloseHandle(g.h)
 		g.h = 0
 	}
@@ -179,6 +187,7 @@ func (g *Guard) Release() {
 		windows.CloseHandle(g.event)
 		g.event = 0
 	}
+	runtime.KeepAlive(g)
 }
 
 // ---- finding the opener ----

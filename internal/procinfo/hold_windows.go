@@ -78,16 +78,27 @@ func Hold(pid uint32, createTime int64) error {
 	if _, ok := holds[name]; ok {
 		return nil
 	}
+	// One handle, checked to be the process meant, then used for the hold:
+	// by now its number may belong to another program (it exited and the
+	// number was reused), which must not be frozen, nor killed with the job.
+	ph, err := open(pid, windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE|windows.PROCESS_QUERY_LIMITED_INFORMATION)
+	if err != nil {
+		return err
+	}
+	defer windows.CloseHandle(ph)
+	if createTime != 0 {
+		var c, e, k, u windows.Filetime
+		if err := windows.GetProcessTimes(ph, &c, &e, &k, &u); err != nil {
+			return fmt.Errorf("hold pid %d: %w", pid, err)
+		}
+		if int64(c.HighDateTime)<<32|int64(c.LowDateTime) != createTime {
+			return fmt.Errorf("hold pid %d: it's another program now (the one meant has exited)", pid)
+		}
+	}
 	job, err := windows.CreateJobObject(nil, nil)
 	if job == 0 {
 		return fmt.Errorf("create hold: %w", err)
 	}
-	ph, err := open(pid, windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE)
-	if err != nil {
-		windows.CloseHandle(job)
-		return err
-	}
-	defer windows.CloseHandle(ph)
 	if err := windows.AssignProcessToJobObject(job, ph); err != nil {
 		windows.CloseHandle(job)
 		return fmt.Errorf("put pid %d in a hold: %w", pid, err)

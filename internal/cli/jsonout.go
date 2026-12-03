@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"os/signal"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
@@ -83,6 +85,10 @@ func scanModes(args []string) {
 	}
 	if jsonMode {
 		yesMode = true // nobody is there to answer
+		// The app reads our output through a pipe and may stop reading (its
+		// window closed, it gave up waiting): a restore or an update half
+		// done mustn't die of the broken pipe. Writes then just fail.
+		signal.Ignore(syscall.SIGPIPE)
 	}
 }
 

@@ -7,7 +7,7 @@
 // everything; without administrator rights it shows only a locked view
 // whose one button asks Windows to start it again elevated.
 //
-//	aba-app.exe [--elevate] [--alert <id> [--from-service]] [--selftest [--selftest-out <file>]] [--probe] [--debug-log <file>]
+//	aba-app.exe [--elevate] [--alert <id> [--from-service [--game]]] [--selftest [--selftest-out <file>]] [--probe] [--debug-log <file>]
 //
 // --elevate (what the Start menu's "ABA" passes) asks Windows straight away
 // for administrator rights: the UAC prompt comes before any window, and the
@@ -37,6 +37,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
 	"io/fs"
 	"net/http"
 	"os"
@@ -88,6 +89,7 @@ func main() {
 	fromService := flag.Bool("from-service", false, "started by the service for --alert (it has the popup ready)")
 	trayMode := flag.Bool("tray", false, "ABA's icon in the taskbar's corner (the service starts it at sign-in)")
 	latest := flag.Bool("latest", false, "open on the newest alert (the icon's menu)")
+	game := flag.Bool("game", false, "game mode: with --from-service, wait while a game or film fills the screen")
 	flag.Parse()
 	if *trayMode {
 		// A plain Windows icon, no window or page: tray_windows.go.
@@ -127,6 +129,12 @@ func main() {
 	if a.latest && elevated && !*selftest && !*probe {
 		a.alert = latestAlertID()
 		trace("newest alert: %q", a.alert)
+	}
+	if *game && *fromService && a.alert != "" {
+		// Game mode: the program is frozen already; the window waits until
+		// the game or film in full screen ends (one beep now), so it doesn't
+		// throw anyone out of it. The service waits as long for it.
+		notify.WaitForFullScreen()
 	}
 	a.mode = "locked"
 	if a.elevated {

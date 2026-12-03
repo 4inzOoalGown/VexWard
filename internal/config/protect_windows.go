@@ -11,12 +11,14 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
 )
 
 // restrictSecrets leaves the secrets file to SYSTEM + Administrators only, no
-// inheritance from the data dir.
+// inheritance from the data dir, and Administrators' (see lockPath).
 func restrictSecrets(path string) error {
-	return SetSDDL(path, "D:P(A;;FA;;;SY)(A;;FA;;;BA)")
+	return lockPath(path, "D:P(A;;FA;;;SY)(A;;FA;;;BA)")
 }
 
 // SetSDDL applies a protected DACL from SDDL to a file or directory.
@@ -69,17 +71,104 @@ const (
 )
 
 // lockDir makes dir (and everything already in it) private, except for its
-// public subfolder.
+// public subfolder. Both are Administrators' afterwards: a person can create
+// the folder in ProgramData before ABA does, and whoever owns it may always
+// rewrite its access list.
 func lockDir(dir, public string) error {
-	for _, d := range []string{dir, public} {
-		if err := os.MkdirAll(d, 0o755); err != nil {
-			return err
-		}
-	}
-	if err := SetSDDL(dir, privateSDDL); err != nil {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	return SetSDDL(public, publicSDDL)
+	// Held open from here on, so it can't be swapped for a link meanwhile.
+	h, admin, err := openToLock(dir)
+	if err != nil {
+		return err
+	}
+	defer windows.CloseHandle(h)
+	if err := os.MkdirAll(public, 0o755); err != nil {
+		return err
+	}
+	// The public folder first: its list is protected, so locking dir after
+	// leaves it be, and a test without admin rights can still reach it.
+	if err := lockPath(public, publicSDDL); err != nil {
+		return err
+	}
+	return setLocked(h, admin, dir, privateSDDL)
+}
+
+// lockPath gives path (a file or folder) the protected access list in sddl
+// and makes Administrators its owner, through one handle (see openToLock).
+func lockPath(path, sddl string) error {
+	h, admin, err := openToLock(path)
+	if err != nil {
+		return err
+	}
+	defer windows.CloseHandle(h)
+	return setLocked(h, admin, path, sddl)
+}
+
+var lockPrivileges sync.Once
+
+// openToLock opens path to change its permissions: never through a link or
+// junction (refused), and without delete sharing, so it can't be renamed or
+// replaced while open. admin says whether the owner can be changed too:
+// only with admin rights (the service, as SYSTEM, has them). A program
+// without them can't get into the real data folder anyway; only tests lock
+// a folder of their own that way.
+func openToLock(path string) (h windows.Handle, admin bool, err error) {
+	access := uint32(windows.WRITE_DAC | windows.FILE_READ_ATTRIBUTES)
+	if admin = windows.GetCurrentProcessToken().IsElevated(); admin {
+		// Take ownership and restore: whatever access list someone gave a
+		// folder they made, its owner and list can still be replaced.
+		lockPrivileges.Do(func() {
+			winsec.EnablePrivilege("SeTakeOwnershipPrivilege")
+			winsec.EnablePrivilege("SeRestorePrivilege")
+		})
+		access |= windows.WRITE_OWNER
+	}
+	u, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return 0, false, err
+	}
+	h, err = windows.CreateFile(u, access, windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE, nil, windows.OPEN_EXISTING,
+		windows.FILE_FLAG_BACKUP_SEMANTICS|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return 0, false, fmt.Errorf("%s: %w", path, err)
+	}
+	var fi windows.ByHandleFileInformation
+	if err := windows.GetFileInformationByHandle(h, &fi); err != nil {
+		windows.CloseHandle(h)
+		return 0, false, fmt.Errorf("%s: %w", path, err)
+	}
+	if fi.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+		windows.CloseHandle(h)
+		return 0, false, fmt.Errorf("%s: is a link or junction; not using it", path)
+	}
+	return h, admin, nil
+}
+
+// setLocked applies sddl's protected access list to h and, with admin
+// rights, makes Administrators its owner.
+func setLocked(h windows.Handle, admin bool, path, sddl string) error {
+	sd, err := windows.SecurityDescriptorFromString(sddl)
+	if err != nil {
+		return err
+	}
+	dacl, _, err := sd.DACL()
+	if err != nil {
+		return err
+	}
+	info := windows.SECURITY_INFORMATION(windows.DACL_SECURITY_INFORMATION | windows.PROTECTED_DACL_SECURITY_INFORMATION)
+	var owner *windows.SID
+	if admin {
+		if owner, err = windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid); err != nil {
+			return err
+		}
+		info |= windows.OWNER_SECURITY_INFORMATION
+	}
+	if err := windows.SetSecurityInfo(h, windows.SE_FILE_OBJECT, info, owner, nil, dacl, nil); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	return nil
 }
 
 // stateLockName is a machine-wide mutex shared by the service and the CLI.

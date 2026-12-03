@@ -1,6 +1,9 @@
 package svcctl
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // `aba doctor` shows the program the unit runs: the one ABA wrote there.
 func TestProgramOfTheUnit(t *testing.T) {
@@ -10,5 +13,15 @@ func TestProgramOfTheUnit(t *testing.T) {
 	}
 	if _, err := execStart("[Unit]\nDescription=x\n"); err == nil {
 		t.Fatal("a unit with no ExecStart")
+	}
+}
+
+// A service that keeps crashing is started again however often it crashes:
+// systemd's own start limit would leave it stopped for good.
+func TestUnitHasNoStartLimit(t *testing.T) {
+	u := unitText("/usr/bin/famsvc")
+	unit := u[:strings.Index(u, "[Service]")]
+	if !strings.Contains(unit, "\nStartLimitIntervalSec=0\n") || !strings.Contains(u, "\nRestart=always\n") {
+		t.Fatalf("unit doesn't restart without limit:\n%s", u)
 	}
 }

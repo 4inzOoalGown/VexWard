@@ -58,6 +58,7 @@ type Server struct {
 	slotMu                           sync.Mutex
 	rootOpen, grantedOpen, otherOpen int
 	perUID                           map[uint32]int
+	appUID                           map[uint32]int // the app's program, not yet bound, per account
 
 	mu      sync.Mutex
 	grants  map[string]*grant
@@ -208,11 +209,33 @@ const (
 func (s *Server) admit(p Peer) (release func(), ok bool) {
 	// The app (bound to a grant, or the installed app's program, about to
 	// present its ticket) has slots of its own: a slot is no permission.
-	granted := p.UID != 0 && (s.bound(p) || s.isApp(p))
+	// The app's program not yet bound to a grant is anyone's copy of it,
+	// though: those get a few each (appUIDSlots), so no account can use up
+	// the slots of the app an administrator has open.
+	bound := p.UID != 0 && s.bound(p)
+	granted := bound || (p.UID != 0 && s.isApp(p))
 	s.slotMu.Lock()
 	defer s.slotMu.Unlock()
 	if s.perUID == nil {
 		s.perUID = map[uint32]int{}
+	}
+	if s.appUID == nil {
+		s.appUID = map[uint32]int{}
+	}
+	if granted && !bound {
+		if s.appUID[p.UID] >= perUIDSlots || s.grantedOpen >= grantedSlots {
+			return nil, false
+		}
+		s.grantedOpen++
+		s.appUID[p.UID]++
+		return func() {
+			s.slotMu.Lock()
+			s.grantedOpen--
+			if s.appUID[p.UID]--; s.appUID[p.UID] <= 0 {
+				delete(s.appUID, p.UID)
+			}
+			s.slotMu.Unlock()
+		}, true
 	}
 	switch {
 	case p.UID == 0:
@@ -499,7 +522,13 @@ func (s *Server) startCLI(kind string, inv appapi.Invocation, done func()) (*os.
 			cmd.Wait()
 			return
 		}
-		t := time.AfterFunc(20*time.Minute, func() { cmd.Process.Kill() })
+		// As long as the app waits for it (a restore may take hours), and
+		// then the whole group: what the CLI started goes with it.
+		t := time.AfterFunc(appapi.Timeout(kind)+time.Minute, func() {
+			if syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL) != nil {
+				cmd.Process.Kill()
+			}
+		})
 		cmd.Wait()
 		t.Stop()
 	}()

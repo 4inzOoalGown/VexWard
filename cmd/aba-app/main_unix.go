@@ -79,9 +79,9 @@ func main() {
 		a.alert = *alert
 	}
 	if *fromService {
-		a.client.Ticket = readTicket(os.Stdin)
-		trace("ticket from the service: %v", a.client.Ticket != "")
-		if a.client.Ticket != "" {
+		a.client.SetTicket(readTicket(os.Stdin))
+		trace("ticket from the service: %v", a.client.HasTicket())
+		if a.client.HasTicket() {
 			// The full view only on the screen the service vouched for.
 			if err := pinDisplay(); err != nil {
 				trace("screen not as the service said: %v", err)
@@ -174,7 +174,7 @@ func (a *App) askAdmin() error {
 		return err
 	}
 	a.mu.Lock()
-	a.client.Ticket = t
+	a.client.SetTicket(t)
 	a.mu.Unlock()
 	a.refresh()
 	if !a.full() {

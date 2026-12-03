@@ -67,3 +67,20 @@ func TestReplantable(t *testing.T) {
 		}
 	}
 }
+
+// A file of yours made a bait that ABA kept no copy of (too big to) isn't
+// put back with fake passwords under your file's name when it goes missing.
+func TestRepairLeavesYourBigFileMissing(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "notes.txt")
+	bs := &config.BaitState{ID: "custom-big", Files: []config.BaitFile{{Path: p, Audit: true, Created: false}}}
+	err := repair(bs, CustomSpec("custom-big", p), config.UserInfo{Profile: filepath.Dir(p)}, NewGen(), []Problem{{File: p, Kind: "missing"}})
+	if err == nil || !strings.Contains(err.Error(), "missing") {
+		t.Errorf("repair: %v, want it reported missing", err)
+	}
+	if _, err := os.Lstat(p); err == nil {
+		t.Error("fake content was written under your file's name")
+	}
+	if bs.Files[0].Created {
+		t.Error("your file is now on record as ABA's")
+	}
+}
