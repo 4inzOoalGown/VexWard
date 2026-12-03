@@ -159,6 +159,18 @@ func TestWriters(t *testing.T) {
 	if _, ok := ws.Find(now.Add(-10*time.Second), time.Second, time.Second, isAdd); ok {
 		t.Error("found one outside the window")
 	}
+	// Two programs called it near the change: neither is named.
+	ws.Add(Writer{At: now.Add(time.Second), PID: 5, Object: "MSFT_MpPreference::Add"})
+	if w, ok := ws.Find(now, 30*time.Second, 5*time.Second, isAdd); ok {
+		t.Errorf("one of two callers named: %+v", w)
+	}
+	// The same program calling twice is still that program.
+	var one Writers
+	one.Add(Writer{At: now.Add(-2 * time.Second), PID: 7, Created: 9, Object: "MSFT_MpPreference::Add"})
+	one.Add(Writer{At: now.Add(-time.Second), PID: 7, Created: 9, Object: "MSFT_MpPreference::Add"})
+	if w, ok := one.Find(now, 30*time.Second, 5*time.Second, isAdd); !ok || w.PID != 7 {
+		t.Errorf("one caller twice: %+v %v", w, ok)
+	}
 	// It comes in late: Wait finds it.
 	go func() {
 		time.Sleep(200 * time.Millisecond)

@@ -156,22 +156,40 @@ func (ws *Writers) Add(w Writer) {
 	ws.list = append(ws.list[i:], w)
 }
 
-// Find is the latest writer remembered whose Object matches and that wrote
-// from before to after at (the sources' clocks and delays differ a little).
+// Find is the writer remembered whose Object matches and that wrote from
+// before to after at (the sources' clocks and delays differ a little).
+//
+// When more than one process called Defender's settings through WMI, none
+// is named: WMI reports a call as it starts, failed ones too, so a program
+// could have a trusted one make a call (that fails: it isn't administrator)
+// right after its own change, to be taken for it. Not knowing which, the
+// change is judged as by a program nothing vouches for.
 func (ws *Writers) Find(at time.Time, before, after time.Duration, match func(object string) bool) (Writer, bool) {
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
+	var found Writer
+	ok := false
 	for i := len(ws.list) - 1; i >= 0; i-- {
 		w := ws.list[i]
-		if w.At.Before(at.Add(-before)) || w.At.After(at.Add(after)) {
+		if w.At.Before(at.Add(-before)) || w.At.After(at.Add(after)) || !match(w.Object) {
 			continue
 		}
-		if match(w.Object) {
-			return w, true
+		if !ok {
+			found, ok = w, true
+			continue
+		}
+		if wmiCall(found.Object) && wmiCall(w.Object) &&
+			(w.PID != found.PID || (w.Created != 0 && found.Created != 0 && w.Created != found.Created)) {
+			return Writer{}, false
 		}
 	}
-	return Writer{}, false
+	return found, ok
 }
+
+// wmiCall: object is a call into Defender's settings through WMI, reported
+// as it starts, whether or not it then succeeds (a registry or file event
+// is the write itself).
+func wmiCall(object string) bool { return strings.HasPrefix(object, "MSFT_MpPreference::") }
 
 // Wait is Find, trying again until wait has passed: the writer's event may
 // come in after the change is noticed.
