@@ -199,7 +199,14 @@ func TestPopupInGerman(t *testing.T) {
 		t.Logf("%s\n%s", popupTitle(a), d)
 	}
 
-	// Every kind of popup, to find words a catalog lacks.
+	if len(miss) > 0 {
+		t.Errorf("the German catalog lacks:\n%s", strings.Join(miss, "\n"))
+	}
+}
+
+// everyPopup shows every kind of popup and notification in Lang, and
+// returns what the popups said.
+func everyPopup() []string {
 	var shown []string
 	messageBoxFn := func(title, text string, flags uint32) int32 { shown = append(shown, title+"\n"+text); return 0 }
 	defer swapMessageBox(messageBoxFn)()
@@ -246,28 +253,45 @@ func TestPopupInGerman(t *testing.T) {
 		a := sampleAlert()
 		k(a)
 		ShowPopup(a, "")
-		ToastText(ToastAlert(a), true)
-		ToastText(a, false)
+		for _, d := range []*alerts.Alert{ToastAlert(a), a} {
+			title, body := ToastText(d, d != a)
+			shown = append(shown, title+"\n"+body)
+		}
 	}
-	a = sampleAlert()
+	a := sampleAlert()
 	a.Autopsy = &alerts.Autopsy{Headline: "x", Summary: []string{"y"}, Steps: []string{"z"}}
-	AutopsyToast(ToastAlert(a))
-	autopsyText(a)
-	AutopsyTitle(a)
-	appArrivedBody("windows")
-	isolatedNote()
+	title, body := AutopsyToast(ToastAlert(a))
+	shown = append(shown, title+"\n"+body, AutopsyTitle(a)+"\n"+autopsyText(a), appArrivedBody("windows"), isolatedNote())
 	for _, r := range []config.Action{config.ActionFreeze, config.ActionKill, config.ActionBlockProgram, config.ActionIsolate} {
 		actionVerb(r)
 	}
-	if len(miss) > 0 {
-		t.Errorf("the German catalog lacks:\n%s", strings.Join(miss, "\n"))
-	}
-	for _, s := range shown {
-		if os.Getenv("ABA_SHOW_POPUP") != "" {
-			t.Logf("----\n%s", s)
+	return shown
+}
+
+// Every language's popups have all their words, and no English answers
+// are left in them.
+func TestEveryLanguageHasEveryPopup(t *testing.T) {
+	defer func(l string) { Lang = l }(Lang)
+	defer func() { missed = nil }()
+	for lang := range catalogs {
+		var miss []string
+		missed = func(_, key string) { miss = append(miss, key) }
+		Lang = lang
+		for _, s := range everyPopup() {
+			if os.Getenv("ABA_SHOW_POPUP") == lang {
+				t.Logf("----\n%s", s)
+			}
+			if strings.Contains(s, "\nYes = ") || strings.Contains(s, "Kill it?") || strings.Contains(s, "What ABA did:") {
+				t.Errorf("%s: English left in a popup:\n%s", lang, s)
+			}
+			// (The verdict's reason stays English: it's said so.)
+			fr := strings.ReplaceAll(strings.ReplaceAll(s, sentence(sampleAlert().Summary), ""), "://", "")
+			if lang == "fr" && regexp.MustCompile(`[^\s\x{a0}\x{202f}][:;?!](\s|$)`).MatchString(fr) {
+				t.Errorf("fr: a no-break space goes before : ; ? !\n%s", s)
+			}
 		}
-		if strings.Contains(s, "\nYes = ") || strings.Contains(s, "Kill it?") {
-			t.Errorf("English left in a German popup:\n%s", s)
+		if len(miss) > 0 {
+			t.Errorf("the %s catalog lacks:\n%s", lang, strings.Join(miss, "\n"))
 		}
 	}
 }
@@ -291,10 +315,10 @@ func TestPopupInEnglishUnchanged(t *testing.T) {
 	if title, _ := ToastText(&alerts.Alert{Title: "ABA: x"}, true); title != "ABA: x" {
 		t.Errorf("toast title prefixed twice: %q", title)
 	}
-	// A language with no catalog yet: English.
-	Lang = "fr"
+	// A language with no catalog: English.
+	Lang = "xx"
 	if localized() || tr("Yes") != "Yes" {
-		t.Error("French has no catalog: English")
+		t.Error("a language with no catalog: English")
 	}
 }
 

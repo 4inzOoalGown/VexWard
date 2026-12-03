@@ -2,8 +2,8 @@ package notify
 
 // The words of popups and notifications, in the person's language. The
 // English is in the code (each tr key is the English, as a format); other
-// languages have a catalog here (words_de.go). A language without one gets
-// the English, as before.
+// languages have a catalog here (words_<lang>.go): every language the app
+// speaks. A language without one would get the English.
 
 import (
 	"encoding/json"
@@ -23,7 +23,7 @@ import (
 var Lang = "en"
 
 // catalogs: the languages popups have words for besides English.
-var catalogs = map[string]map[string]string{"de": wordsDE}
+var catalogs = map[string]map[string]string{"de": wordsDE, "es": wordsES, "fr": wordsFR, "pt-BR": wordsPT}
 
 // missed is told of each key a catalog lacks (tests).
 var missed func(lang, key string)
@@ -258,7 +258,7 @@ func detailsLocalized(a *alerts.Alert) string {
 		if p.Image != "" {
 			b.WriteString(alerts.Visible(p.Image) + "\n")
 		}
-		b.WriteString(tr(vouchLabel) + ": " + sigWords(a) + "\n")
+		b.WriteString(tr("%s: %s", tr(vouchLabel), sigWords(a)) + "\n")
 		if o := p.Origin; o != nil && o.Where() != "" {
 			b.WriteString(tr("Downloaded from: %s", alerts.Visible(o.Where())) + "\n")
 		}
