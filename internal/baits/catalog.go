@@ -695,7 +695,7 @@ func InstalledMarker(s Spec, u config.UserInfo) string {
 // validly signed by its publisher. A variable so tests can stand in for it.
 var Genuine = func(path, signer string) bool {
 	r := provenance.Verify(path)
-	return r.Valid && (signer == "" || strings.Contains(strings.ToLower(r.Signer), strings.ToLower(signer)))
+	return r.Valid && (signer == "" || provenance.SignerIs(r.Signer, signer))
 }
 
 // Installed looks for the app a decoy imitates. It returns the marker found

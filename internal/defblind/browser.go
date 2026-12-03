@@ -32,8 +32,7 @@ func (b Browser) Vouched(sig provenance.Result) bool {
 	if !sig.Valid {
 		return false
 	}
-	s := strings.ToLower(sig.Signer)
-	return strings.Contains(s, strings.ToLower(b.Signer)) || strings.Contains(s, "microsoft")
+	return provenance.SignerIs(sig.Signer, b.Signer) || provenance.SignerIs(sig.Signer, "Microsoft")
 }
 
 // BrowserFile is the change for file, found in browser b's install folder

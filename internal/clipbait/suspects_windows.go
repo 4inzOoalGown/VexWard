@@ -12,6 +12,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
 	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
 )
 
@@ -52,7 +53,7 @@ func Suspects() []uint32 {
 		switch {
 		case !sig.Valid:
 			unsigned = append(unsigned, pid)
-		case strings.Contains(sig.Signer, "Microsoft") && winDir != "" && within(img, winDir) && !uiCritical(img):
+		case provenance.SignerIs(sig.Signer, "Microsoft") && winDir != "" && within(img, winDir) && !uiCritical(img):
 			system = append(system, pid)
 		}
 	}
