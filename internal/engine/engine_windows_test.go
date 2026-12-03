@@ -511,6 +511,15 @@ func TestSignedSDKReadOfAWSIsNotAnAlert(t *testing.T) {
 	if a := only(f); a == nil || a.Tier != config.TierCritical {
 		t.Fatalf("unsigned reader of ~/.aws must still be critical: %+v", a)
 	}
+	// Signed, but dropped in Downloads (a signed program with a stealer's
+	// DLL next to it): not waved through.
+	dl := `C:\Users\bob\Downloads\setup\tool.exe`
+	f.sigs[dl] = provenance.Result{Signed: true, Valid: true, Signer: "Some Vendor, Inc"}
+	n := len(f.saved)
+	e.HandleAccess(ev(402, dl, aws, 1))
+	if len(f.saved) != n+1 {
+		t.Fatal("a signed program run from Downloads reading ~/.aws must alert")
+	}
 }
 
 func TestRepeatAlertsDontPopUpAgain(t *testing.T) {
