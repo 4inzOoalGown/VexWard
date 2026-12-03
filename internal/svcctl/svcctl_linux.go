@@ -239,6 +239,15 @@ func Restart() error {
 	return nil
 }
 
+// RestartSelf has systemd restart the service from inside it (a part of it
+// stopped for good): announced, so the phone isn't told ABA was stopped, and
+// without waiting, as the caller is what gets stopped.
+func RestartSelf() error {
+	markPlanned()
+	_, err := systemctl("--no-block", "restart", Unit)
+	return err
+}
+
 // Name is how the service is listed: its systemd unit.
 func Name() string { return Unit }
 
