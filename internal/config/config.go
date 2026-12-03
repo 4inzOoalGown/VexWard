@@ -309,6 +309,14 @@ type Config struct {
 	// waits until the full screen ends; the program is frozen meanwhile,
 	// and the sound and the phone alert come at once (Windows).
 	GameModeOff bool `json:"gameModeOff,omitempty"`
+	// FullScanOff: no full scan of the computer once a month (package
+	// fullscan: Microsoft Defender's on Windows, ClamAV's on Linux where
+	// it's installed). On unless switched off, where there's a scanner.
+	FullScanOff bool `json:"fullScanOff,omitempty"`
+	// SelfTestOff: no weekly self-test (a harmless fake stealer reads a
+	// bait, quietly, and the weekly summary says whether ABA caught it).
+	// On unless switched off.
+	SelfTestOff bool `json:"selfTestOff,omitempty"`
 }
 
 // TrayOn reports whether ABA shows in the taskbar's corner (see TrayOff).

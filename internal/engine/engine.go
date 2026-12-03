@@ -150,6 +150,9 @@ type TestRequest struct {
 	// Miner: `aba miners test`. The reader is a fake miner that logs in at
 	// the miner trap's fake pool.
 	Miner bool `json:"miner,omitempty"`
+	// Quiet: the weekly self-test (`aba test --self-test`, started by the
+	// service). Caught like any test, but nobody is told.
+	Quiet bool `json:"quiet,omitempty"`
 }
 
 // Engine is safe for concurrent use.
@@ -261,6 +264,9 @@ func quietly(a *alerts.Alert, v classify.Verdict) bool {
 // noted quietly, a repeat within repeatWindow), and everything the computer
 // tells you about from that tier on reaches the phone too.
 func (e *Engine) tell(a *alerts.Alert) {
+	if a.SelfTest {
+		return // the weekly self-test: on record, nobody told
+	}
 	e.Ops.NotifyDesktop(a)
 	e.mu.Lock()
 	min := config.TierWarn
@@ -1006,9 +1012,9 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		}
 		image = live
 	}
-	test := false
+	test, selfTest := false, false
 	if tr := e.Ops.PendingTest(); tr != nil && tr.PID == oa.PID {
-		test = true
+		test, selfTest = true, tr.Quiet
 	}
 	disguise := false
 	if !test {
@@ -1474,7 +1480,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	}
 	a := &alerts.Alert{
 		ID: alerts.NewID(now), Time: now, Kind: alerts.KindRead, Tier: v.Tier, Verdict: v,
-		Learning: learning && v.Tier != config.TierCritical && len(cfg.Responses[v.Tier]) > 0, Test: test, Status: "open",
+		Learning: learning && v.Tier != config.TierCritical && len(cfg.Responses[v.Tier]) > 0, Test: test, SelfTest: selfTest, Status: "open",
 		Baits:   []alerts.BaitHit{hit},
 		Process: &alerts.Process{PID: oa.PID, Image: image, User: oa.User, Signature: sig},
 	}
@@ -2114,8 +2120,11 @@ func (e *Engine) did(a *alerts.Alert, hit alerts.BaitHit) (*alerts.Alert, bool) 
 // Nor does the browser you're using that was left running (classify.Verdict
 // KeepRunning): it reads your real cookies and passwords all day, so the
 // autopsy would announce a theft that is only your browser at work.
+//
+// Nor does the weekly self-test: its alert is removed straight after, and
+// an autopsy would save it again seconds later.
 func wantsAutopsy(a *alerts.Alert, v classify.Verdict, frozen []uint32) bool {
-	if a.Process == nil || v.DecoyOwner || v.Ignored || v.KeepRunning {
+	if a.Process == nil || a.SelfTest || v.DecoyOwner || v.Ignored || v.KeepRunning {
 		return false
 	}
 	switch a.Kind {

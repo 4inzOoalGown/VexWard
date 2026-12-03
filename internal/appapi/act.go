@@ -102,6 +102,8 @@ const (
 	ActAlertSound = "alert-sound" // arg: alarm, chime, off
 	ActAlertFlash = "alert-flash" // arg on/off
 	ActGameMode   = "game-mode"   // arg on/off
+	ActFullScan   = "full-scan"   // arg on/off: the monthly full scan
+	ActSelfTest   = "self-test"   // arg on/off: the weekly self-test
 )
 
 var (

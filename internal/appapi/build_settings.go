@@ -41,6 +41,23 @@ func (s *Source) moreSettings(out *Settings) {
 	out.Undo = s.undoStatus()
 	out.Tray = TrayView{Supported: s.TraySupported, On: cfg.TrayOn(), OpenAtStartup: cfg.OpenAtStartup}
 	out.Attention = AttentionView{Sound: cfg.Sound(), Flash: cfg.AlertFlash, GameMode: !cfg.GameModeOff, FlashSupported: s.TraySupported}
+	out.Checks = s.checksView()
+}
+
+// checksView is the monthly full scan and the weekly self-test.
+func (s *Source) checksView() ChecksView {
+	cfg, st := s.cfg(), s.state()
+	out := ChecksView{FullScan: FullScanView{On: !cfg.FullScanOff, Scanner: s.FullScanner}, SelfTest: SelfTestView{On: !cfg.SelfTestOff}}
+	if s.FullScanner == "" {
+		out.FullScan.NoScanner = s.NoFullScanner
+	}
+	if fs := st.FullScan; !fs.Started.IsZero() {
+		out.FullScan.Last = &FullScanLast{Started: fs.Started, Outcome: fs.Outcome, Found: fs.Found}
+	}
+	if t := st.SelfTest; !t.Time.IsZero() {
+		out.SelfTest.Last = &SelfTestLast{Time: t.Time, OK: t.OK, Missed: t.Missed, LatencyMS: t.LatencyMS}
+	}
+	return out
 }
 
 // UndoFacts is ransomware undo as the "What's new" card needs it.

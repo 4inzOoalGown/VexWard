@@ -18,6 +18,13 @@
   if (Q.has('nophone')) settings.phone = { on: false, via: '', describe: '', minTier: 'warn' };
   if (Q.has('httpntfy')) { settings.phone = { on: true, via: 'ntfy', describe: 'ntfy (http://ntfy.example.com/********cd)', minTier: 'warn', ntfy: { server: 'http://ntfy.example.com', topic: '********cd', hasToken: false }, problem: "alerts aren't sent: the ntfy server has to start with https:// (http:// only works for a server on your own network: localhost, an address like 192.168.x.x or 10.x.x.x, or a name like nas.local)" }; }
   if ((Q.get('os') || 'windows') !== 'windows') settings.tray.supported = settings.attention.flashSupported = false; // (the icon in the taskbar and the flash are Windows only)
+  { // The monthly full scan: Defender on Windows, ClamAV (if installed) on Linux, none on a Mac.
+    const os = Q.get('os') || 'windows', fs = settings.checks.fullScan;
+    fs.scanner = os === 'windows' ? 'Microsoft Defender' : '';
+    if (os !== 'windows') fs.noScanner = os === 'mac' ? 'mac' : 'linux';
+    if (os === 'windows') fs.last = { started: new Date(Date.now() - 9 * 86400000).toISOString(), outcome: 'clean', found: 0 };
+    settings.checks.selfTest.last = { time: new Date(Date.now() - 2 * 86400000).toISOString(), ok: true, missed: false, latencyMs: 41 };
+  }
   if (Q.has('nolearn')) { settings.learningMatters = false; trusted.learning = { on: false, matters: false }; }
   if (Q.has('nosuggest')) trusted.suggestions = [];
   // The welcome tour after a first install (package tour): ?welcome=1 is a fresh Setup (everything
@@ -186,6 +193,8 @@
       case 'alert-sound': await wait(350); settings.attention.sound = arg; return { ok: true, message: '' };
       case 'alert-flash': await wait(350); settings.attention.flash = arg === 'on'; return { ok: true, message: '' };
       case 'game-mode': await wait(350); settings.attention.gameMode = arg === 'on'; return { ok: true, message: '' };
+      case 'full-scan': await wait(350); settings.checks.fullScan.on = arg === 'on'; return { ok: true, message: '' };
+      case 'self-test': await wait(350); settings.checks.selfTest.on = arg === 'on'; return { ok: true, message: '' };
       case 'phone-set': { await wait(1300); let j; try { j = JSON.parse(arg); } catch { break; } secretsSent.push(arg);
         if (Q.get('failtest') === '1') { phoneOn(j); return { ok: true, message: "Saved, but the test didn't arrive: the server said 401 Unauthorized.", details: { tested: false, testError: '401 Unauthorized' } }; }
         phoneOn(j); return { ok: true, message: 'Saved. A test is on its way to your phone.', details: { tested: true } }; }
