@@ -296,10 +296,36 @@ type Config struct {
 	// usual way: Windows asks for administrator rights). Off unless
 	// switched on.
 	OpenAtStartup bool `json:"openAtStartup,omitempty"`
+
+	// AlertSound is what the notification at a catch sounds like: one of
+	// the Sound* values ("": SoundAlarm, as it always was).
+	AlertSound string `json:"alertSound,omitempty"`
+	// AlertFlash flashes the screen a few times at a catch, so it's
+	// noticed over a game or a film (Windows). Off unless switched on.
+	AlertFlash bool `json:"alertFlash,omitempty"`
 }
 
 // TrayOn reports whether ABA shows in the taskbar's corner (see TrayOff).
 func (c *Config) TrayOn() bool { return c != nil && !c.TrayOff }
+
+// The sounds the notification at a catch can make (Config.AlertSound).
+const (
+	SoundAlarm = "alarm" // the system's alarm (the default)
+	SoundChime = "chime" // the system's usual notification sound
+	SoundOff   = "off"   // none
+)
+
+// Sounds are the AlertSound values, the default first.
+var Sounds = []string{SoundAlarm, SoundChime, SoundOff}
+
+// Sound is the notification's sound at a catch: AlertSound, or the alarm
+// when it's unset or not one ABA knows (a config from a newer version).
+func (c *Config) Sound() string {
+	if c != nil && (c.AlertSound == SoundChime || c.AlertSound == SoundOff) {
+		return c.AlertSound
+	}
+	return SoundAlarm
+}
 
 // CurrentConfigVersion 2 added AutoUpdate. Configs written by v1 have no
 // opinion on updates, so they load with AutoUpdate=false and setup asks.

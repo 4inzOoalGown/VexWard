@@ -260,6 +260,8 @@ func everyPopup() []string {
 	}
 	a := sampleAlert()
 	a.Autopsy = &alerts.Autopsy{Headline: "x", Summary: []string{"y"}, Steps: []string{"z"}}
+	ph := FromAlertIn(Lang, sampleAlert())
+	shown = append(shown, ph.Title+"\n"+ph.Body)
 	title, body := AutopsyToast(ToastAlert(a))
 	shown = append(shown, title+"\n"+body, AutopsyTitle(a)+"\n"+autopsyText(a), appArrivedBody("windows"), isolatedNote())
 	for _, r := range []config.Action{config.ActionFreeze, config.ActionKill, config.ActionBlockProgram, config.ActionIsolate} {
@@ -293,6 +295,31 @@ func TestEveryLanguageHasEveryPopup(t *testing.T) {
 		if len(miss) > 0 {
 			t.Errorf("the %s catalog lacks:\n%s", lang, strings.Join(miss, "\n"))
 		}
+	}
+}
+
+// A phone alert in German: what happened, which program, what ABA did, and
+// a bait's file but never its folder (it says where ABA hides them).
+func TestPhoneInGerman(t *testing.T) {
+	a := sampleAlert()
+	m := FromAlertIn("de", a)
+	for _, want := range []string{"Wahrscheinlicher Datendieb: FreeRobux.exe hat einen Köder von ABA geöffnet.",
+		"• Es hat den Köder passwords.txt gelesen", "Programm: FreeRobux.exe (Prozessnummer 4812)", "✓ Eingefroren", "Warnung A1"} {
+		if !strings.Contains(m.Body, want) {
+			t.Errorf("phone alert lacks %q:\n%s", want, m.Body)
+		}
+	}
+	if strings.Contains(m.Body, in("Desktop")) || !strings.HasPrefix(m.Title, "FreeRobux.exe wurde eingefroren") || m.Priority != 5 {
+		t.Errorf("phone alert %q:\n%s", m.Title, m.Body)
+	}
+	if Lang != "en" {
+		t.Errorf("Lang left at %q", Lang)
+	}
+	if fr := FromAlertIn("fr", a); !strings.HasPrefix(fr.Title, "FreeRobux.exe") {
+		t.Errorf("French phone title %q", fr.Title)
+	}
+	if en := FromAlertIn("en", a); en.Body != FromAlert(a).Body {
+		t.Error("in English, the phone alert is FromAlert's")
 	}
 }
 

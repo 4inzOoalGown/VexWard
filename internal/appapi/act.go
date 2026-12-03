@@ -98,6 +98,9 @@ const (
 	// ABA in the taskbar's corner and its window at sign-in (Windows, docs/tray.md).
 	ActTray          = "tray"            // arg on/off
 	ActOpenAtStartup = "open-at-startup" // arg on/off
+	// How a catch gets your attention (the notification's sound; the screen flashing, Windows).
+	ActAlertSound = "alert-sound" // arg: alarm, chime, off
+	ActAlertFlash = "alert-flash" // arg on/off
 )
 
 var (

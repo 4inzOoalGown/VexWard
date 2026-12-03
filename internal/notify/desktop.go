@@ -36,6 +36,10 @@ type Envelope struct {
 	// i18n.Languages), when the service could read it (see ChosenLang).
 	// Empty: the popup goes by what it can see itself.
 	Lang string `json:"lang,omitempty"`
+	// Sound and Flash: how a catch gets the person's attention here
+	// (config.Config's AlertSound and AlertFlash; see UseAttention).
+	Sound string `json:"sound,omitempty"`
+	Flash bool   `json:"flash,omitempty"`
 }
 
 // What the one notification says after an update brought the desktop app
