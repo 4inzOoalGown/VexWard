@@ -1148,8 +1148,9 @@ func notifyCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if demo {
 				// Preview the alert UI with fake data; the buttons do nothing.
+				notify.UseLanguage("")
 				a := demoAlert()
-				notify.Toast("ABA: "+a.Title, a.Summary)
+				notify.Toast(notify.ToastText(a, false))
 				notify.ShowPopup(a, "")
 				return nil
 			}
@@ -1169,37 +1170,39 @@ func notifyCmd() *cobra.Command {
 					return exitf("usage: aba notify <alert-id>")
 				}
 			}
+			notify.UseLanguage(env.Lang)
 			if env.AppArrived {
-				notify.Note(notify.AppArrivedTitle, notify.AppArrivedBody())
+				notify.Note(notify.T(notify.AppArrivedTitle), notify.AppArrivedBody())
 				time.Sleep(3 * time.Second) // let the toast process start before we exit
 				return nil
 			}
 			if env.LearningEnded {
-				body := "From now on suspicious programs get the full response, not just critical ones."
+				body := notify.T("From now on suspicious programs get the full response, not just critical ones.")
 				if env.Trusted > 0 {
-					body += fmt.Sprintf(" %d program(s) you trusted stay allowed.", env.Trusted)
+					body += notify.T(" %d program(s) you trusted stay allowed.", env.Trusted)
 				}
-				body += " Caught something of yours? Click \"It's mine\" on the alert."
-				notify.Toast("ABA: learning mode is over", body)
+				body += notify.T(" Caught something of yours? Click \"It's mine\" on the alert.")
+				notify.Toast(notify.T("ABA: learning mode is over"), body)
 				time.Sleep(3 * time.Second)
 				return nil
 			}
 			a := env.Alert
+			if env.ToastOnly && env.Autopsy {
+				notify.Toast(notify.AutopsyToast(a))
+				time.Sleep(3 * time.Second) // let the toast process start before we exit
+				return nil
+			}
 			if env.ToastOnly {
-				notify.Toast(a.Title, a.Summary)
+				notify.Toast(notify.ToastText(a, true))
 				time.Sleep(3 * time.Second) // let the toast process start before we exit
 				return nil
 			}
 			if env.Autopsy && a.Autopsy != nil {
-				title := "ABA: what " + a.ExeName() + " had already opened"
-				if a.Autopsy.Sent == alerts.SentNothing {
-					title = "ABA: " + a.ExeName() + " was stopped before it sent anything"
-				}
-				notify.Toast(title, a.Autopsy.Headline)
+				notify.Toast(notify.AutopsyTitle(a), a.Autopsy.Headline)
 				notify.ShowAutopsy(a)
 				return nil
 			}
-			notify.Toast("ABA: "+a.Title, a.Summary)
+			notify.Toast(notify.ToastText(a, false))
 			// Info is just noted. Everything else (learning alerts included) gets
 			// the popup, so marking an app as yours is one click.
 			quiet := !a.Test && a.Tier == config.TierInfo

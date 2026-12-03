@@ -3,9 +3,9 @@ package main
 import (
 	"path/filepath"
 
-	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
+	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
 	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 )
 
@@ -15,13 +15,7 @@ func prefsFile() string { return filepath.Join(paths.AppDir(), "prefs.json") }
 
 // systemLanguages are the person's Windows display languages, most
 // preferred first ("es-ES", "en-US").
-func systemLanguages() []string {
-	l, err := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME)
-	if err != nil {
-		return nil
-	}
-	return l
-}
+func systemLanguages() []string { return i18n.System() }
 
 // systemTheme is "light" when Windows' apps are set to light, else "dark".
 // The page follows the system itself (prefers-color-scheme); this is only

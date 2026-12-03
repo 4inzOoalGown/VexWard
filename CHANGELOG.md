@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+**Popups and notifications in your language (German first)**
+
+- The popup at a catch and its notification were English only, while the app speaks five languages. They now
+  speak the language you picked in the app (Settings › Display), else your system's. German is the first with words
+  for them; the other languages stay English until they have theirs (`internal/notify/words_de.go` is the model).
+- In German the popup says, each under its own heading, what happened (which bait, where), which program (its name,
+  process number, folder, signature, where it was downloaded from, what started it) and what ABA did, then asks
+  what to do. The notification names the program and what it did; it still carries no paths.
+- On Linux and macOS the popup's buttons are in that language too. On Windows the buttons are the system's
+  (Ja/Nein/Abbrechen on a German Windows), and the popup's lines name them the same way.
+- A program frozen as it went to overwrite or delete a bait was said to be "frozen while reading" it: the popup now
+  says what it went to do.
+
 **Ransomware early warning: decoy documents that come first in your folders (opt-in)**
 
 - Ransomware goes through a folder file by file; ABA's baits sat where stealers look, so it reached one only

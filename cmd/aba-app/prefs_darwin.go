@@ -5,21 +5,14 @@ import (
 	"os/exec"
 	"strings"
 	"time"
+
+	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
 )
 
 const configDir = "Library/Application Support"
 
 // systemLanguages are the person's macOS languages, most preferred first.
-func systemLanguages() []string {
-	out := defaultsRead("AppleLanguages") // ( "es-ES", en )
-	var l []string
-	for _, f := range strings.FieldsFunc(out, func(r rune) bool { return strings.ContainsRune("(),\"\n\t ", r) }) {
-		if f != "" {
-			l = append(l, f)
-		}
-	}
-	return l
-}
+func systemLanguages() []string { return i18n.System() }
 
 // systemTheme: macOS says "Dark" when it's dark; nothing when it's light.
 func systemTheme() string {

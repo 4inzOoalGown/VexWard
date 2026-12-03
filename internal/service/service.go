@@ -574,7 +574,7 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 	// anything else opens the desktop app, where it's installed, with a
 	// toast that names no file. Without the app: today's popup.
 	// The alert goes to the popup over a pipe: alert files are admin-only now.
-	b, err := json.Marshal(notify.Envelope{Alert: a})
+	b, err := json.Marshal(notify.Envelope{Alert: a, Lang: notify.ChosenLang()})
 	if err != nil {
 		s.log.Printf("desktop notify: %v", err)
 		return
@@ -601,7 +601,7 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 func (s *server) toast(a *alerts.Alert) {
 	ta := notify.ToastAlert(a)
 	ta.Title = "ABA: " + a.Title
-	b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true})
+	b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Lang: notify.ChosenLang()})
 	if err == nil {
 		_, err = session.LaunchWithInput(s.cliExe, b, "notify")
 	}

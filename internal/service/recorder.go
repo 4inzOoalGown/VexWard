@@ -257,7 +257,7 @@ func (s *server) Autopsy(c autopsy.Case) *alerts.Autopsy {
 func (s *server) NotifyAutopsy(a *alerts.Alert) {
 	// The app shows the report: open it again (an open app turns to this
 	// alert), with a toast. Without the app: the autopsy popup.
-	popup, err := json.Marshal(notify.Envelope{Alert: a, Autopsy: true})
+	popup, err := json.Marshal(notify.Envelope{Alert: a, Autopsy: true, Lang: notify.ChosenLang()})
 	if err != nil {
 		s.log.Printf("desktop notify (autopsy): %v", err)
 	}
@@ -271,9 +271,10 @@ func (s *server) NotifyAutopsy(a *alerts.Alert) {
 		ta.Title = "ABA: what " + a.ExeName() + " had already opened"
 		if a.Autopsy != nil && a.Autopsy.Sent == alerts.SentNothing {
 			ta.Title = "ABA: " + a.ExeName() + " was stopped before it sent anything"
+			ta.Autopsy = &alerts.Autopsy{Sent: alerts.SentNothing}
 		}
 		ta.Summary = "The full report is open in ABA."
-		if b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true}); err == nil {
+		if b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Autopsy: true, Lang: notify.ChosenLang()}); err == nil {
 			session.LaunchWithInput(s.cliExe, b, "notify")
 		}
 	} else if err == nil {
