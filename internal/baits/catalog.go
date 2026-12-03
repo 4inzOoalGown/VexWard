@@ -650,6 +650,11 @@ func Plan(u config.UserInfo, alreadyOurs map[string]bool) []Availability {
 				a.Available, a.Reason = false, "its data folder already exists (you use or used it)"
 			}
 		}
+		if a.Available && s.Kind == KindFile && s.Files != nil && len(s.Files(u)) == 0 {
+			// Its folder isn't known (a configuration from before ABA knew
+			// it): planting it would mean planting it nowhere.
+			a.Available, a.Reason = false, "ABA doesn't know where that folder is yet: run `aba configure` once"
+		}
 		if a.Available && s.Kind == KindFile && !alreadyOurs[s.ID] {
 			for _, f := range s.Files(u) {
 				if _, err := os.Stat(filepath.Dir(f.Path)); err != nil {

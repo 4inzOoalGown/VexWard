@@ -148,12 +148,16 @@ func PresetByID(id string) (Preset, bool) {
 // UserInfo is the protected user's identity and folders, resolved at install
 // time (the service runs as SYSTEM and can't ask the shell for them).
 type UserInfo struct {
-	SID            string `json:"sid"`
-	Name           string `json:"name"`
-	Profile        string `json:"profile"`
-	Desktop        string `json:"desktop"`
-	Documents      string `json:"documents"`
-	Downloads      string `json:"downloads"`
+	SID       string `json:"sid"`
+	Name      string `json:"name"`
+	Profile   string `json:"profile"`
+	Desktop   string `json:"desktop"`
+	Documents string `json:"documents"`
+	Downloads string `json:"downloads"`
+	// Pictures is where the person keeps their photos: ransomware goes
+	// through it early (see baits' early-warning documents). Empty on configs
+	// written before it was known: those baits then wait for setup to run.
+	Pictures       string `json:"pictures,omitempty"`
 	LocalAppData   string `json:"localAppData"`
 	RoamingAppData string `json:"roamingAppData"`
 	DecoyBrowser   string `json:"decoyBrowser,omitempty"` // fake browser hosting MetaMask etc.

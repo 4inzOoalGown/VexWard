@@ -68,6 +68,7 @@ func self() (config.UserInfo, error) {
 		Desktop:        kf(windows.FOLDERID_Desktop),
 		Documents:      kf(windows.FOLDERID_Documents),
 		Downloads:      kf(windows.FOLDERID_Downloads),
+		Pictures:       kf(windows.FOLDERID_Pictures),
 		LocalAppData:   kf(windows.FOLDERID_LocalAppData),
 		RoamingAppData: kf(windows.FOLDERID_RoamingAppData),
 	}
@@ -149,7 +150,7 @@ func lookup(sid string) (config.UserInfo, error) {
 	}
 	u := config.UserInfo{SID: s.String(), Name: sid, Profile: prof,
 		Desktop: filepath.Join(prof, "Desktop"), Documents: filepath.Join(prof, "Documents"), Downloads: filepath.Join(prof, "Downloads"),
-		LocalAppData: filepath.Join(prof, `AppData\Local`), RoamingAppData: filepath.Join(prof, `AppData\Roaming`)}
+		Pictures: filepath.Join(prof, "Pictures"), LocalAppData: filepath.Join(prof, `AppData\Local`), RoamingAppData: filepath.Join(prof, `AppData\Roaming`)}
 	if account, domain, _, err := s.LookupAccount(""); err == nil {
 		u.Name = account
 		if domain != "" {
@@ -192,6 +193,7 @@ func lookup(sid string) (config.UserInfo, error) {
 	read("Desktop", &u.Desktop)
 	read("Personal", &u.Documents)
 	read(downloadsKey, &u.Downloads)
+	read("My Pictures", &u.Pictures)
 	return u, nil
 }
 
