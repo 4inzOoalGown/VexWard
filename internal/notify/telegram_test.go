@@ -13,7 +13,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
-const testBot = "123456789:AAEhBP0av28aaaaaaaaaaaaaaaaaaaaaaaa"
+var testBot = "123456789:" + strings.Repeat("t", 35)
 
 func TestTelegramSendAndChat(t *testing.T) {
 	var paths []string
