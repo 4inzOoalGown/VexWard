@@ -91,6 +91,7 @@ func (*bfs) setTimes(p string, c, a, w time.Time) { setTimes(p, c, a, w) }
 func (f *bfs) ownedBy(p string)                   { ownedBy(p, f.userID) }
 func (f *bfs) ownedNew(p string)                  { ownedBy(p, f.userID) } // (see Windows' writeNew)
 func (*bfs) indexedLikeFolder(p string)           { indexedLikeFolder(p) }
+func (*bfs) hide(string)                          {}
 func (*bfs) setTripwire(p string) error           { return SetTripwire(p) }
 func (*bfs) clearTripwire(p string) error         { return ClearTripwire(p) }
 

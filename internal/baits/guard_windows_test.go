@@ -260,3 +260,55 @@ func TestWriteNewFileInDownloads(t *testing.T) {
 		t.Errorf("file = %q", b)
 	}
 }
+
+func hidden(t *testing.T, p string) bool {
+	t.Helper()
+	u, _ := windows.UTF16PtrFromString(p)
+	a, err := windows.GetFileAttributes(u)
+	if err != nil {
+		t.Fatalf("%s: %v", p, err)
+	}
+	return a&windows.FILE_ATTRIBUTE_HIDDEN != 0
+}
+
+func TestDocumentBaitsAreHiddenInExplorer(t *testing.T) {
+	u, _ := guardSetup(t)
+	spec, ok := ByID("documents-passwords")
+	if !ok {
+		t.Fatal("no documents-passwords bait")
+	}
+	bs, err := Create(spec, u, NewGen())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer Remove(bs, u)
+	p := bs.Files[0].Path
+	if !hidden(t, p) {
+		t.Errorf("%s isn't hidden", p)
+	}
+	ents, err := os.ReadDir(u.Documents)
+	if err != nil || len(ents) != 1 || ents[0].Name() != filepath.Base(p) {
+		t.Errorf("a program listing Documents must still find it: %v %v", ents, err)
+	}
+
+	// Put back after it went: hidden again.
+	os.Remove(p)
+	if err := Repair(bs, spec, u, NewGen(), []Problem{{File: p, Kind: "missing"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !hidden(t, p) {
+		t.Errorf("%s put back, but not hidden", p)
+	}
+
+	// A file of yours made a bait stays as you see it.
+	mine := filepath.Join(u.Documents, "mine.txt")
+	os.WriteFile(mine, []byte("mine"), 0o644)
+	cs, err := Create(CustomSpec("custom-mine", mine), u, NewGen())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer Remove(cs, u)
+	if hidden(t, mine) {
+		t.Error("a file of yours was hidden")
+	}
+}

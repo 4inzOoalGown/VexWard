@@ -18,6 +18,10 @@
 - OneDrive uploading the documents in your folders (ABA's among them, the ransomware early-warning photo in
   Pictures too) is noted, never frozen, whatever the protection level. Only Microsoft's own OneDrive, where it
   installs itself, and it's still checked for a DLL riding in it.
+- On Windows the bait documents in your folders (password lists, seed phrase, backup codes, the KeePass file, the
+  ransomware early-warning files) are hidden in Explorer, so you don't open one by mistake. Programs that list the
+  folder, stealers and ransomware among them, still see them. Baits planted by an older version are hidden when the
+  service next starts; files of your own you made a bait stay as they are.
 - VexWard updates itself from its own releases (github.com/giudicea/VexWard), checked with VexWard's own release
   key: Settings › Updates › Check now, or `aba update`. Releases of the original project aren't taken.
 - Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave
