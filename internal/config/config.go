@@ -317,6 +317,11 @@ type Config struct {
 	// bait, quietly, and the weekly summary says whether ABA caught it).
 	// On unless switched off.
 	SelfTestOff bool `json:"selfTestOff,omitempty"`
+	// HideBaits: the documents ABA plants in your folders are hidden in
+	// Explorer (Windows), so they aren't opened by mistake. Programs that
+	// list the folder still see them, but a stealer that skips hidden files
+	// doesn't. Off unless switched on.
+	HideBaits bool `json:"hideBaits,omitempty"`
 }
 
 // TrayOn reports whether ABA shows in the taskbar's corner (see TrayOff).

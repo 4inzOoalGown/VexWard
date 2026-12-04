@@ -50,7 +50,7 @@ var Catalog = []Spec{
 	},
 	{
 		ID: "desktop-passwords", Name: "password list on the Desktop", Category: "Files", Kind: KindFile, Default: true,
-		Description: "The #1 folder file grabbers look in. Hidden in Explorer, so you won't open it by mistake.",
+		Description: "The #1 folder file grabbers look in. You'll see it every day: don't open it.",
 		Files: func(u config.UserInfo) []FileSpec {
 			name, alt := passwordsName(u, "desktop")
 			return []FileSpec{{Path: j(u.Desktop, name), Alt: alt, Audit: true, Text: true, Gen: genPasswordsTxt}}

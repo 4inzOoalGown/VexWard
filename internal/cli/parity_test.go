@@ -42,7 +42,7 @@ func TestAppCommandsParse(t *testing.T) {
 		{"ignore-remove", "3ca2e312d73e", "", "3ca2e312d73e"},
 		{"bait-add", "chrome-profile", "", "chrome-profile"}, {"bait-add-file", "", bait, bait},
 		{"bait-remove", "discord", "", "discord"}, {"bait-rename", "", "", ""},
-		{"responses", "", `{"warn":[],"critical":["freeze","kill"]}`, "custom"}, {"recent", "", "on", "on"},
+		{"responses", "", `{"warn":[],"critical":["freeze","kill"]}`, "custom"}, {"recent", "", "on", "on"}, {"hide-baits", "", "on", "on"},
 		{"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"abc"}}`, ""}, {"phone-off", "", "", ""}, {"phone-tier", "", "warn", "warn"},
 		{"canary-on", "", `{"email":"a@b.co"}`, ""},
 		{"clipboard-test", "", "", ""}, {"clipboard-key", "TJCnKsPa7y5okkXvQAidZBzqx3QyQ6sxMW", "", "TJCnKsPa7y5okkXvQAidZBzqx3QyQ6sxMW"},

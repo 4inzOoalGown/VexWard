@@ -40,6 +40,9 @@ type Source struct {
 	MinersSupported    bool
 	// TraySupported: ABA can sit in the taskbar's corner here (Windows).
 	TraySupported bool
+	// HideSupported: the bait documents can be hidden in the file manager
+	// (Windows).
+	HideSupported bool
 	// FullScanner is what does the monthly full scan here (fullscan.Scanner:
 	// "Microsoft Defender", "ClamAV"; "": nothing).
 	FullScanner string

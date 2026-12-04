@@ -55,7 +55,7 @@
   snap.traps.undo = { on: settings.undo.on, supported: settings.undo.supported };
   if (Q.get('undocap')) settings.undo.capPercent = +Q.get('undocap'); // (a cap chosen before 3% was the default: 10, 15, 20)
   if (Q.has('noundo')) { settings.undo.supported = snap.traps.undo.supported = false; settings.undo.why = "ransomware undo isn't available on Linux"; }
-  if (Q.has('nosupport')) { for (const o of [snap.traps, settings]) { o.clipboard.supported = false; o.miners.supported = false; } settings.netshield.supported = snap.traps.netshield.supported = false; }
+  if (Q.has('nosupport')) { for (const o of [snap.traps, settings]) { o.clipboard.supported = false; o.miners.supported = false; } settings.netshield.supported = snap.traps.netshield.supported = false; settings.hideBaits.supported = false; }
   const NS = settings.netshield;
   // what a first install leaves off until the tour turns it on
   if (tourLeft.includes('phone')) settings.phone = { on: false, via: '', describe: '', minTier: 'warn' };
@@ -188,6 +188,7 @@
       case 'bait-rename': await wait(1400); return { ok: true, message: 'Every bait has new file names.' };
       case 'responses': { await wait(500); let j; try { j = JSON.parse(arg); } catch { break; } settings.responses = { info: [], warn: j.warn || [], critical: j.critical || [] }; settings.preset = 'custom'; snap.preset = { id: 'custom', name: 'Custom', says: 'On a catch: your own response' }; return { ok: true, message: 'Your own response is set.' }; }
       case 'recent': await wait(350); settings.cleanRecent = arg === 'on'; return { ok: true, message: '' };
+      case 'hide-baits': await wait(350); settings.hideBaits.on = arg === 'on'; return { ok: true, message: '' };
       case 'tray': await wait(350); settings.tray.on = arg === 'on'; return { ok: true, message: arg === 'on' ? "ABA's icon is in the taskbar's corner." : "No icon in the taskbar's corner." };
       case 'open-at-startup': await wait(350); settings.tray.openAtStartup = arg === 'on'; return { ok: true, message: '' };
       case 'alert-sound': await wait(350); settings.attention.sound = arg; return { ok: true, message: '' };

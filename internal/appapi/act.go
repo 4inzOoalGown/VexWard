@@ -104,6 +104,7 @@ const (
 	ActGameMode   = "game-mode"   // arg on/off
 	ActFullScan   = "full-scan"   // arg on/off: the monthly full scan
 	ActSelfTest   = "self-test"   // arg on/off: the weekly self-test
+	ActHideBaits  = "hide-baits"  // arg on/off: the bait documents hidden in Explorer (Windows)
 )
 
 var (
