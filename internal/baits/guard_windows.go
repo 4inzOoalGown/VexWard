@@ -705,6 +705,30 @@ func (f *bfs) indexedLikeFolder(p string) {
 	windows.SetFileInformationByHandle(h, windows.FileBasicInfo, (*byte)(unsafe.Pointer(&bi)), uint32(unsafe.Sizeof(bi)))
 }
 
+// hide hides a document bait in Explorer: programs that list the folder
+// still see it.
+func (f *bfs) hide(p string) {
+	dir, name, err := f.parent(p)
+	if err != nil {
+		return
+	}
+	defer windows.CloseHandle(dir)
+	h, _, err := ntOpen(dir, name, windows.FILE_WRITE_ATTRIBUTES, windows.FILE_OPEN, windows.FILE_NON_DIRECTORY_FILE, false)
+	if err != nil {
+		return
+	}
+	defer windows.CloseHandle(h)
+	if noRedirect(h, p) != nil || !oneName(h) {
+		return
+	}
+	fa, err := attrs(h)
+	if err != nil || fa.Attributes&windows.FILE_ATTRIBUTE_HIDDEN != 0 {
+		return
+	}
+	bi := fileBasicInfo{FileAttributes: (fa.Attributes | windows.FILE_ATTRIBUTE_HIDDEN) & settableAttribs}
+	windows.SetFileInformationByHandle(h, windows.FileBasicInfo, (*byte)(unsafe.Pointer(&bi)), uint32(unsafe.Sizeof(bi)))
+}
+
 func (f *bfs) sacl(p string, set func(windows.Handle) error) error {
 	if err := winsec.EnablePrivilege(winsec.SeSecurityPrivilege); err != nil {
 		return err

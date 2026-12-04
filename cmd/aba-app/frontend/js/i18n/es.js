@@ -1151,7 +1151,7 @@ export default {
  "go:Fake seed.seco + passphrase.json.": "seed.seco y passphrase.json falsos.",
  "go:The gcloud command's own token databases. Only gcloud reads them, and you don't have it.": "Las bases de datos de tokens del propio comando gcloud. Solo gcloud las lee, y no lo tienes.",
  "go:Scripts and dev-tool based stealers sweep the home folder.": "Los scripts y los ladrones de datos ocultos en herramientas de desarrollo rastrean la carpeta personal.",
- "go:The #1 folder file grabbers look in. You'll see it every day: don't open it.": "La carpeta número 1 en la que miran los ladrones de archivos. Lo verás todos los días: no lo abras.",
+ "go:The #1 folder file grabbers look in. Hidden in Explorer, so you won't open it by mistake.": "La carpeta número 1 en la que miran los ladrones de archivos. Oculto en el Explorador para que no lo abras sin querer.",
  "go:Stealers collect *.kdbx files to crack offline.": "Los ladrones de datos recogen archivos *.kdbx para descifrarlos sin conexión.",
  "go:Fake saved passwords + cookies. Nothing legit reads them if you don't use Brave.": "Contraseñas guardadas y cookies falsas. Nada legítimo las lee si no usas Brave.",
  "go:Fake logins.json + key4.db.": "logins.json y key4.db falsos.",
