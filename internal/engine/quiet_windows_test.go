@@ -106,3 +106,27 @@ func TestOnlyLegitimateReadsAreQuiet(t *testing.T) {
 		t.Fatalf("test: popups %v", f.desktop)
 	}
 }
+
+// OneDrive backs up the Desktop, Documents and Pictures: it uploads the
+// documents ABA put there too. That's noted, never frozen, even on Strict
+// (where a suspicious reader is frozen); a copy of it that isn't Microsoft's
+// still is.
+func TestOneDriveUploadingYourFoldersIsNotFrozen(t *testing.T) {
+	e, f := setup("strict")
+	od := `C:\Users\bob\AppData\Local\Microsoft\OneDrive\26.212.1029.0006\OneDrive.Sync.Service.exe`
+	f.images[3300] = od
+	signed(f, od, "Microsoft Corporation")
+	e.HandleAccess(ev(3300, od, desktopBait, 1))
+	a := only(f)
+	if a == nil || a.Tier != config.TierInfo || len(a.Actions) != 0 || len(f.suspended) != 0 || len(f.desktop) != 0 {
+		t.Fatalf("OneDrive uploading the Desktop: alert %+v, frozen %v, popups %v", a, f.suspended, f.desktop)
+	}
+
+	fake := `C:\Users\bob\AppData\Local\Microsoft\OneDrive\x\OneDrive.exe`
+	f.images[3400] = fake
+	signed(f, fake, "Totally Legit Ltd")
+	e.HandleAccess(ev(3400, fake, desktopBait, 1))
+	if !hasPID(f.suspended, 3400) {
+		t.Fatalf("a OneDrive.exe not signed by Microsoft must still be frozen on Strict: frozen %v", f.suspended)
+	}
+}

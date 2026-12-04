@@ -39,6 +39,10 @@ type Bait struct {
 	// read isn't "the owner reading its own data".
 	Unadopted bool
 	SharedSDK bool // read by a vendor SDK's default credential lookup (see baits.Spec)
+	// Document: the bait is one of the documents in your own folders
+	// (Desktop, Documents, Pictures, Downloads: baits.KindFile), which a
+	// sync client backing those folders up reads as a matter of course.
+	Document bool
 }
 
 type Verdict struct {
@@ -337,6 +341,17 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	sigNote := "signature not checked yet"
 	if sig != nil {
 		sigNote = sig.String()
+	}
+
+	// Your folders' sync client (OneDrive backs up Desktop, Documents and
+	// Pictures) uploads every document in them, the baits among them: noted,
+	// never frozen, at any protection level. Only the genuine client: signed
+	// by its maker and running from where it installs itself. (It's still
+	// checked for a DLL riding in it, and still counted if it goes on to
+	// your apps' data or rewrites folder after folder.)
+	if sig != nil && valid && bait.Document && syncClient(image, signer) {
+		return Verdict{Tier: config.TierInfo, Reasons: []string{
+			name + " is your folders' sync client: it uploads the documents in them, ABA's among them", sigNote}}
 	}
 
 	// Where the program's own file says too little about who is behind a
