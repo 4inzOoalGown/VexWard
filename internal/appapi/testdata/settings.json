@@ -225,6 +225,10 @@
     }
   ],
   "cleanRecent": true,
+  "hideBaits": {
+    "on": false,
+    "supported": true
+  },
   "canary": {
     "on": true,
     "email": "sam.okafor91@gmail.com",

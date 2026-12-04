@@ -98,9 +98,6 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			}
 			ageFile(fs, f.Path)
 			fs.ownedNew(f.Path)
-			if s.Kind == KindFile && !s.Adopt {
-				fs.hide(f.Path)
-			}
 		}
 		if f.Audit {
 			if err := fs.setTripwire(f.Path); err != nil {
@@ -211,6 +208,21 @@ func ageTree(fs *bfs, dir string, made map[string]bool) time.Time {
 	return created
 }
 
+// Hide hides the documents a file bait planted in the file manager, or
+// shows them again (Config.HideBaits). Files of your own made a bait stay
+// as they are.
+func Hide(bs *config.BaitState, s Spec, u config.UserInfo, on bool) {
+	if s.Kind != KindFile || s.Adopt || len(bs.Files) == 0 {
+		return
+	}
+	fs := newFS(u)
+	for _, f := range bs.Files {
+		if f.Created {
+			fs.setHidden(f.Path, on)
+		}
+	}
+}
+
 // legacyEmptyDB is the size of the empty, table-less database older versions
 // planted as "Login Data", "Cookies"…: one page, on every install.
 const legacyEmptyDB = 4096
@@ -252,9 +264,6 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 			fs.ownedBy(f.Path)
 		}
 		fs.indexedLikeFolder(f.Path)
-		if s.Kind == KindFile && !s.Adopt && untouched {
-			fs.hide(f.Path)
-		}
 		// Older versions gave a bait one timestamp for created, modified and
 		// opened alike: spread them out.
 		if c, w, ok := getTimes(f.Path); ok && untouched && c.Equal(w) {
@@ -445,9 +454,6 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 			}
 			ageFile(fs, p.File)
 			fs.ownedNew(p.File)
-			if s.Kind == KindFile && !s.Adopt {
-				fs.hide(p.File)
-			}
 			bf.Created = true
 			if spec.Text {
 				bf.Text = string(data)

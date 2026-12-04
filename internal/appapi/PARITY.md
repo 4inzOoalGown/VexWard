@@ -105,6 +105,7 @@ command line (where any program on the PC can read them).
 | `aba game-mode on/off` (Windows) | `Settings().attention.gameMode` | `game-mode` (arg `on`/`off`) | new: the popup waits while a game or film fills the screen; on unless switched off |
 | setup's "Add canary tokens?" + email | `Settings().canary` | `canary-on` (arg: JSON `{email}`) | new: `aba canary` (status), `aba canary on` (email on standard input, or `--email` in a terminal) |
 | setup's "Keep baits out of your Recent files?" | `Settings().cleanRecent` | `recent` (`on`/`off`) | new: `aba recent on/off` |
+| `aba hide-baits on/off` (Windows) | `Settings().hideBaits` | `hide-baits` (arg `on`/`off`) | new: the bait documents hidden in Explorer; off unless switched on |
 | setup's "Learning mode?" | see `learn-days` | | |
 | `aba configure` (the whole wizard) | all of the above | each step on its own | the app changes one thing at a time, as the CLI commands above do; nothing is reinstalled |
 | `aba uninstall` | | `uninstall` (""; runs `aba uninstall --from-app`) | the app closes once it's done (and has shown the canary links) |

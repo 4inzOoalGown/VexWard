@@ -211,8 +211,18 @@ export function createSettings(app) {
         : [canaryEmail.el, h('div.cn-btns', button(t('canary.make'), { icon: 'bird', cls: 'sm', onClick: makeCanary }))]);
   }
   function drawRecent() {
-    fill(recent, tile('eye', COLORS.teal, 't-lg', { live: true }), toggle(S.cleanRecent, t('recent.title'), sw('recent', t('recent.name'))),
-      h('b', t('recent.title')), h('p', t('recent.text', { where: ex.recent() })));
+    const hb = S.hideBaits, two = !!(hb && hb.supported);
+    recent.classList.toggle('two', two);
+    if (!two) {
+      fill(recent, tile('eye', COLORS.teal, 't-lg', { live: true }), toggle(S.cleanRecent, t('recent.title'), sw('recent', t('recent.name'))),
+        h('b', t('recent.title')), h('p', t('recent.text', { where: ex.recent() })));
+      return;
+    }
+    fill(recent,
+      h('div.rc-row', h('div.rc-hh', h('b', t('recent.title')), toggle(S.cleanRecent, t('recent.title'), sw('recent', t('recent.name')))),
+        h('p', t('recent.text', { where: ex.recent() }))),
+      h('div.rc-row.rc-hide', h('div.rc-hh', h('b', t('hide.title')), toggle(hb.on, t('hide.title'), sw('hide-baits', t('hide.name')))),
+        h('p', t('hide.text')), h('p.rc-warn', line('warn'), h('span', t('hide.warn')))));
   }
   const keyField = field(t('wkey.field'), { placeholder: 'bc1q… / 0x… / T…', mono: true, max: 100, check: checks.wallet, onEnter: () => showKey() });
   async function showKey() {

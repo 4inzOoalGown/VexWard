@@ -312,6 +312,7 @@ The rest of `aba configure` (PARITY.md has every step):
   me). `actions[]` {id, says}: the ones a custom response may use. Setup
   lets you choose `warn` ("suspicious") and `critical`.
 - `cleanRecent`: baits are kept out of Windows' Recent files.
+- `hideBaits` {on (Act `hide-baits`), supported}: the bait documents are hidden in Explorer (Windows).
 - `tray` {supported, on, openAtStartup}: ABA's icon in the taskbar's corner
   (on unless switched off: Act `tray`) and its window as someone signs in
   (off unless switched on: Act `open-at-startup`). Only where `supported`
@@ -445,6 +446,7 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `game-mode` | | `on`/`off` | the popup at a catch waits while a game or film is in full screen (`aba game-mode`, Windows) | |
 | `full-scan` | | `on`/`off` | the monthly full scan with the system's own scanner (`aba full-scan`) | |
 | `self-test` | | `on`/`off` | the weekly self-test (`aba self-test`) | |
+| `hide-baits` | | `on`/`off` | the bait documents hidden in Explorer (`aba hide-baits`, Windows) | |
 
 `phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"telegram"|"email", "minTier"?:
 "info"|"warn"|"critical", "slot"?: ""|"extra"}` plus the channel's own object
