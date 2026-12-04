@@ -15,6 +15,9 @@
 - What a program had already opened before ABA caught it (the autopsy) is in your language too: its popup, its
   notification, its phone alert and the report page (`aba report`), in German, Spanish, French and Portuguese.
   The page's detailed lists stay English for now, marked as such.
+- OneDrive uploading the documents in your folders (ABA's among them, the ransomware early-warning photo in
+  Pictures too) is noted, never frozen, whatever the protection level. Only Microsoft's own OneDrive, where it
+  installs itself, and it's still checked for a DLL riding in it.
 - VexWard updates itself from its own releases (github.com/giudicea/VexWard), checked with VexWard's own release
   key: Settings › Updates › Check now, or `aba update`. Releases of the original project aren't taken.
 - Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave
