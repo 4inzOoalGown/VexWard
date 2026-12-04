@@ -707,6 +707,7 @@ func (e *Engine) baitRef(id string) classify.Bait {
 	b := classify.Bait{ID: id}
 	if s, ok := baits.ByID(id); ok {
 		b.OwnerExes, b.OwnerSigner, b.SharedSDK = s.OwnerExes, s.Signer, s.SharedSDK
+		b.Document = s.Kind == baits.KindFile
 		e.mu.Lock()
 		cfg := e.cfg
 		e.mu.Unlock()

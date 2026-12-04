@@ -682,3 +682,21 @@ func droppedProgram(image string) bool {
 	}
 	return false
 }
+
+// syncClient: image is OneDrive's own (OneDrive.exe, its sync service),
+// signed by Microsoft, where OneDrive installs itself: for you alone under
+// AppData\Local\Microsoft\OneDrive, or for everyone under Program Files.
+// (Other sync clients install in Program Files, where a signed program is
+// only noted anyway.)
+func syncClient(image, signer string) bool {
+	if !osVendor(signer) {
+		return false
+	}
+	switch strings.ToLower(filepath.Base(image)) {
+	case "onedrive.exe", "onedrive.sync.service.exe", "filecoauth.exe":
+	default:
+		return false
+	}
+	p := strings.ToLower(strings.ReplaceAll(image, "/", `\`))
+	return strings.Contains(p, `\appdata\local\microsoft\onedrive\`) || strings.Contains(p, `\microsoft onedrive\`)
+}

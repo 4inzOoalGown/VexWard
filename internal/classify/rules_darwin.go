@@ -882,3 +882,7 @@ func Surrogate(image string) bool { return false }
 // droppedProgram: image runs from where downloads, disk images and scratch
 // files land, where a program nobody installed does.
 func droppedProgram(image string) bool { return downloadPlace(image) }
+
+// syncClient: see rules_windows.go (here, sync clients are judged by the
+// usual rules: byOrigin).
+func syncClient(image, signer string) bool { return false }
