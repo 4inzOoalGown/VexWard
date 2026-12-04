@@ -118,15 +118,18 @@ func TestOneDriveUploadingYourFoldersIsNotFrozen(t *testing.T) {
 	signed(f, od, "Microsoft Corporation")
 	e.HandleAccess(ev(3300, od, desktopBait, 1))
 	a := only(f)
-	if a == nil || a.Tier != config.TierInfo || len(a.Actions) != 0 || len(f.suspended) != 0 || len(f.desktop) != 0 {
-		t.Fatalf("OneDrive uploading the Desktop: alert %+v, frozen %v, popups %v", a, f.suspended, f.desktop)
+	// (Strict freezes what it can't vouch for yet, before its signature is
+	// checked; OneDrive is let go as soon as it is.)
+	if a == nil || a.Tier != config.TierInfo || len(a.Actions) != 0 || len(f.desktop) != 0 ||
+		(hasPID(f.suspended, 3300) && !hasPID(f.resumed, 3300)) {
+		t.Fatalf("OneDrive uploading the Desktop: alert %+v, frozen %v, resumed %v, popups %v", a, f.suspended, f.resumed, f.desktop)
 	}
 
 	fake := `C:\Users\bob\AppData\Local\Microsoft\OneDrive\x\OneDrive.exe`
 	f.images[3400] = fake
 	signed(f, fake, "Totally Legit Ltd")
 	e.HandleAccess(ev(3400, fake, desktopBait, 1))
-	if !hasPID(f.suspended, 3400) {
+	if !hasPID(f.suspended, 3400) || hasPID(f.resumed, 3400) {
 		t.Fatalf("a OneDrive.exe not signed by Microsoft must still be frozen on Strict: frozen %v", f.suspended)
 	}
 }
