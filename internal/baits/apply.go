@@ -98,6 +98,9 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			}
 			ageFile(fs, f.Path)
 			fs.ownedNew(f.Path)
+			if s.Kind == KindFile && !s.Adopt {
+				fs.hide(f.Path)
+			}
 		}
 		if f.Audit {
 			if err := fs.setTripwire(f.Path); err != nil {
@@ -249,6 +252,9 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 			fs.ownedBy(f.Path)
 		}
 		fs.indexedLikeFolder(f.Path)
+		if s.Kind == KindFile && !s.Adopt && untouched {
+			fs.hide(f.Path)
+		}
 		// Older versions gave a bait one timestamp for created, modified and
 		// opened alike: spread them out.
 		if c, w, ok := getTimes(f.Path); ok && untouched && c.Equal(w) {
@@ -439,6 +445,9 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 			}
 			ageFile(fs, p.File)
 			fs.ownedNew(p.File)
+			if s.Kind == KindFile && !s.Adopt {
+				fs.hide(p.File)
+			}
 			bf.Created = true
 			if spec.Text {
 				bf.Text = string(data)
