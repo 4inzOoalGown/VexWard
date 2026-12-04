@@ -36,6 +36,7 @@ func (s *Source) moreSettings(out *Settings) {
 		out.Actions = append(out.Actions, ActionOption{ID: string(a), Says: a.Describe()})
 	}
 	out.CleanRecent = cfg.CleanRecent
+	out.HideBaits = Switchable{On: cfg.HideBaits, Supported: s.HideSupported}
 	out.Phone = s.phoneView()
 	out.Canary = s.canaryView()
 	out.Undo = s.undoStatus()

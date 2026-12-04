@@ -62,6 +62,7 @@ var ParityCases = []ParityCase{
 	{"phone-off", "", "extra", []string{"phone", "off", "--extra", "--json", "--yes"}, ""},
 	{"full-scan", "", "off", []string{"full-scan", "off", "--json", "--yes"}, ""},
 	{"self-test", "", "on", []string{"self-test", "on", "--json", "--yes"}, ""},
+	{"hide-baits", "", "on", []string{"hide-baits", "on", "--json", "--yes"}, ""},
 	{"phone-tier", "", "critical", []string{"phone", "tier", "critical", "--json", "--yes"}, ""},
 	{"phone-set", "", `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"aba-k3m9q2x7wd"},"minTier":"warn"}`,
 		[]string{"phone", "set", "--json", "--yes"}, `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"aba-k3m9q2x7wd"},"pushover":{"appToken":"","userKey":""},"discord":{"webhookUrl":""},"telegram":{"botToken":"","chatId":""},"email":{"host":"","port":0,"username":"","password":"","from":"","to":"","implicitTls":false},"minTier":"warn"}`},
@@ -178,6 +179,7 @@ func TestParityRefused(t *testing.T) {
 		{"responses", "", `{"warn":[],"critical":["freeze"],"info":["kill"]}`}, {"responses", "", `{"warn":["freeze,kill"],"critical":[]}`},
 		{"responses", "x", `{"warn":[],"critical":[]}`},
 		{"recent", "", ""}, {"recent", "", "yes"}, {"recent", "x", "on"},
+		{"hide-baits", "", ""}, {"hide-baits", "", "yes"}, {"hide-baits", "x", "on"},
 		// phone
 		{"phone-off", "", "x"}, {"phone-tier", "", ""}, {"phone-tier", "", "high"}, {"phone-tier", "", "WARN"},
 		{"phone-set", "", ""}, {"phone-set", "", `{}`}, {"phone-set", "", `{"kind":"signal"}`}, {"phone-set", "", `{"kind":"telegram","telegram":{"botToken":"nope"}}`}, {"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"aba-k3m9q2x7wd"},"slot":"other"}`}, {"phone-off", "", "both"}, {"phone-set", "", `{"kind":"ntfy"}`},

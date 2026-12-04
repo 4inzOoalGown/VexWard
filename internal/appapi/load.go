@@ -106,7 +106,7 @@ func Load(version string) (*Source, error) {
 		return nil, err
 	}
 	s := &Source{Version: version, Now: time.Now(), Config: cfg, State: st, Alerts: list,
-		ClipboardSupported: runtime.GOOS == "windows", MinersSupported: runtime.GOOS == "windows", TraySupported: runtime.GOOS == "windows",
+		ClipboardSupported: runtime.GOOS == "windows", MinersSupported: runtime.GOOS == "windows", TraySupported: runtime.GOOS == "windows", HideSupported: runtime.GOOS == "windows",
 		FullScanner: fullscan.Scanner(), NoFullScanner: map[string]string{"darwin": "mac", "linux": "linux"}[runtime.GOOS], Updatable: Updatable(version), Newer: Newer, Shield: LoadShield()}
 	if svc, err := svcctl.Status(); err == nil && svc == svcctl.Running {
 		s.ServiceRunning = true

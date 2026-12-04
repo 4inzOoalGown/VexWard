@@ -705,9 +705,14 @@ func (f *bfs) indexedLikeFolder(p string) {
 	windows.SetFileInformationByHandle(h, windows.FileBasicInfo, (*byte)(unsafe.Pointer(&bi)), uint32(unsafe.Sizeof(bi)))
 }
 
-// hide hides a document bait in Explorer: programs that list the folder
-// still see it.
-func (f *bfs) hide(p string) {
+// setHidden hides a bait in Explorer, or shows it again: programs that
+// list the folder see it either way.
+func (f *bfs) setHidden(p string, on bool) {
+	if u, err := windows.UTF16PtrFromString(p); err != nil {
+		return
+	} else if a, err := windows.GetFileAttributes(u); err != nil || (a&windows.FILE_ATTRIBUTE_HIDDEN != 0) == on {
+		return
+	}
 	dir, name, err := f.parent(p)
 	if err != nil {
 		return
@@ -722,10 +727,17 @@ func (f *bfs) hide(p string) {
 		return
 	}
 	fa, err := attrs(h)
-	if err != nil || fa.Attributes&windows.FILE_ATTRIBUTE_HIDDEN != 0 {
+	if err != nil {
 		return
 	}
-	bi := fileBasicInfo{FileAttributes: (fa.Attributes | windows.FILE_ATTRIBUTE_HIDDEN) & settableAttribs}
+	a := fa.Attributes &^ windows.FILE_ATTRIBUTE_HIDDEN
+	if on {
+		a |= windows.FILE_ATTRIBUTE_HIDDEN
+	}
+	bi := fileBasicInfo{FileAttributes: a & settableAttribs}
+	if bi.FileAttributes == 0 {
+		bi.FileAttributes = windows.FILE_ATTRIBUTE_NORMAL
+	}
 	windows.SetFileInformationByHandle(h, windows.FileBasicInfo, (*byte)(unsafe.Pointer(&bi)), uint32(unsafe.Sizeof(bi)))
 }
 

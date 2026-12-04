@@ -219,6 +219,10 @@
     }
   ],
   "cleanRecent": true,
+  "hideBaits": {
+    "on": false,
+    "supported": true
+  },
   "canary": {
     "on": false,
     "tokens": []

@@ -92,7 +92,8 @@ for (const which of ['', 'custom']) {
     for (const tier of ['warn', 'critical']) for (const a of st.actions) assert.equal(await on(tier, a.id), String(st.responses[tier].includes(a.id)), `${tier} ${a.id}`);
     await o.tab('traps'); t = await text(o.page, '#sp-traps');
     for (const w of ['Instant freeze', 'Clipboard bait', 'Miner trap', 'Flight recorder', 'Canary tokens', 'Keep baits out of Recent files', 'A bait wallet’s key']) assert.ok(t.includes(w), w);
-    assert.equal(await o.page.locator('.s-recent .tog').getAttribute('aria-checked'), String(st.cleanRecent));
+    assert.equal(await o.page.locator('.s-recent .tog').first().getAttribute('aria-checked'), String(st.cleanRecent));
+    assert.equal(await o.page.locator('.s-recent .rc-hide .tog').getAttribute('aria-checked'), String(st.hideBaits.on));
     if (st.canary.on) for (const tk of st.canary.tokens) assert.ok(t.includes(tk.label)); else assert.match(t, /Make canary tokens/);
     await o.tab('phone'); t = await text(o.page, '#sp-phone');
     assert.ok(t.includes('On, by ' + ({ ntfy: 'ntfy', email: 'email' })[st.phone.via]));
@@ -143,7 +144,10 @@ test('traps: each test, Recent files, canary tokens, a bait wallet key', async (
   assert.match(await o.page.locator('.trap[data-trap=clipboard] .tr-res').getAttribute('title'), /Your clipboard is back/, 'the whole story on hover');
   // however long the CLI's words, the cards stay above the panels under them
   assert.ok(await o.page.evaluate(() => Math.max(...[...document.querySelectorAll('.trap')].map(t => t.getBoundingClientRect().bottom)) <= document.querySelector('.s-canary').getBoundingClientRect().top));
-  await o.page.locator('.s-recent .tog').click(); await o.page.waitForFunction(() => document.querySelector('.s-recent .tog').getAttribute('aria-checked') === 'true');
+  await o.page.locator('.s-recent .tog').first().click(); await o.page.waitForFunction(() => document.querySelector('.s-recent .tog').getAttribute('aria-checked') === 'true');
+  // hiding the bait documents says what it costs, right by its switch
+  assert.match(await text(o.page, '.s-recent .rc-hide'), /skip hidden files/);
+  await o.page.locator('.s-recent .rc-hide .tog').click(); await o.page.waitForFunction(() => document.querySelector('.s-recent .rc-hide .tog').getAttribute('aria-checked') === 'true');
   // canary: a bad address is caught here, a good one is asked about first
   await o.page.locator('.s-canary input').fill('not an address'); await o.page.locator('.s-canary .btn').click();
   assert.match(await text(o.page, '.s-canary .fl-msg'), /doesn’t look like an email/);
@@ -155,7 +159,7 @@ test('traps: each test, Recent files, canary tokens, a bait wallet key', async (
   assert.match(await text(o.page, '.s-wkey .fl-msg'), /Bitcoin, Ethereum or Tron/);
   await o.page.locator('.s-wkey input').fill('bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'); await o.page.locator('.s-wkey .btn').click();
   await toast(o.page, /window of its own/);
-  assert.deepEqual(await o.acts(), [['clipboard-test', '', ''], ['miners-test', '', ''], ['recent', '', 'on'], ['canary-on', '', '{"email":"sam@example.com"}'], ['clipboard-key', 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', '']]);
+  assert.deepEqual(await o.acts(), [['clipboard-test', '', ''], ['miners-test', '', ''], ['recent', '', 'on'], ['hide-baits', '', 'on'], ['canary-on', '', '{"email":"sam@example.com"}'], ['clipboard-key', 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', '']]);
   await o.done();
   // a system without the clipboard bait has no key panel
   const n = await open('home=protected&screen=settings&nosupport=1'); await n.tab('traps');

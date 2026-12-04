@@ -892,8 +892,11 @@ type Settings struct {
 	Responses Responses      `json:"responses"`
 	Actions   []ActionOption `json:"actions"`
 	// CleanRecent: ABA takes baits out of Windows' Recent files.
-	CleanRecent bool   `json:"cleanRecent"`
-	Canary      Canary `json:"canary"`
+	CleanRecent bool `json:"cleanRecent"`
+	// HideBaits: the bait documents are hidden in Explorer (Act
+	// hide-baits; Windows).
+	HideBaits Switchable `json:"hideBaits"`
+	Canary    Canary     `json:"canary"`
 	// Undo is ransomware undo (docs/ransomware-undo.md): its settings, its
 	// copies and any problem, from ABA's files (undo.Status).
 	Undo undo.Status `json:"undo"`

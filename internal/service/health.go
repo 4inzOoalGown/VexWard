@@ -147,6 +147,9 @@ func (s *server) healthCheck(startup bool) {
 			if startup && known {
 				baits.Blend(bs, spec, u, g) // installs from older versions: see baits.Blend
 			}
+			if known {
+				baits.Hide(bs, spec, u, cfg.HideBaits)
+			}
 			probs := baits.Check(bs)
 			bs.LastCheck = time.Now()
 			if len(probs) > 0 {

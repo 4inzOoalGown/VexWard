@@ -802,6 +802,14 @@ html[data-still] .rt-line path{stroke-dashoffset:0}
 .s-recent .tog{position:absolute;right:22px;top:24px}
 .s-recent b{display:block;font:600 21px/1.15 var(--disp);margin-top:22px;padding-right:20px}
 .s-recent p{color:var(--ink2);font-size:14.5px;margin-top:8px}
+.s-recent.two{display:flex;flex-direction:column}
+.rc-hide{margin-top:14px;padding-top:14px;border-top:1px solid rgb(var(--fg)/.08)}
+.rc-hh{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.s-recent .rc-hh .tog{position:relative;right:auto;top:auto;flex:none}
+.s-recent .rc-hh b{font:600 18px/1.2 var(--disp);margin:2px 0 0;padding:0}
+.s-recent.two p{font-size:13.5px;margin-top:6px;line-height:1.35}
+.s-recent .rc-warn{display:flex;gap:6px;align-items:flex-start;color:var(--amber)}
+.rc-warn .ic{flex:none;margin-top:2px}
 .s-wkey .fine{margin-top:auto}
 
 /* Phone alerts */

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 	"strings"
 	"time"
 
@@ -472,6 +473,56 @@ func recentCmd() *cobra.Command {
 				return err
 			}
 			fmt.Println(ui.Good.Render(ui.IconOK) + " Keeping baits out of Recent files: " + strings.ToLower(args[0]))
+			return install.Reload()
+		},
+	}
+}
+
+func hideBaitsCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "hide-baits [on|off]",
+		Short: "Hide the bait documents in Explorer",
+		Long: "Hides the documents ABA puts in your folders (password lists, seed phrase, backup codes, KeePass file,\n" +
+			"the ransomware early warning) in Explorer, so you don't open one by mistake. Programs that list the\n" +
+			"folder still see them. Careful: a stealer that skips hidden files skips them too. Off by default. Windows only.",
+		Args: cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if runtime.GOOS != "windows" {
+				return exitf("hiding the bait documents is for Windows only")
+			}
+			if err := requireAdmin(); err != nil {
+				return err
+			}
+			cfg, err := mustConfig()
+			if err != nil {
+				return err
+			}
+			if len(args) == 0 {
+				on, state := "off", ui.Bad.Render("off")
+				if cfg.HideBaits {
+					on, state = "on", ui.Good.Render("on")
+				}
+				setDetails(map[string]any{"value": on})
+				fmt.Println("Hiding the bait documents in Explorer is " + state + ".  " + ui.Hint("Change:", "aba hide-baits on|off"))
+				return nil
+			}
+			switch strings.ToLower(args[0]) {
+			case "on":
+				cfg.HideBaits = true
+			case "off":
+				cfg.HideBaits = false
+			default:
+				return exitf("use `aba hide-baits on` or `aba hide-baits off`")
+			}
+			if err := config.SaveConfig(cfg); err != nil {
+				return err
+			}
+			setDetails(map[string]any{"value": strings.ToLower(args[0])})
+			if cfg.HideBaits {
+				fmt.Println(ui.Good.Render(ui.IconOK) + " The bait documents are hidden in Explorer. A stealer that skips hidden files skips them too.")
+			} else {
+				fmt.Println(ui.Good.Render(ui.IconOK) + " The bait documents show in Explorer again.")
+			}
 			return install.Reload()
 		},
 	}
