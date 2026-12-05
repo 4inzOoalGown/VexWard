@@ -9,6 +9,7 @@ import (
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 )
@@ -20,7 +21,7 @@ import (
 // could come later).
 var traySupported = runtime.GOOS == "windows"
 
-// trayCmds are `aba tray` and `aba open-at-startup`, in Setup's group on
+// trayCmds are `vexward tray` and `vexward open-at-startup`, in Setup's group on
 // Windows and hidden elsewhere.
 func trayCmds() []*cobra.Command {
 	tray := onOffSetting("tray", "VexWard's icon in the taskbar's corner",
@@ -37,7 +38,7 @@ func trayCmds() []*cobra.Command {
 	return []*cobra.Command{tray, startup}
 }
 
-// onOffSetting is `aba <name> [on|off]` for a switch in the config that the
+// onOffSetting is `vexward <name> [on|off]` for a switch in the config that the
 // service follows (install.Reload).
 func onOffSetting(name, short, long string, get func(*config.Config) bool, set func(*config.Config, bool), onWords, offWords string) *cobra.Command {
 	return &cobra.Command{
@@ -63,7 +64,7 @@ func onOffSetting(name, short, long string, get func(*config.Config) bool, set f
 				if on {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println(short + ": " + state + ".  " + ui.Hint("Change:", "aba "+name+" on|off"))
+				fmt.Println(short + ": " + state + ".  " + ui.Hint("Change:", paths.AliasName+" "+name+" on|off"))
 				return nil
 			}
 			var on bool

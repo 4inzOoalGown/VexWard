@@ -103,7 +103,7 @@ func TestAbandonedHoldKills(t *testing.T) {
 	}
 }
 
-// `aba resume` takes a process off the record and resumes it; the service
+// `vexward resume` takes a process off the record and resumes it; the service
 // then lets go of the hold. Whichever happens first, the process ends up
 // running, and letting go never kills it.
 func TestServiceDropsHoldsThatAreOffTheRecord(t *testing.T) {

@@ -9,11 +9,11 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/weekly"
 )
 
-// The phone messages the service (and `aba phone test`) sends about itself, in lang (PhoneLang):
+// The phone messages the service (and `vexward phone test`) sends about itself, in lang (PhoneLang):
 // ABA was switched off, is back, ended without stopping (see the service's
 // stopwarn.go), and the weekly summary.
 
-// TestMessage is `aba phone test`'s message (the app's test too).
+// TestMessage is `vexward phone test`'s message (the app's test too).
 func TestMessage(lang string) (m Message) {
 	inLang(lang, func() {
 		m = Message{Title: tr("VexWard test alert"), Body: tr("If you can read this, phone alerts work."), Priority: 3}
@@ -133,7 +133,7 @@ func WeeklyIn(lang string, w weekly.Week, pc string) (title, body string) {
 		case "ok":
 			body += " " + tr("The weekly self-test was caught, as it should be.")
 		case "missed":
-			body += " " + tr("VexWard didn't react to its weekly self-test: run `aba doctor` on the %s.", tr(pc))
+			body += " " + tr("VexWard didn't react to its weekly self-test: run `vexward doctor` on the %s.", tr(pc))
 		}
 		switch w.Scan {
 		case "clean":

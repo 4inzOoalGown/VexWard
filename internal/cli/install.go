@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
 	"strings"
 
@@ -69,21 +70,21 @@ func checkAndInstall(f installFlags) error {
 	return runInstall(false, f)
 }
 
-// newInstallCmd is `aba install`, handing its parsed flags to run.
+// newInstallCmd is `vexward install`, handing its parsed flags to run.
 func newInstallCmd(run func(installFlags) error) *cobra.Command {
 	var f installFlags
 	c := &cobra.Command{
 		Use:   "install",
 		Short: "Set it up, or repair it",
 		Long:  "Installs VexWard with a guided setup. Run it again any time to repair or change settings.",
-		Example: "  aba install\n" +
-			"  aba install --yes --preset balanced\n" +
-			"  aba install --yes --preset strict --learning 3 --ntfy-topic my-secret-topic\n" +
-			"  aba install --yes --auto-update=false\n" +
-			"  aba install --yes --clippers --miners\n" +
-			"  aba install --yes --netshield=malware,ads\n" +
-			"  aba install --yes --keep-settings\n" +
-			"  aba install --yes --keep-settings --user alex",
+		Example: "  vexward install\n" +
+			"  vexward install --yes --preset balanced\n" +
+			"  vexward install --yes --preset strict --learning 3 --ntfy-topic my-secret-topic\n" +
+			"  vexward install --yes --auto-update=false\n" +
+			"  vexward install --yes --clippers --miners\n" +
+			"  vexward install --yes --netshield=malware,ads\n" +
+			"  vexward install --yes --keep-settings\n" +
+			"  vexward install --yes --keep-settings --user alex",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			f.setClippers, f.setMiners = cmd.Flags().Changed("clippers"), cmd.Flags().Changed("miners")
 			f.setUpdate = cmd.Flags().Changed("auto-update")
@@ -97,7 +98,7 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 	c.Flags().IntVar(&f.learning, "learning", 3, "learning mode days, 0 = respond fully right away (only changes something with strict)")
 	c.Flags().StringVar(&f.canaryEmail, "canary-email", "", "create canary tokens that email this address")
 	c.Flags().StringVar(&f.ntfyTopic, "ntfy-topic", "", "send phone alerts to this ntfy.sh topic")
-	c.Flags().StringSliceVar(&f.baits, "baits", nil, "bait IDs to plant (default: recommended); see `aba bait catalog`")
+	c.Flags().StringSliceVar(&f.baits, "baits", nil, "bait IDs to plant (default: recommended); see `vexward bait catalog`")
 	c.Flags().BoolVar(&f.autoUpdate, "auto-update", true, "install new signed releases automatically (--auto-update=false to turn off)")
 	c.Flags().BoolVar(&f.clippers, "clippers", false, "detect clippers with the clipboard bait (--clippers=false to turn it off; not given: as it is, off on a first install)")
 	c.Flags().BoolVar(&f.miners, "miners", false, "detect hidden crypto miners with the miner trap (--miners=false to turn it off; not given: as it is, off on a first install)")
@@ -183,7 +184,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 		}
 	} else {
 		if !ui.IsTTY() {
-			return exitf("no terminal for the interactive setup; use `aba install --yes`")
+			return exitf("no terminal for the interactive setup; use `vexward install --yes`")
 		}
 		sec, _ := config.LoadSecrets()
 		var ok bool
@@ -228,7 +229,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 		Description("A harmless copy of VexWard in your Temp folder reads a bait, the way a stealer would.\n" +
 			words.testNothingLeaves).
 		Affirmative("Run the safe test").Negative("Not now").Value(&run).WithTheme(theme()).Run(); err != nil || !run {
-		fmt.Println(ui.Hint("Any time:", "aba test"))
+		fmt.Println(ui.Hint("Any time:", "vexward test"))
 		return nil
 	}
 	fmt.Println()
@@ -238,7 +239,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 // support is which optional extras this system has.
 type support struct{ clipboard, miners, netshield bool }
 
-// tourLeft is what a first `aba install --yes` leaves for the app's welcome
+// tourLeft is what a first `vexward install --yes` leaves for the app's welcome
 // tour: each extra this system has that no flag decided (package tour).
 // Ransomware undo is never in it: it's turned on in Settings › Undo (or
 // --undo, /UNDO=1), never offered.
@@ -277,7 +278,7 @@ func doneCard(first bool) string {
 // waitingLine says how many baits wait for Full Disk Access (baits.Wait).
 func waitingLine(st *config.State) string {
 	if names := baits.WaitingNames(st); len(names) > 0 {
-		return ui.Fainter.Render(fmt.Sprintf("  ·  %d more waiting (aba doctor)", len(names)))
+		return ui.Fainter.Render(fmt.Sprintf("  ·  %d more waiting (vexward doctor)", len(names)))
 	}
 	return ""
 }
@@ -311,7 +312,7 @@ func renderDoneCard(cfg *config.Config, st *config.State, sec *config.Secrets, f
 			rows = append(rows, [2]string{"Also to", sec.PhoneExtra.Describe()})
 		}
 	} else {
-		rows = append(rows, [2]string{"Phone", ui.Fainter.Render("off  ·  ") + ui.Code.Render("aba configure")})
+		rows = append(rows, [2]string{"Phone", ui.Fainter.Render("off  ·  ") + ui.Code.Render("vexward configure")})
 	}
 	switch {
 	case cfg.ClipboardBait && cfg.MinerTrap:
@@ -336,7 +337,7 @@ func renderDoneCard(cfg *config.Config, st *config.State, sec *config.Secrets, f
 	if cfg.AutoUpdate {
 		rows = append(rows, [2]string{"Updates", "automatic" + ui.Fainter.Render("  ·  signed releases only")})
 	} else {
-		rows = append(rows, [2]string{"Updates", "manual" + ui.Fainter.Render("  ·  ") + ui.Code.Render("aba update")})
+		rows = append(rows, [2]string{"Updates", "manual" + ui.Fainter.Render("  ·  ") + ui.Code.Render("vexward update")})
 	}
 
 	body := []string{
@@ -345,15 +346,15 @@ func renderDoneCard(cfg *config.Config, st *config.State, sec *config.Secrets, f
 		ui.KV(rows),
 		"",
 		ui.Cmd([][2]string{
-			{"aba test", "watch it catch a harmless fake stealer"},
-			{"aba", "live dashboard: health and alerts"},
-			{"aba doctor", "check that everything is armed"},
+			{"vexward test", "watch it catch a harmless fake stealer"},
+			{paths.AliasName, "live dashboard: health and alerts"},
+			{"vexward doctor", "check that everything is armed"},
 		}),
 		"",
-		ui.Callout("Don't open the bait files yourself: that counts as a read. To look at one safely: "+ui.Code.Render("aba bait show <id>"), inner),
+		ui.Callout("Don't open the bait files yourself: that counts as a read. To look at one safely: "+ui.Code.Render("vexward bait show <id>"), inner),
 	}
 	card := lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(ui.Leaf).Padding(1, 2).Width(w)
-	return card.Render(strings.Join(body, "\n")) + "\n" + ui.Fainter.Render("  New terminal windows have the aba command on their PATH.")
+	return card.Render(strings.Join(body, "\n")) + "\n" + ui.Fainter.Render("  New terminal windows have the vexward command (and aba) on their PATH.")
 }
 
 // responseLine says in a few words what happens to a critical reader.

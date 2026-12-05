@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// Reading a bait's permissions (like `aba doctor` does) must not count as a read.
+// Reading a bait's permissions (like `vexward doctor` does) must not count as a read.
 func TestSecurityCheckIsNotARead(t *testing.T) {
 	dir := t.TempDir()
 	bait := filepath.Join(dir, "passwords.txt")

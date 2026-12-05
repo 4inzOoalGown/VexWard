@@ -8,7 +8,7 @@ package procinfo
 // to it, and the process's own user can't call pid_resume. Measured on macOS
 // 15 and 26: 20 of 20 test programs stayed frozen through their own user's
 // SIGCONT. It also outlives the service: a program frozen this way stays
-// frozen if ABA's service stops, until `aba resume` or `aba kill`.
+// frozen if ABA's service stops, until `vexward resume` or `vexward kill`.
 
 import (
 	"bytes"

@@ -35,7 +35,7 @@ func Rule(a *alerts.Alert) (rule config.IgnoreRule, why string) {
 // ForGood reports whether "It's mine" on a trusts its program from now on:
 // a rule can be made now, or only its fingerprint is missing and it can be
 // expected (FingerprintExpected). The popup and the app word "It's mine" by
-// it, and `aba trust` (which they run) does what it says: see Once.
+// it, and `vexward trust` (which they run) does what it says: see Once.
 func ForGood(a *alerts.Alert) bool {
 	_, why, needs := rules(a)
 	return why == "" || (needs && FingerprintExpected(a.Process))
@@ -61,7 +61,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 	system := (&classify.Classifier{Env: classify.DefaultEnv()}).SystemBinary(p.Image)
 
 	if a.Verdict.Evasion {
-		return rule, exe + " used a trick meant to dodge detection; that's never trusted from an alert (for a backup or security tool that really works that way: `aba ignore add --allow-tricks`)", false
+		return rule, exe + " used a trick meant to dodge detection; that's never trusted from an alert (for a backup or security tool that really works that way: `vexward ignore add --allow-tricks`)", false
 	}
 	if a.Verdict.Host {
 		// Trusting the browser for its fake profile would let every later
@@ -129,7 +129,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 
 // OneClick reports whether the frozen-alert popup may trust the program
 // permanently with one click: only signed programs. Unsigned ones and script
-// hosts are unfrozen just this once from the popup (`aba trust` in a terminal
+// hosts are unfrozen just this once from the popup (`vexward trust` in a terminal
 // still trusts them, pinned to the file or the command line).
 func OneClick(a *alerts.Alert) bool {
 	if _, why := Rule(a); why != "" {

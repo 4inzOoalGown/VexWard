@@ -133,7 +133,7 @@ func TestAutopsyInGerman(t *testing.T) {
 }
 
 // In English the autopsy says what it wrote, word for word, and the page
-// is the one `aba report` always showed.
+// is the one `vexward report` always showed.
 func TestAutopsyInEnglishUnchanged(t *testing.T) {
 	defer func(l string) { Lang = l }(Lang)
 	Lang = "en"

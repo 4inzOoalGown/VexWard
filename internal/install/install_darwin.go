@@ -2,7 +2,7 @@ package install
 
 // What installing takes on macOS beyond the shared plan: finding out who is
 // being protected (the person who ran sudo, not root), checking this Mac can
-// run Apple's eslogger, Full Disk Access for the service, and the `aba` link
+// run Apple's eslogger, Full Disk Access for the service, and the `vexward` link
 // on the PATH.
 
 import (
@@ -97,7 +97,7 @@ func permissionSteps() []Step {
 			time.Sleep(500 * time.Millisecond)
 		}
 		svcctl.Send(svcctl.CheckNow)
-		return "", fmt.Errorf("not switched on yet. Until it is, VexWard can't see the baits being opened: open System Settings > Privacy & Security > Full Disk Access and switch on \"%s\" (VexWard's background service; `aba doctor` checks)", paths.ServiceDisplayName)
+		return "", fmt.Errorf("not switched on yet. Until it is, VexWard can't see the baits being opened: open System Settings > Privacy & Security > Full Disk Access and switch on \"%s\" (VexWard's background service; `vexward doctor` checks)", paths.ServiceDisplayName)
 	}}}
 }
 
@@ -117,8 +117,8 @@ func current(dir string) bool {
 	return err == nil && target == filepath.Join(dir, paths.CLIExe)
 }
 
-// AddToPath makes `aba` in dir something people can type in a terminal.
-func AddToPath(dir string) error {
+// addCommandLink makes `aba` in dir something people can type in a terminal.
+func addCommandLink(dir string) error {
 	if current(dir) {
 		return nil
 	}
@@ -134,8 +134,8 @@ func AddToPath(dir string) error {
 	return os.Symlink(filepath.Join(dir, paths.CLIExe), pathLink)
 }
 
-// RemoveFromPath undoes AddToPath.
-func RemoveFromPath(dir string) error {
+// removeCommandLink undoes addCommandLink.
+func removeCommandLink(dir string) error {
 	if !ours(dir) {
 		return nil
 	}

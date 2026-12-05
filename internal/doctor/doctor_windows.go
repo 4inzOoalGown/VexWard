@@ -17,7 +17,7 @@ func checkDetection(admin bool, st *config.State, add func(l Level, name, detail
 		if f, err := winsec.FileSystemAudit(); err != nil {
 			add(Problem, "File auditing", err.Error(), "")
 		} else if f&winsec.AuditSuccess == 0 {
-			add(Problem, "File auditing", "OFF: reads can't be detected", "aba doctor --fix")
+			add(Problem, "File auditing", "OFF: reads can't be detected", "vexward doctor --fix")
 		} else {
 			add(OK, "File auditing", "on", "")
 		}
@@ -40,7 +40,7 @@ func checkDetection(admin bool, st *config.State, add func(l Level, name, detail
 				if h.OK {
 					add(OK, "Defender watch", h.Detail, "")
 				} else {
-					add(Warning, "Defender watch", h.Detail, "aba doctor --fix")
+					add(Warning, "Defender watch", h.Detail, "vexward doctor --fix")
 				}
 			}
 		}

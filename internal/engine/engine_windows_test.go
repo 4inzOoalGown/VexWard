@@ -353,8 +353,8 @@ func TestAutopsyAfterTheAlert(t *testing.T) {
 }
 
 // A test's request is cleared before its autopsy starts: the autopsy takes a
-// second or two, `aba test` returns as soon as it has its alert, and the next
-// test (`aba clipboard test` right after it) writes a request of its own that
+// second or two, `vexward test` returns as soon as it has its alert, and the next
+// test (`vexward clipboard test` right after it) writes a request of its own that
 // a late clear would wipe.
 func TestTestRequestClearedBeforeItsAutopsy(t *testing.T) {
 	e, f := setup("balanced")
@@ -924,7 +924,7 @@ func TestInstantFreezeDecisions(t *testing.T) {
 	}
 	f.test = &TestRequest{PID: 100}
 	if !e.DecideInstant(100, desktopBait) {
-		t.Error("`aba test` always demonstrates the freeze")
+		t.Error("`vexward test` always demonstrates the freeze")
 	}
 }
 
@@ -975,11 +975,11 @@ func TestInstantSkipsSelf(t *testing.T) {
 	f.images[100] = `D:\a\build\dist\aba.exe` // ABA's own CLI run from a build folder (CI hang)
 	f.elevated[100] = true                    // ABA's tooling that touches baits runs as administrator
 	if ok, why := e.DecideInstantWhy(100, desktopBait); ok {
-		t.Errorf("VexWard must never instant-freeze itself (e.g. `aba doctor`): %s", why)
+		t.Errorf("VexWard must never instant-freeze itself (e.g. `vexward doctor`): %s", why)
 	}
 	f.test = &TestRequest{PID: 100}
 	if !e.DecideInstant(100, desktopBait) {
-		t.Error("`aba test` reader (a copy of VexWard) must still be frozen")
+		t.Error("`vexward test` reader (a copy of VexWard) must still be frozen")
 	}
 }
 
@@ -1061,13 +1061,13 @@ func TestTestReaderLeavesFrozenList(t *testing.T) {
 
 // Resume a frozen process, it opens another bait within the aggregation
 // window: the new instant freeze must get its own alert and state record,
-// or `aba release` would never know about it.
+// or `vexward release` would never know about it.
 func TestInstantRefreezeIsTracked(t *testing.T) {
 	e, f := setup("balanced")
 	f.images[100] = `C:\Users\bob\AppData\Local\Temp\x\stealer.exe`
 	e.DecideInstant(100, desktopBait)
 	e.HandleOpen(100, desktopBait, time.Now(), []uint32{100})
-	f.state.Frozen = nil // user resumed it (`aba resume`), a while later
+	f.state.Frozen = nil // user resumed it (`vexward resume`), a while later
 	e.mu.Lock()
 	e.claimed[100] = time.Now().Add(-claimDedupe)
 	e.mu.Unlock()

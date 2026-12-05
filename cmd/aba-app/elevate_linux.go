@@ -16,7 +16,7 @@ import (
 )
 
 // askTicket asks for an administrator's password (pkexec: the desktop's
-// polkit dialog) and, with it, a ticket from the service (`aba app grant`
+// polkit dialog) and, with it, a ticket from the service (`vexward app grant`
 // run as root). The ticket comes back on pkexec's output, a pipe only this
 // app holds.
 func askTicket() (string, error) {

@@ -30,10 +30,10 @@ func netshieldCmd() *cobra.Command {
 			"this " + platform.PC + ", and passes every other lookup to the DNS servers you already use.\n\n" +
 			"The lists are public (HaGeZi's DNS blocklists), fetched once a day. If VexWard's service stops,\n" +
 			"lookups go straight to your DNS servers: your internet never depends on VexWard running.",
-		Example: "  aba netshield on\n" +
-			"  aba netshield lists ads off\n" +
-			"  aba netshield allow example.com\n" +
-			"  aba netshield pause 60",
+		Example: "  vexward netshield on\n" +
+			"  vexward netshield lists ads off\n" +
+			"  vexward netshield allow example.com\n" +
+			"  vexward netshield pause 60",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			arg := "status"
@@ -48,10 +48,10 @@ func netshieldCmd() *cobra.Command {
 			case "off":
 				return netshieldSwitch(false, cmd)
 			}
-			return exitf("use `aba netshield on`, `off` or `status`")
+			return exitf("use `vexward netshield on`, `off` or `status`")
 		},
 	}
-	c.Flags().String("lists", "", "with on: the lists to switch on, comma-separated (see `aba netshield lists`; default: the ones on before, or malware,ads)")
+	c.Flags().String("lists", "", "with on: the lists to switch on, comma-separated (see `vexward netshield lists`; default: the ones on before, or malware,ads)")
 	lists := &cobra.Command{
 		Use:   "lists [<list> on|off]",
 		Short: "Show the block lists, or switch one on or off",
@@ -61,7 +61,7 @@ func netshieldCmd() *cobra.Command {
 				return netshieldLists()
 			}
 			if len(args) != 2 {
-				return exitf("use `aba netshield lists <list> on` or `off`")
+				return exitf("use `vexward netshield lists <list> on` or `off`")
 			}
 			return netshieldList(strings.ToLower(args[0]), strings.ToLower(args[1]))
 		},
@@ -169,7 +169,7 @@ func netshieldSwitch(on bool, cmd *cobra.Command) error {
 	return nil
 }
 
-// ShieldStatus is `aba netshield status --json`'s details.
+// ShieldStatus is `vexward netshield status --json`'s details.
 type ShieldStatus struct {
 	On         bool                `json:"on"`
 	Filtering  bool                `json:"filtering"`
@@ -194,14 +194,14 @@ func netshieldStatus() error {
 	}
 	setDetails(det)
 	if !ns.On {
-		fmt.Println("NetShield is " + ui.Bad.Render("off") + ".  " + ui.Hint("Turn it on:", "aba netshield on"))
+		fmt.Println("NetShield is " + ui.Bad.Render("off") + ".  " + ui.Hint("Turn it on:", "vexward netshield on"))
 		return nil
 	}
 	state := ui.Good.Render("on")
 	if ns.Paused(time.Now()) {
 		state = ui.Warn.Render("paused until " + ns.PausedUntil.Local().Format("15:04"))
 	}
-	fmt.Println("NetShield is " + state + ".  " + ui.Hint("Change:", "aba netshield off | lists | allow <site> | pause"))
+	fmt.Println("NetShield is " + state + ".  " + ui.Hint("Change:", "vexward netshield off | lists | allow <site> | pause"))
 	var names []string
 	for _, c := range det.Categories {
 		names = append(names, catLabel(c))
@@ -217,7 +217,7 @@ func netshieldStatus() error {
 		// Standing back for another program (a VPN): say which, not "yet".
 		rows = append(rows, [2]string{"Lookups", ui.Warn.Render("not filtered") + ui.Fainter.Render("  ·  "+c)})
 	} else {
-		rows = append(rows, [2]string{"Lookups", ui.Warn.Render("not filtered yet") + ui.Fainter.Render("  ·  see `aba doctor` (the lists may still be downloading)")})
+		rows = append(rows, [2]string{"Lookups", ui.Warn.Render("not filtered yet") + ui.Fainter.Render("  ·  see `vexward doctor` (the lists may still be downloading)")})
 	}
 	if st.BlockedToday() > 0 {
 		var parts []string
@@ -307,7 +307,7 @@ func netshieldLists() error {
 	setDetails(map[string]any{"lists": out})
 	fmt.Println()
 	fmt.Println(ui.Dim.Render("Lists by HaGeZi (github.com/hagezi/dns-blocklists, GPL-3.0), fetched by this " + platform.PC + " once a day."))
-	fmt.Println(ui.Hint("Change one:", "aba netshield lists <list> on|off"))
+	fmt.Println(ui.Hint("Change one:", "vexward netshield lists <list> on|off"))
 	return nil
 }
 
@@ -317,7 +317,7 @@ func netshieldList(id, state string) error {
 		return err
 	}
 	if state != "on" && state != "off" {
-		return exitf("use `aba netshield lists %s on` or `off`", id)
+		return exitf("use `vexward netshield lists %s on` or `off`", id)
 	}
 	cfg, err := netshieldReady()
 	if err != nil {
@@ -358,7 +358,7 @@ func netshieldAllow(site string, allow bool) error {
 	l := slices.DeleteFunc(slices.Clone(cfg.NetShield.Allow), func(a string) bool { return a == name })
 	if allow {
 		if len(l) >= config.MaxAllow {
-			return exitf("NetShield already lets %d sites through, the most it keeps. Take some off first (aba netshield unallow <site>)", config.MaxAllow)
+			return exitf("NetShield already lets %d sites through, the most it keeps. Take some off first (vexward netshield unallow <site>)", config.MaxAllow)
 		}
 		l = append(l, name)
 		slices.Sort(l)
@@ -402,7 +402,7 @@ func netshieldPause(a string) error {
 	if err := saveShield(cfg); err != nil {
 		return err
 	}
-	fmt.Println(ui.Good.Render(ui.IconOK) + " NetShield paused until " + cfg.NetShield.PausedUntil.Local().Format("15:04") + ui.Dim.Render(": nothing is blocked till then. Resume early: aba netshield pause off"))
+	fmt.Println(ui.Good.Render(ui.IconOK) + " NetShield paused until " + cfg.NetShield.PausedUntil.Local().Format("15:04") + ui.Dim.Render(": nothing is blocked till then. Resume early: vexward netshield pause off"))
 	return nil
 }
 

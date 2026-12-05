@@ -1,7 +1,7 @@
 package clipbait
 
 // The clipboard keeper: saving and putting back the person's clipboard from a
-// program running as them (`aba clipboard-keeper save|restore`, started by
+// program running as them (`vexward clipboard-keeper save|restore`, started by
 // the Guard through AsUser).
 //
 // Why: the Guard runs as SYSTEM, and as SYSTEM, Windows hands it only the
@@ -46,7 +46,7 @@ type keeperFormat struct {
 	Data []byte `json:"data"`
 }
 
-// RunKeeper is `aba clipboard-keeper <op>`: op "save" writes what's on the
+// RunKeeper is `vexward clipboard-keeper <op>`: op "save" writes what's on the
 // clipboard to out; "restore" reads what to put back from in, and does.
 func RunKeeper(op string, in io.Reader, out io.Writer) error {
 	runtime.LockOSThread()

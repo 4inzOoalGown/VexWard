@@ -314,7 +314,7 @@
         "lines": [
           "Saved to C:\\ProgramData\\FileAccessMonitor\\evidence\\20261127-140207-7f3a (administrators only).",
           "It includes a copy of the program's memory, which holds whatever it collected: maybe your own passwords and cookies. Keep it to yourself.",
-          "To share what's safe to share: aba export-ioc 20261127-101500-5b1d"
+          "To share what's safe to share: vexward export-ioc 20261127-101500-5b1d"
         ]
       }
     ]

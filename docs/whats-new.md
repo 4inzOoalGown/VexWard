@@ -23,7 +23,7 @@ it is), and it never comes up together with the tour or over a catch.
   0600 through a temp file and a rename, at most 16 KB, a link in its place is never read or written through, and
   unknown IDs are ignored. A missing file means an install from before the card existed: everything is new. A file
   that can't be read counts as everything seen.
-- **A first install** (`aba install`, VexWard-Setup.exe) writes the file with `base` = its version and every item seen.
+- **A first install** (`vexward install`, VexWard-Setup.exe) writes the file with `base` = its version and every item seen.
   Items with `Since` up to `base` are never new to that PC. Finishing or skipping the welcome tour marks every item
   seen as well.
 - **The app** gets the card's items in `Info().whatsNew` (`whatsnew.Card`: on Windows the elevated app reads them

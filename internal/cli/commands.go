@@ -59,12 +59,12 @@ func alertsCmd() *cobra.Command {
 				return err
 			}
 			if len(list) == 0 {
-				fmt.Println(ui.Dim.Render("No alerts yet. ") + ui.Hint("Try", "aba test"))
+				fmt.Println(ui.Dim.Render("No alerts yet. ") + ui.Hint("Try", "vexward test"))
 				return nil
 			}
 			fmt.Println(ui.AlertTable(list, ui.Width()))
-			fmt.Println("\n" + ui.Hint("Details:", "aba alerts show <id>") + ui.Dim.Render("  (the last part of the ID is enough)"))
-			fmt.Println(ui.Hint("Full reports, in your web browser:", "aba reports") + ui.Dim.Render("  (also: "+report.Where()+")"))
+			fmt.Println("\n" + ui.Hint("Details:", "vexward alerts show <id>") + ui.Dim.Render("  (the last part of the ID is enough)"))
+			fmt.Println(ui.Hint("Full reports, in your web browser:", "vexward reports") + ui.Dim.Render("  (also: "+report.Where()+")"))
 			return nil
 		},
 	}
@@ -81,7 +81,7 @@ func alertsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			setDetails(a) // (--json: the whole alert, as `aba alerts json` prints it)
+			setDetails(a) // (--json: the whole alert, as `vexward alerts json` prints it)
 			fmt.Print(ui.AlertDetail(a))
 			return nil
 		},
@@ -246,17 +246,17 @@ func trustCmd() *cobra.Command {
 				why = "you said to let it run this once"
 			}
 			if why != "" {
-				// Like `aba resume`: what ABA did is undone this once, and
+				// Like `vexward resume`: what ABA did is undone this once, and
 				// nothing is trusted.
 				note, said := "you said it was yours (not trusted permanently)", "Unfrozen this once, not trusted permanently: "+why+"."
 				switch {
 				case a.Verdict.KeepRunning:
 					b := alerts.BrowserName(a.ExeName())
 					note = "you gave " + b + " its internet back (nothing trusted)"
-					said = "Nothing was trusted (" + why + "). " + b + "'s internet is back, the same as `aba resume " + a.ID + "`."
+					said = "Nothing was trusted (" + why + "). " + b + "'s internet is back, the same as `vexward resume " + a.ID + "`."
 				case a.Verdict.Host:
 					note = "let run again by you (nothing trusted)"
-					said = "Nothing was trusted (" + why + "). What VexWard froze or cut off for this alert runs again, the same as `aba resume " + a.ID + "`."
+					said = "Nothing was trusted (" + why + "). What VexWard froze or cut off for this alert runs again, the same as `vexward resume " + a.ID + "`."
 				}
 				alerts.Update(a.ID, func(x *alerts.Alert) { x.Status, x.Note = "resolved", note })
 				fmt.Println(ui.Warn.Render(said))
@@ -375,7 +375,7 @@ func testTarget(st *config.State) string {
 
 func runTest() error {
 	if s, _ := svcctl.Status(); s != svcctl.Running {
-		return exitf("the service isn't running (%s); try `aba doctor --fix`", s)
+		return exitf("the service isn't running (%s); try `vexward doctor --fix`", s)
 	}
 	st, err := config.LoadState()
 	if err != nil {
@@ -442,7 +442,7 @@ func runTest() error {
 			return exitf("test could not run")
 		}
 		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("VexWard didn't react within 20 seconds."))
-		fmt.Println("   " + ui.Hint("Find out why with", "aba doctor") + ui.Dim.Render(", and the log at "+paths.LogFile()))
+		fmt.Println("   " + ui.Hint("Find out why with", "vexward doctor") + ui.Dim.Render(", and the log at "+paths.LogFile()))
 		return exitf("test failed")
 	}
 	fmt.Println()
@@ -456,7 +456,7 @@ func runTest() error {
 	return nil
 }
 
-// signedByMicrosoftCmd: `aba signed-by-microsoft <file>` exits 0 only if
+// signedByMicrosoftCmd: `vexward signed-by-microsoft <file>` exits 0 only if
 // file is code-signed by Microsoft, with a chain to one of Microsoft's own
 // roots and not revoked (provenance.VerifyMicrosoft). VexWard-Setup.exe runs it
 // (with the aba.exe it has just installed) on the WebView2 installer it
@@ -486,7 +486,7 @@ func testReaderCmd() *cobra.Command {
 			// --beacon: an address to keep in memory, the way a stealer keeps
 			// where it sends (for the end-to-end test of the autopsy).
 			held := []byte(beacon)
-			time.Sleep(700 * time.Millisecond) // let `aba test` register our PID
+			time.Sleep(700 * time.Millisecond) // let `vexward test` register our PID
 			for i, p := range args {
 				if i > 0 {
 					time.Sleep(300 * time.Millisecond)
@@ -655,12 +655,12 @@ func learnCmd() *cobra.Command {
 					seen[id] = true
 					s, ok := byID[id]
 					if !ok {
-						return exitf("no program %q to trust (see `aba learn`: it may be trusted already)", id)
+						return exitf("no program %q to trust (see `vexward learn`: it may be trusted already)", id)
 					}
 					rules = append(rules, s.Rule)
 				}
 				if len(rules) == 0 {
-					return exitf("--trust takes the IDs `aba learn --json` lists")
+					return exitf("--trust takes the IDs `vexward learn --json` lists")
 				}
 				return addIgnore(rules...)
 			}
@@ -670,7 +670,7 @@ func learnCmd() *cobra.Command {
 			if cfg.Learning(time.Now()) {
 				fmt.Println(ui.Warn.Render("Learning mode: " + ui.Until(cfg.LearningUntil) + ". Critical threats are stopped; suspicious ones only alert for now."))
 			} else {
-				fmt.Println(ui.Dim.Render("Learning mode is off. ") + ui.Hint("Turn it back on:", "aba learn --extend 3"))
+				fmt.Println(ui.Dim.Render("Learning mode is off. ") + ui.Hint("Turn it back on:", "vexward learn --extend 3"))
 			}
 			fmt.Println()
 			if len(sugg) == 0 {
@@ -692,7 +692,7 @@ func learnCmd() *cobra.Command {
 				for i, o := range opts {
 					fmt.Println("  " + o.Key + ui.Fainter.Render("  ["+sugg[i].ID+"]"))
 				}
-				fmt.Println("\n" + ui.Hint("Trust some without the list:", "aba learn --trust <id>,<id>"))
+				fmt.Println("\n" + ui.Hint("Trust some without the list:", "vexward learn --trust <id>,<id>"))
 				return nil
 			}
 			var chosen []int
@@ -715,7 +715,7 @@ func learnCmd() *cobra.Command {
 	c.Flags().BoolVar(&stop, "stop", false, "end learning mode now")
 	c.Flags().IntVar(&extend, "extend", 0, "extend (or restart) learning mode by N days")
 	c.Flags().IntVar(&days, "days", 0, "learning mode for N days from now (0 ends it), as setup asks")
-	c.Flags().StringVar(&pick, "trust", "", "trust these programs (IDs from `aba learn --json`, comma-separated) without the list")
+	c.Flags().StringVar(&pick, "trust", "", "trust these programs (IDs from `vexward learn --json`, comma-separated) without the list")
 	return c
 }
 
@@ -881,9 +881,9 @@ func baitCmd() *cobra.Command {
 			for _, id := range waiting {
 				// Not planted: macOS or Windows didn't let ABA make it yet (baits.Wait).
 				fmt.Printf(" %-20s %-8s %s\n", id, ui.Warn.Render("waiting"), st.Waiting[id].Name)
-				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let VexWard make it yet. VexWard plants it by itself once it may (`aba doctor` says why)"))
+				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let VexWard make it yet. VexWard plants it by itself once it may (`vexward doctor` says why)"))
 			}
-			fmt.Println("\n" + ui.Hint("View one without tripping it:", "aba bait show <id>"))
+			fmt.Println("\n" + ui.Hint("View one without tripping it:", "vexward bait show <id>"))
 			return nil
 		},
 	})
@@ -925,7 +925,7 @@ func baitCmd() *cobra.Command {
 					fmt.Printf(" %s %-20s %s\n   %s\n", mark, a.Spec.ID, a.Spec.Name, extra)
 				}
 			}
-			fmt.Println("\n" + ui.Dim.Render("● planted  ✓ available  – not suitable here") + "    " + ui.Hint("Change:", "aba configure"))
+			fmt.Println("\n" + ui.Dim.Render("● planted  ✓ available  – not suitable here") + "    " + ui.Hint("Change:", "vexward configure"))
 			return nil
 		},
 	})
@@ -941,7 +941,7 @@ func baitCmd() *cobra.Command {
 			}
 			bs := st.Baits[args[0]]
 			if bs == nil {
-				return exitf("no bait %q (see `aba bait list`)", args[0])
+				return exitf("no bait %q (see `vexward bait list`)", args[0])
 			}
 			type shown struct {
 				Path   string `json:"path"`
@@ -969,7 +969,7 @@ func baitCmd() *cobra.Command {
 	addBait := &cobra.Command{
 		Use: "add <path | catalog id>", Short: "Turn any file into a bait, or switch on one from the catalog",
 		Long: "With a path: that file becomes a bait (created with fake passwords if it doesn't exist).\n" +
-			"With an ID from `aba bait catalog` (e.g. chrome-profile): that bait is planted.",
+			"With an ID from `vexward bait catalog` (e.g. chrome-profile): that bait is planted.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -1041,7 +1041,7 @@ func baitCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Println(ui.Good.Render(ui.IconOK) + " " + d + ". " + ui.Hint("See them:", "aba bait list"))
+			fmt.Println(ui.Good.Render(ui.IconOK) + " " + d + ". " + ui.Hint("See them:", "vexward bait list"))
 			return install.Reload()
 		},
 	})
@@ -1153,7 +1153,7 @@ func phoneCmd() *cobra.Command {
 				return err
 			}
 			if !sec.AnyPhone() {
-				return exitf("phone alerts are off; set them up with `aba configure`")
+				return exitf("phone alerts are off; set them up with `vexward configure`")
 			}
 			st, _ := config.LoadState()
 			var cache map[string][]string
@@ -1205,7 +1205,7 @@ func notifyCmd() *cobra.Command {
 			} else {
 				b, err := io.ReadAll(io.LimitReader(os.Stdin, 4<<20))
 				if err != nil || json.Unmarshal(b, &env) != nil || (env.Alert == nil && !env.LearningEnded && !env.AppArrived) {
-					return exitf("usage: aba notify <alert-id>")
+					return exitf("usage: vexward notify <alert-id>")
 				}
 			}
 			notify.UseLanguage(env.Lang)
@@ -1296,7 +1296,7 @@ func demoAlert() *alerts.Alert {
 
 // ---- preset ----
 
-// presetCmd sets the protection level (what `aba configure` asks first),
+// presetCmd sets the protection level (what `vexward configure` asks first),
 // without questions.
 func presetCmd() *cobra.Command {
 	var warnActs, critActs string
@@ -1306,7 +1306,7 @@ func presetCmd() *cobra.Command {
 		Long: "alert, balanced or strict; or custom with your own actions for suspicious (--warn) and critical\n" +
 			"(--critical) readers, comma-separated, from: freeze, block-program, kill, isolate, disable-adapters.\n" +
 			"Every reader is alerted on either way; an empty list means only that.",
-		Example: "  aba preset balanced\n  aba preset custom --warn block-program --critical freeze,block-program,kill",
+		Example: "  vexward preset balanced\n  vexward preset custom --warn block-program --critical freeze,block-program,kill",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -1321,14 +1321,14 @@ func presetCmd() *cobra.Command {
 				for _, p := range config.Presets {
 					fmt.Printf("  %-9s %s\n", p.ID, ui.Dim.Render(p.Description))
 				}
-				fmt.Println(ui.Hint("Change:", "aba preset alert|balanced|strict"))
+				fmt.Println(ui.Hint("Change:", "vexward preset alert|balanced|strict"))
 				return nil
 			}
 			id := strings.ToLower(args[0])
 			custom := cmd.Flags().Changed("warn") || cmd.Flags().Changed("critical")
 			if id == "custom" {
 				if !custom {
-					return exitf("say what happens: `aba preset custom --warn <actions> --critical <actions>`")
+					return exitf("say what happens: `vexward preset custom --warn <actions> --critical <actions>`")
 				}
 				warn, err := parseActions(warnActs)
 				if err != nil {
@@ -1347,9 +1347,9 @@ func presetCmd() *cobra.Command {
 					cfg.Responses[config.TierCritical] = crit
 				}
 			} else if custom {
-				return exitf("--warn and --critical go with `aba preset custom`")
+				return exitf("--warn and --critical go with `vexward preset custom`")
 			} else if err := cfg.ApplyPreset(id); err != nil {
-				return exitf("use `aba preset alert`, `balanced`, `strict` or `custom`")
+				return exitf("use `vexward preset alert`, `balanced`, `strict` or `custom`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -1382,7 +1382,7 @@ func instantCmd() *cobra.Command {
 				if cfg.InstantFreeze {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println("Instant freeze is " + state + ".  " + ui.Hint("Change:", "aba instant on|off"))
+				fmt.Println("Instant freeze is " + state + ".  " + ui.Hint("Change:", "vexward instant on|off"))
 				return nil
 			}
 			switch strings.ToLower(args[0]) {
@@ -1391,7 +1391,7 @@ func instantCmd() *cobra.Command {
 			case "off":
 				cfg.InstantFreeze = false
 			default:
-				return exitf("use `aba instant on` or `aba instant off`")
+				return exitf("use `vexward instant on` or `vexward instant off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -1415,7 +1415,7 @@ func clipboardCmd() *cobra.Command {
 			"program swaps it, that program is a clipper: it's frozen, cut off and you're alerted.\n\n" +
 			"Your clipboard is put back right after. The bait never shows up in clipboard history.\n" +
 			"It is a real address that VexWard made and holds the key to, so a clipper that checks\n" +
-			"addresses can't tell it apart, and nothing sent to it would be lost (`aba clipboard key`).\n" +
+			"addresses can't tell it apart, and nothing sent to it would be lost (`vexward clipboard key`).\n" +
 			"Plain text on the clipboard is saved and put back; while it holds anything else (files,\n" +
 			"pictures), no bait.",
 		Args: cobra.MaximumNArgs(1),
@@ -1435,7 +1435,7 @@ func clipboardCmd() *cobra.Command {
 				if cfg.ClipboardBait {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println("The clipboard bait is " + state + ".  " + ui.Hint("Change:", "aba clipboard on|off"))
+				fmt.Println("The clipboard bait is " + state + ".  " + ui.Hint("Change:", "vexward clipboard on|off"))
 				return nil
 			}
 			switch strings.ToLower(args[0]) {
@@ -1444,7 +1444,7 @@ func clipboardCmd() *cobra.Command {
 			case "off":
 				cfg.ClipboardBait = false
 			default:
-				return exitf("use `aba clipboard on` or `aba clipboard off`")
+				return exitf("use `vexward clipboard on` or `vexward clipboard off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -1481,7 +1481,7 @@ func clipboardCmd() *cobra.Command {
 	return c
 }
 
-// clipboardKey is `aba clipboard key <address>`.
+// clipboardKey is `vexward clipboard key <address>`.
 func clipboardKey(address string) error {
 	c, i, at, ok := clipbait.Lookup(paths.DataDir(), address)
 	if !ok {
@@ -1525,7 +1525,7 @@ func testReason(a *alerts.Alert) string {
 	return r
 }
 
-// renderTestResult is what `aba test` prints once ABA has reacted.
+// renderTestResult is what `vexward test` prints once ABA has reacted.
 func renderTestResult(found *alerts.Alert, phoneKind string) string {
 	var b strings.Builder
 	rows := [][3]string{{"", "Caught", ui.TierWord(found.Tier) + ui.Dim.Render(": "+testReason(found))}}
@@ -1552,6 +1552,6 @@ func renderTestResult(found *alerts.Alert, phoneKind string) string {
 		}
 		fmt.Fprintf(&b, " %s %s %s\n", mark, ui.Plain.Render(fmt.Sprintf("%-11s", r[1])), r[2])
 	}
-	b.WriteString("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") + ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]) + "\n")
+	b.WriteString("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") + ui.Code.Render("vexward alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]) + "\n")
 	return b.String()
 }

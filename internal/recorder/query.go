@@ -210,7 +210,7 @@ func (r *Recorder) Query(q Query) Result {
 	return res
 }
 
-// Status is how the recorder is doing, for `aba doctor` and the autopsy.
+// Status is how the recorder is doing, for `vexward doctor` and the autopsy.
 type Status struct {
 	Stores, Watched, Absent int
 	Entries                 int

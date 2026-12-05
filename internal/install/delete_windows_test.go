@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// `aba uninstall` run from the installed copy can't delete its own folder, so
+// `vexward uninstall` run from the installed copy can't delete its own folder, so
 // it leaves that to a helper that waits for it to exit. The folder name has
 // spaces, and the window may sit at "Press Enter to close" for a while first.
 func TestDeleteDirAfterExitWaitsForTheFolderToBeFree(t *testing.T) {

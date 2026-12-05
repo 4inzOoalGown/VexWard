@@ -6,7 +6,7 @@ package netguard
 // part of macOS that can (NetworkExtension) needs an entitlement from Apple.
 // So BlockProgram closes every connection the program's processes have open
 // (pid_shutdown_sockets, root only). The processes are frozen at the same
-// time, so they can't open new ones; if you let one run again (`aba resume`),
+// time, so they can't open new ones; if you let one run again (`vexward resume`),
 // it gets its internet back like on Windows.
 //
 // The whole Mac (Strict mode): pf blocks everything except the Mac talking to

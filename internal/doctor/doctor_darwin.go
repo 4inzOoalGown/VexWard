@@ -18,7 +18,7 @@ func checkDetection(admin bool, st *config.State, add func(l Level, name, detail
 	if err := baits.StoreListErr(); err != nil {
 		add(Problem, "Flight recorder", err.Error()+": it only watches the real files a bait stands in for, not your browsers' other secrets, keychain or keys. Install VexWard again to repair", "")
 	}
-	const fix = "System Settings > Privacy & Security > Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (VexWard's background service; `sudo aba doctor --fix` opens it)"
+	const fix = "System Settings > Privacy & Security > Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (VexWard's background service; `sudo vexward doctor --fix` opens it)"
 	seen := false
 	if st != nil {
 		for _, h := range st.Health {

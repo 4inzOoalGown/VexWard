@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-// PhoneSetting is what `aba phone set` reads on standard input (and the
+// PhoneSetting is what `vexward phone set` reads on standard input (and the
 // desktop app sends): phone alerts' settings, and which alerts go to the
 // phone.
 type PhoneSetting struct {

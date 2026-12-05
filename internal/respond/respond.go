@@ -268,7 +268,7 @@ func Resume(alertID string) (*Report, error) {
 		return nil
 	})
 	released()
-	// `aba resume` is "not sure: let it run again, without trusting it", and
+	// `vexward resume` is "not sure: let it run again, without trusting it", and
 	// the popup's "It's mine: unfreeze it (this time only)" runs it too.
 	note := "let run again by you (nothing trusted)"
 	if a.Verdict.KeepRunning {

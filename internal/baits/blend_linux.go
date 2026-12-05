@@ -46,7 +46,7 @@ func SetTripwire(path string) error {
 }
 
 // HasTripwire reports whether the file is being watched. Only the service
-// can tell (see above); elsewhere the answer is yes, and `aba doctor` shows
+// can tell (see above); elsewhere the answer is yes, and `vexward doctor` shows
 // what the service last counted.
 func HasTripwire(path string) (bool, error) {
 	if Watched != nil {

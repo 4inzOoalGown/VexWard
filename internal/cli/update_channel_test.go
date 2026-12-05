@@ -9,7 +9,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/update"
 )
 
-// `aba update --check` without admin rights can't read the config: the
+// `vexward update --check` without admin rights can't read the config: the
 // channel comes from the status file, and without one it says so instead
 // of checking releases only on a beta PC.
 func TestUpdateChannelWithoutAdmin(t *testing.T) {

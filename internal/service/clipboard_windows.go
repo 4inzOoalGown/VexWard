@@ -1,6 +1,6 @@
 package service
 
-// The clipboard bait on Windows: a helper (`aba clipboard-guard`) in each
+// The clipboard bait on Windows: a helper (`vexward clipboard-guard`) in each
 // session someone is using, run as SYSTEM so that what it watches can't
 // touch it. It reports clippers it catches here, over its output, and waits
 // for the engine to deal with each before letting it go.
@@ -96,7 +96,7 @@ func (s *server) listenClipGuard(h *session.Helper) {
 			s.log.Printf("session %d: %s", h.Session, msg.Log)
 		}
 		if msg.Test != nil {
-			// For `aba clipboard test`, which is waiting for it.
+			// For `vexward clipboard test`, which is waiting for it.
 			if b, err := json.Marshal(msg.Test); err == nil {
 				if err := os.WriteFile(paths.ClipboardTestFile(), b, 0o644); err != nil {
 					s.log.Printf("clipboard bait: test: %v", err)
@@ -118,7 +118,7 @@ func (s *server) onClipper(f *clipbait.Finding) {
 	s.log.Printf("clipboard bait: %s bait %s swapped for %q in %v by pid %d (%s)", f.Coin, f.Bait, f.Replacement, f.Latency, f.PID, f.How)
 	if f.PID == 0 {
 		if tr := s.PendingTest(); tr != nil && tr.Clipboard {
-			// `aba clipboard test`'s own fake clipper, most likely: the test
+			// `vexward clipboard test`'s own fake clipper, most likely: the test
 			// hears about it from the guard, and no alarm goes off.
 			s.log.Printf("clipboard bait: test: the swap wasn't pinned on a program (interrupted: %v)", f.Interrupted)
 			return

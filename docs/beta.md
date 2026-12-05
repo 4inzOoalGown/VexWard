@@ -6,12 +6,12 @@ before a release reaches every PC. This page explains how that works and how a b
 ## For people using VexWard
 
 - **App:** Settings → Updates → **Get new versions early (beta)**.
-- **Terminal:** `aba update channel beta` (as administrator; `sudo` on macOS and Linux). `aba update channel` says
+- **Terminal:** `vexward update channel beta` (as administrator; `sudo` on macOS and Linux). `vexward update channel` says
   which one you're on.
 
 Off by default. What changes when it's on:
 
-- `aba update`, and automatic updates if they're on, also take betas. Automatic updates still check about once a
+- `vexward update`, and automatic updates if they're on, also take betas. Automatic updates still check about once a
   day and still never install while something is frozen or the PC is isolated.
 - A beta is built, signed and checked exactly like a release: the same release key, the same signed checksum list,
   the same hash checks of every file (the program, the app, the miner trap's pool list), the same rollback if it
@@ -21,7 +21,7 @@ Off by default. What changes when it's on:
 Installed a beta by hand (its `VexWard-Setup.exe` or package from the releases page)? Switch the channel on too, or that
 PC waits for the release and then stays on releases.
 
-To go back: switch it off, or `aba update channel stable`. VexWard never installs an older version, so a PC that runs a
+To go back: switch it off, or `vexward update channel stable`. VexWard never installs an older version, so a PC that runs a
 beta keeps it until a release at least as new is out (the beta of 0.11.0 stays until 0.11.0 itself), and from then
 on gets releases only.
 
@@ -65,7 +65,7 @@ Nothing else is a version the updater takes. `v0.11.0-rc1`, `v0.11.0-beta` (no n
   a beta was made without one system's files, PCs on that system take the newest one that has them, and move on once
   a complete beta or the release is out. The list of 20 releases with all their files is over a megabyte; it may be up
   to 8 MB (a single release's details stay capped at 1 MB).
-- **Without admin rights**, `aba update --check` can't read the config, so it takes the channel from the status file
+- **Without admin rights**, `vexward update --check` can't read the config, so it takes the channel from the status file
   the service writes; if that doesn't say (a service from before betas), it asks to be run as administrator rather
   than guess.
 - In both: installed only if newer than what's running, and only after the signed checksum list and the file hashes

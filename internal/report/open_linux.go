@@ -10,10 +10,10 @@ import (
 
 // Where is how to get back to the reports, said at the bottom of the page
 // and in the popup.
-func Where() string { return "in a terminal, run sudo aba reports" }
+func Where() string { return "in a terminal, run sudo vexward reports" }
 
 // Open opens url in the default browser (xdg-open), as the person at the
-// screen. Run as root (`sudo aba report`), it opens it as the person who
+// screen. Run as root (`sudo vexward report`), it opens it as the person who
 // ran sudo or pkexec, through their own systemd (which knows their
 // desktop), never as root.
 func Open(url string) error {

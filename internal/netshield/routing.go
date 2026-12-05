@@ -223,7 +223,7 @@ func currentRouteTLDs() []string {
 func resolvedDropIn(claimed bool, tlds []string) string {
 	s := "# VexWard: NetShield. Sends DNS lookups to VexWard's filter on this\n" +
 		"# computer, which asks this computer's own DNS servers. Removed whenever VexWard's\n" +
-		"# service stops, by `aba netshield off`, `aba uninstall`, and every restart.\n" +
+		"# service stops, by `vexward netshield off`, `vexward uninstall`, and every restart.\n" +
 		"# The empty DNS= first: a DNS server set for the whole system (resolved.conf)\n" +
 		"# would otherwise come before VexWard's. NetShield asks it instead.\n"
 	if claimed && len(tlds) > 0 {

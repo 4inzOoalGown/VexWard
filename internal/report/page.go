@@ -1,10 +1,10 @@
 // Package report shows an autopsy's full report as a page in the web
-// browser: one caught program's (`aba report <id>`, the popup's "Show full
-// report" button), or all of them, newest first (`aba reports`, the Start
+// browser: one caught program's (`vexward report <id>`, the popup's "Show full
+// report" button), or all of them, newest first (`vexward reports`, the Start
 // menu's "ABA reports").
 //
 // What the page says is autopsy.Render, section for section, the same as
-// `aba autopsy` in a terminal: this package only lays it out.
+// `vexward autopsy` in a terminal: this package only lays it out.
 //
 // The reports themselves stay where ABA keeps its alerts, which only
 // administrators can read. They name ABA's bait files, so a copy that lasts
@@ -258,7 +258,7 @@ func classOf(key string, i int, p string) string {
 	switch {
 	case i == 0 && clockRe.MatchString(p):
 		return "time"
-	case strings.HasPrefix(p, "aba "):
+	case strings.HasPrefix(p, "vexward "), strings.HasPrefix(p, "aba "):
 		return "cmd"
 	case key == autopsy.SecWatched && i == 0 && len(parts(p)) <= 2:
 		return "tag"

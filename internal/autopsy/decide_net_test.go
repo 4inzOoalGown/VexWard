@@ -56,7 +56,7 @@ func TestNothingSent(t *testing.T) {
 		t.Errorf("nothing left: no change-your-password steps, got %q", a.Steps)
 	}
 	all := strings.Join(a.Summary, " ")
-	for _, want := range []string{"aba kill a1", "cut off from the network", "missed nothing"} {
+	for _, want := range []string{"vexward kill a1", "cut off from the network", "missed nothing"} {
 		if !strings.Contains(all, want) {
 			t.Errorf("summary lacks %q: %q", want, a.Summary)
 		}
@@ -173,7 +173,7 @@ func TestOtherProcessesDontCount(t *testing.T) {
 // Answer 3: anything that leaves a hole in the record.
 func TestCannotTellWhetherSent(t *testing.T) {
 	cases := map[string]func(f *facts){
-		"off": func(f *facts) { f.netOn, f.netWhy = false, "it's switched off (`aba recorder on`)" },
+		"off": func(f *facts) { f.netOn, f.netWhy = false, "it's switched off (`vexward recorder on`)" },
 		"began late": func(f *facts) {
 			r := netrec.New()
 			r.Began(readAt.Add(time.Second), nil)

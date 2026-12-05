@@ -27,6 +27,9 @@ const (
 	ServiceDescription = "Monitors file access and reports unusual activity."
 )
 
+// AliasName is the second name people can type for the CLI (aba is the first).
+const AliasName = "vexward"
+
 func InstalledCLI() string     { return filepath.Join(InstallDir(), CLIExe) }
 func InstalledService() string { return filepath.Join(InstallDir(), ServiceExe) }
 
@@ -46,7 +49,7 @@ func EvidenceDir() string { return filepath.Join(DataDir(), "evidence") }
 func LogFile() string     { return filepath.Join(DataDir(), "service.log") }
 func TestFile() string    { return filepath.Join(DataDir(), "pending-test.json") }
 
-// ClipboardTestFile is how a bait put out for `aba clipboard test` went, when
+// ClipboardTestFile is how a bait put out for `vexward clipboard test` went, when
 // the guard caught nothing (clipbait.TestResult).
 func ClipboardTestFile() string { return filepath.Join(DataDir(), "clipboard-test.json") }
 

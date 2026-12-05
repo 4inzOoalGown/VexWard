@@ -75,7 +75,7 @@ type Spec struct {
 	// planting such baits (yes by default).
 	Synced func(u config.UserInfo) string
 	// Adopt: a file that's already at the bait's path becomes the bait, as it
-	// is. Only for a bait you added yourself (`aba bait add <path>`): you
+	// is. Only for a bait you added yourself (`vexward bait add <path>`): you
 	// chose that file. A catalog bait never takes over a file (see Settle).
 	Adopt bool
 	// Since is the config version that introduced this bait, when it's newer
@@ -653,7 +653,7 @@ func Plan(u config.UserInfo, alreadyOurs map[string]bool) []Availability {
 		if a.Available && s.Kind == KindFile && s.Files != nil && len(s.Files(u)) == 0 {
 			// Its folder isn't known (a configuration from before ABA knew
 			// it): planting it would mean planting it nowhere.
-			a.Available, a.Reason = false, "VexWard doesn't know where that folder is yet: run `aba configure` once"
+			a.Available, a.Reason = false, "VexWard doesn't know where that folder is yet: run `vexward configure` once"
 		}
 		if a.Available && s.Kind == KindFile && !alreadyOurs[s.ID] {
 			for _, f := range s.Files(u) {

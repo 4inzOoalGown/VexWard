@@ -10,7 +10,7 @@
 # nothing, like VexWard-Setup.exe: the recommended baits, the Balanced response
 # and automatic updates; then the VexWard app opens, and its welcome tour offers
 # phone alerts, two more traps and NetShield. An install that's there already
-# is updated or repaired, its settings kept. Afterwards `aba` works in this
+# is updated or repaired, its settings kept. Afterwards `vexward` (and `aba`) works in this
 # window too.
 # Pass other arguments with $env:ABA_ARGS, e.g. for a test VM (the app isn't
 # opened then):
@@ -314,7 +314,7 @@
             throw
         }
 
-        # Pick up the PATH change, so `aba` works in this window right away.
+        # Pick up the PATH change, so `vexward` works in this window right away.
         $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
         $installed = Test-Path $installedExe
         $app = Join-Path $env:ProgramFiles 'File Access Monitor\aba-app.exe'
@@ -327,13 +327,13 @@
                 try { Start-Process -FilePath $app -ArgumentList '--elevate' } catch { Write-Host '   Open it from the Start menu: VexWard' -ForegroundColor $dim }
             } elseif (-not (Test-Path $app)) {
                 Write-Host '   Phone alerts, the clipper and miner traps and NetShield are off. Turn them on with ' -NoNewline -ForegroundColor $dim
-                Write-Host 'aba configure' -NoNewline -ForegroundColor Green
+                Write-Host 'vexward configure' -NoNewline -ForegroundColor Green
                 Write-Host ' (as administrator).' -ForegroundColor $dim
             }
             Write-Host '   Type ' -NoNewline -ForegroundColor $dim
-            Write-Host 'aba' -NoNewline -ForegroundColor Green
+            Write-Host 'vexward' -NoNewline -ForegroundColor Green
             Write-Host ' for the dashboard, or ' -NoNewline -ForegroundColor $dim
-            Write-Host 'aba test' -NoNewline -ForegroundColor Green
+            Write-Host 'vexward test' -NoNewline -ForegroundColor Green
             Write-Host ' to watch it catch a fake stealer.' -ForegroundColor $dim
         } elseif ($code -ne 0) {
             Say $no "Setup didn't finish (exit code $code)." 'Red' 'Run the command again to retry.'

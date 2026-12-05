@@ -378,7 +378,7 @@ func TestTrapNotMiners(t *testing.T) {
 	c := dial(t, tr)
 	fmt.Fprint(c, "GET / HTTP/1.1\r\nHost: supportxmr.com\r\n\r\n")
 	b, _ := io.ReadAll(c)
-	if !strings.HasPrefix(string(b), "HTTP/1.1 403") || !strings.Contains(string(b), "aba miners off") {
+	if !strings.HasPrefix(string(b), "HTTP/1.1 403") || !strings.Contains(string(b), "vexward miners off") {
 		t.Errorf("web page: %q", b)
 	}
 	// Garbage, an endless line, a client that says nothing then leaves.

@@ -15,7 +15,7 @@ VexWard's background service. `famsvc.exe` is an exact copy of `aba.exe` that Wi
 Monitor**, from `C:\Program Files\File Access Monitor`. The plain name is on purpose: a stealer that lists services
 doesn't see "antivirus" there. Installed apps and the Start menu still show it as VexWard.
 
-To check yours: right-click it, **Properties → Details** shows *VexWard* and the version, and `aba doctor`
+To check yours: right-click it, **Properties → Details** shows *VexWard* and the version, and `vexward doctor`
 names the program the service runs. You can also compare its SHA-256 with the release's signed `SHA256SUMS.txt`
 ([how](../README.md#what-is-famsvcexe-file-access-monitor)).
 
@@ -28,10 +28,10 @@ processor and graphics while its window is open; close it and VexWard keeps work
 
 ### What if it stops one of my own programs?
 
-Click **It's mine** on the alert (or run `aba trust <id>`). That undoes everything VexWard did to it and stops alerting
+Click **It's mine** on the alert (or run `vexward trust <id>`). That undoes everything VexWard did to it and stops alerting
 about that program reading that bait. Signed, installed software that reads a bait (Edge or a search tool, say) is
-only noted quietly in `aba alerts`, with no popup. Backup tools that copy your whole profile can be allowed up front
-with `aba ignore add "<path>" --signer <publisher>`.
+only noted quietly in `vexward alerts`, with no popup. Backup tools that copy your whole profile can be allowed up front
+with `vexward ignore add "<path>" --signer <publisher>`.
 
 If a well-known program trips VexWard, please [tell us](https://github.com/4inzOoalGown/VexWard/issues/new?template=false_positive.yml):
 those usually become a built-in rule.
@@ -64,7 +64,7 @@ VPN app, leave the "DNS bypass" list off: it blocks VPN providers' sites. More i
 
 Today VexWard protects one account: the person signed in at the PC when VexWard was set up, even if someone else typed the
 administrator password. Other accounts on the same PC don't get baits yet. Protecting every account is the next
-stage ([multi-user.md](multi-user.md)). To choose the account yourself: `aba install --user <name>`, or
+stage ([multi-user.md](multi-user.md)). To choose the account yourself: `vexward install --user <name>`, or
 `VexWard-Setup.exe /USER=<name>`.
 
 ### What does VexWard send over the internet?
@@ -83,21 +83,21 @@ No telemetry, no accounts, no usage statistics. Alerts and reports stay on your 
 
 ### Can I get new versions early?
 
-Yes: turn on **Get new versions early (beta)** in the app (Settings → Updates), or run `aba update channel beta`.
+Yes: turn on **Get new versions early (beta)** in the app (Settings → Updates), or run `vexward update channel beta`.
 You get each new version a few days before everyone else, signed and checked exactly like a release, and you move to
-the release when it's out. To go back, switch it off (`aba update channel stable`). VexWard never installs an older
+the release when it's out. To go back, switch it off (`vexward update channel stable`). VexWard never installs an older
 version, so a PC on a beta stays on it until the release catches up. More in [beta.md](beta.md).
 
 ### How do I uninstall it?
 
 Windows: **Settings → Apps → Installed apps → VexWard → Uninstall**, or **Remove VexWard** in the app's
-Settings → Upkeep, or `aba uninstall` in an administrator terminal. macOS and Linux: `sudo aba uninstall`. Everything
+Settings → Upkeep, or `vexward uninstall` in an administrator terminal. macOS and Linux: `sudo vexward uninstall`. Everything
 VexWard changed is put back (the list is in the [README](../README.md#what-gets-changed-on-your-pc)). Your alert history
 and saved evidence are kept unless you add `--purge`.
 
 ### Should I open a bait file to see what's in it?
 
-No. Opening one counts as a read, and VexWard will react. Use `aba bait show <id>` (or **See what's inside** in the app):
+No. Opening one counts as a read, and VexWard will react. Use `vexward bait show <id>` (or **See what's inside** in the app):
 it shows the content without touching the file.
 
 ### I found a way around VexWard.

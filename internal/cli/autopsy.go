@@ -1,8 +1,8 @@
 package cli
 
-// After a catch: what the caught program had already done (`aba autopsy`),
-// what can be shared about it (`aba export-ioc`), and the flight recorder
-// that makes the first possible (`aba recorder`).
+// After a catch: what the caught program had already done (`vexward autopsy`),
+// what can be shared about it (`vexward export-ioc`), and the flight recorder
+// that makes the first possible (`vexward recorder`).
 
 import (
 	"encoding/json"
@@ -66,7 +66,7 @@ func autopsyCmd() *cobra.Command {
 				case a.Tier != config.TierCritical && !a.Did(config.ActionFreeze):
 					fmt.Println(ui.Dim.Render("VexWard looks into programs it caught as stealers, and anything it froze; this one was only noted."))
 				default:
-					fmt.Println(ui.Hint("If it's still frozen:", "aba autopsy "+args[0]+" --now"))
+					fmt.Println(ui.Hint("If it's still frozen:", "vexward autopsy "+args[0]+" --now"))
 				}
 				return nil
 			}
@@ -229,7 +229,7 @@ func recorderCmd() *cobra.Command {
 				if cfg.NoRecorder {
 					state = ui.Bad.Render("off")
 				}
-				fmt.Println("The flight recorder is " + state + ".  " + ui.Hint("Change:", "aba recorder on|off"))
+				fmt.Println("The flight recorder is " + state + ".  " + ui.Hint("Change:", "vexward recorder on|off"))
 				return nil
 			}
 			switch strings.ToLower(args[0]) {
@@ -238,7 +238,7 @@ func recorderCmd() *cobra.Command {
 			case "off":
 				cfg.NoRecorder = true
 			default:
-				return exitf("use `aba recorder on` or `aba recorder off`")
+				return exitf("use `vexward recorder on` or `vexward recorder off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err

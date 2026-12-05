@@ -16,7 +16,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 )
 
-// `aba full-scan` and `aba self-test`: the monthly full scan of the
+// `vexward full-scan` and `vexward self-test`: the monthly full scan of the
 // computer (package fullscan) and the weekly self-test, both on unless
 // switched off, both in the weekly summary.
 
@@ -27,7 +27,7 @@ func checksCmds() []*cobra.Command {
 		Long: "Once a month VexWard asks the system's own scanner to look at everything: Microsoft Defender's\n" +
 			"full scan on Windows, ClamAV on Linux where it's installed (macOS has none a program can start).\n" +
 			"What it found goes to your phone and into the weekly summary. On unless switched off.\n" +
-			"`aba full-scan now` runs one now and waits for it (it can take an hour or more).",
+			"`vexward full-scan now` runs one now and waits for it (it can take an hour or more).",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -77,7 +77,7 @@ func checksCmds() []*cobra.Command {
 				}
 				return fullScanStatus(cfg, name)
 			}
-			return exitf("use `aba full-scan on`, `aba full-scan off` or `aba full-scan now`")
+			return exitf("use `vexward full-scan on`, `vexward full-scan off` or `vexward full-scan now`")
 		},
 	}
 	self := &cobra.Command{
@@ -85,7 +85,7 @@ func checksCmds() []*cobra.Command {
 		Short: "The weekly self-test",
 		Long: "Once a week VexWard runs its safe test by itself, quietly: a harmless fake stealer reads a bait, and\n" +
 			"the weekly summary says whether VexWard caught it (your phone hears at once if it didn't). No popup,\n" +
-			"no phone alert for the test itself. On unless switched off. `aba test` runs it with you watching.",
+			"no phone alert for the test itself. On unless switched off. `vexward test` runs it with you watching.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -106,7 +106,7 @@ func checksCmds() []*cobra.Command {
 					t = st.SelfTest
 				}
 				setDetails(map[string]any{"value": on, "last": t})
-				fmt.Println("Weekly self-test: " + ui.Good.Render(on) + ".  " + ui.Hint("Change:", "aba self-test on|off"))
+				fmt.Println("Weekly self-test: " + ui.Good.Render(on) + ".  " + ui.Hint("Change:", "vexward self-test on|off"))
 				switch {
 				case t.Time.IsZero():
 					fmt.Println(ui.Dim.Render("None yet."))
@@ -119,7 +119,7 @@ func checksCmds() []*cobra.Command {
 			}
 			v := strings.ToLower(args[0])
 			if v != "on" && v != "off" {
-				return exitf("use `aba self-test on` or `aba self-test off`")
+				return exitf("use `vexward self-test on` or `vexward self-test off`")
 			}
 			if cfg.SelfTestOff != (v == "off") {
 				cfg.SelfTestOff = v == "off"
@@ -156,7 +156,7 @@ func fullScanStatus(cfg *config.Config, name string) error {
 	if with == "" {
 		with = "no scanner here"
 	}
-	fmt.Println("Monthly full scan: " + ui.Good.Render(on) + " (" + with + ").  " + ui.Hint("Change:", "aba full-scan on|off|now"))
+	fmt.Println("Monthly full scan: " + ui.Good.Render(on) + " (" + with + ").  " + ui.Hint("Change:", "vexward full-scan on|off|now"))
 	if fs.Started.IsZero() {
 		fmt.Println(ui.Dim.Render("None yet."))
 		return nil

@@ -76,7 +76,7 @@ func hagezi(file, name string, min, max int) Source {
 }
 
 // Categories is every switch, in the order shown. Their IDs are what the
-// config, the CLI (`aba netshield lists ads on`), Setup (/NETSHIELD=) and the
+// config, the CLI (`vexward netshield lists ads on`), Setup (/NETSHIELD=) and the
 // app use: never rename one.
 //
 // Every list is HaGeZi's (github.com/hagezi/dns-blocklists, GPL-3.0): one

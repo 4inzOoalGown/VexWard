@@ -78,9 +78,9 @@ The account items below (A01–A12) are the edge-case view of it.
   On macOS, prefer the console user when `SUDO_UID` isn't the console user.
   Finally the multi-account design.
 - **Test**: none. VM check: standard account + admin password through
-  VexWard-Setup, then `aba doctor` "for <name>".
+  VexWard-Setup, then `vexward doctor` "for <name>".
 
-### A02: Setup or `aba configure` run again from another admin account
+### A02: Setup or `vexward configure` run again from another admin account
 - **Status**: **Fixed in stage 1**: the protected person is kept, baits record their owner; VM-verified on all three.
 - **Today**: "Saving your settings" sets `cfg.User = u` on every run
   (`internal/install/install.go:127`), including Setup's
@@ -312,7 +312,7 @@ The account items below (A01–A12) are the edge-case view of it.
   alert. The app and CLI only notice when someone opens them. **Untested**
   what the app shows when the service exe is missing.
 - **Severity**: High.
-- **Fix**: (1) the app and `aba status` say plainly "VexWard isn't running" with
+- **Fix**: (1) the app and `vexward status` say plainly "VexWard isn't running" with
   the reason (service missing / stopped / binary gone). (2) A check that
   doesn't depend on the service: a new small scheduled task at sign-in
   (running Windows' own tools, so quarantining VexWard doesn't remove it) shows a popup "VexWard isn't protecting this PC: <reason>". (3) Keep
@@ -684,7 +684,7 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Test**: rollback tests (`update/apply_test.go`, `update/app_test.go`); no power-cut test.
 
 ### L05: two installs at once
-- **Today**: Setup has a mutex (`SetupMutex`), but the CLI (`aba install`,
+- **Today**: Setup has a mutex (`SetupMutex`), but the CLI (`vexward install`,
   `install.ps1`) has no machine-wide install lock. State writes are locked;
   config writes aren't. Two runs could stop and copy files and save config
   over each other.
@@ -703,8 +703,8 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Fix**: read `leftovers.json` at reinstall and finish removing them.
 - **Test**: none.
 
-### L07: the `aba` CLI run from a copy outside Program Files
-- **Today**: known. `aba doctor` from a non-installed copy reads audit rules
+### L07: the `vexward` CLI run from a copy outside Program Files
+- **Today**: known. `vexward doctor` from a non-installed copy reads audit rules
   as a bait read and gets frozen (memory: owner-batch).
 - **Severity**: Low.
 - **Fix**: planned separately.
@@ -729,7 +729,7 @@ The account items below (A01–A12) are the edge-case view of it.
   blind.
 - **Severity**: High (it's every update, on auto-update).
 - **Fix**: Developer ID signing (owner action, memory: windows-signing /
-  macos-signing). Meanwhile: `aba doctor --fix` already opens the page. Add
+  macos-signing). Meanwhile: `vexward doctor --fix` already opens the page. Add
   the same button to the alert, and skip auto-update on macOS while
   unsigned, or ask first.
 - **Test**: partial (alert text tests).

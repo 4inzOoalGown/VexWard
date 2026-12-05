@@ -478,7 +478,7 @@ func near(a, b time.Time) bool {
 	return d > -sameStart && d < sameStart
 }
 
-// Status is how the record is doing, for `aba doctor`.
+// Status is how the record is doing, for `vexward doctor`.
 type Status struct {
 	Running bool
 	Since   time.Time

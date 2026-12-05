@@ -1,7 +1,7 @@
 package alerts
 
 // The caught program's details in words, the same everywhere they're shown
-// (the report, the popup, `aba alerts show`, the app): what a host program
+// (the report, the popup, `vexward alerts show`, the app): what a host program
 // was told to run, what it had loaded, what started it.
 
 import (

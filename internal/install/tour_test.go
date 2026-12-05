@@ -31,9 +31,9 @@ func TestStayOff(t *testing.T) {
 		left []string
 		want string
 	}{
-		{tour.Items, "phone alerts, the clipboard and miner traps and NetShield stay off (turn them on with `aba configure`)"},
-		{[]string{tour.NetShield, tour.Updates}, "NetShield stays off (turn it on with `aba configure`)"},
-		{[]string{tour.Phone}, "phone alerts stay off (turn them on with `aba configure`)"},
+		{tour.Items, "phone alerts, the clipboard and miner traps and NetShield stay off (turn them on with `vexward configure`)"},
+		{[]string{tour.NetShield, tour.Updates}, "NetShield stays off (turn it on with `vexward configure`)"},
+		{[]string{tour.Phone}, "phone alerts stay off (turn them on with `vexward configure`)"},
 	} {
 		if got := stayOff(c.left); got != c.want {
 			t.Errorf("%v: %q, want %q", c.left, got, c.want)

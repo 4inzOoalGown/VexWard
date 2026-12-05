@@ -11,11 +11,11 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
-// Suggestion is a program `aba learn` offers to trust: every alert about
+// Suggestion is a program `vexward learn` offers to trust: every alert about
 // the same program folded into one rule (the narrowest one, see Rule),
 // covering every bait it was seen reading.
 type Suggestion struct {
-	// ID names the suggestion (`aba learn --trust <id>`): the same program
+	// ID names the suggestion (`vexward learn --trust <id>`): the same program
 	// gives the same ID for as long as its alerts are there.
 	ID    string
 	Rule  config.IgnoreRule
@@ -26,7 +26,7 @@ type Suggestion struct {
 	Alerts []string
 }
 
-// Recommended: what `aba learn` ticks to start with (a signed program that
+// Recommended: what `vexward learn` ticks to start with (a signed program that
 // was only ever noted).
 func (s Suggestion) Recommended() bool { return s.Tier == config.TierInfo && s.Rule.Signer != "" }
 

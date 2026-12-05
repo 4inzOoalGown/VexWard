@@ -146,7 +146,7 @@ func TestFitLimitSavesFirst(t *testing.T) {
 	}
 }
 
-// Undo turned off (the app, `aba undo off`, Setup's /UNDO=0) while ABA's
+// Undo turned off (the app, `vexward undo off`, Setup's /UNDO=0) while ABA's
 // copies are still there: the limit stays where ABA set it, or ABA's copies
 // would push System Restore's points out. Once the last is gone, it goes
 // back, if the copies left hold it with room to spare.

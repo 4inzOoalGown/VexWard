@@ -46,7 +46,7 @@ func Create(s Spec, u config.UserInfo, g *Gen) (bs *config.BaitState, err error)
 }
 
 // maxAdoptText is the most of a file you make a bait that ABA keeps a copy
-// of (to put it back if it's deleted, and for `aba bait show`). A bigger one
+// of (to put it back if it's deleted, and for `vexward bait show`). A bigger one
 // is still a bait; it just isn't read.
 const maxAdoptText = 64 << 10
 
@@ -77,7 +77,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			return bs, fmt.Errorf("%s is already there and isn't VexWard's: left as it is, and %s wasn't planted", f.Path, s.Name)
 		}
 		if there {
-			// Take over the file you chose yourself (`aba bait add <path>`):
+			// Take over the file you chose yourself (`vexward bait add <path>`):
 			// only one of yours (see bfs.readOwn).
 			b, _, err := fs.readOwn(f.Path, maxAdoptText)
 			if err != nil {

@@ -156,7 +156,7 @@ var Ports = []int{
 	10001, 10128, 10343, 12222, 13333, 14433, 14444, 15555, 17777, 19999, 20128, 20535, 33333, 45560, 45700,
 }
 
-// TestPool is the pool name `aba miners test` looks up and logs in to: a
+// TestPool is the pool name `vexward miners test` looks up and logs in to: a
 // real pool's (pool.<the list's first name>), so the test proves the
 // redirect works for real names. The test connects only once the name has
 // led to Addr, never anywhere else.

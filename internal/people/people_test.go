@@ -25,7 +25,7 @@ func walk(t *testing.T, chain map[uint32]proc, from uint32) string {
 func TestOutermostPersonIsWhoeverSignedIn(t *testing.T) {
 	// A standard user (501) at their terminal: `su admin` (502), then sudo.
 	suThenSudo := map[uint32]proc{
-		900: {800, "0"},   // aba install (root, from sudo)
+		900: {800, "0"},   // vexward install (root, from sudo)
 		800: {700, "0"},   // sudo
 		700: {600, "502"}, // admin's shell
 		600: {500, "0"},   // su

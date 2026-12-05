@@ -20,7 +20,7 @@
 //     after it first opened real data.
 //
 // Then one of three honest answers (see decide.go), and an evidence folder
-// only administrators can read, saved before `aba kill` can erase anything.
+// only administrators can read, saved before `vexward kill` can erase anything.
 package autopsy
 
 import (
@@ -509,7 +509,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 				if st.What == "a copy of the program itself" {
 					what = "a copy of itself"
 				}
-				a.Left = append(a.Left, fmt.Sprintf("It put %s in a folder whose programs start at every sign-in: %s. Delete it once you've ended the program (aba kill), or it may start again.", what, st.Path))
+				a.Left = append(a.Left, fmt.Sprintf("It put %s in a folder whose programs start at every sign-in: %s. Delete it once you've ended the program (vexward kill), or it may start again.", what, st.Path))
 			}
 		}
 	}

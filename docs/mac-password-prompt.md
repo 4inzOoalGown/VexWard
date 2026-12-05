@@ -120,7 +120,7 @@ whether a password is admin's with dscl -authonly"), never its arguments.
 ## Lab results
 
 Tart VM, a fresh clone of `aba-mac-base` (macOS 26.6.2, Apple silicon), VexWard
-installed with `aba install --yes --preset balanced` (Full Disk Access
+installed with `vexward install --yes --preset balanced` (Full Disk Access
 granted ahead, as the end-to-end test does). Evidence:
 `~/aba-vm-lab/mac-password-prompt/runs/`.
 
@@ -147,7 +147,7 @@ that copies a script to `/tmp/update.sh` and runs it, which shows the dialog
 (lock icon, "System Preferences"), then `dscl . -authonly`, unlock and
 `curl`: **caught 165 ms after osascript started**, frozen with both bash
 scripts (not the Terminal's zsh); reasons "/tmp/update.sh is behind it: a
-script in /tmp"; `aba kill` ended them. Nothing reached the listener.
+script in /tmp"; `vexward kill` ended them. Nothing reached the listener.
 
 ### A real Atomic (AMOS) build
 
@@ -165,7 +165,7 @@ download is.
 | VexWard | **caught 4 ms after osascript started**, alert 10 ms later: "Fake password window frozen"; osascript, its `sh` and `Installer` frozen; osascript and Installer cut off. Reasons: "/Users/admin/Downloads/Installer, a program with no valid signature (ad-hoc signature (no developer)), is behind it" |
 | the window | never appeared |
 | after 2.5 minutes | the same three processes, 0.00 s of processor time, nothing new started, no bait opened, no `dscl`; the autopsy: "No sign it read anything real" |
-| `aba kill` | evidence saved, all three ended, alert resolved |
+| `vexward kill` | evidence saved, all three ended, alert resolved |
 
 The same build's other stages weren't run: a Foxveil/ClickFix zsh first stage
 (`0185c19eb944…`) needs a key from the one-liner that starts it (its

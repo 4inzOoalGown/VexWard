@@ -63,8 +63,8 @@ desktop user from Downloads, the way a stealer runs. Evidence:
 
 | lab | browser | result |
 |---|---|---|
-| Arm (VMware) | Chrome 158.0.8127.89, Edge 158.0.4370.33, Brave 1.100.59 (158) | **9 of 9 runs caught**: each browser 3 times (twice with nothing open, once with the person's own window of that browser already open, which was left alone). Every run: App-Bound key decrypted, real `Default` read, then the fake profile → **instant freeze 132–235 ms after the open** of the whole browser copy it started, `chromelevator_arm64.exe` and `cmd.exe`; `aba kill` ended all of them each time |
-| x64 (QEMU) | Edge 158.0.4370.45 | the tool **still works** on Edge 158: App-Bound key and Copilot key decrypted, the real `Default` profile's cookies read, then `Profile 23` → **instant freeze** (inside the open) of the whole Edge it started, `chromelevator_x64.exe` and its `cmd.exe`; starter's internet cut. Alert: "an Edge started suspended by chromelevator_x64.exe". `aba kill` ended all of them. |
+| Arm (VMware) | Chrome 158.0.8127.89, Edge 158.0.4370.33, Brave 1.100.59 (158) | **9 of 9 runs caught**: each browser 3 times (twice with nothing open, once with the person's own window of that browser already open, which was left alone). Every run: App-Bound key decrypted, real `Default` read, then the fake profile → **instant freeze 132–235 ms after the open** of the whole browser copy it started, `chromelevator_arm64.exe` and `cmd.exe`; `vexward kill` ended all of them each time |
+| x64 (QEMU) | Edge 158.0.4370.45 | the tool **still works** on Edge 158: App-Bound key and Copilot key decrypted, the real `Default` profile's cookies read, then `Profile 23` → **instant freeze** (inside the open) of the whole Edge it started, `chromelevator_x64.exe` and its `cmd.exe`; starter's internet cut. Alert: "an Edge started suspended by chromelevator_x64.exe". `vexward kill` ended all of them. |
 
 ### The same technique, every way in (hijacktest, lab tool)
 
@@ -80,7 +80,7 @@ fake-profile database.
 | Arm, Chrome / Edge / Brave | created suspended | instant freeze with the starter (187 ms) |
 | Arm, Brave | started hidden | instant freeze with the starter (125 ms) |
 | Arm, Chrome / Edge / Brave | injected into the window the person is using | critical, "it has a window on your screen", left running, its internet cut (main: the injector kept running) |
-| Arm, Chrome / Edge / Brave, **this branch** | the same, the injector waiting for its code's data (as a real one does) | critical, left running, internet cut, **and `hijacktest.exe` frozen and cut off**: "holds a handle that can write into this Chrome's memory and start threads in it, so it's what put its code there". `aba kill` ended only the injector (Chrome kept its 8 processes, still cut off, alert still open); `aba resume` gave Chrome its internet back |
+| Arm, Chrome / Edge / Brave, **this branch** | the same, the injector waiting for its code's data (as a real one does) | critical, left running, internet cut, **and `hijacktest.exe` frozen and cut off**: "holds a handle that can write into this Chrome's memory and start threads in it, so it's what put its code there". `vexward kill` ended only the injector (Chrome kept its 8 processes, still cut off, alert still open); `vexward resume` gave Chrome its internet back |
 
 A first version that used `LoadLibraryW(<database>)` as the remote call raised
 nothing: that open asks to *execute* the file, not read it, and isn't a read of
@@ -187,16 +187,16 @@ What the person sees:
   program that put its code there. Kill it? Yes = Kill it (recommended), then
   close Chrome and open it again; No = unfreeze it and give Chrome its
   internet back".
-- `aba kill` saves the evidence, then ends only that program. Chrome keeps
+- `vexward kill` saves the evidence, then ends only that program. Chrome keeps
   running, and the alert stays open while Chrome is cut off so its internet
-  can be given back later. Then `aba resume` gives only Chrome its internet
+  can be given back later. Then `vexward resume` gives only Chrome its internet
   back: the killed program's file stays cut off, as for any program you
   killed.
-- `aba resume` before a kill lets it go and gives Chrome its internet back.
+- `vexward resume` before a kill lets it go and gives Chrome its internet back.
 
 Found and fixed on the way:
 
-- `aba kill` ran the CLI's evidence-saving autopsy of the alert's program,
+- `vexward kill` ran the CLI's evidence-saving autopsy of the alert's program,
   which is the browser here. That autopsy checksums baits to recognise staged
   copies, and from the CLI that read raised a critical alert against VexWard's own
   `aba.exe` (alert 6499 in the Arm run). Now the CLI's autopsy of such an
@@ -241,8 +241,8 @@ the browser into another program of yours. The worst it gets out of that:
 | ChromElevator on Chrome | instant freeze 182 ms of that Chrome copy, the tool and `cmd`; kill ended all four |
 | elevated injector that **started Chrome itself** (Chrome in its tree, kept elevated with `--do-not-de-elevate`) | the person's-browser path; the injector frozen, **Chrome not frozen** (9 processes, no suspended threads), its internet cut; the injector's file cut off with its own action line |
 | elevated injector into the Chrome the person started | the injector frozen, Chrome left running and cut off |
-| `aba kill` on that alert | killed only `hijacktest.exe`; Chrome kept its 8 processes, alert still open ("Chrome's internet stays cut until you give it back") |
-| `aba resume` after the kill | Chrome's internet back; `hijacktest.exe` still cut off |
+| `vexward kill` on that alert | killed only `hijacktest.exe`; Chrome kept its 8 processes, alert still open ("Chrome's internet stays cut until you give it back") |
+| `vexward resume` after the kill | Chrome's internet back; `hijacktest.exe` still cut off |
 | autopsy | of the injector, evidence saved; answer "can't tell… treat what's saved in that Chrome as taken", sent: "can't tell" |
 | `.bat` started Chrome, then an injector | whole Chrome frozen with the `cmd.exe` that started it (the existing starter rule, above) |
 

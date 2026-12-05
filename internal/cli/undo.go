@@ -41,7 +41,7 @@ func undoCmd() *cobra.Command {
 				case "off":
 					return undoOff(cmd)
 				}
-				return exitf("use `aba undo on` or `aba undo off` (see `aba undo --help`)")
+				return exitf("use `vexward undo on` or `vexward undo off` (see `vexward undo --help`)")
 			}
 			if err := requireAdmin(); err != nil {
 				return err
@@ -103,7 +103,7 @@ func undoCmd() *cobra.Command {
 				return err
 			}
 			if !cfg.Undo.On {
-				return exitf("ransomware undo is off (turn it on: aba undo on)")
+				return exitf("ransomware undo is off (turn it on: vexward undo on)")
 			}
 			return undoTake(cfg)
 		}}
@@ -141,7 +141,7 @@ func undoCmd() *cobra.Command {
 		c := &cobra.Command{Use: use, Short: short, Args: cobra.MaximumNArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error { return undoPlan(cmd, args, restore) }}
 		c.Flags().StringArray("path", nil, "only this file or folder (may be given more than once)")
-		c.Flags().String("from", "", "restore from this copy (see aba undo list) instead of the automatic choice")
+		c.Flags().String("from", "", "restore from this copy (see vexward undo list) instead of the automatic choice")
 		if restore {
 			c.Flags().Bool("unsure", false, "also restore the files that changed while it ran without looking encrypted")
 			c.Flags().String("plan", "", "the preview's digest: restore only if a fresh look finds exactly that (the app passes it)")
@@ -311,7 +311,7 @@ func printUndoStatus(s undo.Status) {
 		fmt.Println("Ransomware undo: " + ui.Dim.Render(s.Why))
 		return
 	case !s.On:
-		fmt.Println("Ransomware undo is " + ui.Bad.Render("off") + ".  " + ui.Hint("Turn on:", "aba undo on"))
+		fmt.Println("Ransomware undo is " + ui.Bad.Render("off") + ".  " + ui.Hint("Turn on:", "vexward undo on"))
 		if s.Copies > 0 {
 			left := fmt.Sprintf("VexWard's %d copies are left to age out (files can still be put back from them).", s.Copies)
 			if s.Copies == 1 {
@@ -389,11 +389,11 @@ func undoPlan(cmd *cobra.Command, args []string, restore bool) error {
 			return err
 		}
 		if !undo.Offer(a) && from == "" {
-			return exitf("undo is for a critical catch of a program that went at your files, and this isn't one. To put back files from a copy anyway: aba undo restore --path <folder> --from <copy> (see aba undo list)")
+			return exitf("undo is for a critical catch of a program that went at your files, and this isn't one. To put back files from a copy anyway: vexward undo restore --path <folder> --from <copy> (see vexward undo list)")
 		}
 		req.Alert = a
 	} else if from == "" {
-		return exitf("say which catch (aba undo %s <alert-id>), or which copy (--from, see aba undo list)", cmd.Name())
+		return exitf("say which catch (vexward undo %s <alert-id>), or which copy (--from, see vexward undo list)", cmd.Name())
 	}
 	// One at a time with the service's work on the copies: nothing is let
 	// go of between the look and the restore.
@@ -423,7 +423,7 @@ func undoPlan(cmd *cobra.Command, args []string, restore bool) error {
 	// anything different (a file, a folder, the copy), nothing is done.
 	if want, _ := cmd.Flags().GetString("plan"); want != "" && want != plan.Digest {
 		setDetails(plan)
-		return exitf("your files changed since the preview, so nothing was restored: look again (aba undo preview), then restore")
+		return exitf("your files changed since the preview, so nothing was restored: look again (vexward undo preview), then restore")
 	}
 	n := plan.Counts.Restore
 	if unsure {

@@ -2,13 +2,15 @@
 
 ## v0.12.3
 
-**Dark by default, and the downloads are called VexWard**
+**Dark by default, the `vexward` command, and the downloads are called VexWard**
 
 - A new install starts dark. Light, or following your system, is still one click away in Settings › Display.
   Installs that already chose stay as they are.
 - The downloads are called VexWard: `VexWard-Setup.exe`, `VexWard-macOS.pkg`, and `vexward_<version>_…` for the
   zips, the `.deb`, the `.rpm` and the Linux tarballs. The `aba_…` and `aba-app_…` program files keep their names,
   because that's what every installed copy looks for when it updates itself.
+- The command is now also called `vexward` (`vexward test`, `vexward doctor`, `vexward bait show`…), and that's what
+  VexWard's own messages say. `aba` still works the same. An installed copy gets `vexward` with this update.
 - Each release's notes are now this changelog's section for that version.
 - The macOS checks that ran on every change are gone (they were always cancelled); each release still builds the
   macOS files.

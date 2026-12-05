@@ -7,7 +7,7 @@
 // who is on the other end (the kernel says: uid and pid), and gives the full
 // view only to an app process holding a grant: a ticket only root can mint,
 // for an administrator at the screen when ABA caught something, or after an
-// administrator's password (`aba app grant`). Each request is then checked
+// administrator's password (`vexward app grant`). Each request is then checked
 // the way the Windows app's bridge checks the page's (package appapi).
 //
 // One connection per request: the request is one line of JSON; the answer
