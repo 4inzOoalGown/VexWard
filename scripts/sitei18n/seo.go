@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	repo = "https://github.com/vulnix0x4/a-better-antivirus"
+	repo = "https://github.com/4inzOoalGown/VexWard"
 	// The real demo video (site/media/demo.mp4): when it was first published
 	// on the site, and how long it is. Change both if the video is replaced.
 	videoUploaded = "2026-11-20T22:23:07-07:00"

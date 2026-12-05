@@ -317,8 +317,8 @@
    "<summary>Confira o arquivo antes de executar</summary>"
   ],
   [
-   "<p>Find the line for <code>VexWard-Setup.exe</code> in <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a>, then run this in PowerShell. It only reads the file. The two must match.</p>",
-   "<p>Encontre a linha de <code>VexWard-Setup.exe</code> em <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a> e execute isto no PowerShell. Ele só lê o arquivo. Os dois precisam ser iguais.</p>"
+   "<p>Find the line for <code>VexWard-Setup.exe</code> in <a href=\"https://github.com/4inzOoalGown/VexWard/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a>, then run this in PowerShell. It only reads the file. The two must match.</p>",
+   "<p>Encontre a linha de <code>VexWard-Setup.exe</code> em <a href=\"https://github.com/4inzOoalGown/VexWard/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a> e execute isto no PowerShell. Ele só lê o arquivo. Os dois precisam ser iguais.</p>"
   ],
   [
    "aria-label=\"PowerShell command\"",
@@ -341,8 +341,8 @@
    "<span class=\"tag tag-early\">Inicial</span>"
   ],
   [
-   ">Download ABA-macOS.pkg</a>",
-   ">Baixar ABA-macOS.pkg</a>"
+   ">Download VexWard-macOS.pkg</a>",
+   ">Baixar VexWard-macOS.pkg</a>"
   ],
   [
    "<p class=\"fine\">Apple silicon and Intel. Not code-signed: the first time, open it from System Settings → Privacy &amp; Security → Open Anyway. Then give “File Access Monitor” (ABA’s background service) Full Disk Access there. The desktop app, ABA, goes in Applications.</p>",
@@ -353,8 +353,8 @@
    "aria-label=\"Comando do terminal\""
   ],
   [
-   "<p class=\"fine\">Checks the release signature before it runs anything (<a href=\"https://github.com/vulnix0x4/a-better-antivirus/blob/main/install.sh\">read the script</a>). Also as .deb, .rpm and a tarball on <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest\">GitHub</a>. All of them include the desktop app, which needs WebKitGTK 4.1 (Ubuntu 22.04+, Debian 12+, Fedora 39+).</p>",
-   "<p class=\"fine\">Confere a assinatura da versão antes de executar qualquer coisa (<a href=\"https://github.com/vulnix0x4/a-better-antivirus/blob/main/install.sh\">leia o script</a>). Também em .deb, .rpm e tarball no <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest\">GitHub</a>. Todos incluem o app de desktop, que precisa do WebKitGTK 4.1 (Ubuntu 22.04+, Debian 12+, Fedora 39+).</p>"
+   "<p class=\"fine\">Checks the release signature before it runs anything (<a href=\"https://github.com/4inzOoalGown/VexWard/blob/main/install.sh\">read the script</a>). Also as .deb, .rpm and a tarball on <a href=\"https://github.com/4inzOoalGown/VexWard/releases/latest\">GitHub</a>. All of them include the desktop app, which needs WebKitGTK 4.1 (Ubuntu 22.04+, Debian 12+, Fedora 39+).</p>",
+   "<p class=\"fine\">Confere a assinatura da versão antes de executar qualquer coisa (<a href=\"https://github.com/4inzOoalGown/VexWard/blob/main/install.sh\">leia o script</a>). Também em .deb, .rpm e tarball no <a href=\"https://github.com/4inzOoalGown/VexWard/releases/latest\">GitHub</a>. Todos incluem o app de desktop, que precisa do WebKitGTK 4.1 (Ubuntu 22.04+, Debian 12+, Fedora 39+).</p>"
   ],
   [
    "<p class=\"rule\"><strong>After installing:</strong> don't open the bait files yourself. ABA treats that like a stealer. The app shows what's inside one safely.</p>",
@@ -377,8 +377,8 @@
    "<summary>O que ele não consegue pegar?</summary>"
   ],
   [
-   "<p>A stealer that never touches a bait. One that takes only your real browser data and nothing else can slip past. A very fast one may send something before it's frozen, and malware already running as administrator can switch ABA off. <a href=\"https://github.com/vulnix0x4/a-better-antivirus#honest-limitations\">All the limits, in plain words.</a></p>",
-   "<p>Um infostealer que nunca toca em uma isca. Um que leva só os dados reais do seu navegador e mais nada pode escapar. Um muito rápido pode enviar algo antes de ser congelado, e um malware que já roda como administrador pode desligar o ABA. <a href=\"https://github.com/vulnix0x4/a-better-antivirus#honest-limitations\">Todos os limites, em palavras simples (em inglês).</a></p>"
+   "<p>A stealer that never touches a bait. One that takes only your real browser data and nothing else can slip past. A very fast one may send something before it's frozen, and malware already running as administrator can switch ABA off. <a href=\"https://github.com/4inzOoalGown/VexWard#honest-limitations\">All the limits, in plain words.</a></p>",
+   "<p>Um infostealer que nunca toca em uma isca. Um que leva só os dados reais do seu navegador e mais nada pode escapar. Um muito rápido pode enviar algo antes de ser congelado, e um malware que já roda como administrador pode desligar o ABA. <a href=\"https://github.com/4inzOoalGown/VexWard#honest-limitations\">Todos os limites, em palavras simples (em inglês).</a></p>"
   ],
   [
    "<summary>Will it slow my PC down?</summary>",
@@ -409,8 +409,8 @@
    "<summary>O que é o NetShield?</summary>"
   ],
   [
-   "<p>A site blocker built into ABA, on Windows, macOS and Linux. Name lookups go through ABA's service, which blocks the sites on the lists you pick and passes everything else to your usual DNS servers. Your internet keeps working if ABA stops. A browser set to its own encrypted DNS bypasses it. <a href=\"https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/netshield.md\">How it works</a>.</p>",
-   "<p>Um bloqueador de sites embutido no ABA, no Windows, macOS e Linux. As consultas de nomes passam pelo serviço do ABA, que bloqueia os sites das listas que você escolher e repassa todo o resto para os seus servidores DNS de sempre. Sua internet continua funcionando se o ABA parar. Um navegador configurado com o próprio DNS criptografado passa por fora dele. <a href=\"https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/netshield.md\">Como funciona (em inglês)</a>.</p>"
+   "<p>A site blocker built into ABA, on Windows, macOS and Linux. Name lookups go through ABA's service, which blocks the sites on the lists you pick and passes everything else to your usual DNS servers. Your internet keeps working if ABA stops. A browser set to its own encrypted DNS bypasses it. <a href=\"https://github.com/4inzOoalGown/VexWard/blob/main/docs/netshield.md\">How it works</a>.</p>",
+   "<p>Um bloqueador de sites embutido no ABA, no Windows, macOS e Linux. As consultas de nomes passam pelo serviço do ABA, que bloqueia os sites das listas que você escolher e repassa todo o resto para os seus servidores DNS de sempre. Sua internet continua funcionando se o ABA parar. Um navegador configurado com o próprio DNS criptografado passa por fora dele. <a href=\"https://github.com/4inzOoalGown/VexWard/blob/main/docs/netshield.md\">Como funciona (em inglês)</a>.</p>"
   ],
   [
    "<summary>What is famsvc.exe?</summary>",
@@ -425,8 +425,8 @@
    "<summary>É gratuito mesmo?</summary>"
   ],
   [
-   "<p>Yes. It's open source under the MIT license, with no paid version. <a href=\"https://github.com/vulnix0x4/a-better-antivirus\">Read every line on GitHub.</a></p>",
-   "<p>Sim. É de código aberto sob a licença MIT, sem versão paga. <a href=\"https://github.com/vulnix0x4/a-better-antivirus\">Leia cada linha no GitHub.</a></p>"
+   "<p>Yes. It's open source under the MIT license, with no paid version. <a href=\"https://github.com/4inzOoalGown/VexWard\">Read every line on GitHub.</a></p>",
+   "<p>Sim. É de código aberto sob a licença MIT, sem versão paga. <a href=\"https://github.com/4inzOoalGown/VexWard\">Leia cada linha no GitHub.</a></p>"
   ],
   [
    "<summary>How do I remove it?</summary>",

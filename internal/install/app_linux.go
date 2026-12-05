@@ -85,7 +85,7 @@ func polkitPolicy() string {
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>VexWard</vendor>
-  <vendor_url>https://github.com/vulnix0x4/a-better-antivirus</vendor_url>
+  <vendor_url>https://github.com/4inzOoalGown/VexWard</vendor_url>
   <icon_name>aba</icon_name>
   <action id="com.fileaccessmonitor.aba">
     <description>Open VexWard</description>
