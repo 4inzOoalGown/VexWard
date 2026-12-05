@@ -634,3 +634,21 @@ test('the page has no inline code and never parses data as markup', () => {
   assert.ok(!/\s(style|on[a-z]+)=/i.test(html), 'no inline style or handler');
   assert.equal((html.match(/<script/g) || []).length, 3, 'boot.js, the import map, app.js');
 });
+
+test('report: the virus scan right after a catch', async () => {
+  let { page, done } = await open('home=protected&alert=frozen-sent&screen=report&tier=light&scan=found');
+  await page.evaluate(() => window.__aba.revealAll());
+  let t = await text(page, '.r-prog');
+  assert.match(t, /Virus scan/);
+  assert.match(t, /Microsoft Defender found 2 threats: Trojan:Win32\/Lumma\.RPX!MTB, Trojan:Win32\/Wacatac\.B!ml\./);
+  assert.match(t, /Protection history/);
+  await done();
+  ({ page, done } = await open('home=protected&alert=frozen-sent&screen=report&tier=light&scan=clean'));
+  await page.evaluate(() => window.__aba.revealAll());
+  assert.match(await text(page, '.r-prog'), /scanned the file and its folder right after the catch: nothing found/);
+  await done();
+  ({ page, done } = await open('home=protected&alert=frozen-sent&screen=report&tier=light'));
+  await page.evaluate(() => window.__aba.revealAll());
+  assert.doesNotMatch(await text(page, '.r-prog'), /Virus scan/, 'not scanned: no line');
+  await done();
+});

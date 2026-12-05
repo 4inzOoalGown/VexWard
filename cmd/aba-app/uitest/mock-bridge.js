@@ -12,6 +12,8 @@
   for (const [name, v] of Object.entries(F)) if (name.startsWith('alert-')) alerts[v.id] = clone(v);
   const pick = Q.get('alert') && F['alert-' + Q.get('alert')] ? clone(F['alert-' + Q.get('alert')]) : null;
   if (pick) alerts[pick.id] = pick;
+  // the virus scan right after a catch: ?scan=clean|found|failed
+  if (pick && Q.get('scan')) pick.scan = { scanner: 'Microsoft Defender', time: pick.time, folder: true, found: Q.get('scan') === 'found' ? 2 : 0, threats: Q.get('scan') === 'found' ? ['Trojan:Win32/Lumma.RPX!MTB', 'Trojan:Win32/Wacatac.B!ml'] : [], error: Q.get('scan') === 'failed' ? "Microsoft Defender isn't running (another antivirus may be in charge)" : '' };
   let snap = clone(F['home-' + (Q.get('home') === 'frozen' ? 'frozen' : 'protected')]);
   const settings = clone(Q.get('settings') === 'custom' ? F['settings-custom'] : Q.get('settings') === 'undo' ? F['settings-undo'] : F.settings), history = clone(F.history), baits = clone(F.baits);
   const catalog = clone(F.catalog), trusted = clone(F.trusted);

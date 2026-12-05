@@ -3,6 +3,7 @@ package notify
 import (
 	"strings"
 
+	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
@@ -22,6 +23,30 @@ func FullScanFoundIn(lang string, st config.FullScanState, pc string) (title, bo
 		}
 		b.WriteString("\n")
 		if st.Scanner == "ClamAV" {
+			b.WriteString(tr("ClamAV only reports: the files are where they were. `sudo aba full-scan` on the %s lists them.", tr(pc)))
+		} else {
+			b.WriteString(tr("Microsoft Defender has dealt with it as it's set up to: Windows Security › Protection history on the %s says what it did.", tr(pc)))
+		}
+		body = b.String()
+	})
+	return title, body
+}
+
+// CatchScanFoundIn is the phone message, in lang, when the scanner found
+// something in a program ABA caught, or in the folder it came from.
+func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body string) {
+	inLang(lang, func() {
+		title = titled(tr("%s confirms: %s is malware", sc.Scanner, exe))
+		var b strings.Builder
+		b.WriteString(tr("Right after ABA caught %s, %s scanned it and its folder, and found %s.", exe, sc.Scanner, count(sc.Found, tr("1 threat"), tr("%s threats", num(sc.Found)))))
+		for i, it := range sc.Threats {
+			if i == 5 {
+				break
+			}
+			b.WriteString("\n• " + it)
+		}
+		b.WriteString("\n")
+		if sc.Scanner == "ClamAV" {
 			b.WriteString(tr("ClamAV only reports: the files are where they were. `sudo aba full-scan` on the %s lists them.", tr(pc)))
 		} else {
 			b.WriteString(tr("Microsoft Defender has dealt with it as it's set up to: Windows Security › Protection history on the %s says what it did.", tr(pc)))

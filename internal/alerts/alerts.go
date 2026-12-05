@@ -200,6 +200,9 @@ type Alert struct {
 	// frozen: what real things it had opened, what it staged, where it was
 	// sending. Filled in a moment after the alert went out (see package autopsy).
 	Autopsy *Autopsy `json:"autopsy,omitempty"`
+	// Scan is what the system's scanner said about the caught program's
+	// file, and the folder it came from, right after a critical catch.
+	Scan *Scan `json:"scan,omitempty"`
 	// Mine is what a program caught by the miner trap asked for.
 	Mine *Mine `json:"mine,omitempty"`
 	// Undone: when the files it changed were restored (ransomware undo,
@@ -996,4 +999,15 @@ func InjectorStarters(a *Alert) []string {
 		}
 	}
 	return nil
+}
+
+// Scan is a scan of a caught program's file (and the folder it came from)
+// by the system's own scanner: Microsoft Defender, ClamAV.
+type Scan struct {
+	Scanner string    `json:"scanner"`
+	Time    time.Time `json:"time"`
+	Paths   []string  `json:"paths"`
+	Found   int       `json:"found"`
+	Threats []string  `json:"threats,omitempty"`
+	Error   string    `json:"error,omitempty"`
 }
