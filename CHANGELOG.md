@@ -20,7 +20,7 @@
   installs itself, and it's still checked for a DLL riding in it.
 - The app is now called VexWard everywhere you see it: the app, the tray, popups, phone alerts, reports, Setup,
   Installed apps and the Start menu (the old entries are renamed on the next update). VexWard is based on A Better
-  Antivirus by vulnix0x4 and extended by giudicea; anyone may use it under the MIT License. The `aba` command, the
+  Antivirus by vulnix0x4 and extended by 4inzOoalGown; anyone may use it under the MIT License. The `aba` command, the
   service and its folders keep their names, so updates and your settings carry on as they were.
 - Right after a critical catch (not a program that's only suspicious) Microsoft Defender scans the program's
   file and the folder it came from (ClamAV on Linux where it's installed). The report says what it found, and
@@ -31,7 +31,7 @@
   Settings › Traps, or `aba hide-baits on|off` (Windows).
 - Git for Windows' `ls`, `dir` and `vdir` (installed in Program Files) reading a bait is only noted, no longer a
   warning: they peek into every file they list. Its other tools, and copies anywhere else, are judged as before.
-- VexWard updates itself from its own releases (github.com/giudicea/VexWard), checked with VexWard's own release
+- VexWard updates itself from its own releases (github.com/4inzOoalGown/VexWard), checked with VexWard's own release
   key: Settings › Updates › Check now, or `aba update`. Releases of the original project aren't taken.
 - Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave
   half a file; an install or update that fails half-way starts the service again; the public health check no

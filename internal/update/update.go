@@ -29,7 +29,7 @@ import (
 )
 
 const (
-	Repo      = "giudicea/VexWard"
+	Repo      = "4inzOoalGown/VexWard"
 	userAgent = "aba-updater"
 	maxExe    = 200 << 20
 	maxSmall  = 1 << 20

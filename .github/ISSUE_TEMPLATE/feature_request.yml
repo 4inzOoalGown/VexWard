@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        VexWard is a tripwire: it builds traps and deception, and leaves scanning and blocking to your antivirus. Ideas along those lines fit best. [How VexWard compares](https://github.com/giudicea/VexWard/blob/main/docs/comparison.md) explains the split.
+        VexWard is a tripwire: it builds traps and deception, and leaves scanning and blocking to your antivirus. Ideas along those lines fit best. [How VexWard compares](https://github.com/4inzOoalGown/VexWard/blob/main/docs/comparison.md) explains the split.
   - type: textarea
     id: idea
     attributes:

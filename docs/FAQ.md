@@ -33,7 +33,7 @@ about that program reading that bait. Signed, installed software that reads a ba
 only noted quietly in `aba alerts`, with no popup. Backup tools that copy your whole profile can be allowed up front
 with `aba ignore add "<path>" --signer <publisher>`.
 
-If a well-known program trips VexWard, please [tell us](https://github.com/giudicea/VexWard/issues/new?template=false_positive.yml):
+If a well-known program trips VexWard, please [tell us](https://github.com/4inzOoalGown/VexWard/issues/new?template=false_positive.yml):
 those usually become a built-in rule.
 
 ### Will VexWard stop my coding agent (Claude Code, Codex, Cursor, VS Code…)?
