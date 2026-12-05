@@ -72,7 +72,7 @@
 #endif
 
 #define AppName "VexWard"
-#define AppURL "https://github.com/giudicea/VexWard"
+#define AppURL "https://github.com/4inzOoalGown/VexWard"
 ; Where VexWard puts itself (internal/paths). Low-profile names, on purpose.
 #define ProgramDir "{commonpf}\File Access Monitor"
 #define InstalledExe ProgramDir + "\aba.exe"
@@ -84,7 +84,7 @@ AppId=ABA-Setup
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=giudicea (based on A Better Antivirus)
+AppPublisher=4inzOoalGown (based on A Better Antivirus)
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 VersionInfoVersion={#AppVersionNumeric}

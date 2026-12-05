@@ -68,7 +68,7 @@ usually clears all of them within a few days: **BitDefender, eScan
 - Text you can paste:
 
   > VexWard is an open-source program that protects Windows PCs
-  > from password stealers (https://github.com/giudicea/VexWard).
+  > from password stealers (https://github.com/4inzOoalGown/VexWard).
   > Your engine flags `<file name>` (SHA-256 `<hash>`) as `<detection
   > name>`. It contains Discord's name because it watches decoy Discord files
   > and can send its own alerts to the user's Discord webhook. It does not
@@ -93,7 +93,7 @@ company takes reports: https://docs.virustotal.com/docs/false-positive-contacts
 
 ## v0.10.2 ABA-Setup.exe: what to send
 
-File: `ABA-Setup.exe` from https://github.com/giudicea/VexWard/releases/tag/v0.10.2
+File: `ABA-Setup.exe` from https://github.com/4inzOoalGown/VexWard/releases/tag/v0.10.2
 SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
 (check it on the Mac with `shasum -a 256 ABA-Setup.exe` before uploading).
 
@@ -112,7 +112,7 @@ SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
    > This is the installer of VexWard v0.10.2, an open-source
    > program that protects Windows PCs from password stealers by planting
    > decoy files and stopping programs that read them
-   > (https://github.com/giudicea/VexWard). ABA-Setup.exe is an
+   > (https://github.com/4inzOoalGown/VexWard). ABA-Setup.exe is an
    > Inno Setup 6.7.4 installer built by GitHub Actions from the public source
    > (installer/aba.iss). It carries two copies of aba.exe (x64 and Arm64),
    > which your engine does not flag, and runs `aba.exe install`, which

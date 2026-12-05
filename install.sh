@@ -1,7 +1,7 @@
 #!/bin/sh
 # VexWard installer for Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/giudicea/VexWard/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.sh | sh
 #
 # Downloads the latest release for this machine, checks that the release's
 # SHA256SUMS-linux.txt carries a valid signature from VexWard's release key (the
@@ -21,7 +21,7 @@
 
 set -eu
 
-REPO=giudicea/VexWard
+REPO=4inzOoalGown/VexWard
 RELEASE_KEY='-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAgll+7fLGt7Kp3NvkyN+lDk1Fb/vQGMWcDtqH1tJRUK4=
 -----END PUBLIC KEY-----'

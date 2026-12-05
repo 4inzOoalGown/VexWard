@@ -1,6 +1,6 @@
 # VexWard installer.
 #
-#   irm https://raw.githubusercontent.com/giudicea/VexWard/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
 #
 # Downloads the latest release for this PC, checks that the release's
 # SHA256SUMS.txt carries a valid signature from VexWard's release key (the same
@@ -176,7 +176,7 @@
             Stop-Install $why 'This is set by Smart App Control or by a company''s policy. ABA-Setup.exe from the releases page may still work.'
         }
 
-        $repo = 'giudicea/VexWard'
+        $repo = '4inzOoalGown/VexWard'
         $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'amd64' }
         try {
             $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'aba-installer' } -TimeoutSec 30

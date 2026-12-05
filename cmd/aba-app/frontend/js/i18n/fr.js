@@ -917,7 +917,7 @@ export default {
  "upd.pauseText": "Le service redémarre une fois ; vos appâts sont de nouveau surveillés juste après.",
  "upd.looks": "Il vérifie tout seul",
  "upd.looksText": "Vérifier maintenant vérifie tout de suite.",
- "about.origin": "VexWard est basé sur A Better Antivirus de vulnix0x4 (licence MIT), étendu par giudicea. Tout le monde peut l’utiliser.",
+ "about.origin": "VexWard est basé sur A Better Antivirus de vulnix0x4 (licence MIT), étendu par 4inzOoalGown. Tout le monde peut l’utiliser.",
  "upd.testBuild": "Une version de test",
  "upd.ready": "{v} est prête",
  "upd.newest": "La plus récente",

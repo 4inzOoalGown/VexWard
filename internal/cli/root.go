@@ -54,7 +54,7 @@ func newRoot() *cobra.Command {
 		Short: "It's not an antivirus. It's a better one.",
 		Long: "VexWard plants fake passwords, wallets and app data that honest software has no reason to read.\n" +
 			"When something touches them, it freezes the reader, cuts its internet and alerts you.\n\n" +
-			"Based on A Better Antivirus by vulnix0x4 (MIT License), extended by giudicea. Anyone may use it.",
+			"Based on A Better Antivirus by vulnix0x4 (MIT License), extended by 4inzOoalGown. Anyone may use it.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       Version,
@@ -148,7 +148,7 @@ func rootHelp(root *cobra.Command) string {
 	b.WriteString("\n" + ui.Banner(ui.Tagline) + "\n\n")
 	b.WriteString(" " + ui.Dim.Render("Plants fake passwords, wallets and app data that honest software has no reason") + "\n")
 	b.WriteString(" " + ui.Dim.Render("to read. When something goes for them, VexWard freezes it, cuts its internet and tells you.") + "\n")
-	b.WriteString(" " + ui.Dim.Render("Based on A Better Antivirus by vulnix0x4 (MIT License), extended by giudicea. Anyone may use it.") + "\n")
+	b.WriteString(" " + ui.Dim.Render("Based on A Better Antivirus by vulnix0x4 (MIT License), extended by 4inzOoalGown. Anyone may use it.") + "\n")
 	// One column width for every group, so all descriptions line up.
 	w := 0
 	for _, c := range root.Commands() {

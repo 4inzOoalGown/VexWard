@@ -7,8 +7,8 @@ body:
       value: |
         Thanks for taking the time. A few things first:
 
-        - **Found a way to get around VexWard or abuse it?** Please don't post it here. [Report it privately](https://github.com/giudicea/VexWard/security/advisories/new) instead.
-        - **VexWard stopped one of your own programs?** Use the [false positive form](https://github.com/giudicea/VexWard/issues/new?template=false_positive.yml).
+        - **Found a way to get around VexWard or abuse it?** Please don't post it here. [Report it privately](https://github.com/4inzOoalGown/VexWard/security/advisories/new) instead.
+        - **VexWard stopped one of your own programs?** Use the [false positive form](https://github.com/4inzOoalGown/VexWard/issues/new?template=false_positive.yml).
         - **Keep your baits private.** Everything here is public, and stealers read GitHub too. Don't paste the names or paths of your bait files, alert details with file paths, phone alert tokens, webhook links, passwords or email addresses. Replace them with something like `<bait>` or `<me>`.
   - type: textarea
     id: what

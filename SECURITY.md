@@ -1,7 +1,7 @@
 # Security policy
 
 VexWard runs as SYSTEM, so bugs in it matter. Please report vulnerabilities privately through
-GitHub's [Report a vulnerability](https://github.com/giudicea/VexWard/security/advisories/new)
+GitHub's [Report a vulnerability](https://github.com/4inzOoalGown/VexWard/security/advisories/new)
 (Security tab) rather than a public issue. You'll get a reply within a few days.
 
 Especially interesting:
@@ -54,7 +54,7 @@ is a vulnerability:
 - Besides the current release key, VexWard trusts a backup key (`update.NextKeys`, made ahead of time and kept offline)
   and never a key in `update.RevokedKeys`: a leaked key can be rotated out by a release signed with the backup.
 - Every file in each signed checksum list has a build provenance attestation
-  (`gh attestation verify <file> --repo giudicea/VexWard`).
+  (`gh attestation verify <file> --repo 4inzOoalGown/VexWard`).
 
 What the maintainer has to set up on GitHub for this to hold: [docs/release-security.md](docs/release-security.md).
 
