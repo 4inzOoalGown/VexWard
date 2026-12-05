@@ -22,6 +22,9 @@ func TestSection(t *testing.T) {
 	if got, _ := section("## Unreleased\n\n- new\n\n## v1.0.0\n- old\n", "v1.1.0"); got != "- new\n" {
 		t.Fatalf("Unreleased fallback: %q", got)
 	}
+	if got, _ := section(strings.ReplaceAll(sample, "\n", "\r\n"), "v1.0.0"); got != "- old\n" {
+		t.Fatalf("CRLF: %q", got)
+	}
 }
 
 func TestTheNewestVersionHasNotes(t *testing.T) {
@@ -29,7 +32,7 @@ func TestTheNewestVersionHasNotes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, l := range strings.Split(string(b), "\n") {
+	for _, l := range strings.Split(strings.ReplaceAll(string(b), "\r\n", "\n"), "\n") {
 		if strings.HasPrefix(l, "## v") {
 			if _, err := section(string(b), strings.TrimPrefix(l, "## ")); err != nil {
 				t.Fatal(err)

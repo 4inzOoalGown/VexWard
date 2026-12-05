@@ -133,6 +133,11 @@ release:
     irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
     ```
 
+    **macOS 14 or newer** (early; Apple silicon and Intel): download `VexWard-macOS.pkg` below. It isn't
+    code-signed: if macOS won't open it, click "Open Anyway" in System Settings → Privacy & Security (check its
+    hash against `SHA256SUMS-macos.txt` first). VexWard needs Full Disk Access: switch it on for "File Access Monitor"
+    in System Settings.
+
     **Linux** (needs systemd): checks the release's signature, then runs the setup:
     ```sh
     curl -fsSL https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.sh | sh

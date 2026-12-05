@@ -1,17 +1,18 @@
 # Changelog
 
-## v0.12.2
+## v0.12.3
 
 **Dark by default, and the downloads are called VexWard**
 
 - A new install starts dark. Light, or following your system, is still one click away in Settings › Display.
   Installs that already chose stay as they are.
-- The downloads are called VexWard: `VexWard-Setup.exe`, and `vexward_<version>_…` for the zips, the `.deb`, the
-  `.rpm` and the Linux tarballs. The `aba_…` and `aba-app_…` program files keep their names, because that's what
-  every installed copy looks for when it updates itself.
+- The downloads are called VexWard: `VexWard-Setup.exe`, `VexWard-macOS.pkg`, and `vexward_<version>_…` for the
+  zips, the `.deb`, the `.rpm` and the Linux tarballs. The `aba_…` and `aba-app_…` program files keep their names,
+  because that's what every installed copy looks for when it updates itself.
 - Each release's notes are now this changelog's section for that version.
-- No macOS files for now: building and testing on Apple's machines costs GitHub minutes this project doesn't spend.
-  macOS can still be built from source (README › Linux and macOS).
+- The macOS checks that ran on every change are gone (they were always cancelled); each release still builds the
+  macOS files.
+- v0.12.2 was never published with files: a test of this changelog failed on Windows.
 
 ## v0.12.1
 

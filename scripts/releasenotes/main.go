@@ -32,7 +32,7 @@ func main() {
 // none) up to the next "## " heading.
 func section(changelog, tag string) (string, error) {
 	lines := strings.Split(strings.ReplaceAll(changelog, "\r\n", "\n"), "\n")
-	for _, want := range []string{"## " + tag, "## Unreleased"} {
+	for _, want := range []string{"## " + strings.TrimSpace(tag), "## Unreleased"} {
 		for i, l := range lines {
 			if strings.TrimSpace(l) != want {
 				continue
