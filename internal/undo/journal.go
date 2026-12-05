@@ -1,9 +1,9 @@
 package undo
 
-// The journal: every copy ABA makes, and every one it deletes or finds
-// gone, one line each, appended to a file of its own next to ABA's state.
-// ABA's state is the record; the journal is how a copy ABA made is still
-// known as ABA's if the state ever loses it (a failed write, a restore of
+// The journal: every copy VexWard makes, and every one it deletes or finds
+// gone, one line each, appended to a file of its own next to VexWard's state.
+// VexWard's state is the record; the journal is how a copy VexWard made is still
+// known as VexWard's if the state ever loses it (a failed write, a restore of
 // the state from elsewhere), so it's never left behind, taking room, and
 // never mistaken for someone else's either way.
 
@@ -50,7 +50,7 @@ func note(op string, c config.UndoCopy) {
 	f.Write(append(b, '\n'))
 }
 
-// journaled is ABA's copies by the journal: made, and not deleted or gone
+// journaled is VexWard's copies by the journal: made, and not deleted or gone
 // since. It also compacts a long journal down to those.
 func journaled() map[string]config.UndoCopy {
 	journalMu.Lock()
@@ -94,7 +94,7 @@ func journaled() map[string]config.UndoCopy {
 	return live
 }
 
-// Reconcile puts back on ABA's record any copy the journal says is ABA's,
+// Reconcile puts back on VexWard's record any copy the journal says is VexWard's,
 // that the state lost and the system still has. It returns their IDs.
 func Reconcile(sys System) []string {
 	live := journaled()

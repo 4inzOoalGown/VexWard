@@ -1,4 +1,4 @@
-// Package tray decides what ABA's icon in the taskbar's corner shows
+// Package tray decides what VexWard's icon in the taskbar's corner shows
 // (docs/tray.md): which picture, the one line under the mouse, and the menu's
 // alert item. It reads only what anyone may read: the public status
 // (config.Public) and whether the service runs. The drawing is the app's
@@ -20,7 +20,7 @@ import (
 
 // Icons.
 const (
-	// IconProtected is ABA's own icon: all is well.
+	// IconProtected is VexWard's own icon: all is well.
 	IconProtected = "protected"
 	// IconCaught has a red mark: something was caught, is frozen or waits
 	// for an answer, or the PC is offline because of a catch.
@@ -28,7 +28,7 @@ const (
 	// IconLook has an amber mark: something needs a look (a bait isn't
 	// healthy, a check failed).
 	IconLook = "look"
-	// IconOff is grey: ABA isn't running.
+	// IconOff is grey: VexWard isn't running.
 	IconOff = "off"
 )
 
@@ -42,7 +42,7 @@ const (
 	ServiceUnknown Service = iota // couldn't tell: go by the status file
 	ServiceRunning
 	ServiceStopped
-	ServiceMissing // not installed (ABA was removed)
+	ServiceMissing // not installed (VexWard was removed)
 )
 
 // RecentFor is how long a catch keeps the red mark once nothing waits for
@@ -64,13 +64,13 @@ type Msg struct {
 // View is what the icon shows.
 type View struct {
 	Icon string
-	// Tip is the line under the mouse ("ABA: Protected").
+	// Tip is the line under the mouse ("VexWard: Protected").
 	Tip Msg
 	// Alert is the menu's alert item; AlertOn: there's an alert to open
 	// (else the item is greyed).
 	Alert   Msg
 	AlertOn bool
-	// Gone: ABA was removed from this PC, or the icon was switched off:
+	// Gone: VexWard was removed from this PC, or the icon was switched off:
 	// the icon goes.
 	Gone bool
 }
@@ -80,7 +80,7 @@ type Input struct {
 	Public  *config.Public // the status file (nil: none, or unreadable)
 	Service Service
 	Now     time.Time
-	// Seen is when the person last opened ABA from the icon: a catch from
+	// Seen is when the person last opened VexWard from the icon: a catch from
 	// before then no longer marks it (one still frozen or waiting does).
 	Seen time.Time
 }

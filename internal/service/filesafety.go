@@ -1,7 +1,7 @@
 package service
 
 // One look at a file at a time: asked about the same file again while a
-// look is under way (every bait a program reads asks about its file), ABA
+// look is under way (every bait a program reads asks about its file), VexWard
 // waits for that look instead of starting another, so a file that never
 // answers holds one of safefile's slots, not all of them.
 

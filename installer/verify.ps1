@@ -6,9 +6,9 @@
   The promises a release makes about VexWard-Setup.exe:
 
   - SHA256SUMS.txt lists VexWard-Setup.exe, with the hash of the file that is uploaded.
-  - The two aba.exe files compiled into VexWard-Setup.exe are byte for byte the
-    aba_<tag>_windows_<arch>.exe downloads of the same release, and the two
-    aba-app.exe files (the desktop app) the aba-app_<tag>_windows_<arch>.exe ones.
+  - The two vexward.exe files compiled into VexWard-Setup.exe are byte for byte the
+    vexward_<tag>_windows_<arch>.exe downloads of the same release, and the two
+    vexward-app.exe files (the desktop app) the vexward-app_<tag>_windows_<arch>.exe ones.
   - The files the auto-updater in installed copies looks for are all still
     there under their usual names, the miner trap's list of mining pools
     (miner-pools.txt) among them.
@@ -16,9 +16,9 @@
   With -Signed (when the release job code-signs, see
   scripts/setup-windows-signing.ps1), also that every Windows program
   published carries a valid, timestamped Authenticode signature, checked with
-  `signtool verify /pa` (ABA_SIGNTOOL) and Get-AuthenticodeSignature: both
-  aba_<tag>_windows_<arch>.exe files, the two aba-app_<tag>_windows_<arch>.exe
-  files, the aba.exe in each zip, VexWard-Setup.exe and the four programs inside it.
+  `signtool verify /pa` (VEXWARD_SIGNTOOL) and Get-AuthenticodeSignature: both
+  vexward_<tag>_windows_<arch>.exe files, the two vexward-app_<tag>_windows_<arch>.exe
+  files, the vexward.exe in each zip, VexWard-Setup.exe and the four programs inside it.
 
   Exits with an error if any of them doesn't hold.
 #>
@@ -47,29 +47,29 @@ else { Bad "VexWard-Setup.exe: SHA256SUMS.txt says '$($sums['VexWard-Setup.exe']
 
 # What went into it against what is published next to it.
 foreach ($arch in 'amd64', 'arm64') {
-    $names = @($sums.Keys | Where-Object { $_ -match "^aba_v?[^_]+_windows_$arch\.exe$" })
-    if ($names.Count -ne 1) { Bad "expected one aba_<tag>_windows_$arch.exe in SHA256SUMS.txt, found $($names.Count)"; continue }
-    $inside = Join-Path $Dist "installer\bin\aba-$arch.exe"
+    $names = @($sums.Keys | Where-Object { $_ -match "^vexward_v?[^_]+_windows_$arch\.exe$" })
+    if ($names.Count -ne 1) { Bad "expected one vexward_<tag>_windows_$arch.exe in SHA256SUMS.txt, found $($names.Count)"; continue }
+    $inside = Join-Path $Dist "installer\bin\vexward-$arch.exe"
     if (-not (Test-Path $inside)) { Bad "$inside is missing"; continue }
-    if ($sums[$names[0]] -eq (Sha $inside)) { Ok "the $arch aba.exe inside VexWard-Setup.exe is $($names[0]), byte for byte" }
-    else { Bad "the $arch aba.exe inside VexWard-Setup.exe differs from $($names[0])" }
+    if ($sums[$names[0]] -eq (Sha $inside)) { Ok "the $arch vexward.exe inside VexWard-Setup.exe is $($names[0]), byte for byte" }
+    else { Bad "the $arch vexward.exe inside VexWard-Setup.exe differs from $($names[0])" }
 
     if (@($sums.Keys | Where-Object { $_ -match "^vexward_v?[^_]+_windows_$arch\.zip$" }).Count -eq 1) { Ok "vexward_<tag>_windows_$arch.zip is still published" }
     else { Bad "vexward_<tag>_windows_$arch.zip is missing from SHA256SUMS.txt" }
 
     # The desktop app: what updates and install.ps1 look for (internal/update AppAssetName).
-    $apps = @($sums.Keys | Where-Object { $_ -match "^aba-app_v?[^_]+_windows_$arch\.exe$" })
-    if ($apps.Count -ne 1) { Bad "expected one aba-app_<tag>_windows_$arch.exe in SHA256SUMS.txt, found $($apps.Count)"; continue }
-    $inside = Join-Path $Dist "installer\bin\aba-app-$arch.exe"
+    $apps = @($sums.Keys | Where-Object { $_ -match "^vexward-app_v?[^_]+_windows_$arch\.exe$" })
+    if ($apps.Count -ne 1) { Bad "expected one vexward-app_<tag>_windows_$arch.exe in SHA256SUMS.txt, found $($apps.Count)"; continue }
+    $inside = Join-Path $Dist "installer\bin\vexward-app-$arch.exe"
     if (-not (Test-Path $inside)) { Bad "$inside is missing"; continue }
     if ($sums[$apps[0]] -eq (Sha $inside)) { Ok "the $arch app inside VexWard-Setup.exe is $($apps[0]), byte for byte" }
     else { Bad "the $arch app inside VexWard-Setup.exe differs from $($apps[0])" }
 }
 
 if ($Signed) {
-    if (-not $env:ABA_SIGNTOOL -or -not (Test-Path $env:ABA_SIGNTOOL)) { throw '-Signed needs ABA_SIGNTOOL, the path of signtool.exe (scripts/setup-windows-signing.ps1 sets it).' }
-    $unzipped = Join-Path ([IO.Path]::GetTempPath()) ('aba-verify-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
-    $programs = @($setup) + @(Get-ChildItem (Join-Path $Dist 'installer\bin') -Filter 'aba-*.exe' | ForEach-Object FullName)
+    if (-not $env:VEXWARD_SIGNTOOL -or -not (Test-Path $env:VEXWARD_SIGNTOOL)) { throw '-Signed needs VEXWARD_SIGNTOOL, the path of signtool.exe (scripts/setup-windows-signing.ps1 sets it).' }
+    $unzipped = Join-Path ([IO.Path]::GetTempPath()) ('vexward-verify-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    $programs = @($setup) + @(Get-ChildItem (Join-Path $Dist 'installer\bin') -Filter 'vexward-*.exe' | ForEach-Object FullName)
     # A plain .exe download is GoReleaser's build output, renamed only on
     # upload: its artifact list says where it is.
     $artifacts = Get-Content (Join-Path $Dist 'artifacts.json') -Raw | ConvertFrom-Json
@@ -87,14 +87,14 @@ if ($Signed) {
     }
     foreach ($p in $programs) {
         $label = $p.Replace($unzipped, '<zip>')
-        & $env:ABA_SIGNTOOL verify /pa /q $p | Out-Null
+        & $env:VEXWARD_SIGNTOOL verify /pa /q $p | Out-Null
         $sig = Get-AuthenticodeSignature $p
         if ($LASTEXITCODE -ne 0) { Bad "${label}: signtool verify /pa says the signature isn't valid ($($sig.Status))"; continue }
         if ($sig.Status -ne 'Valid') { Bad "${label}: the signature is $($sig.Status): $($sig.StatusMessage)"; continue }
         if (-not $sig.TimeStamperCertificate) { Bad "${label}: the signature has no timestamp, so it would stop being valid when the certificate expires"; continue }
         Ok "$label is signed by '$($sig.SignerCertificate.Subject)', timestamped"
     }
-    if ($programs.Count -ne 11) { Bad "expected 11 Windows programs to check (4 downloads, 2 in the zips, VexWard-Setup.exe and the 4 inside it), found $($programs.Count)" }
+    if ($programs.Count -ne 11 -and $programs.Count -ne 15) { Bad "expected 11 Windows programs to check (4 downloads, 4 more under their old names in v0.12.4, 2 in the zips, VexWard-Setup.exe and the 4 inside it), found $($programs.Count)" }
     Remove-Item -Recurse -Force $unzipped -ErrorAction SilentlyContinue
 }
 
@@ -105,7 +105,7 @@ if ($sums['miner-pools.txt'] -and $sums['miner-pools.txt'] -eq (Sha $pools)) { O
 else { Bad "miner-pools.txt: SHA256SUMS.txt says '$($sums['miner-pools.txt'])', the source file is $(Sha $pools)" }
 
 # Nothing else slipped in.
-if ($sums.Count -eq 8) { Ok 'eight files in all: the four there always were, VexWard-Setup.exe, miner-pools.txt and the two aba-app files' }
+if ($sums.Count -eq 8) { Ok 'eight files in all: the four there always were, VexWard-Setup.exe, miner-pools.txt and the two vexward-app files' }
 else { Bad "expected 8 files in SHA256SUMS.txt, found $($sums.Count)" }
 
 if ($script:bad) { Write-Host "`n$($script:bad) check(s) failed." -ForegroundColor Red; exit 1 }

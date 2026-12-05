@@ -1,8 +1,8 @@
-// Package platform holds the little that every OS-specific piece of ABA
+// Package platform holds the little that every OS-specific piece of VexWard
 // shares: the error a piece returns on an operating system it hasn't been
 // written for yet.
 //
-// ABA is split into a core that is the same everywhere (the engine, the
+// VexWard is split into a core that is the same everywhere (the engine, the
 // severity logic, alerts, configuration, the CLI) and a backend per operating
 // system. A backend lives in files named *_windows.go, *_linux.go and
 // *_darwin.go next to the code that calls it. See "Platforms" in
@@ -15,7 +15,7 @@ import (
 	"runtime"
 )
 
-// ErrUnsupported is what the parts of ABA that haven't been written for this
+// ErrUnsupported is what the parts of VexWard that haven't been written for this
 // operating system return.
 var ErrUnsupported = errors.New("not supported on " + OSName() + " yet")
 

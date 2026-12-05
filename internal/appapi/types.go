@@ -1,6 +1,6 @@
 // Package appapi is what the desktop app's page is shown: one view model per
 // screen (Home, Caught + Full report, History, Baits, Settings, and the
-// locked view for a person without administrator rights), built from ABA's
+// locked view for a person without administrator rights), built from VexWard's
 // own files (config, state, alerts and their autopsies), and the actions the
 // page may ask for (Act), which run the installed CLI.
 //
@@ -46,7 +46,7 @@ type Snapshot struct {
 	Now        time.Time    `json:"now"`
 	Protection Protection   `json:"protection"`
 	Baits      BaitsSummary `json:"baits"`
-	// QuietDays is how many whole days since the last catch (or since ABA
+	// QuietDays is how many whole days since the last catch (or since VexWard
 	// was installed, when nothing was ever caught). -1 when unknown.
 	QuietDays int        `json:"quietDays"`
 	LastCatch *time.Time `json:"lastCatch,omitempty"`
@@ -58,9 +58,9 @@ type Snapshot struct {
 	// mine". The first one is what the Caught screen shows when the app
 	// opens without --alert.
 	Waiting []AlertRow `json:"waiting"`
-	// Frozen is what ABA holds frozen right now.
+	// Frozen is what VexWard holds frozen right now.
 	Frozen []FrozenItem `json:"frozen"`
-	// RecentQuiet are the latest harmless touches ABA only noted (signed
+	// RecentQuiet are the latest harmless touches VexWard only noted (signed
 	// programs like Windows Search), newest first, at most 10.
 	RecentQuiet []AlertRow `json:"recentQuiet"`
 	// Touches is "Bait touches, last 30 days" (absent: AbsentTouchChart).
@@ -73,9 +73,9 @@ type Snapshot struct {
 type TouchChart struct {
 	// Days are the last 30 days, oldest first, today last.
 	Days []TouchDay `json:"days"`
-	// From is the first day there's anything to count from (the day ABA
+	// From is the first day there's anything to count from (the day VexWard
 	// was installed, when that's within the 30 days): days before it are
-	// before ABA, not quiet days.
+	// before VexWard, not quiet days.
 	From string `json:"from,omitempty"`
 	// Catches are the catches in these days, oldest first (markers).
 	Catches []TouchCatch `json:"catches"`
@@ -86,7 +86,7 @@ type TouchChart struct {
 // TouchDay is one day of the chart.
 type TouchDay struct {
 	Date   string `json:"date"`   // 2006-01-02, local
-	Quiet  int    `json:"quiet"`  // harmless: noted quietly, or a program ABA trusts
+	Quiet  int    `json:"quiet"`  // harmless: noted quietly, or a program VexWard trusts
 	Alerts int    `json:"alerts"` // that made (or added to) an alert
 }
 
@@ -116,7 +116,7 @@ type Protection struct {
 	Heartbeat      *time.Time   `json:"heartbeat,omitempty"` // the service's last check-in
 	Health         []HealthItem `json:"health"`              // the service's own checks
 	IsolatedSince  *time.Time   `json:"isolatedSince,omitempty"`
-	// Learning: ABA is in learning mode until LearningUntil (only alerts
+	// Learning: VexWard is in learning mode until LearningUntil (only alerts
 	// below critical are held back).
 	Learning      bool       `json:"learning"`
 	LearningUntil *time.Time `json:"learningUntil,omitempty"`
@@ -178,7 +178,7 @@ type Switchable struct {
 	Supported bool `json:"supported"`
 }
 
-// TrayView is ABA in the taskbar's corner (On, the icon; on unless
+// TrayView is VexWard in the taskbar's corner (On, the icon; on unless
 // switched off) and OpenAtStartup (its window opens as someone signs in;
 // off unless switched on). Supported: this system has them (Windows).
 type TrayView struct {
@@ -217,7 +217,7 @@ type SelfTestView struct {
 	Last *SelfTestLast `json:"last,omitempty"`
 }
 
-// SelfTestLast: caught (OK, in LatencyMS), missed (ABA didn't react), or
+// SelfTestLast: caught (OK, in LatencyMS), missed (VexWard didn't react), or
 // neither (it couldn't run).
 type SelfTestLast struct {
 	Time      time.Time `json:"time"`
@@ -250,7 +250,7 @@ type UpdateView struct {
 	UpdatedAt  *time.Time `json:"updatedAt,omitempty"`
 }
 
-// FrozenItem is one program ABA holds frozen.
+// FrozenItem is one program VexWard holds frozen.
 type FrozenItem struct {
 	AlertID string    `json:"alertId"`
 	Program string    `json:"program"` // file name
@@ -271,7 +271,7 @@ type History struct {
 // HistoryCounts are the History screen's three tiles and more.
 type HistoryCounts struct {
 	Total   int `json:"total"`
-	Caught  int `json:"caught"` // frozen, cut off or killed by ABA (Outcome frozen/killed/resumed/stopped/cut-off)
+	Caught  int `json:"caught"` // frozen, cut off or killed by VexWard (Outcome frozen/killed/resumed/stopped/cut-off)
 	Frozen  int `json:"frozen"` // frozen right now
 	Killed  int `json:"killed"`
 	Trusted int `json:"trusted"` // you said "It's mine"
@@ -287,7 +287,7 @@ type AlertRow struct {
 	Category string    `json:"category"` // see Category*
 	Tier     string    `json:"tier"`     // info | warn | critical
 	Outcome  string    `json:"outcome"`  // see Outcome*
-	Program  string    `json:"program"`  // file name, "" for alerts about ABA itself
+	Program  string    `json:"program"`  // file name, "" for alerts about VexWard itself
 	Title    string    `json:"title"`
 	// Line is one short sentence for the row ("Opened the Discord bait.").
 	Line string `json:"line"`
@@ -297,7 +297,7 @@ type AlertRow struct {
 	Access string `json:"access,omitempty"`
 	Icon   string `json:"icon"` // stealer | miner | clipper | trusted | quiet | test | system
 	Test   bool   `json:"test"`
-	// Notice: no program was caught; ABA tells you something about itself
+	// Notice: no program was caught; VexWard tells you something about itself
 	// (Notice). The page says "Heads up.", not "Caught."
 	Notice bool `json:"notice,omitempty"`
 }
@@ -307,7 +307,7 @@ const (
 	CategoryStealer = "stealer" // a program opened, changed or deleted a bait
 	CategoryMiner   = "miner"   // logged in at the miner trap's fake pool
 	CategoryClipper = "clipper" // swapped the bait wallet address on the clipboard
-	CategoryTamper  = "tamper"  // tried to switch part of ABA off
+	CategoryTamper  = "tamper"  // tried to switch part of VexWard off
 	// CategoryDefender: blinded Defender or a browser's own protection (an
 	// exclusion, Defender switched off, App-Bound Encryption off, a file
 	// in a browser's install folder).
@@ -368,7 +368,7 @@ type Alert struct {
 	OnScreen     bool   `json:"onScreen,omitempty"`
 	StartedBy    string `json:"startedBy,omitempty"`
 	StartedWhere string `json:"startedWhere,omitempty"`
-	// FrozenNow: ABA holds it frozen right now; FrozenSince since when.
+	// FrozenNow: VexWard holds it frozen right now; FrozenSince since when.
 	FrozenNow   bool       `json:"frozenNow"`
 	FrozenSince *time.Time `json:"frozenSince,omitempty"`
 	// CutOff: its internet is cut right now (a block for its file).
@@ -377,15 +377,15 @@ type Alert struct {
 	Isolated bool `json:"isolated"`
 	// Instant: caught the moment it opened the bait (instant freeze).
 	Instant bool `json:"instant"`
-	// LatencyMS is how long after the bait was opened ABA stopped it
+	// LatencyMS is how long after the bait was opened VexWard stopped it
 	// (0: unknown, or nothing was stopped).
 	LatencyMS int64 `json:"latencyMs"`
 
-	Program *Program  `json:"program,omitempty"` // nil for an alert about ABA itself
+	Program *Program  `json:"program,omitempty"` // nil for an alert about VexWard itself
 	Baits   []BaitHit `json:"baits"`
-	Reasons []string  `json:"reasons"` // why ABA rated it as it did
+	Reasons []string  `json:"reasons"` // why VexWard rated it as it did
 
-	// Did is what ABA did, in words ("Froze it", "Cut its internet").
+	// Did is what VexWard did, in words ("Froze it", "Cut its internet").
 	Did []Done `json:"did"`
 	// Buttons are the answers this alert takes, in order (see Button*).
 	// Empty when it's answered or there's nothing to answer.
@@ -408,8 +408,8 @@ type Alert struct {
 	// its folder, right after a critical catch (absent: not scanned).
 	Scan *ScanView `json:"scan,omitempty"`
 
-	// Report is the full report: nil when ABA didn't (or couldn't) look into
-	// the program (an alert about ABA itself, an old alert, Alert only).
+	// Report is the full report: nil when VexWard didn't (or couldn't) look into
+	// the program (an alert about VexWard itself, an old alert, Alert only).
 	Report *Report `json:"report,omitempty"`
 	// Undo: a critical catch of a program that went at files (ransomware
 	// mostly reads before it rewrites, so it's often caught as a reader):
@@ -422,7 +422,7 @@ type Alert struct {
 // AlertUndo is what ransomware undo can do about a catch.
 type AlertUndo struct {
 	// Ransomware: it went to overwrite or delete baits (else it read one).
-	// Supported: this system has it; On: it's on; Copies: ABA's copies from
+	// Supported: this system has it; On: it's on; Copies: VexWard's copies from
 	// before the catch (the system may hold more: the preview looks).
 	Ransomware bool `json:"ransomware"`
 	Supported  bool `json:"supported"`
@@ -471,7 +471,7 @@ type Program struct {
 	StartedBy   string `json:"startedBy,omitempty"` // file name of what started it, or "a program that has ended since"
 	CommandLine string `json:"commandLine,omitempty"`
 	User        string `json:"user,omitempty"`
-	Exited      bool   `json:"exited"` // it had already ended when ABA looked
+	Exited      bool   `json:"exited"` // it had already ended when VexWard looked
 	// Origin is where it was downloaded from, as the browser marked the file
 	// (the program could have written that mark itself: a lead, not proof).
 	Origin *Origin `json:"origin,omitempty"`
@@ -496,7 +496,7 @@ type Program struct {
 	ModulesIncomplete string `json:"modulesIncomplete,omitempty"`
 	// Security says plainly when a security company (an antivirus maker)
 	// vouches for it, what it ran or what started it: for the person to
-	// judge. ABA trusts nothing for it.
+	// judge. VexWard trusts nothing for it.
 	Security []string `json:"security,omitempty"`
 	// SecurityNotes are the same, as facts (who vouches for what), for the
 	// page to say in its language; alerts.SecurityJudge goes after them.
@@ -532,15 +532,15 @@ type Payload struct {
 	Entry string `json:"entry,omitempty"` // the function rundll32 called
 	Code  string `json:"code,omitempty"`  // code written into the command line (kind code)
 	CLSID string `json:"clsid,omitempty"` // the COM object it ran (kind com)
-	// Note says why ABA didn't look at the file ("on another computer…",
-	// "it's reached through a link…"), or that it's one of ABA's baits; ""
+	// Note says why VexWard didn't look at the file ("on another computer…",
+	// "it's reached through a link…"), or that it's one of VexWard's baits; ""
 	// when it did.
 	Note string `json:"note,omitempty"`
 	// LinkedBefore is a folder Windows searches before the one it was found
-	// in that's a link ABA didn't follow: the DLL Windows ran may be one
+	// in that's a link VexWard didn't follow: the DLL Windows ran may be one
 	// there instead (the app says so in its own words).
 	LinkedBefore string `json:"linkedBefore,omitempty"`
-	// Unchecked: from the command line alone so far (ABA looks for the file
+	// Unchecked: from the command line alone so far (VexWard looks for the file
 	// a moment after the alert; the alert is read again then).
 	Unchecked bool   `json:"unchecked,omitempty"`
 	Signed    bool   `json:"signed"`
@@ -559,8 +559,8 @@ type LoadedModule struct {
 	Signer    string `json:"signer,omitempty"`
 	Signature string `json:"signature"` // "not signed", "signed by …", or "not looked at: <why>"
 	SHA256    string `json:"sha256,omitempty"`
-	// Skip says why ABA didn't look at it ("it's reached through a link, so
-	// ABA didn't follow it"); "" when it did.
+	// Skip says why VexWard didn't look at it ("it's reached through a link, so
+	// VexWard didn't follow it"); "" when it did.
 	Skip string `json:"skip,omitempty"`
 }
 
@@ -583,7 +583,7 @@ type BaitHit struct {
 	Time   time.Time `json:"time"`
 }
 
-// Done is one thing ABA did.
+// Done is one thing VexWard did.
 type Done struct {
 	Action string    `json:"action"` // freeze | block-program | kill | isolate | disable-adapters | left-running
 	OK     bool      `json:"ok"`
@@ -616,7 +616,7 @@ type ScanView struct {
 
 // Report is the full report (from the autopsy).
 type Report struct {
-	// Pending: ABA is still looking (the autopsy started, not finished).
+	// Pending: VexWard is still looking (the autopsy started, not finished).
 	Pending  bool       `json:"pending"`
 	Started  time.Time  `json:"started"`
 	Finished *time.Time `json:"finished,omitempty"`
@@ -627,7 +627,7 @@ type Report struct {
 	// nothing left, or can't tell), good (no sign it read anything of yours).
 	Tone     string `json:"tone"`
 	Headline string `json:"headline"`
-	// Headlines is Headline in the other languages ABA speaks (by code),
+	// Headlines is Headline in the other languages VexWard speaks (by code),
 	// where it could be said again in them.
 	Headlines map[string]string `json:"headlines,omitempty"`
 	Summary   []string          `json:"summary"`
@@ -636,13 +636,13 @@ type Report struct {
 	// StepsUrgent: Steps are "Do this now, from another device" (it read
 	// your data), else "To be safe".
 	StepsUrgent bool     `json:"stepsUrgent"`
-	Unsure      []string `json:"unsure"` // why ABA can't be sure
+	Unsure      []string `json:"unsure"` // why VexWard can't be sure
 	Leads       []string `json:"leads"`  // things that point to a theft without proving it
 
 	// DataLeft answers "did anything leave this PC before the freeze?":
 	// "sent" | "nothing" | "cannot-tell" | "" (not looked at).
 	DataLeft    string   `json:"dataLeft"`
-	DataLeftWhy []string `json:"dataLeftWhy"` // why ABA can't tell, when it can't
+	DataLeftWhy []string `json:"dataLeftWhy"` // why VexWard can't tell, when it can't
 
 	// BaitAt is when it opened the bait: the timeline's zero.
 	BaitAt       *time.Time `json:"baitAt,omitempty"`
@@ -704,12 +704,12 @@ type Read struct {
 	Count    int       `json:"count"`
 	PID      uint32    `json:"pid"`
 	Image    string    `json:"image,omitempty"`
-	How      string    `json:"how"` // how ABA knows
+	How      string    `json:"how"` // how VexWard knows
 }
 
 // Send is what one of its processes sent to one address.
 type Send struct {
-	To         string    `json:"to"`             // address:port ("" for more than ABA keeps apart)
+	To         string    `json:"to"`             // address:port ("" for more than VexWard keeps apart)
 	Host       string    `json:"host,omitempty"` // the name it looked up, when known
 	Bytes      int64     `json:"bytes"`
 	BytesAfter int64     `json:"bytesAfter"`
@@ -778,7 +778,7 @@ type StagedEntry struct {
 	Size int64  `json:"size"`
 	// Tag: "bait" (a bait: fake, nothing lost), "real-copy" (the same bytes
 	// as one of your real files), "named-like" (named like a bait or a real
-	// file, contents don't match), "" (nothing ABA knows).
+	// file, contents don't match), "" (nothing VexWard knows).
 	Tag  string `json:"tag"`
 	What string `json:"what,omitempty"`
 }
@@ -904,16 +904,16 @@ type Settings struct {
 	// use, in order.
 	Responses Responses      `json:"responses"`
 	Actions   []ActionOption `json:"actions"`
-	// CleanRecent: ABA takes baits out of Windows' Recent files.
+	// CleanRecent: VexWard takes baits out of Windows' Recent files.
 	CleanRecent bool `json:"cleanRecent"`
 	// HideBaits: the bait documents are hidden in Explorer (Act
 	// hide-baits; Windows).
 	HideBaits Switchable `json:"hideBaits"`
 	Canary    Canary     `json:"canary"`
 	// Undo is ransomware undo (docs/ransomware-undo.md): its settings, its
-	// copies and any problem, from ABA's files (undo.Status).
+	// copies and any problem, from VexWard's files (undo.Status).
 	Undo undo.Status `json:"undo"`
-	// Tray is ABA in the taskbar's corner and its window at sign-in
+	// Tray is VexWard in the taskbar's corner and its window at sign-in
 	// (Windows, docs/tray.md): Act tray and open-at-startup.
 	Tray TrayView `json:"tray"`
 	// Attention is how a catch gets your attention on this computer.
@@ -1027,7 +1027,7 @@ type PhoneEmail struct {
 
 // ---- Bait catalog ----
 
-// Catalog is every bait ABA knows, whether it fits this PC and which are
+// Catalog is every bait VexWard knows, whether it fits this PC and which are
 // planted: the "Add a bait" list (`vexward bait catalog`).
 type Catalog struct {
 	Schema     int           `json:"schema"`
@@ -1060,7 +1060,7 @@ type CatalogItem struct {
 
 // ---- Trusted programs ----
 
-// Trusted is the programs ABA leaves alone (`vexward ignore list`), the ones
+// Trusted is the programs VexWard leaves alone (`vexward ignore list`), the ones
 // it suggests trusting (`vexward learn`), and learning mode.
 type Trusted struct {
 	Schema      int               `json:"schema"`
@@ -1118,7 +1118,7 @@ type Learning struct {
 
 // Locked is all a person without administrator rights is shown: what
 // config.Public allows (no paths, bait or program names, alert contents, or
-// how ABA responds).
+// how VexWard responds).
 type Locked struct {
 	Schema  int    `json:"schema"`
 	Mode    string `json:"mode"` // always "locked"

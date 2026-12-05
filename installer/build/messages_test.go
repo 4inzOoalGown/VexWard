@@ -74,11 +74,11 @@ func TestSetupMessagesInEveryLanguage(t *testing.T) {
 	}
 	for _, m := range regexp.MustCompile(`CustomMessage\('(\w+)'\)|\{cm:(\w+)\}`).FindAllStringSubmatch(string(iss), -1) {
 		k := m[1] + m[2]
-		if _, ok := en[k]; !ok && !strings.HasPrefix(k, "AbaWhat") {
+		if _, ok := en[k]; !ok && !strings.HasPrefix(k, "VexWardWhat") {
 			t.Errorf("vexward.iss asks for %s: not in messages.iss", k)
 		}
 	}
-	for _, k := range []string{"AbaWhatRecAlert", "AbaWhatRecBalanced", "AbaWhatRecStrict", "AbaWhatMineAlert", "AbaWhatMineBalanced", "AbaWhatMineStrict"} {
+	for _, k := range []string{"VexWardWhatRecAlert", "VexWardWhatRecBalanced", "VexWardWhatRecStrict", "VexWardWhatMineAlert", "VexWardWhatMineBalanced", "VexWardWhatMineStrict"} {
 		if _, ok := en[k]; !ok {
 			t.Errorf("WhatItDoes needs %s", k)
 		}

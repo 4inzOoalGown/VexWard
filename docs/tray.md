@@ -28,7 +28,7 @@ sight (Windows doesn't let a program do that for you).
 
 ## How it works
 
-- It's the desktop app started as `aba-app.exe --tray`, as you, with no administrator rights. That mode is a plain
+- It's the desktop app started as `vexward-app.exe --tray`, as you, with no administrator rights. That mode is a plain
   Windows notification icon (`Shell_NotifyIcon`): one hidden window for its messages, no WebView and no page. It
   looks at VexWard's public status (`C:\ProgramData\FileAccessMonitor\public\status.json`, the summary anyone may read)
   and whether the service is running every 2 seconds, and sleeps otherwise. Measured in the Windows 11 Arm VM: about
@@ -39,15 +39,15 @@ sight (Windows doesn't let a program do that for you).
 - It can't do anything the app's locked view can't: everything it does is open the app (which asks for
   administrator rights) or ask Windows to run `vexward tray off` (which also asks). No new admin action is reachable
   through it.
-- One icon per session (`Local\ABA.Tray` mutex). It goes away by itself when the setting is turned off, when VexWard
+- One icon per session (`Local\VexWard.Tray` mutex). It goes away by itself when the setting is turned off, when VexWard
   is uninstalled, or when its program file is gone; when an update replaces the app, it starts the new one and goes.
 
 ### Starting at sign-in: the service starts it
 
 Neither a `Run` key nor a scheduled task: VexWard's service already runs, so every 3 seconds it looks at who is
 signed in (the sessions with a person in them, and when they signed in) and, once per sign-in, starts
-`aba-app.exe --tray` in that session as that person (their ordinary, non-elevated token; the same way the service
-already starts its popups). With **Open VexWard as you sign in** on, it also starts `aba-app.exe --elevate` for a
+`vexward-app.exe --tray` in that session as that person (their ordinary, non-elevated token; the same way the service
+already starts its popups). With **Open VexWard as you sign in** on, it also starts `vexward-app.exe --elevate` for a
 sign-in less than 3 minutes old, which asks Windows for administrator rights like the Start menu does.
 
 Why this way:

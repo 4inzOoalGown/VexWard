@@ -29,7 +29,7 @@ type IOC struct {
 	// AttackerWallet is the address a clipper swapped in for yours: where
 	// it wanted your money sent. For a miner, the wallet it mines for.
 	AttackerWallet string `json:"attackerWallet,omitempty"`
-	// Pool is the mining pool a miner wanted (it reached ABA's fake one).
+	// Pool is the mining pool a miner wanted (it reached VexWard's fake one).
 	Pool string `json:"pool,omitempty"`
 	Note string `json:"note"`
 }
@@ -55,7 +55,7 @@ const iocNote = "Written by VexWard for you to share if you choose. It holds the
 
 // MakeIOC builds the shareable record of a.
 func MakeIOC(a *alerts.Alert, home string) IOC {
-	out := IOC{Format: "aba-ioc/1", Generated: time.Now().UTC(), Detected: a.Time.UTC(), Kind: "stealer", Note: iocNote}
+	out := IOC{Format: "vexward-ioc/1", Generated: time.Now().UTC(), Detected: a.Time.UTC(), Kind: "stealer", Note: iocNote}
 	switch a.Kind {
 	case alerts.KindDefender:
 		out.Kind = "defender-blinder"

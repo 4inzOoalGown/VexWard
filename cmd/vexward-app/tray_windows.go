@@ -1,9 +1,9 @@
 package main
 
-// ABA's icon in the taskbar's corner (docs/tray.md): aba-app.exe --tray. The
+// VexWard's icon in the taskbar's corner (docs/tray.md): vexward-app.exe --tray. The
 // service starts it as the person (no administrator rights) in each session
 // someone signs in to. It's a plain Windows notification icon: no WebView, no
-// page, one hidden window for the icon's messages, a look at ABA's public
+// page, one hidden window for the icon's messages, a look at VexWard's public
 // status every few seconds, and nothing else running. What it shows is
 // decided in package tray, from what anyone may read (config.Public and the
 // service's state); the only thing it does is open the app the usual way
@@ -142,7 +142,7 @@ type trayApp struct {
 	restart        bool // a newer app is there: start its icon on the way out
 }
 
-// runTray is aba-app.exe --tray. It returns the exit code.
+// runTray is vexward-app.exe --tray. It returns the exit code.
 func runTray() int {
 	runtime.LockOSThread() // the window, its messages and the icon: one thread
 	name, _ := windows.UTF16PtrFromString(trayMutex)
@@ -293,7 +293,7 @@ func (t *trayApp) wndProc(hwnd, msg, wp, lp uintptr) uintptr {
 	return r
 }
 
-// refresh looks at ABA's status and shows what package tray decides.
+// refresh looks at VexWard's status and shows what package tray decides.
 func (t *trayApp) refresh() {
 	if t.watchApp() {
 		procPostQuitMessage.Call(0)
@@ -327,7 +327,7 @@ func (t *trayApp) refresh() {
 
 // watchApp reports whether the icon should go: the app's file was
 // replaced (an update: the new one's icon takes over, see restart) or has
-// been gone for a while (ABA was removed, or the app left out).
+// been gone for a while (VexWard was removed, or the app left out).
 func (t *trayApp) watchApp() bool {
 	if t.appID == (fileID{}) {
 		return false
@@ -427,7 +427,7 @@ func toUpper(s string) string {
 	return string(b)
 }
 
-// menu is the right-click menu: how ABA is, Open ABA, the latest alert,
+// menu is the right-click menu: how VexWard is, Open VexWard, the latest alert,
 // and taking the icon away.
 func (t *trayApp) menu(x, y int32) {
 	if x == 0 && y == 0 {
@@ -474,7 +474,7 @@ func (t *trayApp) menu(x, y int32) {
 	}
 }
 
-// open opens ABA, the usual way: the app asks Windows for administrator
+// open opens VexWard, the usual way: the app asks Windows for administrator
 // rights as it starts (declined: its locked view). Already open: brought to
 // the front, with no question. latest: on the newest alert.
 func (t *trayApp) open(latest bool) {

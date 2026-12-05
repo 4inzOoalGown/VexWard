@@ -12,7 +12,7 @@ import (
 // The rules are written to a throwaway key under HKEY_CURRENT_USER, never to
 // the real NRPT store: no administrator rights needed, nothing to clean up.
 func testBase(t *testing.T) string {
-	base := fmt.Sprintf(`Software\ABA-test-nrpt-%d`, os.Getpid())
+	base := fmt.Sprintf(`Software\VexWard-test-nrpt-%d`, os.Getpid())
 	t.Cleanup(func() { deleteTree(registry.CURRENT_USER, base) })
 	return base + `\DnsPolicyConfig`
 }
@@ -88,7 +88,7 @@ func TestNRPTApplyRemove(t *testing.T) {
 	if !policyRulesActive(registry.CURRENT_USER, base) {
 		t.Error("the other rule wasn't seen")
 	}
-	// Removing takes all of ABA's and nothing else, twice over.
+	// Removing takes all of VexWard's and nothing else, twice over.
 	if n, err := removeAt(registry.CURRENT_USER, base); err != nil || n != len(rs) {
 		t.Errorf("remove: %d %v", n, err)
 	}

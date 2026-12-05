@@ -31,13 +31,13 @@ func TestNewer(t *testing.T) {
 }
 
 func TestLookup(t *testing.T) {
-	sums := "0123456789abcdef0123456789abcdef0123456789abcdef0123456789ABCDEF  aba_v1.0.0_windows_amd64.exe\n" +
-		"fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210  aba_v1.0.0_windows_arm64.exe\n"
-	h, err := lookup([]byte(sums), "aba_v1.0.0_windows_amd64.exe")
+	sums := "0123456789abcdef0123456789abcdef0123456789abcdef0123456789ABCDEF  vexward_v1.0.0_windows_amd64.exe\n" +
+		"fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210  vexward_v1.0.0_windows_arm64.exe\n"
+	h, err := lookup([]byte(sums), "vexward_v1.0.0_windows_amd64.exe")
 	if err != nil || h != strings.ToLower("0123456789abcdef0123456789abcdef0123456789abcdef0123456789ABCDEF") {
 		t.Fatalf("lookup = %q, %v", h, err)
 	}
-	if _, err := lookup([]byte(sums), "aba_v1.0.0_windows_386.exe"); err == nil {
+	if _, err := lookup([]byte(sums), "vexward_v1.0.0_windows_386.exe"); err == nil {
 		t.Fatal("expected a missing asset to be an error")
 	}
 	// a name that's only a suffix of a listed file must not match
@@ -52,7 +52,7 @@ func TestVerifySignature(t *testing.T) {
 	PublicKey = base64.StdEncoding.EncodeToString(pub)
 	defer func() { PublicKey = old }()
 
-	msg := []byte("abc  aba_v1.0.0_windows_amd64.exe\n")
+	msg := []byte("abc  vexward_v1.0.0_windows_amd64.exe\n")
 	sig := base64.StdEncoding.EncodeToString(ed25519.Sign(priv, msg)) + "\n"
 	if err := VerifySignature(msg, []byte(sig)); err != nil {
 		t.Fatalf("valid signature rejected: %v", err)

@@ -15,8 +15,8 @@ import (
 // then Discord's data, then went for the fake Brave's `Local State`. It was
 // a known sweeper by then, so the instant path decided about it while it was
 // still paused inside that open, the bait's oplock held. Deciding asked
-// whether a real Brave had taken ABA's fake profile inside it as its own,
-// which meant reading Brave's `Local State`: the very bait being held. ABA's
+// whether a real Brave had taken VexWard's fake profile inside it as its own,
+// which meant reading Brave's `Local State`: the very bait being held. VexWard's
 // read waited for the oplock, the oplock for the decision. find.exe stayed
 // paused for good, the bait went unguarded, and no sweep was ever reported.
 func TestSweepDecidedWhileTheBaitIsHeld(t *testing.T) {
@@ -47,7 +47,7 @@ func TestSweepDecidedWhileTheBaitIsHeld(t *testing.T) {
 		t.Fatalf("find.exe has read two apps' data: the suspect, got %d", got)
 	}
 
-	// The guard on the bait: ABA's own open of it now waits until it's let go.
+	// The guard on the bait: VexWard's own open of it now waits until it's let go.
 	g, err := instant.Arm(braveLS)
 	if err != nil {
 		t.Fatal(err)

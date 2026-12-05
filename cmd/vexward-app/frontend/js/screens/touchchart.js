@@ -1,7 +1,7 @@
 // Home's "Bait touches, last 30 days": a glowing line of every day's touches
 // (Snapshot.touches: counts only), the catches marked as ice diamonds that
 // open their report, and a tooltip for the day under the pointer (or the
-// marker in focus). Days before ABA was installed are left out.
+// marker in focus). Days before VexWard was installed are left out.
 import { h, s, fill, clamp } from '../dom.js';
 import { t, goT, monthDay } from '../i18n.js';
 import { catchLabel } from '../words.js';
@@ -77,8 +77,8 @@ export function createTouchChart(app) {
       d ? s('path', { class: 'tch-line', d, pathLength: 1 }) : null,
       // one day so far (installed today): a dot, not a line
       pts.length === 1 ? s('circle', { class: 'tch-dot', cx: pts[0][0].toFixed(1), cy: pts[0][1].toFixed(1), r: 5 }) : null);
-    // the days before ABA was installed, when they're a good part of the chart
-    fill(before, first > 4 ? h('span', t('chart.beforeAba')) : null);
+    // the days before VexWard was installed, when they're a good part of the chart
+    fill(before, first > 4 ? h('span', t('chart.beforeVexWard')) : null);
     // with nothing to show, "Nothing touched a bait..." sits mid-chart: the label goes to the top, or they overlapped
     before.classList.toggle('top', T.total === 0);
     before.style.setProperty('--w', first > 4 ? (xOf(first, n) / W0 * 100) + '%' : '0%');

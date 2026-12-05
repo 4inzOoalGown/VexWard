@@ -26,7 +26,7 @@ type StatusData struct {
 	Alerts  []*alerts.Alert
 	Err     error
 	At      time.Time
-	// Limited: not running as administrator. ABA's own files (which list every
+	// Limited: not running as administrator. VexWard's own files (which list every
 	// bait and alert) can't be read then, so the dashboard shows the summary the
 	// service publishes for everyone: health and counts, no details.
 	Limited               bool
@@ -155,7 +155,7 @@ func RenderStatus(d StatusData) string {
 	// Response card.
 	var resp []string
 	if d.Limited {
-		// How ABA is set to respond isn't published either: a stealer that can
+		// How VexWard is set to respond isn't published either: a stealer that can
 		// read "alerts only" knows nothing will stop it.
 		resp = append(resp, Dim.Render("settings    ")+"shown to administrators")
 	} else {
@@ -258,7 +258,7 @@ func RenderStatus(d StatusData) string {
 	return b.String()
 }
 
-// actionTag is what an alert list says about something ABA did ("" for
+// actionTag is what an alert list says about something VexWard did ("" for
 // nothing worth a word).
 func actionTag(a config.Action) string {
 	return map[config.Action]string{config.ActionFreeze: "frozen", config.ActionBlockProgram: "internet cut",

@@ -13,13 +13,13 @@ Thanks for helping make stealers' lives harder. Bug reports, new bait ideas and 
 
 ## Developing
 
-You need Go (see `go.mod`). ABA runs on Windows and Linux (see [Platforms](#platforms)).
+You need Go (see `go.mod`). VexWard runs on Windows and Linux (see [Platforms](#platforms)).
 
 ```
 go vet ./...
 go test ./...
 go run ./scripts/winres     # Windows icons, the app's manifest, file properties: made, not kept in git
-go build -o dist/aba.exe ./cmd/vexward
+go build -o dist/vexward.exe ./cmd/vexward
 ```
 
 `scripts/winres` writes `cmd/vexward/rsrc_windows_*.syso` and `cmd/vexward-app/rsrc_windows_*.syso` (from the
@@ -29,13 +29,13 @@ Some tests touch real Windows security features (audit rules, the Security log, 
 elevated shell:
 
 ```
-$env:ABA_INTEGRATION = "1"; go test -count=1 -v ./internal/integration/
+$env:VEXWARD_INTEGRATION = "1"; go test -count=1 -v ./internal/integration/
 ```
 
 The network record against Windows' own event tracing (elevated and online: it makes two small web requests):
 
 ```
-$env:ABA_INTEGRATION = "1"; go test -count=1 -v -run TestWatch ./internal/netrec/
+$env:VEXWARD_INTEGRATION = "1"; go test -count=1 -v -run TestWatch ./internal/netrec/
 ```
 
 The clipboard bait's guard, started the way the service starts it (as SYSTEM, through a temporary
@@ -43,7 +43,7 @@ service it removes again), against fake clippers inside a private window station
 is never touched:
 
 ```
-$env:ABA_CLIPBAIT_SYSTEM = "1"; go test -count=1 -v -run TestSystemGuard ./internal/clipbait/
+$env:VEXWARD_CLIPBAIT_SYSTEM = "1"; go test -count=1 -v -run TestSystemGuard ./internal/clipbait/
 ```
 
 CI runs those plus `scripts/e2e.ps1`, a full end-to-end run on a throwaway Windows machine: install, fake
@@ -55,7 +55,7 @@ package database, planting as the folder's owner) need root, and an ordinary acc
 
 ```
 go test -c -o /tmp/integration.test ./internal/integration
-sudo env ABA_INTEGRATION=1 ABA_TEST_USER="$USER" /tmp/integration.test -test.v
+sudo env VEXWARD_INTEGRATION=1 VEXWARD_TEST_USER="$USER" /tmp/integration.test -test.v
 ```
 
 CI runs those, the same for `./internal/baits`, and `scripts/e2e-linux.sh`: install as a systemd service,
@@ -68,7 +68,7 @@ The same warning applies: a throwaway machine.
 
 ## Platforms
 
-ABA runs on Windows and Linux, macOS is being added, and the code is split so that a new system doesn't
+VexWard runs on Windows and Linux, macOS is being added, and the code is split so that a new system doesn't
 touch the shared logic:
 
 - **The core** is every file without a system in its name: the engine, the severity logic, alerts,
@@ -91,7 +91,7 @@ system has to provide:
 | `provenance` | `Verify`: who made a program, and does the system vouch for it (a code signature, or a package that owns the file) |
 | `classify` | `rules_<os>.go`: script hosts and runtimes, the folders only administrators can write to, path patterns, the wording of a verdict. `byOrigin` and `sweepsAllowed`, for a system where the program that opened a bait says too little by itself (on Linux, `cat` is judged by what ran it). `sameStart` and `SweepTrustable`, for trust pinned to one exact command |
 | `baits` | The `Catalog` (where each app keeps its data there), making a planted file look used, a tripwire on the file if the system needs one, and `asOwner`: planting in the user's folders without an administrator's rights being led elsewhere |
-| `paths`, `config` | Where ABA lives and how names compare; encrypting the secrets, closing the data folder to non-admins, the state lock |
+| `paths`, `config` | Where VexWard lives and how names compare; encrypting the secrets, closing the data folder to non-admins, the state lock |
 | `svcctl`, `install`, `doctor` | Registering, starting and signalling the service; the install steps and user lookup that differ; the system's own health check |
 | `session`, `notify`, `cli` | Showing a popup to whoever is logged in; asking for administrator rights; the fake stealer of `vexward test` |
 | `update` | `sumsName`: the signed checksum list of this system's release files |
@@ -111,7 +111,7 @@ GOOS=darwin go vet ./...
 
 ## Guidelines
 
-- Keep the SYSTEM service boring and safe: never act on system processes or on ABA itself, never trust paths
+- Keep the SYSTEM service boring and safe: never act on system processes or on VexWard itself, never trust paths
   or data a non-admin user can write, and fail closed.
 - Anything that changes the system's settings must be undone by `vexward uninstall`.
 - User-facing text: plain words, short sentences, say what happened and what to do next.
@@ -124,17 +124,17 @@ take) are release tags; the workflow refuses any other `v*` tag. Publishing a be
 [docs/beta.md](docs/beta.md#publishing-a-beta-maintainers).
 
 Push a `vX.Y.Z` tag. GitHub Actions runs the tests, builds with GoReleaser and signs `SHA256SUMS.txt` with the
-release key (secret `ABA_SIGNING_KEY`). Then a Linux runner adds the Linux files (`.goreleaser-linux.yaml`),
+release key (secret `ABA_SIGNING_KEY`, which the jobs hand on as `VEXWARD_SIGNING_KEY`). Then a Linux runner adds the Linux files (`.goreleaser-linux.yaml`),
 with their own signed `SHA256SUMS-linux.txt`, and checks them (`scripts/packages-linux.sh`). The last job checks GitHub
 shows it the way the updater needs (a release as "Latest", a beta as a pre-release). Installed copies with automatic
 updates on pick it up within a day.
 
 Windows programs are code-signed (Authenticode, Microsoft's Artifact Signing) only when the repository variable
-`ABA_CODE_SIGNING` is `on` and the `release` environment has the signing settings; otherwise they're built
+`VEXWARD_CODE_SIGNING` is `on` and the `release` environment has the signing settings; otherwise they're built
 unsigned: see [docs/windows-signing.md](docs/windows-signing.md). To check the settings without releasing, run the
 **Windows signing (dry run)** workflow by hand.
 
-Right after a release, the owner sends the new `VexWard-Setup.exe` and `aba.exe` to Microsoft as a software developer,
+Right after a release, the owner sends the new `VexWard-Setup.exe` and `vexward.exe` to Microsoft as a software developer,
 and checks the release's hashes on VirusTotal a few days later: see
 [docs/false-positive-reports.md](docs/false-positive-reports.md#on-release-day-tell-microsoft-first). A new
 unsigned installer has no reputation yet, and v0.10.2's was flagged by Defender after release.

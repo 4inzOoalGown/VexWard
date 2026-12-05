@@ -90,7 +90,7 @@ func checkSELinux(add func(l Level, name, detail, fix string)) string {
 	if pid := servicePID(); pid > 0 {
 		if dom := selinux.ProcessType(pid); dom == "init_t" {
 			add(Problem, "SELinux", fmt.Sprintf("%s: the program files are labelled %s, but the service still runs as %s (started before they were)", mode, selinux.ProgramType, dom), "sudo vexward doctor --fix")
-			return "sudo vexward doctor --fix" // (a restart ABA makes itself: no "ABA was switched off" on the phone)
+			return "sudo vexward doctor --fix" // (a restart VexWard makes itself: no "VexWard was switched off" on the phone)
 		} else if dom != "" {
 			add(OK, "SELinux", fmt.Sprintf("%s; the service runs as %s", mode, dom), "")
 			return ""

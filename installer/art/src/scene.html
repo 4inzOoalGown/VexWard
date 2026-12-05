@@ -113,7 +113,7 @@ function welcome(w, h, opt) {
     scene.add(g);
   }
 
-  // the hero: ABA's ice gem, floating over the middle of the web
+  // the hero: VexWard's ice gem, floating over the middle of the web
   const hero = new THREE.Group(); hero.position.set(0, opt.heroY, 0); scene.add(hero);
   const hg = gemGeometry(); const heroMesh = new THREE.Mesh(hg, iceMaterial(opt.heroMat || {})); heroMesh.scale.setScalar(opt.heroS);
   heroMesh.rotation.set(opt.heroRX, opt.heroRY, 0); hero.add(heroMesh);
@@ -155,7 +155,7 @@ function welcome(w, h, opt) {
   composer.addPass(new OutputPass());
   composer.render();
 
-  // onto ABA's background, light added, fading out toward the right edge
+  // onto VexWard's background, light added, fading out toward the right edge
   // (where the page's own background takes over) and the bottom.
   const out = document.createElement('canvas'); out.width = w; out.height = h; const x = out.getContext('2d');
   x.drawImage(renderer.domElement, 0, 0);

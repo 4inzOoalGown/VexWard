@@ -1,4 +1,4 @@
-// Package etw is the little of Event Tracing for Windows ABA needs: a
+// Package etw is the little of Event Tracing for Windows VexWard needs: a
 // private real-time session with a few providers enabled (only the events
 // asked for, filtered by Windows before they're written), read as they come.
 //

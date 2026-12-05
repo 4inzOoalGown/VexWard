@@ -26,17 +26,17 @@ func testEntry(t *testing.T) appEntry {
 	if err := os.MkdirAll(filepath.Join(prog, "updates"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// Two "copies of ABA" of 3 KB and 2 KB, and a download that mustn't be counted.
-	for name, size := range map[string]int{"aba.exe": 3 << 10, "famsvc.exe": 2 << 10, `updates\aba-v9.exe`: 64 << 10} {
+	// Two "copies of VexWard" of 3 KB and 2 KB, and a download that mustn't be counted.
+	for name, size := range map[string]int{"vexward.exe": 3 << 10, "famsvc.exe": 2 << 10, `updates\vexward-v9.exe`: 64 << 10} {
 		if err := os.WriteFile(filepath.Join(prog, name), make([]byte, size), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	e := appEntry{
 		root:    registry.CURRENT_USER,
-		keyPath: fmt.Sprintf(`Software\ABA-test-%d-%s`, os.Getpid(), t.Name()),
+		keyPath: fmt.Sprintf(`Software\VexWard-test-%d-%s`, os.Getpid(), t.Name()),
 		menuDir: filepath.Join(dir, "Start Menu", "Programs"),
-		exe:     filepath.Join(prog, "aba.exe"),
+		exe:     filepath.Join(prog, "vexward.exe"),
 		dir:     prog,
 	}
 	t.Cleanup(func() { registry.DeleteKey(e.root, e.keyPath) })
@@ -99,7 +99,7 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 	}
 
 	// The shortcut is named after the app, sits in the Start menu folder and
-	// opens the installed aba.exe (asked of Windows, the way the Start menu does).
+	// opens the installed vexward.exe (asked of Windows, the way the Start menu does).
 	target, err := shortcutTarget(filepath.Join(e.menuDir, "VexWard dashboard.lnk"))
 	if err != nil {
 		t.Fatalf("the Start menu shortcut can't be read: %v", err)
@@ -107,7 +107,7 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 	if !paths.Same(paths.Long(target), paths.Long(e.exe)) {
 		t.Errorf("the shortcut opens %s, want %s", target, e.exe)
 	}
-	// And "ABA reports" next to it, which runs `vexward reports`.
+	// And "VexWard reports" next to it, which runs `vexward reports`.
 	target, err = shortcutTarget(filepath.Join(e.menuDir, "VexWard reports.lnk"))
 	if err != nil {
 		t.Fatalf("the reports shortcut can't be read: %v", err)
@@ -116,10 +116,10 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 		t.Errorf("the reports shortcut opens %s, want %s", target, e.exe)
 	}
 	if args, err := shortcutArgs(filepath.Join(e.menuDir, "VexWard reports.lnk")); err != nil || args != "reports" {
-		t.Errorf("the reports shortcut runs aba with %q (%v), want \"reports\"", args, err)
+		t.Errorf("the reports shortcut runs vexward with %q (%v), want \"reports\"", args, err)
 	}
 	if args, _ := shortcutArgs(e.shortcut()); args != "" {
-		t.Errorf("the main shortcut runs aba with %q, want nothing (the dashboard)", args)
+		t.Errorf("the main shortcut runs vexward with %q, want nothing (the dashboard)", args)
 	}
 }
 
@@ -242,7 +242,7 @@ func TestRefreshAppAddsTheReportsShortcutOnce(t *testing.T) {
 }
 
 func TestRefreshAppGivesAnOlderInstallItsEntry(t *testing.T) {
-	// An install from before ABA listed itself: the first update adds both.
+	// An install from before VexWard listed itself: the first update adds both.
 	e := testEntry(t)
 	if err := e.refresh("v2.0.0"); err != nil {
 		t.Fatal(err)
@@ -265,7 +265,7 @@ func TestRefreshAppRenamesTheOldShortcuts(t *testing.T) {
 	if err := os.Rename(e.shortcut(), old); err != nil {
 		t.Fatal(err)
 	}
-	oldReports := filepath.Join(e.menuDir, "ABA reports.lnk")
+	oldReports := filepath.Join(e.menuDir, "VexWard reports.lnk")
 	if err := os.Rename(e.reportsShortcut(), oldReports); err != nil {
 		t.Fatal(err)
 	}
@@ -279,7 +279,7 @@ func TestRefreshAppRenamesTheOldShortcuts(t *testing.T) {
 		t.Error("the shortcuts didn't get their new names")
 	}
 	if args, _ := shortcutArgs(e.reportsShortcut()); args != "reports" {
-		t.Errorf("the renamed reports shortcut runs aba with %q, want \"reports\"", args)
+		t.Errorf("the renamed reports shortcut runs vexward with %q, want \"reports\"", args)
 	}
 	if err := e.unregister(); err != nil {
 		t.Fatal(err)
@@ -306,12 +306,12 @@ func TestUnregisterAppRemovesBoth(t *testing.T) {
 	}
 }
 
-// ABA's notifications are named "ABA" with its gem: the key and the icon
-// next to aba.exe; unregister takes the key away. A failure is said, and
+// VexWard's notifications are named "VexWard" with its gem: the key and the icon
+// next to vexward.exe; unregister takes the key away. A failure is said, and
 // doesn't undo the rest.
 func TestRegisterToast(t *testing.T) {
 	e := testEntry(t)
-	e.toastKey = fmt.Sprintf(`Software\ABA-test-toast-%d`, os.Getpid())
+	e.toastKey = fmt.Sprintf(`Software\VexWard-test-toast-%d`, os.Getpid())
 	t.Cleanup(func() { registry.DeleteKey(e.root, e.toastKey) })
 	if err := e.register("v1.2.3"); err != nil {
 		t.Fatal(err)

@@ -10,10 +10,10 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/etw"
 )
 
-// ABA_ETW_DUMP=1: print the process and DNS events of a curl run, raw.
+// VEXWARD_ETW_DUMP=1: print the process and DNS events of a curl run, raw.
 func TestDumpEvents(t *testing.T) {
-	if os.Getenv("ABA_ETW_DUMP") == "" {
-		t.Skip("ABA_ETW_DUMP=1")
+	if os.Getenv("VEXWARD_ETW_DUMP") == "" {
+		t.Skip("VEXWARD_ETW_DUMP=1")
 	}
 	s, err := etw.Start(SessionName+" dump", providers)
 	if err != nil {

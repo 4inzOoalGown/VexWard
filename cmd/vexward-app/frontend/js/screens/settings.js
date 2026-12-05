@@ -3,8 +3,8 @@
 // mode, the safe test), Traps (each trap with its own test, canary tokens,
 // Recent files, a bait wallet's key), NetShield, Undo (ransomware undo:
 // its copies and settings), Phone alerts, Updates, Upkeep (the health
-// check, letting go of everything, the tour, removing ABA), and Display
-// (the app's theme, language and text size; on Windows also ABA's icon in
+// check, letting go of everything, the tour, removing VexWard), and Display
+// (the app's theme, language and text size; on Windows also VexWard's icon in
 // the taskbar and its window as you sign in).
 //
 // Secrets typed here (phone tokens, the SMTP password) go only to Act
@@ -41,7 +41,7 @@ const CHANNELS = () => [
 ];
 const TABS = [['protection', 'shield'], ['traps', 'hook'], ['netshield', 'netshield'], ['undo', 'history'], ['phone', 'phone'], ['updates', 'update'], ['upkeep', 'wrench'], ['display', 'eye']];
 
-// The page's own checks, for a quick answer (ABA checks everything again).
+// The page's own checks, for a quick answer (VexWard checks everything again).
 const isEmail = v => /^[^\s@<>()",;:]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(v);
 export const checks = {
   email: v => !v ? t('chk.email') : isEmail(v) ? '' : t('chk.notEmail'),
@@ -250,7 +250,7 @@ export function createSettings(app) {
   const pct = n => t('ud.pct', { n });
   const EVERY = [2, 4, 8, 24].map(n => ({ id: String(n), label: n === 24 ? t('ud.daily') : t('ud.hours', { n }) }));
   const KEEP = [1, 3, 7].map(n => ({ id: String(n), label: t('ud.days', { n }) }));
-  // (Windows only: a Mac has no cap of ABA's. A cap chosen before 2026-12-01, 10% or more, is kept but no longer
+  // (Windows only: a Mac has no cap of VexWard's. A cap chosen before 2026-12-01, 10% or more, is kept but no longer
   // offered: it shows as one more choice, ticked, "10% (your earlier choice)", until another is picked.)
   const CAPS = [2, 3, 5];
   const undoSet = (kind, key) => async v => {
@@ -266,7 +266,7 @@ export function createSettings(app) {
   let undoBusy = false;
   // (one decimal for GB, as `vexward undo status` writes it)
   const size = n => n >= 1 << 30 ? t('size.GB', { v: num(n / (1 << 30), 1, 1) }) : n >= 1 << 20 ? t('size.MB', { v: num(Math.round(n / (1 << 20))) }) : t('size.KB', { v: num(Math.max(0, Math.round(n / 1024))) });
-  // What ABA's service wrote about it (English): a sentence, as one.
+  // What VexWard's service wrote about it (English): a sentence, as one.
   const sentence = w => goN(w.replace(/^./, c => c.toUpperCase()).replace(/([^.])$/, '$1.'));
   async function undoSwitch(on) {
     if (on) {
@@ -317,7 +317,7 @@ export function createSettings(app) {
   let via = '';
   const f = {
     server: field(t('pf.server'), { placeholder: NTFY, value: NTFY, max: 200, check: checks.server }),
-    topic: field(t('pf.topic'), { placeholder: 'aba-' + 'k3m9…', mono: true, max: 64, check: checks.topic, hint: t('pf.topicHint') }),
+    topic: field(t('pf.topic'), { placeholder: 'vexward-' + 'k3m9…', mono: true, max: 64, check: checks.topic, hint: t('pf.topicHint') }),
     token: field(t('pf.token'), { secret: true, max: 200, placeholder: '' }),
     webhook: field(t('pf.webhook'), { secret: true, max: 300, placeholder: t('pf.webhookPh'), hint: t('pf.webhookHint') }),
     appToken: field(t('pf.appToken'), { secret: true, max: 30 }),
@@ -369,7 +369,7 @@ export function createSettings(app) {
     f.pass.input.placeholder = same && ph.email && ph.email.hasPassword ? t('pf.leaveKeep') : '';
     f.botToken.input.placeholder = same ? t('pf.leaveKeep') : '123456789:AA…';
     fill(slotNote, slot === 'extra' ? t('pf.extraText') : '');
-    f.topic.input.placeholder = same ? t('pf.leaveTopic') : 'aba-…';
+    f.topic.input.placeholder = same ? t('pf.leaveTopic') : 'vexward-…';
     const kids = {
       ntfy: [row(f.server.el, f.topic.el), row(f.token.el), same ? h('p.pf-note', line('lock'), ...tx('pf.topicHidden', { show: h('button.lnk', { type: 'button', on: { click: reveal } }, t('pf.showTopic')) })) : null],
       discord: [row(f.webhook.el), h('p.pf-note', line('lock'), keep(t('pf.webhookSecret')))],
@@ -521,7 +521,7 @@ export function createSettings(app) {
   const danger = enter(h('div.panel.s-danger'), 'up', .44);
   const checksPanel = enter(h('div.panel.s-checks'), 'up', .24);
   panes.upkeep.append(docPanel, checksPanel, relPanel, tourPanel, danger);
-  // ABA checking on itself and the computer: the monthly full scan (Act full-scan: Defender's on
+  // VexWard checking on itself and the computer: the monthly full scan (Act full-scan: Defender's on
   // Windows, ClamAV's on Linux) and the weekly self-test (Act self-test), with how each last went.
   function drawChecks() {
     const c = S && S.checks;
@@ -602,7 +602,7 @@ export function createSettings(app) {
       trayBox, attnBox, dispNote);
     if (!app.prefsSaved()) fill(dispNote, t('disp.notSaved'));
   }
-  // ABA in the taskbar's corner and its window as you sign in (Windows: Act tray, open-at-startup).
+  // VexWard in the taskbar's corner and its window as you sign in (Windows: Act tray, open-at-startup).
   const trayBox = h('div.dp-tray');
   function drawTray() {
     const tr = S && S.tray;

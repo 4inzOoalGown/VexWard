@@ -20,7 +20,7 @@ func TestSuggest(t *testing.T) {
 	list := []*alerts.Alert{
 		mk("3", t0.Add(2*time.Hour), "aws", config.TierWarn),
 		mk("2", t0.Add(time.Hour), "discord", config.TierInfo),
-		{ID: "t", Time: t0, Kind: alerts.KindRead, Test: true, Process: &alerts.Process{Image: "/tmp/aba-test"}},
+		{ID: "t", Time: t0, Kind: alerts.KindRead, Test: true, Process: &alerts.Process{Image: "/tmp/vexward-test"}},
 		mk("1", t0, "discord", config.TierInfo),
 	}
 	s := Suggest(list, nil)

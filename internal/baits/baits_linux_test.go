@@ -82,11 +82,11 @@ func containsCR(b []byte) bool {
 
 // Planting happens with the rights of the folder's owner, not root's: the
 // bait belongs to the user, and a link a program planted in the way can't
-// lead root's writes anywhere else. Needs root and ABA_TEST_USER.
+// lead root's writes anywhere else. Needs root and VEXWARD_TEST_USER.
 func TestPlantingAsTheOwner(t *testing.T) {
-	name := os.Getenv("ABA_TEST_USER")
-	if os.Getenv("ABA_INTEGRATION") != "1" || os.Geteuid() != 0 || name == "" {
-		t.Skip("set ABA_INTEGRATION=1 and ABA_TEST_USER, as root, to run")
+	name := os.Getenv("VEXWARD_TEST_USER")
+	if os.Getenv("VEXWARD_INTEGRATION") != "1" || os.Geteuid() != 0 || name == "" {
+		t.Skip("set VEXWARD_INTEGRATION=1 and VEXWARD_TEST_USER, as root, to run")
 	}
 	usr, err := user.Lookup(name)
 	if err != nil {
@@ -94,7 +94,7 @@ func TestPlantingAsTheOwner(t *testing.T) {
 	}
 	uid, _ := strconv.Atoi(usr.Uid)
 	gid, _ := strconv.Atoi(usr.Gid)
-	home, err := os.MkdirTemp("", "aba-home-")
+	home, err := os.MkdirTemp("", "vexward-home-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +138,7 @@ func TestPlantingAsTheOwner(t *testing.T) {
 
 	// The trap: a folder on the bait's path swapped for a link into a place
 	// that's root's.
-	victim, err := os.MkdirTemp("", "aba-victim-")
+	victim, err := os.MkdirTemp("", "vexward-victim-")
 	if err != nil {
 		t.Fatal(err)
 	}

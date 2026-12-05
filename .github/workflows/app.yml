@@ -40,20 +40,20 @@ jobs:
           env -u GOOS -u GOARCH go run ./scripts/winres
           cd cmd/vexward-app
           for arch in amd64 arm64; do
-            GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -H=windowsgui -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app-$arch.exe .
+            GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -H=windowsgui -X main.version=ci-${{ github.sha }}" -o ../../dist/vexward-app-$arch.exe .
           done
           GOARCH=amd64 go vet -tags desktop,production .
           ls -l ../../dist
       - name: Check the builds
         run: |
-          go run ./installer/build -app -arch amd64 -bin dist/aba-app-amd64.exe -version v0.0.0 -out dist/check 2>&1 | tee build.log
-          go run ./installer/build -app -arch arm64 -bin dist/aba-app-arm64.exe -version v0.0.0 -out dist/check 2>&1 | tee -a build.log
-          # Without an aba.exe to go with them nothing is compiled; each must be taken.
+          go run ./installer/build -app -arch amd64 -bin dist/vexward-app-amd64.exe -version v0.0.0 -out dist/check 2>&1 | tee build.log
+          go run ./installer/build -app -arch arm64 -bin dist/vexward-app-arm64.exe -version v0.0.0 -out dist/check 2>&1 | tee -a build.log
+          # Without an vexward.exe to go with them nothing is compiled; each must be taken.
           test "$(grep -c 'kept the' build.log)" = 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: aba-app
-          path: dist/aba-app-*.exe
+          name: vexward-app
+          path: dist/vexward-app-*.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -88,7 +88,7 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           Push-Location cmd/vexward-app
-          go build -trimpath -tags desktop,production -ldflags "-s -w -H=windowsgui -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app.exe .
+          go build -trimpath -tags desktop,production -ldflags "-s -w -H=windowsgui -X main.version=ci-${{ github.sha }}" -o ../../dist/vexward-app.exe .
           Pop-Location
           go build -o dist/medium.exe ./scripts/medium
           go build -o dist/applaunch.exe ./scripts/applaunch
@@ -106,7 +106,7 @@ jobs:
           New-Item -ItemType Directory -Force reports | Out-Null
           $dir = "$env:ProgramData\FileAccessMonitor\app"
           Remove-Item "$dir\selftest.json", "$dir\debug.log" -ErrorAction SilentlyContinue
-          $p = Start-Process dist\aba-app.exe -ArgumentList '--selftest', '--selftest-out', "$pwd\reports\ignored.json", '--debug-log', "$pwd\reports\ignored.txt" -PassThru
+          $p = Start-Process dist\vexward-app.exe -ArgumentList '--selftest', '--selftest-out', "$pwd\reports\ignored.json", '--debug-log', "$pwd\reports\ignored.txt" -PassThru
           if (!$p.WaitForExit(150000)) { $p.Kill(); throw 'self-test hung' }
           Copy-Item "$dir\selftest.json" reports\st-admin.json -ErrorAction SilentlyContinue
           Copy-Item "$dir\debug.log" reports\debug-admin.txt -ErrorAction SilentlyContinue
@@ -122,7 +122,7 @@ jobs:
         run: |
           $out = 'C:\Users\Public\st-locked.json'
           Remove-Item $out -ErrorAction SilentlyContinue
-          dist\medium.exe -lua "$pwd\dist\aba-app.exe" --selftest --selftest-out $out
+          dist\medium.exe -lua "$pwd\dist\vexward-app.exe" --selftest --selftest-out $out
           $deadline = (Get-Date).AddSeconds(150)
           while (!(Test-Path $out) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
           if (!(Test-Path $out)) { throw 'no report from the locked self-test' }
@@ -144,7 +144,7 @@ jobs:
   # WebKitGTK 4.1, through Wails), so it's built on each system: both Mac
   # processors on one Mac (clang -arch), each Linux processor on a machine
   # of its own, Ubuntu 22.04 (glibc 2.35: what the release's runs on). Then
-  # its tests, and its self-test without ABA installed: the locked view (no
+  # its tests, and its self-test without VexWard installed: the locked view (no
   # service to ask), the page's WebGL (software on Linux: Mesa's llvmpipe
   # under Xvfb), the guard (navigation, new windows, downloads,
   # permissions) and the CSP.
@@ -186,30 +186,30 @@ jobs:
           CGO_LDFLAGS: "-mmacosx-version-min=14.0"
         run: |
           for arch in arm64 amd64; do
-            GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app_darwin_$arch .
-            otool -l ../../dist/aba-app_darwin_$arch | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0'
-            file ../../dist/aba-app_darwin_$arch
+            GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o ../../dist/vexward-app_darwin_$arch .
+            otool -l ../../dist/vexward-app_darwin_$arch | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0'
+            file ../../dist/vexward-app_darwin_$arch
           done
           ls -l ../../dist
       - name: Build (Linux)
         if: runner.os == 'Linux'
         working-directory: cmd/vexward-app
         run: |
-          go build -trimpath -tags desktop,production,webkit2_41 -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app_linux_${{ matrix.arch }} .
+          go build -trimpath -tags desktop,production,webkit2_41 -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o ../../dist/vexward-app_linux_${{ matrix.arch }} .
           cd ../../dist
-          file aba-app_linux_${{ matrix.arch }}
+          file vexward-app_linux_${{ matrix.arch }}
           # Runs where the release's runs: no symbol newer than glibc 2.35.
-          newest=$(objdump -T aba-app_linux_${{ matrix.arch }} | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
+          newest=$(objdump -T vexward-app_linux_${{ matrix.arch }} | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)
           echo "newest glibc symbol: $newest"
           [ "$(printf '%s\nGLIBC_2.35\n' "$newest" | sort -V | tail -1)" = GLIBC_2.35 ]
-          ldd aba-app_linux_${{ matrix.arch }} | grep -E 'webkit|gtk'
+          ldd vexward-app_linux_${{ matrix.arch }} | grep -E 'webkit|gtk'
       - name: Self-test, locked view (Linux, Xvfb)
         if: runner.os == 'Linux'
         run: |
           mkdir -p reports
           export XDG_RUNTIME_DIR=$(mktemp -d); chmod 700 "$XDG_RUNTIME_DIR"
           timeout 150 dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" \
-            dist/aba-app_linux_${{ matrix.arch }} --selftest --selftest-out reports/st-locked.json --debug-log reports/debug.txt || code=$?
+            dist/vexward-app_linux_${{ matrix.arch }} --selftest --selftest-out reports/st-locked.json --debug-log reports/debug.txt || code=$?
           cat reports/debug.txt || true
           cat reports/st-locked.json
           [ "${code:-0}" = 0 ]
@@ -218,7 +218,7 @@ jobs:
         run: |
           mkdir -p reports
           arch=$(uname -m | sed 's/x86_64/amd64/')
-          dist/aba-app_darwin_$arch --selftest --selftest-out reports/st-locked.json --debug-log reports/debug.txt &
+          dist/vexward-app_darwin_$arch --selftest --selftest-out reports/st-locked.json --debug-log reports/debug.txt &
           pid=$!
           for i in $(seq 1 150); do kill -0 $pid 2>/dev/null || break; sleep 1; done
           kill $pid 2>/dev/null && { echo "self-test hung"; cat reports/debug.txt; exit 1; }
@@ -227,20 +227,20 @@ jobs:
           cat reports/st-locked.json
           [ "$code" = 0 ]
       # The macOS release files as the release makes them (unsigned here):
-      # the .pkg with /Applications/ABA.app in it, for the VM tests.
+      # the .pkg with /Applications/VexWard.app in it, for the VM tests.
       - name: Release files and the package (macOS)
         if: runner.os == 'macOS'
         timeout-minutes: 15
         run: |
           bash scripts/release-macos.sh v0.0.0-ci dist-macos
-          pkgutil --payload-files dist-macos/VexWard-v0.0.0-ci.pkg | grep -q '^./Applications/ABA.app/Contents/MacOS/aba-app$'
-          grep -c aba-app_v0.0.0-ci_darwin dist-macos/SHA256SUMS-macos.txt | grep -q 2
+          pkgutil --payload-files dist-macos/VexWard-v0.0.0-ci.pkg | grep -q '^./Applications/VexWard.app/Contents/MacOS/vexward-app$'
+          grep -c vexward-app_v0.0.0-ci_darwin dist-macos/SHA256SUMS-macos.txt | grep -q 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: aba-app-${{ matrix.name }}
+          name: vexward-app-${{ matrix.name }}
           path: |
-            dist/aba-app_*
+            dist/vexward-app_*
             reports/
             dist-macos/
           if-no-files-found: ignore

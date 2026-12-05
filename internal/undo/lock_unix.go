@@ -12,7 +12,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// Lock keeps ABA's copies to one job at a time across the service and the
+// Lock keeps VexWard's copies to one job at a time across the service and the
 // CLI (taking one, letting them go, turning undo off, a preview and its
 // restore), waiting up to wait.
 func Lock(wait time.Duration) (unlock func(), err error) {

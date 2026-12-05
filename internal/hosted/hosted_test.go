@@ -7,7 +7,7 @@ import (
 
 var files = map[string]bool{}
 
-// links are paths ABA can't tell about: a link is in the way.
+// links are paths VexWard can't tell about: a link is in the way.
 var links = map[string]bool{strings.ToLower(`C:\Users\bob\Downloads\linked.dll`): true,
 	// A PATH folder that's a junction (Oracle Java's javapath).
 	strings.ToLower(`C:\ProgramData\Oracle\Java\javapath\path.dll`): true, strings.ToLower(`C:\ProgramData\Oracle\Java\javapath\nowhere.dll`): true}

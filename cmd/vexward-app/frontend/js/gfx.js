@@ -25,7 +25,7 @@ function probe() {
 }
 
 export const gl = probe();
-const dev = window.__abaDev || {}; // set by the development bridge only
+const dev = window.__vexwardDev || {}; // set by the development bridge only
 export const reduced = dev.reduced ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
 export let tier = dev.tier || (!gl.ok ? 'none' : gl.software ? 'light' : 'full');
 // The app says it's drawn without a GPU where the page can't see that

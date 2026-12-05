@@ -9,7 +9,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// FreeFromFrozen makes sure none of frozen (processes ABA has frozen) owns
+// FreeFromFrozen makes sure none of frozen (processes VexWard has frozen) owns
 // the clipboard of this session. While a frozen program owns it, everyone
 // who copies anything waits about five seconds for its window to answer, on
 // every copy, for as long as it stays frozen.

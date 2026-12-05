@@ -12,7 +12,7 @@ import (
 )
 
 // A bait deleted, replaced, or taken away with its folder is reported the
-// moment it happens, naming the process that did it. ABA's own changes
+// moment it happens, naming the process that did it. VexWard's own changes
 // aren't.
 func TestBaitFoldersWatched(t *testing.T) {
 	requireRoot(t)

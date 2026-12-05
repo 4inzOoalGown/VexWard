@@ -115,7 +115,7 @@ func TestCatalogsHaveEveryKey(t *testing.T) {
 	if len(keys) < 80 {
 		t.Fatalf("found only %d keys: is the parsing broken?", len(keys))
 	}
-	if os.Getenv("ABA_DUMP_KEYS") != "" {
+	if os.Getenv("VEXWARD_DUMP_KEYS") != "" {
 		for _, k := range keys {
 			t.Logf("%q", k)
 		}
@@ -171,7 +171,7 @@ func sampleAlert() *alerts.Alert {
 }
 
 // With German picked, the popup says what happened, which program and what
-// ABA did in German, and every word it needs is in the catalog.
+// VexWard did in German, and every word it needs is in the catalog.
 func TestPopupInGerman(t *testing.T) {
 	defer func(l string) { Lang = l }(Lang)
 	var miss []string
@@ -199,7 +199,7 @@ func TestPopupInGerman(t *testing.T) {
 	if title != "VexWard: FreeRobux.exe wurde eingefroren" || !strings.HasPrefix(body, "Wahrscheinlicher Datendieb: FreeRobux.exe") || strings.Contains(body, in()) {
 		t.Errorf("toast %q / %q", title, body)
 	}
-	if t.Failed() || os.Getenv("ABA_SHOW_POPUP") != "" {
+	if t.Failed() || os.Getenv("VEXWARD_SHOW_POPUP") != "" {
 		t.Logf("%s\n%s", popupTitle(a), d)
 	}
 
@@ -317,7 +317,7 @@ func TestEveryLanguageHasEveryPopup(t *testing.T) {
 		missed = func(_, key string) { miss = append(miss, key) }
 		Lang = lang
 		for _, s := range everyPopup() {
-			if os.Getenv("ABA_SHOW_POPUP") == lang {
+			if os.Getenv("VEXWARD_SHOW_POPUP") == lang {
 				t.Logf("----\n%s", s)
 			}
 			if strings.Contains(s, "\nYes = ") || strings.Contains(s, "Kill it?") || strings.Contains(s, "What VexWard did:") {
@@ -335,8 +335,8 @@ func TestEveryLanguageHasEveryPopup(t *testing.T) {
 	}
 }
 
-// A phone alert in German: what happened, which program, what ABA did, and
-// a bait's file but never its folder (it says where ABA hides them).
+// A phone alert in German: what happened, which program, what VexWard did, and
+// a bait's file but never its folder (it says where VexWard hides them).
 func TestPhoneInGerman(t *testing.T) {
 	a := sampleAlert()
 	m := FromAlertIn("de", a)
@@ -377,7 +377,7 @@ func TestWeeklyInGerman(t *testing.T) {
 	}
 }
 
-// ABA switched off, back, ended: in German, with how long and since when.
+// VexWard switched off, back, ended: in German, with how long and since when.
 func TestOffMessagesInGerman(t *testing.T) {
 	now := time.Date(2026, 12, 3, 15, 4, 0, 0, time.Local)
 	m := StoppedMessage("de", now)

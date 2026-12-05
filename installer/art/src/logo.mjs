@@ -1,5 +1,5 @@
-// ABA's logo: a tilted pentagon web (ABA's traps) with a red virus caught on
-// it, on ABA's near-black tile. Picked 2026-12-02 from 30+ concepts.
+// VexWard's logo: a tilted pentagon web (VexWard's traps) with a red virus caught on
+// it, on VexWard's near-black tile. Picked 2026-12-02 from 30+ concepts.
 //
 //   logo({ size: 'full' | 'small', tile: true | false })
 //
@@ -17,7 +17,7 @@ function web(cx, cy, r, { rim, ring, rings, spokes }) {
   const o = pent(cx, cy, r);
   return o.map(([x, y]) => `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="${GREEN_LIGHT}" stroke-width="${spokes}"/>`).join('') +
     rings.map((k, i) => `<polygon points="${pts(pent(cx, cy, r * k))}" fill="none" stroke="${GREEN_LIGHT}" stroke-opacity="${1 - i * .2}" stroke-width="${f(ring - i * .8)}" stroke-linejoin="round"/>`).join('') +
-    `<polygon points="${pts(o)}" fill="none" stroke="url(#aba-g)" stroke-width="${rim}" stroke-linejoin="round"/>`;
+    `<polygon points="${pts(o)}" fill="none" stroke="url(#vexward-g)" stroke-width="${rim}" stroke-linejoin="round"/>`;
 }
 
 function virus(x, y, s, { spike, n }) {
@@ -25,7 +25,7 @@ function virus(x, y, s, { spike, n }) {
   const w = Math.max(2, s * .34);
   const spikes = (c, ww) => sp.map(([a, b, c2, d]) => `<line x1="${f(a)}" y1="${f(b)}" x2="${f(c2)}" y2="${f(d)}" stroke="${c}" stroke-width="${f(ww)}" stroke-linecap="round"/><circle cx="${f(c2)}" cy="${f(d)}" r="${f(ww / 2 + s * .11)}" fill="${c}"/>`).join('');
   return spikes(DARK, w + 2.8) + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(s + 1.8)}" fill="${DARK}"/>` +
-    spikes(RED, w) + `<circle cx="${f(x)}" cy="${f(y)}" r="${s}" fill="url(#aba-r)"/><circle cx="${f(x - s * .3)}" cy="${f(y - s * .32)}" r="${f(s * .26)}" fill="#ffd6d0" fill-opacity=".9"/>`;
+    spikes(RED, w) + `<circle cx="${f(x)}" cy="${f(y)}" r="${s}" fill="url(#vexward-r)"/><circle cx="${f(x - s * .3)}" cy="${f(y - s * .32)}" r="${f(s * .26)}" fill="#ffd6d0" fill-opacity=".9"/>`;
 }
 
 export function logo({ size = 'full', tile = true, square = false } = {}) {
@@ -37,11 +37,11 @@ export function logo({ size = 'full', tile = true, square = false } = {}) {
   const bx = cx + (o[1][0] - cx) * at, by = cy + (o[1][1] - cy) * at, a = tilt * RAD;
   const vx = cx + (bx - cx) * Math.cos(a) - (by - cy) * Math.sin(a), vy = cy + (bx - cx) * Math.sin(a) + (by - cy) * Math.cos(a);
   const v = small ? virus(vx, vy, 10.5, { spike: 5.5, n: 6 }) : virus(vx, vy, 7.5, { spike: 5.25, n: 8 });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>ABA</title><defs>` +
-    `<linearGradient id="aba-g" x1=".25" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#d8fbe6"/><stop offset=".45" stop-color="#6ee7a0"/><stop offset="1" stop-color="#1f9a5a"/></linearGradient>` +
-    `<linearGradient id="aba-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18201c"/><stop offset="1" stop-color="#070908"/></linearGradient>` +
-    `<radialGradient id="aba-r" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ff7a6e"/><stop offset=".55" stop-color="${RED}"/><stop offset="1" stop-color="#b3000f"/></radialGradient></defs>` +
-    (square ? `<rect width="100" height="100" fill="url(#aba-t)"/>` : '') +
-    (tile && !square ? `<rect width="100" height="100" rx="23" fill="url(#aba-t)"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="22.3" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/>` : '') +
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>VexWard</title><defs>` +
+    `<linearGradient id="vexward-g" x1=".25" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#d8fbe6"/><stop offset=".45" stop-color="#6ee7a0"/><stop offset="1" stop-color="#1f9a5a"/></linearGradient>` +
+    `<linearGradient id="vexward-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18201c"/><stop offset="1" stop-color="#070908"/></linearGradient>` +
+    `<radialGradient id="vexward-r" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ff7a6e"/><stop offset=".55" stop-color="${RED}"/><stop offset="1" stop-color="#b3000f"/></radialGradient></defs>` +
+    (square ? `<rect width="100" height="100" fill="url(#vexward-t)"/>` : '') +
+    (tile && !square ? `<rect width="100" height="100" rx="23" fill="url(#vexward-t)"/><rect x=".75" y=".75" width="98.5" height="98.5" rx="22.3" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.5"/>` : '') +
     `<g transform="rotate(${tilt} ${cx} ${cy})">${web(cx, cy, r, w)}</g>${v}</svg>`;
 }

@@ -10,7 +10,7 @@ func TestCountRules(t *testing.T) {
 		out  string
 		want int
 	}{
-		// What pfctl prints for ABA's anchor on a Mac it never isolated
+		// What pfctl prints for VexWard's anchor on a Mac it never isolated
 		// (macOS 26): the anchor is empty, pfctl exits 0. Not isolated.
 		"empty anchor": {"No ALTQ support in kernel\nALTQ related functions disabled\npfctl: DIOCGETRULES: Invalid argument", 0},
 		"nothing":      {"", 0},

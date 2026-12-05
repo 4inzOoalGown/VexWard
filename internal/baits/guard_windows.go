@@ -20,14 +20,14 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/winsec"
 )
 
-// Bait files on Windows: every change ABA makes to a bait or to a folder it
+// Bait files on Windows: every change VexWard makes to a bait or to a folder it
 // made for one, and every read of a file it adopts, goes through handles
 // opened one folder at a time from a folder that is the person's own (their
 // profile, from the machine's list of profiles), never through a junction,
 // a symbolic link or anything else that leads somewhere else, and never by
 // a path Windows would read differently (8.3 short names, devices, streams).
 //
-// Why: ABA does these things as an administrator (the CLI) or as SYSTEM (the
+// Why: VexWard does these things as an administrator (the CLI) or as SYSTEM (the
 // service), in folders the person, and so any program running as them, can
 // change. Any user can make a junction in a folder of theirs (no privilege
 // needed): one planted on the way to a bait would turn an administrator's
@@ -43,7 +43,7 @@ import (
 // one), each part opened relative to the folder before it with
 // FILE_OPEN_REPARSE_POINT and refused if it's a junction or link; the work
 // is then done on the handle, so nothing renamed or swapped meanwhile can
-// send it elsewhere. A file ABA reads or rewrites (instead of making it)
+// send it elsewhere. A file VexWard reads or rewrites (instead of making it)
 // must be the person's (its owner) and have no other name (a hard link to a
 // file elsewhere). Enumerating a folder (to age or remove it) still goes by
 // path, but only after the folder checked out this way, and whatever it
@@ -51,11 +51,11 @@ import (
 
 // bfs does the file work for baits (see above); newFS gives one for a person.
 type bfs struct {
-	sid    *windows.SID   // the person: what ABA makes is handed to them
-	owners []*windows.SID // whose a file must be for ABA to read or rewrite it
+	sid    *windows.SID   // the person: what VexWard makes is handed to them
+	owners []*windows.SID // whose a file must be for VexWard to read or rewrite it
 	roots  []fsRoot
 	// own are the person's own folders that hold baits (Desktop, Documents,
-	// Downloads): ABA never makes one of them, or a folder on the way to one
+	// Downloads): VexWard never makes one of them, or a folder on the way to one
 	// (see ErrNoUserFolder).
 	own []string
 }
@@ -111,13 +111,13 @@ func newFS(u config.UserInfo) *bfs {
 var ErrRedirect = errors.New("leads somewhere else (a junction or link)")
 
 // ErrNoUserFolder: a bait goes in a folder of the person's own (Documents,
-// say) that isn't there. ABA doesn't make it: a Documents that's missing is
+// say) that isn't there. VexWard doesn't make it: a Documents that's missing is
 // one moved to OneDrive that isn't set up on this PC, or to a drive that's
 // gone, and a folder made in its place would be one that Windows, OneDrive
 // and the person don't use. The bait waits until it's there (see Refused).
 var ErrNoUserFolder = errors.New("isn't there, and VexWard doesn't make your own folders")
 
-// refusal is Windows not letting ABA make a bait's file or folder in a
+// refusal is Windows not letting VexWard make a bait's file or folder in a
 // folder it opened fine (see Refused): what Controlled folder access
 // answers a program it doesn't know ("The system cannot find the file
 // specified", issue #116), a cloud folder whose app isn't running, an
@@ -174,7 +174,7 @@ func below(p, root string) ([]string, bool) {
 	return strings.Split(p[len(root)+1:], `\`), true
 }
 
-// winPath checks the shape of a path ABA works on: a full path on a drive
+// winPath checks the shape of a path VexWard works on: a full path on a drive
 // ("C:\…"), not a device, network or \\?\ path, nothing Windows would tidy
 // into something else, every part a plain name (paths.WinName).
 func winPath(p string) error {
@@ -570,7 +570,7 @@ func (f *bfs) writeNew(p string, data []byte) error {
 	return nil
 }
 
-// rewrite replaces what file p (a bait ABA made, handed to you since) holds.
+// rewrite replaces what file p (a bait VexWard made, handed to you since) holds.
 func (f *bfs) rewrite(p string, data []byte) error {
 	h, err := f.openTheirs(p, windows.FILE_WRITE_DATA)
 	if err != nil {
@@ -641,11 +641,11 @@ func (f *bfs) setTimes(p string, created, accessed, written time.Time) {
 }
 
 // ownedBy makes the person the owner of p, when they aren't already: for a
-// folder ABA made, or a bait an older version made (writeNew hands over what
+// folder VexWard made, or a bait an older version made (writeNew hands over what
 // it makes itself). (Needs the restore privilege, which an elevated
 // installer and the service have.) Only from SYSTEM or Administrators, who
-// ABA made it as: anything else at that name now (a file of TrustedInstaller's
-// or another user's moved there) isn't ABA's to give away.
+// VexWard made it as: anything else at that name now (a file of TrustedInstaller's
+// or another user's moved there) isn't VexWard's to give away.
 func (f *bfs) ownedBy(p string) {
 	if f.sid == nil || winsec.EnablePrivilege("SeRestorePrivilege") != nil {
 		return
@@ -660,7 +660,7 @@ func (f *bfs) ownedBy(p string) {
 	}
 	o := owner(h)
 	if o == nil || !(o.IsWellKnown(windows.WinLocalSystemSid) || o.IsWellKnown(windows.WinBuiltinAdministratorsSid)) {
-		return // the person's already, or not ABA's
+		return // the person's already, or not VexWard's
 	}
 	windows.SetSecurityInfo(h, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION, f.sid, nil, nil, nil)
 }
@@ -761,7 +761,7 @@ func (f *bfs) setTripwire(p string) error   { return f.sacl(p, winsec.SetBaitAud
 func (f *bfs) clearTripwire(p string) error { return f.sacl(p, winsec.ClearAuditHandle) }
 
 // asOwner runs fn, which plants or removes files at or around path. On
-// Windows ABA doesn't take on the person's identity for this (see bfs):
+// Windows VexWard doesn't take on the person's identity for this (see bfs):
 // every change fn makes goes through bfs instead.
 func asOwner(path string, fn func()) error {
 	fn()
@@ -769,7 +769,7 @@ func asOwner(path string, fn func()) error {
 }
 
 // CustomPath checks file p (a full path) before it's made a bait, and gives
-// it as ABA keeps it: short (8.3) names spelled out. It has to be in your own
+// it as VexWard keeps it: short (8.3) names spelled out. It has to be in your own
 // user folder, reached without junctions or links, not a folder, and if it's
 // there already, yours, with no other name (a hard link).
 func CustomPath(p string, u config.UserInfo) (string, error) {

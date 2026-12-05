@@ -6,7 +6,7 @@
 //
 //	go run ./scripts/releasetag -tag v1.2.3-beta.1 >> $GITHUB_ENV
 //
-//	ABA_RELEASE_KIND=beta
+//	VEXWARD_RELEASE_KIND=beta
 //	GORELEASER_PREVIOUS_TAG=v1.2.2   (what the release notes count from)
 //
 // After publishing, it checks GitHub shows the release the way the
@@ -67,7 +67,7 @@ func before(tag string, tags func() ([]string, error)) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	out := "ABA_RELEASE_KIND=" + kind + "\n"
+	out := "VEXWARD_RELEASE_KIND=" + kind + "\n"
 	list, err := tags()
 	if err != nil {
 		return "", err

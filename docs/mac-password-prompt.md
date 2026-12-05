@@ -119,10 +119,10 @@ whether a password is admin's with dscl -authonly"), never its arguments.
 
 ## Lab results
 
-Tart VM, a fresh clone of `aba-mac-base` (macOS 26.6.2, Apple silicon), VexWard
+Tart VM, a fresh clone of `vexward-mac-base` (macOS 26.6.2, Apple silicon), VexWard
 installed with `vexward install --yes --preset balanced` (Full Disk Access
 granted ahead, as the end-to-end test does). Evidence:
-`~/aba-vm-lab/mac-password-prompt/runs/`.
+`~/vexward-vm-lab/mac-password-prompt/runs/`.
 
 ### AMOS-like stand-in, main vs this branch
 

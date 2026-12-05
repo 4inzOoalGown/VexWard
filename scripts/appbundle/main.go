@@ -1,10 +1,10 @@
 //go:build darwin
 
-// Command appbundle makes the macOS desktop app's bundle (ABA.app) around
-// an app program, exactly as `aba install` and updates make it
+// Command appbundle makes the macOS desktop app's bundle (VexWard.app) around
+// an app program, exactly as `vexward install` and updates make it
 // (install.InfoPlist, install.Icns): the release's .pkg carries this one.
 //
-//	go run ./scripts/appbundle -version v1.2.3 -exe aba-app -out <dir>/ABA.app
+//	go run ./scripts/appbundle -version v1.2.3 -exe vexward-app -out <dir>/VexWard.app
 package main
 
 import (
@@ -20,7 +20,7 @@ import (
 func main() {
 	version := flag.String("version", "", "the release's tag")
 	exe := flag.String("exe", "", "the app program")
-	out := flag.String("out", "", "the bundle to make (…/ABA.app)")
+	out := flag.String("out", "", "the bundle to make (…/VexWard.app)")
 	flag.Parse()
 	if *version == "" || *exe == "" || *out == "" {
 		flag.Usage()
@@ -46,7 +46,7 @@ func run(version, exe, out string) error {
 		mode os.FileMode
 	}{
 		{"Contents/Info.plist", []byte(install.InfoPlist(version)), 0o644},
-		{"Contents/Resources/aba.icns", install.Icns(), 0o644},
+		{"Contents/Resources/vexward.icns", install.Icns(), 0o644},
 		{"Contents/MacOS/" + paths.AppExe, prog, 0o755},
 	} {
 		p := filepath.Join(out, f.rel)

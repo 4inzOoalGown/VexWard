@@ -11,7 +11,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// Blend hands the person only folders ABA made: the ones it recorded and
+// Blend hands the person only folders VexWard made: the ones it recorded and
 // those on the way from them to files it made, not others found inside.
 func TestMadeDirs(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "AppData")
@@ -31,8 +31,8 @@ func TestMadeDirs(t *testing.T) {
 	}
 }
 
-// Ageing a folder ABA made leaves alone a folder something else made inside
-// it since (another app's, in ~/.config): only ABA's own get new dates.
+// Ageing a folder VexWard made leaves alone a folder something else made inside
+// it since (another app's, in ~/.config): only VexWard's own get new dates.
 func TestAgeTreeOnlyMadeDirs(t *testing.T) {
 	tmp := t.TempDir()
 	fs := newFS(config.UserInfo{Profile: tmp})

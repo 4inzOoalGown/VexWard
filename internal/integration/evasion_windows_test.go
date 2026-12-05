@@ -21,9 +21,9 @@ import (
 // Ways of reading a bait that the audit rule used to miss. These need the
 // real Security log, so they run with the other admin tests in CI.
 
-// The test binary doubles as the reader: ABA_ITEST_READ=<how> <binary> <path>.
+// The test binary doubles as the reader: VEXWARD_ITEST_READ=<how> <binary> <path>.
 func TestMain(m *testing.M) {
-	if how := os.Getenv("ABA_ITEST_READ"); how != "" {
+	if how := os.Getenv("VEXWARD_ITEST_READ"); how != "" {
 		os.Exit(readHelper(how, os.Args[len(os.Args)-1]))
 	}
 	os.Exit(m.Run())
@@ -59,7 +59,7 @@ func readHelper(how, path string) int {
 	return 9
 }
 
-// watchBait turns auditing on, puts ABA's audit rule on a new file and
+// watchBait turns auditing on, puts VexWard's audit rule on a new file and
 // returns the 4663 events for anything with that file's identity, whatever
 // name it was opened by.
 func watchBait(t *testing.T) (bait string, events chan *evtlog.ObjectAccess) {
@@ -112,7 +112,7 @@ func TestExecuteOnlyMappingIsAudited(t *testing.T) {
 	requireAdmin(t)
 	bait, events := watchBait(t)
 	c := exec.Command(os.Args[0], bait)
-	c.Env = append(os.Environ(), "ABA_ITEST_READ=map")
+	c.Env = append(os.Environ(), "VEXWARD_ITEST_READ=map")
 	out, err := c.Output()
 	if err != nil || string(out) != "hunter2" {
 		t.Fatalf("the helper should have read the bait through an execute-only mapping: %q, %v", out, err)
@@ -129,7 +129,7 @@ func TestExecuteOnlyMappingIsAudited(t *testing.T) {
 }
 
 // A hard link is a second name for the same file. Reading the bait through
-// one must still produce an event that leads back to the bait: ABA recognises
+// one must still produce an event that leads back to the bait: VexWard recognises
 // the file by its identity, not by the name in the event.
 func TestReadThroughAHardLinkIsRecognised(t *testing.T) {
 	requireAdmin(t)

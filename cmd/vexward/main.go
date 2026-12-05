@@ -1,4 +1,4 @@
-// Command aba catches infostealers in the act: it plants decoy files and
+// Command vexward catches infostealers in the act: it plants decoy files and
 // fake app data, watches them with Windows file auditing, and freezes and
 // cuts off anything suspicious that reads them.
 package main

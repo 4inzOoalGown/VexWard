@@ -10,7 +10,7 @@
 //     command line: trusting one script must not trust every script.
 //
 // Some alerts can't be trusted permanently at all; "it's mine" then only
-// undoes what ABA did, this once.
+// undoes what VexWard did, this once.
 package trust
 
 import (

@@ -37,7 +37,7 @@ func (p *API) full() error {
 	return nil
 }
 
-// source reads ABA's files fresh (they change under the app: the service
+// source reads VexWard's files fresh (they change under the app: the service
 // adds the autopsy, the CLI resolves alerts).
 func (p *API) source() (*appapi.Source, error) {
 	if err := p.full(); err != nil {
@@ -98,7 +98,7 @@ func (p *API) Settings() (*appapi.Settings, error) {
 	return s.Settings(), nil
 }
 
-// Catalog is every bait ABA knows, for "Add a bait" (it looks at which
+// Catalog is every bait VexWard knows, for "Add a bait" (it looks at which
 // apps are installed: the page asks when that screen opens).
 func (p *API) Catalog() (*appapi.Catalog, error) {
 	s, err := p.source()
@@ -150,7 +150,7 @@ func (p *API) Act(kind, id, arg string) appapi.Result {
 		trace("uninstall: ok %v", res.OK)
 	}
 	if kind == appapi.ActUninstall && res.OK {
-		// ABA is gone: so is the app, once the page has said so (the links
+		// VexWard is gone: so is the app, once the page has said so (the links
 		// were shown above: showPrivate waits for OK). The uninstall left
 		// this app open for that (--from-app) and its browser data to it.
 		p.a.uninstalled.Store(true)
@@ -183,7 +183,7 @@ func (p *API) Copy(text string) bool {
 	return runtime.ClipboardSetText(p.a.ctx, text) == nil
 }
 
-// Pending is an alert ABA asked the app to show since the page last
+// Pending is an alert VexWard asked the app to show since the page last
 // asked ("" if none): the service starts the app on a catch, and when it's
 // already open, that second start leaves the alert's ID here for it.
 func (p *API) Pending() string {

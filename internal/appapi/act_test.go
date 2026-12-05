@@ -132,12 +132,12 @@ func TestActRunsCLI(t *testing.T) {
 		`{"event":"step","text":"A harmless fake stealer is about to read password list on the Desktop.","time":"2026-11-27T14:00:00Z"}`,
 		`{"event":"step","text":"Caught and frozen.","time":"2026-11-27T14:00:01Z"}`,
 		`{"ok":true,"message":"Caught it in 0.1 s.","details":{"alertId":"20261127-140001-aaaa"}}`)
-	a := &Actor{CLI: `C:\Program Files\File Access Monitor\aba.exe`, Exists: testExists, Run: run}
+	a := &Actor{CLI: `C:\Program Files\File Access Monitor\vexward.exe`, Exists: testExists, Run: run}
 	res := a.Act("test", "", "")
 	if !res.OK || res.Message != "Caught it in 0.1 s." || res.Details == nil {
 		t.Fatalf("got %+v", res)
 	}
-	if want := []string{`C:\Program Files\File Access Monitor\aba.exe`, "test", "--json", "--yes"}; !reflect.DeepEqual((*calls)[0], want) {
+	if want := []string{`C:\Program Files\File Access Monitor\vexward.exe`, "test", "--json", "--yes"}; !reflect.DeepEqual((*calls)[0], want) {
 		t.Fatalf("ran %q", (*calls)[0])
 	}
 	p := a.Progress()
@@ -148,7 +148,7 @@ func TestActRunsCLI(t *testing.T) {
 
 func TestActRefusesBeforeRunning(t *testing.T) {
 	run, calls := fakeRunner(`{"ok":true,"message":"x"}`)
-	a := &Actor{CLI: `C:\aba.exe`, Exists: testExists, Run: run}
+	a := &Actor{CLI: `C:\vexward.exe`, Exists: testExists, Run: run}
 	if res := a.Act("kill", "--all", ""); res.OK {
 		t.Fatal("bad ID ran")
 	}
@@ -165,12 +165,12 @@ func TestActBadOutput(t *testing.T) {
 		{`{"ok":tru`},
 	} {
 		run, _ := fakeRunner(lines...)
-		a := &Actor{CLI: `C:\aba.exe`, Exists: testExists, Run: run}
+		a := &Actor{CLI: `C:\vexward.exe`, Exists: testExists, Run: run}
 		if res := a.Act("phone-test", "", ""); res.OK || res.Message == "" {
 			t.Errorf("%q: got %+v", lines, res)
 		}
 	}
-	a := &Actor{CLI: `C:\aba.exe`, Exists: testExists, Run: func(context.Context, string, []string, []byte, func(string)) error {
+	a := &Actor{CLI: `C:\vexward.exe`, Exists: testExists, Run: func(context.Context, string, []string, []byte, func(string)) error {
 		return errors.New("exit status 1")
 	}}
 	if res := a.Act("phone-test", "", ""); res.OK || !strings.Contains(res.Message, "exit status 1") {
@@ -180,7 +180,7 @@ func TestActBadOutput(t *testing.T) {
 
 func TestActOneAtATime(t *testing.T) {
 	started, release := make(chan struct{}), make(chan struct{})
-	a := &Actor{CLI: `C:\aba.exe`, Exists: testExists, Run: func(ctx context.Context, exe string, args []string, stdin []byte, line func(string)) error {
+	a := &Actor{CLI: `C:\vexward.exe`, Exists: testExists, Run: func(ctx context.Context, exe string, args []string, stdin []byte, line func(string)) error {
 		close(started)
 		<-release
 		line(`{"ok":true,"message":"done"}`)

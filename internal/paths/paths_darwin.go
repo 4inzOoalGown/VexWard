@@ -1,11 +1,11 @@
 package paths
 
-// Where ABA lives on macOS. Like on Windows and Linux it goes by a neutral
+// Where VexWard lives on macOS. Like on Windows and Linux it goes by a neutral
 // name ("File Access Monitor"), in the folder macOS keeps such things in.
 //
 // The program is an app bundle that never shows a window. It's a bundle so
 // that it gets a name and a place in System Settings' Full Disk Access list,
-// which ABA needs (see svcctl_darwin.go): the service runs Apple's eslogger,
+// which VexWard needs (see svcctl_darwin.go): the service runs Apple's eslogger,
 // and macOS only lets a program with Full Disk Access do that.
 
 import (
@@ -19,23 +19,28 @@ import (
 
 const (
 	// One program file: the app bundle's main program, which the service runs
-	// and which /usr/local/bin/aba links to. (A second copy inside a signed
+	// and which /usr/local/bin/vexward links to. (A second copy inside a signed
 	// bundle would be a second piece of signed code, and copying one over the
 	// other would break the signature.)
 	CLIExe     = "famsvc"
 	ServiceExe = "famsvc"
-	AppExe     = "aba-app" // the desktop app's program, inside AppBundlePath (docs/app-unix.md)
+	AppExe     = "vexward-app" // the desktop app's program, inside AppBundlePath (docs/app-unix.md)
 
 	// AppOffName, in the support folder, says the app was left out on
-	// purpose (ABA_NO_APP=1 at install): updates don't bring it back. (Not
+	// purpose (VEXWARD_NO_APP=1 at install): updates don't bring it back. (Not
 	// in the program's bundle: that would break its signature.)
-	AppOffName = "aba-app.off"
+	AppOffName = "vexward-app.off"
+
+	// The names before v0.12.4 (install.Migrate moves them over).
+	LegacyAppOffName  = "aba-app.off"
+	LegacyCommand     = "aba"
+	LegacyAppBundleID = "com.fileaccessmonitor.aba"
 
 	// AppBundleID names the desktop app to macOS.
-	AppBundleID = "com.fileaccessmonitor.aba"
+	AppBundleID = "com.fileaccessmonitor.vexward"
 
 	// CommandName is what people type.
-	CommandName = "aba"
+	CommandName = "vexward"
 
 	// The Mac's file systems ignore case unless a volume was formatted
 	// otherwise.
@@ -45,7 +50,7 @@ const (
 	BundleID = "com.fileaccessmonitor.service"
 )
 
-// SupportDir holds everything of ABA's: the app and its data. Only root can
+// SupportDir holds everything of VexWard's: the app and its data. Only root can
 // write there.
 func SupportDir() string { return "/Library/Application Support/" + ServiceDisplayName }
 
@@ -54,7 +59,10 @@ func AppBundle() string { return filepath.Join(SupportDir(), ServiceDisplayName+
 
 // AppBundlePath is the desktop app, where people look for apps. The bundle
 // and everything in it are root's.
-func AppBundlePath() string { return "/Applications/ABA.app" }
+func AppBundlePath() string { return "/Applications/VexWard.app" }
+
+// LegacyAppBundlePath is the desktop app before v0.12.4.
+func LegacyAppBundlePath() string { return "/Applications/ABA.app" }
 
 func installedApp() string { return filepath.Join(AppBundlePath(), "Contents", "MacOS", AppExe) }
 
@@ -88,7 +96,7 @@ func FileID(p string) (string, bool) {
 }
 
 // OpenRegular opens the ordinary file at p for reading, and nothing else:
-// not a device, a pipe or a socket, wherever links on the way lead. ABA runs
+// not a device, a pipe or a socket, wherever links on the way lead. VexWard runs
 // as root, and a name in your folders can be made to lead to a device or a
 // pipe that never answers. The links are followed here, without opening
 // anything; then the place they lead to is opened refusing any link on the

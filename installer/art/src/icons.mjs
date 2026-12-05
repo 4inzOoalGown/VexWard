@@ -1,4 +1,4 @@
-// Renders ABA's icon files from logo.mjs (see ../README.md):
+// Renders VexWard's icon files from logo.mjs (see ../README.md):
 //   node icons.mjs
 // Needs Google Chrome and ImageMagick (`magick`). Sizes of 32 px and under use
 // the small logo, larger ones the full one.
@@ -27,10 +27,10 @@ for (const p of ['cmd/vexward/winres/icon.png', 'cmd/vexward-app/winres/icon.png
 await png(pick(64), 64, at('internal/install/toast-icon.png'));
 
 // .ico files: each size drawn for itself, not shrunk from 256
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aba-icons-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexward-icons-'));
 const icoSizes = [16, 20, 24, 32, 40, 48, 64, 256], parts = [];
 for (const s of icoSizes) { const f = path.join(tmp, `${s}.png`); await png(pick(s), s, f); parts.push(f); }
-for (const out of ['installer/art/aba-setup.ico', 'cmd/vexward/winres/icon.ico', 'cmd/vexward-app/winres/icon.ico']) execFileSync('magick', [...parts, at(out)]);
+for (const out of ['installer/art/vexward-setup.ico', 'cmd/vexward/winres/icon.ico', 'cmd/vexward-app/winres/icon.ico']) execFileSync('magick', [...parts, at(out)]);
 
 // Setup's top-right corner: the logo without its tile
 for (const s of [58, 77, 97, 116, 159]) await png(pick(s, { tile: false }), s, at(`installer/art/header-${s}.png`));

@@ -14,7 +14,7 @@ import (
 )
 
 // Telegram: a bot of your own (made with @BotFather in Telegram) writes to
-// you. Its token is a password; the chat is yours with the bot, which ABA
+// you. Its token is a password; the chat is yours with the bot, which VexWard
 // finds once you've written to it (TelegramChat).
 
 const telegramAPI = "api.telegram.org"

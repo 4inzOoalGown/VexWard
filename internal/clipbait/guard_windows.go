@@ -136,7 +136,7 @@ type Finding struct {
 	Held bool `json:"held,omitempty"`
 	// Interrupted: someone started using the PC midway, so the search stopped.
 	Interrupted bool `json:"interrupted,omitempty"`
-	// Keyed: the bait was a real address whose key ABA holds (not a lookalike).
+	// Keyed: the bait was a real address whose key VexWard holds (not a lookalike).
 	Keyed bool `json:"keyed,omitempty"`
 }
 
@@ -156,7 +156,7 @@ type Guard struct {
 	// of proving a program is the clipper waits.
 	Window, Confirm time.Duration
 	// NewBait makes the address for each bait: Keys.Bait, for real addresses
-	// whose keys ABA holds. Nil: lookalikes (invalid addresses; see Lookalike).
+	// whose keys VexWard holds. Nil: lookalikes (invalid addresses; see Lookalike).
 	NewBait func(Coin) string
 	// AsUser starts this program with args as the person logged on to the
 	// session, to save and put back their clipboard (`vexward clipboard-keeper`,
@@ -359,7 +359,7 @@ func (g *Guard) cycle(c Coin) (*Finding, error) {
 	return f, nil
 }
 
-// newBait is a bait address of c, and whether it's a real one whose key ABA
+// newBait is a bait address of c, and whether it's a real one whose key VexWard
 // holds (NewBait's) rather than a lookalike.
 func (g *Guard) newBait(c Coin) (string, bool) {
 	if g.NewBait != nil {

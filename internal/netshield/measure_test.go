@@ -14,7 +14,7 @@ import (
 )
 
 // TestMeasure fetches every list for real (NETSHIELD_MEASURE=1: it needs the
-// internet), checks each passes ABA's checks as it is today, and measures
+// internet), checks each passes VexWard's checks as it is today, and measures
 // what all of them switched on cost: memory, build time, lookup time, and
 // the time a question takes through the resolver against asking the server
 // directly. The numbers go in docs/netshield.md.

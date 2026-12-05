@@ -14,7 +14,7 @@ import (
 // The test binary doubles as the launched program: it copies its standard
 // input to the file named by its last argument.
 func TestMain(m *testing.M) {
-	if os.Getenv("ABA_SESSION_TEST_CHILD") == "1" {
+	if os.Getenv("VEXWARD_SESSION_TEST_CHILD") == "1" {
 		b, err := io.ReadAll(os.Stdin)
 		if err != nil {
 			b = []byte("read error: " + err.Error())
@@ -42,7 +42,7 @@ func TestInputReachesTheLaunchedProgram(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer dup.Close()
-	t.Setenv("ABA_SESSION_TEST_CHILD", "1")
+	t.Setenv("VEXWARD_SESSION_TEST_CHILD", "1")
 
 	for name, input := range map[string][]byte{
 		"an alert":       []byte(`{"alert":{"id":"20260101-000000-abcd","title":"Possible stealer: crack.exe read your bait"}}`),

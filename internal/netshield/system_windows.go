@@ -1,20 +1,20 @@
 package netshield
 
 // Windows: one Name Resolution Policy Table rule for the namespace "." (every
-// name) sends the DNS Client's lookups to ABA's resolver. It's the same
+// name) sends the DNS Client's lookups to VexWard's resolver. It's the same
 // mechanism as the miner trap's rules, VPNs' split DNS and DirectAccess; more
 // specific rules (the miner trap's pool names, a VPN's company names) still
 // win over it, so those keep working as before.
 //
 // Failing open:
-//   - The rule lists the PC's own DNS servers after ABA's. When nothing
-//     answers on ABA's address (the service was killed, crashed or is being
+//   - The rule lists the PC's own DNS servers after VexWard's. When nothing
+//     answers on VexWard's address (the service was killed, crashed or is being
 //     updated), the DNS Client moves on to them: names keep resolving,
 //     unfiltered, until the service is back.
 //   - The rule's registry key is volatile: Windows forgets it at every
 //     restart, so a PC never starts up with a rule nobody keeps up to date.
 //     The service puts it back once its resolver answers.
-//   - The service takes the rule out before it stops (updates, `aba
+//   - The service takes the rule out before it stops (updates, `vexward
 //     netshield off`, uninstall, shutdown), and keeps its list of the PC's
 //     own servers current as networks come and go.
 //
@@ -41,13 +41,13 @@ import (
 const (
 	nrptLocal  = `SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsPolicyConfig`
 	nrptPolicy = `SOFTWARE\Policies\Microsoft\Windows NT\DNSClient\DnsPolicyConfig`
-	// The rule's name: "NETSHIELD" in hex, after ABA's prefix.
+	// The rule's name: "NETSHIELD" in hex, after VexWard's prefix.
 	ruleName = "{ABA0A0A0-4E45-5453-4849-454C44000001}"
-	// Every NRPT rule ABA makes starts with this (the miner trap's too).
-	abaPrefix   = "{ABA0A0A0-"
-	ruleComment = "VexWard: NetShield. Sends DNS lookups to VexWard's filter on this PC, then to this PC's own DNS servers. Removed by `vexward netshield off` and `vexward uninstall`, and by every restart of Windows."
+	// Every NRPT rule VexWard makes starts with this (the miner trap's too).
+	vexwardPrefix = "{ABA0A0A0-"
+	ruleComment   = "VexWard: NetShield. Sends DNS lookups to VexWard's filter on this PC, then to this PC's own DNS servers. Removed by `vexward netshield off` and `vexward uninstall`, and by every restart of Windows."
 
-	// maxFallback: how many of the PC's own servers the rule lists after ABA's.
+	// maxFallback: how many of the PC's own servers the rule lists after VexWard's.
 	maxFallback = 4
 )
 
@@ -63,7 +63,7 @@ func Conflict() string {
 		subs, _ := k.ReadSubKeyNames(-1)
 		k.Close()
 		for _, s := range subs {
-			if !strings.HasPrefix(strings.ToUpper(s), abaPrefix) {
+			if !strings.HasPrefix(strings.ToUpper(s), vexwardPrefix) {
 				return "this PC's DNS rules come from Group Policy (a company or school manages it), so NetShield leaves its DNS alone"
 			}
 		}
@@ -77,7 +77,7 @@ func Conflict() string {
 	defer k.Close()
 	subs, _ := k.ReadSubKeyNames(-1)
 	for _, s := range subs {
-		if strings.HasPrefix(strings.ToUpper(s), abaPrefix) {
+		if strings.HasPrefix(strings.ToUpper(s), vexwardPrefix) {
 			continue
 		}
 		r, err := registry.OpenKey(k, s, registry.QUERY_VALUE)
@@ -121,7 +121,7 @@ func createVolatile(parent registry.Key, name string) (registry.Key, error) {
 var refreshed atomic.Bool
 
 // Engage puts the rule in place (or repairs it), with fallback as the PC's
-// own servers after ABA's. Idempotent; it tells Windows only when something
+// own servers after VexWard's. Idempotent; it tells Windows only when something
 // changed.
 func Engage(fallback []netip.Addr) (changed bool, err error) {
 	servers := []string{Addr}
@@ -136,7 +136,7 @@ func Engage(fallback []netip.Addr) (changed bool, err error) {
 		servers = append(servers, a.String())
 	}
 	if len(servers) == 1 {
-		// Only ABA's own server: if the service hung or crashed, nothing
+		// Only VexWard's own server: if the service hung or crashed, nothing
 		// would answer, and the PC would have no DNS until a restart. (A
 		// network whose only DNS servers are link-local IPv6 ones, which the
 		// rule can't name.)
@@ -183,7 +183,7 @@ func Engage(fallback []netip.Addr) (changed bool, err error) {
 		// Also the first time in this run when the rule was already there
 		// (the service was killed and came back: Windows keeps the volatile
 		// rule): the DNS Client, which went on to the fallback servers while
-		// ABA's didn't answer, keeps asking them first until it reads its
+		// VexWard's didn't answer, keeps asking them first until it reads its
 		// rules again. Found in the lab: no block for minutes after a restart.
 		dnsclient.Refresh(false)
 		refreshed.Store(true)
@@ -286,7 +286,7 @@ func Discover() (Upstreams, error) {
 	return windowsUpstreams(ads, best), nil
 }
 
-// FailOpenGuard is what keeps lookups working if ABA's service dies: on
+// FailOpenGuard is what keeps lookups working if VexWard's service dies: on
 // Windows, the rule's fallback servers and its volatile key (nothing to
 // install).
 func FailOpenGuard() string {
@@ -307,6 +307,6 @@ func RunGuard() error { return errors.New("only on macOS") }
 var macSays map[string]string
 
 // ErrNoFallback: Engage was given no DNS server Windows' rule can name after
-// ABA's own, so it stays off rather than leave the PC without DNS should
-// ABA's service stop answering.
+// VexWard's own, so it stays off rather than leave the PC without DNS should
+// VexWard's service stop answering.
 var ErrNoFallback = errors.New("this network's DNS servers can't be put after NetShield's (only link-local IPv6 ones), so it would have nothing to fall back to")

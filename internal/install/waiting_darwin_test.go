@@ -20,7 +20,7 @@ import (
 // failed the whole install. A folder macOS refuses is EPERM, the same as a
 // locked (chflags uchg) one, which is how it's made here. Setup plants the
 // rest, puts the refused ones on the waiting list and succeeds; nothing
-// counts them; once macOS lets ABA in, the service plants them
+// counts them; once macOS lets VexWard in, the service plants them
 // (baits.PlantWaiting) and the list is gone.
 func TestRefusedBaitsWaitAndArePlantedLater(t *testing.T) {
 	if os.Geteuid() == 0 {
@@ -101,7 +101,7 @@ func TestRefusedBaitsWaitAndArePlantedLater(t *testing.T) {
 		t.Fatalf("something was made in the refused folder: %v", entries)
 	}
 
-	// macOS lets ABA in: both planted, in the order chosen, and watched.
+	// macOS lets VexWard in: both planted, in the order chosen, and watched.
 	unlock()
 	planted, failed = baits.PlantWaiting(st, cfg, g, time.Now())
 	if !slices.Equal(planted, []string{"Exodus wallet", "Atomic Wallet"}) || len(failed) != 0 {

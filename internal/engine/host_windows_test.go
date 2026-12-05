@@ -430,7 +430,7 @@ func TestSystemPowerShellHolderIsNamedNotFrozen(t *testing.T) {
 }
 
 // A program running outside your session (a stealer made into a SYSTEM
-// scheduled task) holding such a handle is named and, if ABA would stop it
+// scheduled task) holding such a handle is named and, if VexWard would stop it
 // for reading a bait, frozen; a signed service isn't even named.
 func TestInjectorOutsideYourSession(t *testing.T) {
 	const svcExe = `C:\ProgramData\Updater\svc.exe`
@@ -513,9 +513,9 @@ func TestBrowserHostAlertOnly(t *testing.T) {
 	}
 }
 
-// Already gone when ABA looked: no browser you use comes and goes in a
+// Already gone when VexWard looked: no browser you use comes and goes in a
 // moment. Critical; nothing to freeze, and Chrome's internet isn't cut.
-func TestBrowserGoneBeforeABALooked(t *testing.T) {
+func TestBrowserGoneBeforeVexWardLooked(t *testing.T) {
 	e, f, bait, _ := browserUser(t, "balanced", 900, ghostExe, suspended)
 	f.gone[1000] = true
 	e.HandleAccess(ev(1000, chromeExe, bait, 1))
@@ -529,7 +529,7 @@ func TestBrowserGoneBeforeABALooked(t *testing.T) {
 }
 
 // Its processes each open fake profile files: one alert, one freeze, one
-// popup, per browser instance (a second suspension would survive `aba
+// popup, per browser instance (a second suspension would survive `vexward
 // resume`).
 func TestOneAlertPerBrowserInstance(t *testing.T) {
 	e, f, bait, _ := browserUser(t, "balanced", 900, ghostExe, suspended)
@@ -703,7 +703,7 @@ func TestBrowserTakingTheFolderForANewProfile(t *testing.T) {
 // The VM's timeline of Brave's own "Add profile" reaching the fake's name:
 // the three files deleted at +0.09/0.17/0.24 s, the folder gone at +0.28 s,
 // the window check at +0.42 s, the folder made anew as a real profile at
-// +1.3 s, listed in Local State only at +10.1 s. ABA must recognise the
+// +1.3 s, listed in Local State only at +10.1 s. VexWard must recognise the
 // folder taken from disk well before its wait ends, cut nothing, and raise
 // one plain alert.
 func TestProfileAddedInTheBrowserTimeline(t *testing.T) {
@@ -794,7 +794,7 @@ func TestAgainAfterResumeIsANewAlert(t *testing.T) {
 }
 
 // The title and reasons say what gave the browser away, and never that it
-// was "hidden" or not the one you use when that isn't what ABA saw.
+// was "hidden" or not the one you use when that isn't what VexWard saw.
 func TestBrowserAlertSaysWhatGaveItAway(t *testing.T) {
 	cmdExe := `C:\Windows\System32\cmd.exe`
 	for _, tc := range []struct {

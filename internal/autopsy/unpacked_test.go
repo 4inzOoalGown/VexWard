@@ -162,7 +162,7 @@ func TestAnEmptyFileIsNoCopyOfAnEmptyBait(t *testing.T) {
 }
 
 // Run from the CLI (Case.NoBaitReads), the autopsy never opens a bait to
-// compare a staged file with it: that read would be an alert against ABA. A
+// compare a staged file with it: that read would be an alert against VexWard. A
 // copy is then known by its name only.
 func TestNoBaitReadsNeverOpensABait(t *testing.T) {
 	root := t.TempDir()

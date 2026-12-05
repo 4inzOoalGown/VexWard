@@ -1,10 +1,10 @@
 package autopsy
 
-// Did anything leave this PC before the freeze? From ABA's network record
+// Did anything leave this PC before the freeze? From VexWard's network record
 // (package netrec), three answers:
 //
 //   - Nothing left: only when the record ran unbroken, lost nothing and
-//     caught up, from the moment it first opened real data (or, when ABA
+//     caught up, from the moment it first opened real data (or, when VexWard
 //     can't be sure that's when, from its start) to the autopsy, and saw no
 //     send at all by it or anything it started in that time.
 //   - It sent something: any connection out of this PC, or any data sent,
@@ -12,7 +12,7 @@ package autopsy
 //     bytes, as small as a handshake. Loopback never counts (it stays on
 //     this PC); a device on the local network does (a router or a proxy
 //     passes things on).
-//   - ABA can't tell: everything else, with every reason.
+//   - VexWard can't tell: everything else, with every reason.
 //
 // Sends before it first opened anything real carry none of it: they're
 // listed, plainly ("it contacted ip-api.com before reading anything").
@@ -29,7 +29,7 @@ import (
 
 type netAnswer struct {
 	state  string
-	why    []string // why ABA can't tell
+	why    []string // why VexWard can't tell
 	after  []alerts.NetSend
 	before []alerts.NetSend
 	all    []alerts.NetSend

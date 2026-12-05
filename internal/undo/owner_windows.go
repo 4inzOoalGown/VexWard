@@ -11,7 +11,7 @@ import (
 
 var privOnce sync.Once
 
-// sameAs makes dst (a file or folder ABA just made) the person's (sid),
+// sameAs makes dst (a file or folder VexWard just made) the person's (sid),
 // not the administrator's who ran the restore; without a person, the copy's
 // owner. Its permissions are what its folder passes on. Through the open
 // handle, never the path.

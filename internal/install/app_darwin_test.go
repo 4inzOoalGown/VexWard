@@ -9,7 +9,7 @@ import (
 
 func TestBundleFiles(t *testing.T) {
 	p := InfoPlist("v1.2.3")
-	for _, want := range []string{"<string>com.fileaccessmonitor.aba</string>", "<string>aba-app</string>", "<string>1.2.3</string>", "<string>14.0</string>", "<string>aba</string>"} {
+	for _, want := range []string{"<string>com.fileaccessmonitor.vexward</string>", "<string>vexward-app</string>", "<string>1.2.3</string>", "<string>14.0</string>", "<string>vexward</string>"} {
 		if !strings.Contains(p, want) {
 			t.Errorf("Info.plist lacks %s", want)
 		}

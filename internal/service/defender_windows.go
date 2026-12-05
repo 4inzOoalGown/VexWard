@@ -70,7 +70,7 @@ func (s *server) onBlind(f defblind.Found) {
 		b.How = w.How
 		oa.PID, oa.Created, oa.Image = w.PID, w.Created, w.Image
 		// The Security log doesn't say when the process started: if it's
-		// gone (reg.exe is, at once), ABA's record of what started what may
+		// gone (reg.exe is, at once), VexWard's record of what started what may
 		// still know which process had that PID then.
 		if oa.Created == 0 {
 			if t, err := procinfo.StartedAt(w.PID); err != nil || t.After(w.At.Add(time.Second)) {

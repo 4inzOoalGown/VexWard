@@ -1,12 +1,12 @@
 //go:build preview
 
-// Command uipreview renders every ABA screen to PNG for design review:
+// Command uipreview renders every VexWard screen to PNG for design review:
 //
 //	go run -tags preview ./scripts/uipreview -out <dir> [-width 100] [-light]
 //
 // Each screen is rendered with true colour, converted from ANSI to HTML in a
 // Windows Terminal look (Cascadia Mono, Campbell colours) and screenshotted
-// with headless Microsoft Edge. Dev tool only; not part of ABA.
+// with headless Microsoft Edge. Dev tool only; not part of VexWard.
 package main
 
 import (

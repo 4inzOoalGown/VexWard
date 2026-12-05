@@ -24,7 +24,7 @@ type State struct {
 	Isolation             *Isolation       `json:"isolation,omitempty"`
 	Blocked               []BlockedProgram `json:"blocked,omitempty"`
 	Frozen                []FrozenProcess  `json:"frozen,omitempty"`
-	// Pending: processes frozen while ABA still decides about them (a long
+	// Pending: processes frozen while VexWard still decides about them (a long
 	// signature check), no alert yet. A service that stops meanwhile lets
 	// them go when it starts again (no verdict, nothing to hold them for).
 	Pending          []FrozenProcess     `json:"pending,omitempty"`
@@ -36,11 +36,11 @@ type State struct {
 	Persona          map[string]string   `json:"persona,omitempty"` // fake identity shared by all baits
 	Update           *UpdateStatus       `json:"update,omitempty"`
 	LearningNotice   time.Time           `json:"learningNotice,omitempty"` // LearningUntil we already announced the end of
-	// RecorderDirs are the folders ABA put a flight recorder audit rule on
+	// RecorderDirs are the folders VexWard put a flight recorder audit rule on
 	// (Windows only), so that it can take them off again whatever happens to
 	// the list of stores.
 	RecorderDirs []string `json:"recorderDirs,omitempty"`
-	// BaitOwners are the people ABA has planted baits for (by SID, see
+	// BaitOwners are the people VexWard has planted baits for (by SID, see
 	// BaitState.Owner), with their folders as they were then: whatever
 	// happens to the settings, every bait on record can still be put right
 	// or taken away through its own person's folders (see OwnerOf).
@@ -62,7 +62,7 @@ type State struct {
 	// out, or it couldn't run for two weeks).
 	AppNews      string    `json:"appNews,omitempty"`
 	AppNewsSince time.Time `json:"appNewsSince,omitempty"`
-	// AppRefreshed is the version the service last refreshed ABA's entries
+	// AppRefreshed is the version the service last refreshed VexWard's entries
 	// for (Installed apps, Start menu, the notifications' name): an update
 	// by hand from v0.10.x ran the old version's code, which knew none of
 	// the new ones.
@@ -74,17 +74,17 @@ type State struct {
 	// (package weekly).
 	Weekly WeeklyState `json:"weekly,omitzero"`
 	// Run is how the service's last run began and ended, for the phone
-	// warning when ABA was switched off (package service).
+	// warning when VexWard was switched off (package service).
 	Run RunRecord `json:"run,omitzero"`
 	// FullScan: the last monthly full scan.
 	FullScan FullScanState `json:"fullScan,omitzero"`
 	// SelfTest: the last weekly self-test.
 	SelfTest SelfTestState `json:"selfTest,omitzero"`
 	// Undo is ransomware undo's record (docs/ransomware-undo.md): the copies
-	// ABA made (only those are ever deleted), what it changed in Windows'
+	// VexWard made (only those are ever deleted), what it changed in Windows'
 	// shadow storage limits, and the copies held for a catch.
 	Undo *UndoState `json:"undo,omitempty"`
-	// Waiting are the baits macOS or Windows didn't let ABA plant yet, by ID
+	// Waiting are the baits macOS or Windows didn't let VexWard plant yet, by ID
 	// (macOS's privacy protection refused their folder; Windows' Controlled
 	// folder access refused their file, or their Documents folder isn't
 	// there: see baits.Refused). They aren't baits yet, so nothing counts
@@ -93,20 +93,20 @@ type State struct {
 	Waiting map[string]*WaitingBait `json:"waiting,omitempty"`
 }
 
-// WaitingBait is a bait macOS or Windows refused to let ABA plant
+// WaitingBait is a bait macOS or Windows refused to let VexWard plant
 // (State.Waiting).
 type WaitingBait struct {
 	Name  string    `json:"name"`
 	Owner string    `json:"owner,omitempty"` // whose folders it goes in (a user ID)
 	Since time.Time `json:"since"`
-	Tried time.Time `json:"tried"` // the last time ABA tried
+	Tried time.Time `json:"tried"` // the last time VexWard tried
 	Why   string    `json:"why,omitempty"`
 }
 
 // UndoState is what ransomware undo keeps (see package undo).
 type UndoState struct {
 	Copies []UndoCopy `json:"copies,omitempty"`
-	// Storage: Windows' shadow storage limits ABA set, with what they were.
+	// Storage: Windows' shadow storage limits VexWard set, with what they were.
 	Storage []UndoStorage `json:"storage,omitempty"`
 	// LastTry, LastError: the last time a copy was due, and why it failed
 	// ("" if it worked or was skipped for a reason in LastSkip).
@@ -115,7 +115,7 @@ type UndoState struct {
 	LastSkip  string    `json:"lastSkip,omitempty"`
 	// LastCatchCopy: the last copy taken because of a catch (at most one an hour).
 	LastCatchCopy time.Time `json:"lastCatchCopy,omitzero"`
-	// Vanished: ABA's copies that disappeared without ABA (already told).
+	// Vanished: VexWard's copies that disappeared without VexWard (already told).
 	Vanished []UndoCopy `json:"vanished,omitempty"`
 	// Disks: each disk's room as the service last saw it.
 	Disks []UndoDisk `json:"disks,omitempty"`
@@ -123,7 +123,7 @@ type UndoState struct {
 	// it goes off).
 	WasOn bool `json:"wasOn,omitempty"`
 	// Baselines: what everyone else's copies (System Restore's) held on
-	// each disk when ABA had none there: ABA's cap counts only what's above.
+	// each disk when VexWard had none there: VexWard's cap counts only what's above.
 	Baselines map[string]int64 `json:"baselines,omitempty"`
 }
 
@@ -139,7 +139,7 @@ type UndoDisk struct {
 	At     time.Time `json:"at"`
 }
 
-// UndoCopy is one copy ABA made.
+// UndoCopy is one copy VexWard made.
 type UndoCopy struct {
 	ID      string    `json:"id"`               // Windows: the shadow copy's GUID; macOS: the snapshot's date
 	Volume  string    `json:"volume"`           // Windows: \\?\Volume{...}\; macOS: /
@@ -151,15 +151,15 @@ type UndoCopy struct {
 	HeldFor []string  `json:"heldFor,omitempty"`
 }
 
-// UndoStorage is a Windows shadow storage limit ABA changed.
+// UndoStorage is a Windows shadow storage limit VexWard changed.
 type UndoStorage struct {
 	Volume string `json:"volume"`
 	// Before: the maximum it had (-1 unlimited); Created: there was no shadow
-	// storage on that volume before ABA's first copy.
+	// storage on that volume before VexWard's first copy.
 	Before  int64 `json:"before"`
 	Created bool  `json:"created,omitempty"`
-	Set     int64 `json:"set"` // what ABA set it to (or found, if it left it alone)
-	// Theirs: someone changed it since ABA set it (or saw it): ABA leaves
+	Set     int64 `json:"set"` // what VexWard set it to (or found, if it left it alone)
+	// Theirs: someone changed it since VexWard set it (or saw it): VexWard leaves
 	// it alone from then on, and doesn't put it back.
 	Theirs bool `json:"theirs,omitempty"`
 }
@@ -188,13 +188,13 @@ type FullScanState struct {
 }
 
 // SelfTestState is the last weekly self-test: when it was tried, and
-// whether ABA caught its harmless fake stealer (how fast; why not).
+// whether VexWard caught its harmless fake stealer (how fast; why not).
 type SelfTestState struct {
 	Tried     time.Time `json:"tried,omitzero"`
 	Time      time.Time `json:"time,omitzero"`
 	OK        bool      `json:"ok,omitempty"`
 	LatencyMS int64     `json:"latencyMs,omitempty"`
-	// Missed: it ran and ABA didn't react (not a test that couldn't run).
+	// Missed: it ran and VexWard didn't react (not a test that couldn't run).
 	Missed bool   `json:"missed,omitempty"`
 	Detail string `json:"detail,omitempty"`
 }
@@ -211,7 +211,7 @@ type RunRecord struct {
 // How a run of the service ended (RunRecord.End).
 const (
 	EndShutdown = "shutdown" // the computer shut down or restarted
-	EndPlanned  = "planned"  // ABA stopped it itself: an update, a reinstall, an uninstall, a repair
+	EndPlanned  = "planned"  // VexWard stopped it itself: an update, a reinstall, an uninstall, a repair
 	EndStopped  = "stopped"  // stopped some other way (the phone was warned)
 	EndUnsure   = "unsure"   // stopped, and the system doesn't say whether it was shutting down (macOS)
 )
@@ -237,7 +237,7 @@ type BaitState struct {
 	Name        string     `json:"name"`
 	Kind        string     `json:"kind"` // "file" | "decoy" | "canary"
 	Files       []BaitFile `json:"files"`
-	CreatedDirs []string   `json:"createdDirs,omitempty"` // dirs ABA created (removed on uninstall/retire)
+	CreatedDirs []string   `json:"createdDirs,omitempty"` // dirs VexWard created (removed on uninstall/retire)
 	Status      string     `json:"status"`                // ok | missing | retired | error
 	StatusNote  string     `json:"statusNote,omitempty"`
 	RetiredAt   time.Time  `json:"retiredAt,omitempty"`
@@ -308,7 +308,7 @@ type BaitFile struct {
 	Text    string    `json:"text,omitempty"` // content for `bait show` (text baits only), so viewing never reads the file
 	Size    int64     `json:"size"`
 	ModTime time.Time `json:"modTime"`
-	Created bool      `json:"created"` // ABA created it (vs adopted an existing file)
+	Created bool      `json:"created"` // VexWard created it (vs adopted an existing file)
 }
 
 type Isolation struct {

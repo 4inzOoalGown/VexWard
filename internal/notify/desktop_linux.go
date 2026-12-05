@@ -8,13 +8,13 @@ package notify
 // A question becomes a notification with a button per answer, where the
 // desktop shows buttons ("actions"); it stays up until it's answered or
 // closed. A desktop without buttons gets the notification with the commands
-// to type instead. Running aba as root for an answer goes through pkexec:
+// to type instead. Running vexward as root for an answer goes through pkexec:
 // the desktop asks for an administrator's password, which is the proof that a
 // person, not malware, asked for it.
 //
 // D-Bus is spoken with github.com/godbus/dbus, the pure-Go implementation the
 // Go container and systemd tooling uses: the wire protocol and its
-// authentication are easy to get subtly wrong by hand, and ABA builds
+// authentication are easy to get subtly wrong by hand, and VexWard builds
 // without cgo.
 
 import (
@@ -244,11 +244,11 @@ func (d *desktop) close(id uint32) {
 	d.conn.Object(notifyName, notifyPath).Call(notifyIface+".CloseNotification", 0, id)
 }
 
-// RunElevated starts aba with args as root, after the desktop has asked for
+// RunElevated starts vexward with args as root, after the desktop has asked for
 // an administrator's password (pkexec). Where that can't be done, a
 // notification says what to type instead.
 func RunElevated(exe string, args ...string) error {
-	typed := "sudo aba " + strings.Join(args, " ")
+	typed := "sudo vexward " + strings.Join(args, " ")
 	pk := ""
 	for _, p := range []string{"/usr/bin/pkexec", "/bin/pkexec"} {
 		if _, err := os.Stat(p); err == nil {

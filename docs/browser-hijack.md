@@ -57,7 +57,7 @@ rest.
 VexWard: `main` ea78d85 installed with the real `VexWard-Setup.exe` from CI
 (installer.yml run 46404831539), preset Balanced. The tools were run as the
 desktop user from Downloads, the way a stealer runs. Evidence:
-`~/aba-vm-lab/traps-wave-b/` (RESULTS.md and the per-run folders).
+`~/vexward-vm-lab/traps-wave-b/` (RESULTS.md and the per-run folders).
 
 ### Real tool: ChromElevator v0.20.0
 
@@ -199,7 +199,7 @@ Found and fixed on the way:
 - `vexward kill` ran the CLI's evidence-saving autopsy of the alert's program,
   which is the browser here. That autopsy checksums baits to recognise staged
   copies, and from the CLI that read raised a critical alert against VexWard's own
-  `aba.exe` (alert 6499 in the Arm run). Now the CLI's autopsy of such an
+  `vexward.exe` (alert 6499 in the Arm run). Now the CLI's autopsy of such an
   alert is about the frozen injector.
 - An autopsy run by the CLI (the fallback when the service didn't run one)
   never opens a bait: it doesn't checksum baits, and a staged file that is a
@@ -252,7 +252,7 @@ that has exited: nothing to inject into, no alert (correct).
 
 ## VirusTotal
 
-x64 `aba.exe` built like a release (`-trimpath`, Windows resources, `-s -w`),
+x64 `vexward.exe` built like a release (`-trimpath`, Windows resources, `-s -w`),
 2026-11-30:
 
 | build | result |

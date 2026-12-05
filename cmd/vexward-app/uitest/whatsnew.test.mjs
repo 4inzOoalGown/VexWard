@@ -27,21 +27,21 @@ async function open(query, { width = 1440, height = 900 } = {}) {
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   page.on('popup', () => problems.push('popup'));
   await page.goto(srv.url + '?manual=1&fast=1&tier=light&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   let t = 0;
   const settle = async (secs = 9) => {
-    await page.evaluate(([a, b]) => { for (let x = a; x <= b; x += .25) window.__aba.frame(x); }, [t, t + secs]); t += secs;
+    await page.evaluate(([a, b]) => { for (let x = a; x <= b; x += .25) window.__vexward.frame(x); }, [t, t + secs]); t += secs;
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   await settle();
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
-  const calls = names => page.evaluate(n => window.__abaDev.calls.filter(c => n.includes(c[0])).map(c => c.filter(Boolean).join(' ')), names);
+  const calls = names => page.evaluate(n => window.__vexwardDev.calls.filter(c => n.includes(c[0])).map(c => c.filter(Boolean).join(' ')), names);
   const card = () => page.locator('#whatsnew .wn-card');
   const shown = async () => { await page.waitForSelector('#whatsnew:not([hidden]) .wn-card', { timeout: 5000 }); await settle(3); };
   const step = () => page.evaluate(() => document.querySelector('#whatsnew').dataset.step);
@@ -83,14 +83,14 @@ test('whats-new: after an update, the card walks through the app and NetShield; 
   assert.equal(await o.step(), 'done');
   assert.match(await o.card().innerText(), /4 of 4[\s\S]*up to date[\s\S]*NetShield is on: malware and ads\./i);
   assert.ok(!/ransomware undo is on/i.test(await o.card().innerText()));
-  assert.equal((await o.page.evaluate(() => window.__abaDev.state().settings.undo)).on, false);
+  assert.equal((await o.page.evaluate(() => window.__vexwardDev.state().settings.undo)).on, false);
   assert.deepEqual((await o.calls(['Act'])).filter(c => /undo/.test(c)), [], 'undo never turned on from the card');
-  const ns = await o.page.evaluate(() => window.__abaDev.state().settings.netshield);
+  const ns = await o.page.evaluate(() => window.__vexwardDev.state().settings.netshield);
   assert.ok(ns.on && ns.lists.find(l => l.id === 'malware').on && ns.lists.find(l => l.id === 'ads').on && !ns.lists.find(l => l.id === 'adult').on);
   await o.click('Done');
   await o.page.waitForSelector('#whatsnew[hidden]', { state: 'attached' });
   assert.ok(!(await o.page.evaluate(() => document.querySelector('#rail').inert)), 'the app is back');
-  assert.deepEqual(await o.page.evaluate(() => window.__abaDev.state().newsSeen), ['app', 'netshield', 'undo']);
+  assert.deepEqual(await o.page.evaluate(() => window.__vexwardDev.state().newsSeen), ['app', 'netshield', 'undo']);
   // Opened again: nothing.
   assert.deepEqual((await o.page.evaluate(() => window.go.main.API.Info())).whatsNew, []);
   await o.done();
@@ -107,8 +107,8 @@ test('whats-new: ransomware undo is only told about; its one button opens Settin
   assert.equal(await o.page.evaluate(() => document.body.dataset.screen), 'settings');
   assert.equal(await o.page.evaluate(() => document.querySelector('#settings [data-tab=undo][aria-selected=true]') !== null), true, 'on the Undo tab');
   assert.deepEqual(await o.calls(['Act']), [], 'nothing turned on');
-  assert.equal((await o.page.evaluate(() => window.__abaDev.state().settings.undo)).on, false);
-  assert.deepEqual(await o.page.evaluate(() => window.__abaDev.state().newsSeen), ['undo']);
+  assert.equal((await o.page.evaluate(() => window.__vexwardDev.state().settings.undo)).on, false);
+  assert.deepEqual(await o.page.evaluate(() => window.__vexwardDev.state().newsSeen), ['undo']);
   await o.done();
 });
 
@@ -120,9 +120,9 @@ test('whats-new: Not now turns nothing on and is remembered', async () => {
   await o.click('Not now');
   assert.deepEqual(await o.calls(['Act']), []);
   assert.match(await o.card().innerText(), /Nothing was changed/);
-  assert.equal((await o.page.evaluate(() => window.__abaDev.state().settings.netshield)).on, false);
+  assert.equal((await o.page.evaluate(() => window.__vexwardDev.state().settings.netshield)).on, false);
   await o.click('Done');
-  assert.deepEqual(await o.page.evaluate(() => window.__abaDev.state().newsSeen), ['app', 'netshield', 'undo']);
+  assert.deepEqual(await o.page.evaluate(() => window.__vexwardDev.state().newsSeen), ['app', 'netshield', 'undo']);
   assert.deepEqual((await o.page.evaluate(() => window.go.main.API.Info())).whatsNew, []);
   await o.done();
 });
@@ -159,7 +159,7 @@ test('whats-new: Escape (or the close button) dismisses it for good', async () =
   await o.shown();
   await o.page.keyboard.press('Escape');
   await o.page.waitForSelector('#whatsnew[hidden]', { state: 'attached' });
-  assert.deepEqual(await o.page.evaluate(() => window.__abaDev.state().newsSeen), ['app', 'netshield', 'undo']);
+  assert.deepEqual(await o.page.evaluate(() => window.__vexwardDev.state().newsSeen), ['app', 'netshield', 'undo']);
   assert.deepEqual(await o.calls(['Act']), []);
   await o.done();
 
@@ -183,14 +183,14 @@ test('whats-new: opened on a catch, the card waits until you leave it', async ()
   const o = await open('whatsnew=1&home=frozen&open=1&alert=frozen-sent');
   await o.page.waitForTimeout(1200);
   assert.ok(await o.page.locator('#whatsnew').isHidden(), 'not over a catch');
-  await o.page.evaluate(() => window.__aba.go('history'));
+  await o.page.evaluate(() => window.__vexward.go('history'));
   await o.page.waitForTimeout(150);
   // (a catch still waiting for an answer keeps it back: Home shows it)
   assert.ok(await o.page.locator('#whatsnew').isHidden());
   // answered: the next screen brings it
-  const r = await o.page.evaluate(() => window.__aba.app.answer(window.__aba.S.alert, 'kill'));
+  const r = await o.page.evaluate(() => window.__vexward.app.answer(window.__vexward.S.alert, 'kill'));
   assert.ok(r.ok);
-  await o.page.evaluate(() => window.__aba.go('home'));
+  await o.page.evaluate(() => window.__vexward.go('home'));
   await o.shown();
   assert.equal(await o.step(), 'app');
   await o.done();

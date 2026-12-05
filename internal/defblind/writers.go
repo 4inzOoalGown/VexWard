@@ -20,7 +20,7 @@ type Writer struct {
 	// Object is what it wrote: the WMI method it called
 	// ("MSFT_MpPreference::Add"), the registry value or the file.
 	Object string
-	How    string // how ABA knows, for the alert
+	How    string // how VexWard knows, for the alert
 }
 
 // WMIActivity is Windows' WMI-Activity event tracing provider
@@ -130,7 +130,7 @@ func (r *reader) str() string {
 	}
 }
 
-// Writers remembers the programs Windows lately named as writing what ABA
+// Writers remembers the programs Windows lately named as writing what VexWard
 // watches, for a change noticed a moment later (each source has its own
 // delay) to be tied to its writer.
 type Writers struct {

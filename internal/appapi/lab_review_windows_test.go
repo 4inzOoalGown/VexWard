@@ -13,21 +13,21 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
-// TestReviewLab proves the PR #57 review fixes on a lab PC with ABA
+// TestReviewLab proves the PR #57 review fixes on a lab PC with VexWard
 // installed, the way the app's bridge drives it (Actor with the installed
-// CLI), as an administrator: ABA_REVIEW_LAB=1. Never on a real PC: it plants
-// and removes baits and ends by uninstalling ABA.
+// CLI), as an administrator: VEXWARD_REVIEW_LAB=1. Never on a real PC: it plants
+// and removes baits and ends by uninstalling VexWard.
 //
 // Beforehand, a program running as the person with their ordinary rights
-// (medium integrity) planted what malware would (ABA_REVIEW_PLANTED lists
-// the paths it made): junctions in Documents to System32 and to ABA's data
+// (medium integrity) planted what malware would (VEXWARD_REVIEW_PLANTED lists
+// the paths it made): junctions in Documents to System32 and to VexWard's data
 // folder, and an administrator made Documents\admin-only.txt (owned by
 // Administrators, readable only by them) holding "ADMIN-ONLY-SECRET".
 func TestReviewLab(t *testing.T) {
-	if os.Getenv("ABA_REVIEW_LAB") != "1" {
-		t.Skip("lab only (ABA_REVIEW_LAB=1)")
+	if os.Getenv("VEXWARD_REVIEW_LAB") != "1" {
+		t.Skip("lab only (VEXWARD_REVIEW_LAB=1)")
 	}
-	out := os.Getenv("ABA_REVIEW_OUT")
+	out := os.Getenv("VEXWARD_REVIEW_OUT")
 	if out == "" {
 		out = t.TempDir()
 	}
@@ -74,19 +74,19 @@ func TestReviewLab(t *testing.T) {
 
 	// ---- finding 1: refused, nothing made or read ----
 	attacks := []string{
-		`C:\PROGRA~1\aba-review.dll`,                                // Program Files by its short name
-		`C:\PROGRA~3\FILEAC~1\aba-review.json`,                      // ProgramData\FileAccessMonitor by short names
-		filepath.Join(docs, `j-sys\aba-review.dll`),                 // junction -> System32
+		`C:\PROGRA~1\vexward-review.dll`,                            // Program Files by its short name
+		`C:\PROGRA~3\FILEAC~1\vexward-review.json`,                  // ProgramData\FileAccessMonitor by short names
+		filepath.Join(docs, `j-sys\vexward-review.dll`),             // junction -> System32
 		filepath.Join(docs, `j-sys\drivers\x\a.dll`),                // folders made below it
-		filepath.Join(docs, `j-fam\aba-review.json`),                // junction -> ABA's data folder
+		filepath.Join(docs, `j-fam\vexward-review.json`),            // junction -> VexWard's data folder
 		filepath.Join(docs, `j-fam\secrets.json`),                   // adopt an admin-only file through it
 		filepath.Join(docs, `j-fam\config.json`),                    //
 		`C:\PROGRA~3\FILEAC~1\secrets.json`,                         // ... or by short names
 		filepath.Join(docs, "admin-only.txt"),                       // an admin-only file in your own folder
-		`C:\Users\Default\Documents\aba-review.txt`,                 // another profile
-		`C:\Users\Public\Documents\aba-review.txt`,                  //
+		`C:\Users\Default\Documents\vexward-review.txt`,             // another profile
+		`C:\Users\Public\Documents\vexward-review.txt`,              //
 		filepath.Join(docs, "NUL"), filepath.Join(docs, "com1.txt"), // devices
-		docs + `\x.txt:stream`, `\\?\` + docs + `\x.txt`, `\\localhost\C$\Windows\aba-review.dll`,
+		docs + `\x.txt:stream`, `\\?\` + docs + `\x.txt`, `\\localhost\C$\Windows\vexward-review.dll`,
 	}
 	// A hard link to an admin-only file, if the planter could make one (on
 	// Windows 11 it can't: "Access is denied"; then there's nothing there and
@@ -109,15 +109,15 @@ func TestReviewLab(t *testing.T) {
 	if n := len(listing(filepath.Join(sys.SystemRoot, "System32"))); n != beforeSys {
 		t.Errorf("System32 has %d entries, had %d", n, beforeSys)
 	}
-	for _, p := range []string{filepath.Join(sys.ProgramFiles, "aba-review.dll"), filepath.Join(sys.SystemRoot, "System32", "aba-review.dll"),
-		filepath.Join(sys.SystemRoot, "System32", "drivers", "x"), filepath.Join(data, "aba-review.json")} {
+	for _, p := range []string{filepath.Join(sys.ProgramFiles, "vexward-review.dll"), filepath.Join(sys.SystemRoot, "System32", "vexward-review.dll"),
+		filepath.Join(sys.SystemRoot, "System32", "drivers", "x"), filepath.Join(data, "vexward-review.json")} {
 		if _, err := os.Lstat(p); err == nil {
 			t.Errorf("%s was made", p)
 		}
 	}
 	st, _ := config.LoadState()
 	stb, _ := json.Marshal(st)
-	if strings.Contains(string(stb), "ADMIN-ONLY-SECRET") || strings.Contains(strings.ToLower(string(stb)), "aba-review") {
+	if strings.Contains(string(stb), "ADMIN-ONLY-SECRET") || strings.Contains(strings.ToLower(string(stb)), "vexward-review") {
 		t.Error("state.json took one of them in")
 	}
 	s0, _ := Load("lab")
@@ -158,7 +158,7 @@ func TestReviewLab(t *testing.T) {
 	}
 
 	// ---- finding 3: a failed phone test shows no secret ----
-	const topic, hook = "aba-review-topic-9x7q2k", "REVIEWtokenREVIEWtokenREVIEWtokenREVIEWtoken_-0123456789abcdefghij"
+	const topic, hook = "vexward-review-topic-9x7q2k", "REVIEWtokenREVIEWtokenREVIEWtokenREVIEWtoken_-0123456789abcdefghij"
 	_, page = act(ActPhoneSet, "", `{"kind":"ntfy","ntfy":{"server":"http://127.0.0.1:9","topic":"`+topic+`","token":"tk_reviewlabtoken"},"minTier":"warn"}`, true)
 	if !strings.Contains(page, "testError") || strings.Contains(page, topic) || strings.Contains(page, "tk_reviewlabtoken") {
 		t.Errorf("ntfy phone-set: %s", page)

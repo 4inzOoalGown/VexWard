@@ -15,7 +15,7 @@ import (
 // A genuine Brave, running normally (started from cmd.exe), had something
 // put into it that opened the fake profile. Brave had opened its own
 // profile at startup, 9 s before the bait, and rewrote its Local State
-// meanwhile. That's not "It opened your Brave": ABA can't tell.
+// meanwhile. That's not "It opened your Brave": VexWard can't tell.
 type braveWorld struct {
 	brave, chrome   baits.Store
 	login, local    string

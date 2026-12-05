@@ -20,7 +20,7 @@ import (
 
 // The fake stealer for `vexward test` runs from your Temp folder, where real ones
 // do. But `vexward test` runs as administrator, and Temp is yours to write to: a
-// program running as you could swap that file between ABA writing it and
+// program running as you could swap that file between VexWard writing it and
 // starting it, and have its own code started with admin rights.
 //
 // So the file gets a name nobody can guess, is created fresh, is checked
@@ -51,7 +51,7 @@ func startTestCopy(self []byte, args ...string) (*testReader, error) {
 	if _, err := rand.Read(name); err != nil {
 		return nil, err
 	}
-	path := filepath.Join(os.TempDir(), "aba-test-"+hex.EncodeToString(name)+".exe")
+	path := filepath.Join(os.TempDir(), "vexward-test-"+hex.EncodeToString(name)+".exe")
 	p, err := windows.UTF16PtrFromString(path)
 	if err != nil {
 		return nil, err
@@ -88,7 +88,7 @@ func startTestCopy(self []byte, args ...string) (*testReader, error) {
 	var again windows.ByHandleFileInformation
 	if err := windows.GetFileInformationByHandle(lock, &again); err != nil || again.VolumeSerialNumber != made.VolumeSerialNumber ||
 		again.FileIndexHigh != made.FileIndexHigh || again.FileIndexLow != made.FileIndexLow || again.NumberOfLinks != 1 {
-		windows.CloseHandle(lock) // (not deleted: it isn't the file ABA made)
+		windows.CloseHandle(lock) // (not deleted: it isn't the file VexWard made)
 		return nil, fmt.Errorf("%s was replaced by another program before it could be started: not running it", path)
 	}
 	r := &testReader{Path: path, lock: lock}

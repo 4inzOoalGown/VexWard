@@ -62,7 +62,7 @@ type Case struct {
 	BaitFiles map[string]string
 	Stores    []baits.Store
 	// NoBaitReads: whoever runs the autopsy must never open a bait (the CLI,
-	// when the service didn't run it: its read would be an alert against ABA
+	// when the service didn't run it: its read would be an alert against VexWard
 	// itself). A copy of a bait is then recognised by its name only.
 	NoBaitReads bool
 	// Own are processes that are the genuine app of a store (pid -> store
@@ -79,7 +79,7 @@ type Case struct {
 	// "read", and aren't dropped either. (A browser created suspended never
 	// ran as one: everything it opened counts, and it's in neither map.)
 	Running map[uint32]string
-	// Blocked: ABA cut its network access when it froze it.
+	// Blocked: VexWard cut its network access when it froze it.
 	Blocked bool
 	// Hijacked: the program is the one that put its code into the browser
 	// you're using (HijackedName), whose store this is (its ID). That code
@@ -452,7 +452,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 		}
 		if inOwn != "" {
 			// A file a normally running browser wrote in its own data folder:
-			// the browser at work, which ABA can't tell apart (see Running).
+			// the browser at work, which VexWard can't tell apart (see Running).
 			f.ownBusy = addBusy(f.ownBusy, c.Stores, inOwn)
 			continue
 		}
@@ -649,12 +649,12 @@ func sortStaged(s []*alerts.Staged) {
 	})
 }
 
-// dropDecoys leaves ABA's own fake app data out of the stores a report
-// weighs: a store for an app ABA planted a decoy of, whose folder holds that
+// dropDecoys leaves VexWard's own fake app data out of the stores a report
+// weighs: a store for an app VexWard planted a decoy of, whose folder holds that
 // decoy's files. The recorder can take one for a real store for a moment
 // (its list is worked out again from the saved state, and that can be read
-// mid-write, as it is at a catch), and the report then said ABA couldn't be
-// sure the program hadn't read "your" Exodus wallet: ABA's own bait.
+// mid-write, as it is at a catch), and the report then said VexWard couldn't be
+// sure the program hadn't read "your" Exodus wallet: VexWard's own bait.
 func dropDecoys(in []recorder.Coverage, c Case) []recorder.Coverage {
 	roots := map[string]string{}
 	for _, s := range c.Stores {

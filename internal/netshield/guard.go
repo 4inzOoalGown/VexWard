@@ -17,7 +17,7 @@ import (
 //
 // protectedNames: never blocked, nor anything under them, even when a list
 // names them. What keeps the PC updated, activated and able to tell it's
-// online, what Defender and SmartScreen ask, and what ABA itself needs
+// online, what Defender and SmartScreen ask, and what VexWard itself needs
 // (its updates, these lists, phone alerts: see Protect).
 var criticalNames = map[string]string{
 	"microsoft.com":                        "Microsoft",
@@ -87,7 +87,7 @@ var protectedNames = []string{
 	"archive.ubuntu.com", "security.ubuntu.com", "ports.ubuntu.com", "ppa.launchpadcontent.net", "deb.debian.org",
 	"security.debian.org", "dl.fedoraproject.org", "mirrors.fedoraproject.org", "download.fedoraproject.org",
 	"mirror.centos.org", "snapcraft.io", "snapcraftcontent.com", "flathub.org", "dl.flathub.org",
-	// ABA: its updates, these lists, its phone alerts and canary tokens
+	// VexWard: its updates, these lists, its phone alerts and canary tokens
 	"github.com", "api.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com",
 	"raw.githubusercontent.com", "cdn.jsdelivr.net", "ntfy.sh", "canarytokens.org", "canarytokens.com",
 }

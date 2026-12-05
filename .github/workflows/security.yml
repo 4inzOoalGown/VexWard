@@ -1,8 +1,8 @@
 name: Security
 
 # Static checks that look for security problems rather than test behaviour:
-#   - govulncheck: known vulnerabilities in the Go code ABA actually ships
-#     (aba for each system and the Windows desktop app, scanned as built);
+#   - govulncheck: known vulnerabilities in the Go code VexWard actually ships
+#     (vexward for each system and the Windows desktop app, scanned as built);
 #   - CodeQL: Go and the desktop app's JavaScript;
 #   - OpenSSF Scorecard: the repository's own supply-chain hygiene.
 
@@ -33,19 +33,19 @@ jobs:
           go-version-file: go.mod
       # Pinned like the actions: a vulnerability scanner is code that runs here.
       - run: go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
-      # The binaries ABA ships are scanned, not the source: govulncheck's
+      # The binaries VexWard ships are scanned, not the source: govulncheck's
       # source mode can't type-check the Go 1.27 standard library ("generic
       # method requires go1.27 or later"). A binary holds every module it was
-      # built from, third_party/wf included (linked into the Windows aba).
-      - name: Build aba (and, on Windows, the desktop app)
+      # built from, third_party/wf included (linked into the Windows vexward).
+      - name: Build vexward (and, on Windows, the desktop app)
         env:
           GOOS: ${{ matrix.goos }}
           CGO_ENABLED: "0"
         run: |
           mkdir -p vb
-          go build -o vb/aba ./cmd/vexward
+          go build -o vb/vexward ./cmd/vexward
           if [ "$GOOS" = windows ]; then
-            (cd cmd/vexward-app && go build -tags desktop,production -o ../../vb/aba-app .)
+            (cd cmd/vexward-app && go build -tags desktop,production -o ../../vb/vexward-app .)
           fi
       - name: govulncheck
         run: for b in vb/*; do echo "== $b"; govulncheck -mode=binary "$b" || exit 1; done
@@ -71,7 +71,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-extended
-          # Vendored libraries aren't ABA's code to fix.
+          # Vendored libraries aren't VexWard's code to fix.
           config: |
             paths-ignore:
               - cmd/vexward-app/frontend/vendor

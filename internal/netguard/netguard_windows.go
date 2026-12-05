@@ -14,9 +14,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/tailscale/wf"
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 	"github.com/4inzOoalGown/VexWard/internal/safefile"
+	"github.com/tailscale/wf"
 	"golang.org/x/sys/windows"
 )
 
@@ -120,7 +120,7 @@ func isolationRuleIDs() []wf.RuleID {
 	return ids
 }
 
-// self is ABA's own app ID, learnt once (PrepareSelf, at the service's
+// self is VexWard's own app ID, learnt once (PrepareSelf, at the service's
 // start): cutting the network must never depend on looking at a file in
 // that moment (a stuck look, or every look under way: see safefile).
 var self struct {
@@ -128,8 +128,8 @@ var self struct {
 	exe, appID string
 }
 
-// PrepareSelf learns selfExe's app ID (ABA's own program, so its alerts
-// still get out once the PC is cut off). ABA's own install path is the
+// PrepareSelf learns selfExe's app ID (VexWard's own program, so its alerts
+// still get out once the PC is cut off). VexWard's own install path is the
 // administrator's choice, not a caught program's, so it's asked the plain
 // way, links and all (Program Files moved to another drive by a junction
 // is still Program Files), not through safefile.
@@ -158,8 +158,8 @@ func selfAppID(selfExe string) (string, error) {
 }
 
 // Isolate blocks all inbound and outbound connections except loopback and
-// selfExe (ABA's service, so phone alerts still get out). Without ABA's own
-// app ID the PC is cut off all the same (and so are ABA's phone alerts):
+// selfExe (VexWard's service, so phone alerts still get out). Without VexWard's own
+// app ID the PC is cut off all the same (and so are VexWard's phone alerts):
 // SelfPermitted says whether it was.
 func Isolate(selfExe string) error {
 	s, err := open()
@@ -168,15 +168,15 @@ func Isolate(selfExe string) error {
 	}
 	defer s.Close()
 	appID, idErr := selfAppID(selfExe)
-	// ABA's file alone isn't enough: anything running as you can start it
+	// VexWard's file alone isn't enough: anything running as you can start it
 	// (suspended, say) and put its own code in it. Only that file running
-	// as LocalSystem, which is ABA's service, is let through.
+	// as LocalSystem, which is VexWard's service, is let through.
 	system, sdErr := windows.SecurityDescriptorFromString("O:SYD:(A;;CCRC;;;SY)")
 	if idErr == nil && sdErr != nil {
 		idErr = fmt.Errorf("the service's security descriptor: %w", sdErr)
 	}
 	lastSelfErr.Store(&idErr)
-	// Permits go in before the blocks so ABA itself is never cut off, even briefly.
+	// Permits go in before the blocks so VexWard itself is never cut off, even briefly.
 	var permits, blocks []*wf.Rule
 	for _, l := range allLayers {
 		permits = append(permits,
@@ -191,12 +191,12 @@ func Isolate(selfExe string) error {
 	if idErr == nil {
 		for _, l := range allLayers {
 			id := ruleID("isolate", l.String(), "self")
-			s.DeleteRule(id) // (one an older ABA made, on the app ID alone, is replaced)
+			s.DeleteRule(id) // (one an older VexWard made, on the app ID alone, is replaced)
 			mine := &wf.Rule{ID: id, Name: "VexWard: isolate (allow VexWard alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
 				Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID},
 					{Field: wf.FieldALEUserID, Op: wf.MatchTypeEqual, Value: system}}}
 			if err := addRules(s, []*wf.Rule{mine}); err != nil {
-				// A Windows that won't take the account condition: ABA's file
+				// A Windows that won't take the account condition: VexWard's file
 				// alone, as before, rather than no alerts at all.
 				mine.Conditions = mine.Conditions[:1]
 				if err := addRules(s, []*wf.Rule{mine}); err != nil {
@@ -210,7 +210,7 @@ func Isolate(selfExe string) error {
 
 var lastSelfErr atomic.Pointer[error]
 
-// SelfPermitted says why the last Isolate couldn't let ABA's own alerts
+// SelfPermitted says why the last Isolate couldn't let VexWard's own alerts
 // out (nil: it could).
 func SelfPermitted() error {
 	if e := lastSelfErr.Load(); e != nil {
@@ -301,7 +301,7 @@ func GetStatus() (st Status, err error) {
 	return st, nil
 }
 
-// RemoveAll deletes every ABA rule, the sublayer and the provider (uninstall).
+// RemoveAll deletes every VexWard rule, the sublayer and the provider (uninstall).
 func RemoveAll() error {
 	s, err := wf.New(&wf.Options{Name: "VexWard uninstall"})
 	if err != nil {
@@ -374,11 +374,11 @@ const volumeNameNT = 0x2
 // in lower case. That is the name WFP gives a program when it connects, and
 // what a rule's app ID condition is compared with, byte for byte.
 //
-// Windows has a helper that makes this name, but ABA makes it itself, from
+// Windows has a helper that makes this name, but VexWard makes it itself, from
 // the file's final path (GetFinalPathNameByHandle). The helper is the call
 // EDR-blinding tools such as EDRSilencer are built around, and antivirus
 // heuristics flag a program that uses it next to the rest of WFP as one of
-// them (Kaspersky did, on ABA 0.10.0). The result is the same name: the
+// them (Kaspersky did, on VexWard 0.10.0). The result is the same name: the
 // netguard tests compare the two on every Windows test run. The final path
 // also follows 8.3 short names (C:\Users\RUNNER~1\...) to the file
 // itself, which is what the running program's name is. (The kernel's name
@@ -466,7 +466,7 @@ func driveAppID(exe string) (string, bool) {
 }
 
 // plainAppID is appIDFor by the plain route (links followed): only for
-// ABA's own program (see PrepareSelf).
+// VexWard's own program (see PrepareSelf).
 func plainAppID(exe string) (string, error) {
 	p, err := windows.UTF16PtrFromString(paths.Long(exe))
 	if err != nil {

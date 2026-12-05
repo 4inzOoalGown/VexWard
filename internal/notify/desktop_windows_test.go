@@ -70,13 +70,13 @@ func TestToastCommandIsPlain(t *testing.T) {
 	}
 	for _, app := range []string{powershellAppID, paths.ToastAppID} {
 		for _, snd := range []string{soundAlarm, soundNote} {
-			if sc := toastScript(app, snd); strings.Contains(sc, `"`) || strings.Contains(sc, "$env:ABA_TOAST_APP") {
+			if sc := toastScript(app, snd); strings.Contains(sc, `"`) || strings.Contains(sc, "$env:VEXWARD_TOAST_APP") {
 				t.Error("the script has a double quote (Windows' quoting would mangle it) or takes its app ID from outside")
 			}
 		}
 	}
 	env := strings.Join(cmd.Env, "\x00")
-	if !strings.Contains(env, "ABA_TOAST_TITLE="+title) || !strings.Contains(env, "ABA_TOAST_BODY=line one line two $(whoami)") {
+	if !strings.Contains(env, "VEXWARD_TOAST_TITLE="+title) || !strings.Contains(env, "VEXWARD_TOAST_BODY=line one line two $(whoami)") {
 		t.Errorf("title or body not passed as data: %q", cmd.Env[len(cmd.Env)-2:])
 	}
 	// Who it's from and its sound are literals in the script, each one of a fixed few.

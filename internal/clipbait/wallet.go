@@ -1,13 +1,13 @@
 package clipbait
 
-// Real wallet addresses for baits, whose keys ABA holds.
+// Real wallet addresses for baits, whose keys VexWard holds.
 //
 // A bait with a wrong checksum is caught out by a clipper that checks: so
 // baits are real addresses, as valid as anyone's. Each comes from its own
-// private key, derived from a seed ABA keeps with its other secrets, so that
+// private key, derived from a seed VexWard keeps with its other secrets, so that
 // if anything were ever sent to one (nobody should: a bait is only on the
 // clipboard for seconds, while nobody is at the PC), it isn't lost:
-// `aba clipboard key <address>` gives its key.
+// `vexward clipboard key <address>` gives its key.
 //
 // The cryptography is the standard one (secp256k1 keys, SHA-256 and
 // RIPEMD-160 for Bitcoin, Keccak-256 for Ethereum and Tron), written out here
@@ -30,7 +30,7 @@ import (
 type Keys struct {
 	Seed []byte
 	// Record (if set) is told about every address handed out, with the index
-	// it was made from: what `aba clipboard key` needs to find its key again.
+	// it was made from: what `vexward clipboard key` needs to find its key again.
 	// An address it couldn't record isn't handed out.
 	Record func(c Coin, index uint64, address string) error
 }

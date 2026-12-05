@@ -14,7 +14,7 @@ import (
 
 // displayPIDEnv: the process the service vouched for as this person's
 // screen (internal/session, display_linux.go).
-const displayPIDEnv = "ABA_DISPLAY_PID"
+const displayPIDEnv = "VEXWARD_DISPLAY_PID"
 
 var x11DisplayRe = regexp.MustCompile(`^:([0-9]{1,3})(\.[0-9]+)?$`)
 

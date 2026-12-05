@@ -9,8 +9,8 @@ package autopsy
 //   - No sign it read anything real: only when every real store there is was
 //     watched the whole time the program ran, every opener could be named,
 //     nothing was dropped, and nothing points the other way. Even then it's
-//     worded as what it is: ABA didn't see it, which isn't proof it didn't.
-//   - ABA can't tell: everything else, with every reason.
+//     worded as what it is: VexWard didn't see it, which isn't proof it didn't.
+//   - VexWard can't tell: everything else, with every reason.
 
 import (
 	"fmt"
@@ -117,7 +117,7 @@ func decide(f facts, a *alerts.Autopsy) {
 		}
 	}
 
-	// Why ABA might not be able to tell.
+	// Why VexWard might not be able to tell.
 	var unsure []string
 	for _, s := range f.ownBusy {
 		unsure = append(unsure, busyLine(s))
@@ -295,7 +295,7 @@ func baseName(p string) string {
 	return p
 }
 
-// unwatchedStores are the stores ABA couldn't vouch for. all: none of them
+// unwatchedStores are the stores VexWard couldn't vouch for. all: none of them
 // could be (no recorder, no start time…).
 func unwatchedStores(cov []recorder.Coverage, doubts []recorder.Doubt, staged []stagedFact, all bool) []recorder.Coverage {
 	doubted := map[string]bool{}

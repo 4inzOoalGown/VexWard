@@ -85,14 +85,14 @@ const DEMO_EXTRA = `
 (() => {
   const pr = Number(new URLSearchParams(location.search).get('pr'));
   if (pr > 0 && pr <= 3) try { Object.defineProperty(window, 'devicePixelRatio', { get: () => pr, configurable: true }); } catch {}
-  window.__abaErrors = window.__abaErrors || [];
+  window.__vexwardErrors = window.__vexwardErrors || [];
   // The app moves focus to each screen's heading. In a page's frame that would pull the visitor's
   // keyboard focus out of the page, so it waits until they've clicked or typed inside the demo.
   const focus = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function (o) { if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; return focus.call(this, o); };
 
   // The demo's clock runs on from the fixtures' "now", and the catch always happens just now.
-  const F = window.__FIXTURES, API = window.go.main.API, dev = window.__abaDev;
+  const F = window.__FIXTURES, API = window.go.main.API, dev = window.__vexwardDev;
   const base = Date.parse(F['home-protected'].now), t0 = Date.now();
   const demoNow = () => base + (Date.now() - t0), iso = ms => new Date(ms).toISOString();
   const snapshot = API.Snapshot;
@@ -106,7 +106,7 @@ const DEMO_EXTRA = `
   };
   const orig = { alert: F['alert-site-demo'], home: F['home-frozen'], row: F.__demoRow };
   const frozenAt = Date.parse(orig.alert.report.frozenAt);
-  // Called by the website: a stealer is caught now. Returns the alert's ID for __aba.present().
+  // Called by the website: a stealer is caught now. Returns the alert's ID for __vexward.present().
   window.__demoCatch = () => {
     const d = demoNow() - 300 - frozenAt;
     F['alert-site-demo'] = shift(orig.alert, d); F['home-frozen'] = shift(orig.home, d); F.__demoRow = shift(orig.row, d);

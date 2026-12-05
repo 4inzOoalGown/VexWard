@@ -33,7 +33,7 @@ func TestNextKeyIsTrusted(t *testing.T) {
 	next, nextPriv := newKey(t)
 	withKeys(t, cur, []string{next}, nil)
 
-	msg := []byte("abc  aba_v1.0.0_windows_amd64.exe\n")
+	msg := []byte("abc  vexward_v1.0.0_windows_amd64.exe\n")
 	if err := VerifySignature(msg, sign(curPriv, msg)); err != nil {
 		t.Fatalf("current key rejected: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestRevokedKeyIsRefused(t *testing.T) {
 	// is revoked but (by mistake) still listed as a next key.
 	withKeys(t, next, []string{cur}, []string{cur})
 
-	msg := []byte("abc  aba_v2.0.0_windows_amd64.exe\n")
+	msg := []byte("abc  vexward_v2.0.0_windows_amd64.exe\n")
 	if err := VerifySignature(msg, sign(curPriv, msg)); err == nil {
 		t.Fatal("a revoked key was accepted")
 	}
@@ -79,8 +79,8 @@ func TestEveryKeyRevokedRefusesAll(t *testing.T) {
 	}
 }
 
-// Every key built into ABA is a well-formed ed25519 key and none is revoked:
-// a typo in a next key would silently leave ABA with nothing to rotate to.
+// Every key built into VexWard is a well-formed ed25519 key and none is revoked:
+// a typo in a next key would silently leave VexWard with nothing to rotate to.
 func TestBuiltInKeysAreWellFormed(t *testing.T) {
 	if got, want := len(TrustedKeys()), 1+len(NextKeys); got != want {
 		t.Fatalf("TrustedKeys() = %d keys, want %d (PublicKey + NextKeys)", got, want)

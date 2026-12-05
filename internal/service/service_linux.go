@@ -137,8 +137,8 @@ func Run(console bool) error {
 }
 
 // relabelled gives the program files the label SELinux starts an ordinary
-// service from, if they lost it (an install from before ABA labelled them, a
-// full relabel of the system without ABA's rule), and reports whether the
+// service from, if they lost it (an install from before VexWard labelled them, a
+// full relabel of the system without VexWard's rule), and reports whether the
 // service should start again to run under it.
 func relabelled(logf func(string, ...any)) bool {
 	bad := selinux.Mislabelled(paths.InstallDir())
@@ -327,7 +327,7 @@ func (s *server) onBaitGone(c fanwatch.Change) {
 		img, _ = procinfo.ImagePath(c.PID)
 	}
 	if img != "" && s.IsSelf(img) && procinfo.Elevated(c.PID) {
-		return // `vexward bait remove`, `vexward uninstall`: ABA's own tooling, as root
+		return // `vexward bait remove`, `vexward uninstall`: VexWard's own tooling, as root
 	}
 	s.log.Printf("bait %s: %s by pid %d (%s)", c.Path, c.What, c.PID, img)
 	if c.PID != 0 {
@@ -593,9 +593,9 @@ func (s *server) timedOut(ev fanwatch.Event) (deny bool) {
 //
 // It can happen without ill will: a desktop that starts an app asks systemd
 // to give the new process a group of its own, and that request can arrive
-// just after ABA froze it. Put back, it stays put. A helper of a stealer
+// just after VexWard froze it. Put back, it stays put. A helper of a stealer
 // would ask again and again, and every time the frozen program runs until
-// ABA looks next. So ABA looks often while it holds anything, and a process
+// VexWard looks next. So VexWard looks often while it holds anything, and a process
 // that gets out a third time within a minute is ended: nothing asks three
 // times by accident.
 func (s *server) watchEscapes(ctx context.Context) {

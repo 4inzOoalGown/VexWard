@@ -59,7 +59,7 @@ type obj = map[string]any
 
 // frontLD is the front page's structured data: the site, the project, the
 // app, the source code, the recorded video and the page's questions and
-// answers (the FAQ as it is on the page). No ratings or reviews: ABA has
+// answers (the FAQ as it is on the page). No ratings or reviews: VexWard has
 // none to show.
 func frontLD(page []byte) ([]byte, error) {
 	doc, err := html.Parse(bytes.NewReader(page))
@@ -107,7 +107,7 @@ func frontLD(page []byte) ([]byte, error) {
 		"@type":               "SoftwareApplication",
 		"@id":                 site + "#app",
 		"name":                "A Better Antivirus",
-		"alternateName":       "ABA",
+		"alternateName":       "VexWard",
 		"description":         p.description,
 		"url":                 p.canonical,
 		"applicationCategory": "SecurityApplication",
@@ -151,7 +151,7 @@ func frontLD(page []byte) ([]byte, error) {
 		"@id":           site + "#website",
 		"url":           site,
 		"name":          "A Better Antivirus",
-		"alternateName": "ABA",
+		"alternateName": "VexWard",
 		"inLanguage":    []string{"en", "es", "pt-BR", "fr", "de"},
 		"publisher":     obj{"@id": site + "#project"},
 	}

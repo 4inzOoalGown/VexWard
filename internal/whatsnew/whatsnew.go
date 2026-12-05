@@ -1,4 +1,4 @@
-// Package whatsnew is the ABA app's "What's new" card: a short, one-time
+// Package whatsnew is the VexWard app's "What's new" card: a short, one-time
 // card the first time the app opens after an update, about what that update
 // brought. A first install never gets one (the welcome tour shows the app
 // as it is); someone updated from an older version gets each item once.

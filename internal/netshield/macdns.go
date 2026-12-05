@@ -17,7 +17,7 @@ import (
 
 // MacKey is the dynamic store key (configd's) NetShield's guard holds on
 // macOS: a resolver whose empty match domain matches every name, made the
-// first one by configd, pointing at ABA's resolver. It's a temporary key:
+// first one by configd, pointing at VexWard's resolver. It's a temporary key:
 // configd removes it the moment the guard's session ends, however it ended.
 const MacKey = "State:/Network/Service/ABA-NetShield/DNS"
 
@@ -180,7 +180,7 @@ func scutilAdd() string {
 // guardLoop is the guard's whole job, given its scutil session (in: what
 // it reads, out: what it prints), the service's pipe (from: EOF when the
 // service is gone, or "quit"), where it tells the service it's alive (beat),
-// probe (asks ABA's resolver) and inUse (configd's resolver list has it).
+// probe (asks VexWard's resolver) and inUse (configd's resolver list has it).
 // It returns why it stopped; the caller then ends the scutil session,
 // which takes the key out.
 func guardLoop(sIn io.Writer, sOut io.Reader, from io.Reader, beat io.Writer, probe func() error, inUse func() bool, every time.Duration, misses int) (string, error) {
@@ -196,7 +196,7 @@ func guardLoop(sIn io.Writer, sOut io.Reader, from io.Reader, beat io.Writer, pr
 		}
 		gone <- "the service is gone"
 	}()
-	// scutil's answers to "show": true when the key holds ABA's address,
+	// scutil's answers to "show": true when the key holds VexWard's address,
 	// false for "No such key"; closed when scutil ends.
 	seen := make(chan bool, 8)
 	go func() {
@@ -233,7 +233,7 @@ func guardLoop(sIn io.Writer, sOut io.Reader, from io.Reader, beat io.Writer, pr
 		}
 	}
 
-	// Switching in: only once ABA's resolver answers.
+	// Switching in: only once VexWard's resolver answers.
 	ok := false
 	for i := 0; i < 12; i++ {
 		if probe() == nil {

@@ -95,7 +95,7 @@ func choiceSetting(name, short, long string, choices []string, supported bool, g
 			}
 			v := strings.ToLower(args[0])
 			if !slices.Contains(choices, v) {
-				return exitf("use `aba %s %s`", name, strings.Join(choices, "` or `aba "+name+" "))
+				return exitf("use `vexward %s %s`", name, strings.Join(choices, "` or `vexward "+name+" "))
 			}
 			if get(cfg) != v {
 				set(cfg, v)

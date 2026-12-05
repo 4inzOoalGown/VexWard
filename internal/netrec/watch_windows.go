@@ -31,7 +31,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
-// SessionName is the name of ABA's trace session (logman query -ets lists it).
+// SessionName is the name of VexWard's trace session (logman query -ets lists it).
 const SessionName = "VexWard Network Record"
 
 // sessionName is the session Watch starts (tests use their own, so they
@@ -65,8 +65,8 @@ var providers = []etw.Provider{
 	{GUID: dnsClient, Level: 5, EventIDs: []uint16{evDNSDone}},
 }
 
-// Tap is another of Windows' providers in ABA's session, for another part
-// of ABA (Windows allows a program only so many sessions, and ABA reads one
+// Tap is another of Windows' providers in VexWard's session, for another part
+// of VexWard (Windows allows a program only so many sessions, and VexWard reads one
 // at a time: see package etw): its events go to On, in the session's
 // callback, so On must be quick.
 type Tap struct {
@@ -181,7 +181,7 @@ func (w *watcher) catchUp(timeout time.Duration) bool {
 	if c, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)}); err == nil {
 		port := c.LocalAddr().(*net.UDPAddr).Port
 		w.markPort.Store(uint32(port))
-		c.WriteToUDP([]byte("aba"), &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port})
+		c.WriteToUDP([]byte("vexward"), &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port})
 		defer c.Close()
 	}
 	defer w.markPort.Store(0)

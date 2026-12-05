@@ -8,7 +8,7 @@ package apphelp
 #include <sys/un.h>
 #include <bsm/libbsm.h>
 
-static int aba_token_pid(int fd) {
+static int vexward_token_pid(int fd) {
 	audit_token_t tok;
 	socklen_t n = sizeof tok;
 	if (getsockopt(fd, SOL_LOCAL, LOCAL_PEERTOKEN, &tok, &n) != 0 || n != sizeof tok) return -1;
@@ -25,7 +25,7 @@ import (
 
 // tokenPID is the pid in the peer's audit token.
 func tokenPID(fd int) (int, error) {
-	pid := int(C.aba_token_pid(C.int(fd)))
+	pid := int(C.vexward_token_pid(C.int(fd)))
 	if pid <= 0 {
 		return 0, errors.New("no audit token")
 	}

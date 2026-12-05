@@ -12,10 +12,10 @@ import (
 // Reads that never count toward a sweep, besides the genuine browser going
 // through its fake profile (hostRead):
 //
-//   - The genuine app at home in a decoy: the real app moved in where ABA had
+//   - The genuine app at home in a decoy: the real app moved in where VexWard had
 //     put fake data for it (classify's DecoyOwner), and uses what's in that
 //     folder, the baits that live inside the decoy included (the MetaMask
-//     wallet inside a fake browser). ABA retires the decoy; meanwhile the app
+//     wallet inside a fake browser). VexWard retires the decoy; meanwhile the app
 //     reading and writing its own folder is nothing to report.
 //   - A genuine browser opening another browser's `Local State`. Chromium
 //     browsers do that on their first start, and Brave on every start, to

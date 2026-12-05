@@ -2,7 +2,7 @@ package service
 
 // Ransomware undo, the service's side (docs/ransomware-undo.md): copies on
 // a schedule and after a stealer's catch, pruning, the copies a ransomware
-// catch needs held, and the tripwire on ABA's own copies.
+// catch needs held, and the tripwire on VexWard's own copies.
 
 import (
 	"context"
@@ -19,7 +19,7 @@ import (
 )
 
 // How often the service looks after the copies (pruning, a scheduled copy
-// when one is due), and looks for ABA's copies having vanished. Looking
+// when one is due), and looks for VexWard's copies having vanished. Looking
 // after them talks to the Volume Shadow Copy service, which then stays up a
 // few minutes: not more often than this. Looking for vanished copies
 // doesn't (see undo.System.Gone).
@@ -73,8 +73,8 @@ func (s *server) undoLoop(ctx context.Context) {
 	}
 }
 
-// undoMaintain prunes ABA's copies, notes each disk's room, and takes a
-// copy when one is due. Off, it only lets ABA's copies age out (and puts
+// undoMaintain prunes VexWard's copies, notes each disk's room, and takes a
+// copy when one is due. Off, it only lets VexWard's copies age out (and puts
 // the storage limit back once none is left), and says once that it went
 // off: something that turns undo off can't take the copies with it.
 func (s *server) undoMaintain() {
@@ -182,18 +182,18 @@ func (s *server) undoWatch() {
 		return
 	}
 	if !s.undoMu.TryLock() {
-		return // a copy job is running: it may be deleting ABA's own
+		return // a copy job is running: it may be deleting VexWard's own
 	}
 	defer s.undoMu.Unlock()
 	unlock, err := undo.Lock(0)
 	if err != nil {
-		return // the CLI is at work on them (it may be deleting ABA's own)
+		return // the CLI is at work on them (it may be deleting VexWard's own)
 	}
 	defer unlock()
 	s.undoWatchLocked(cfg)
 }
 
-// undoWatchLocked: ABA's copies that vanished without ABA. Windows dropping
+// undoWatchLocked: VexWard's copies that vanished without VexWard. Windows dropping
 // the oldest to make room is noted; anything else is what ransomware does
 // first, with administrator rights: a critical alert, now (on a Mac, where
 // macOS deletes snapshots by itself after a day, only the log and doctor).

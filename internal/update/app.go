@@ -1,10 +1,10 @@
 package update
 
-// The desktop app (aba-app.exe, Windows only) is a release file of its own,
-// listed in the same signed SHA256SUMS.txt as aba.exe. An update brings the
-// new app with the new aba.exe (Download, Apply); a PC that has none, because
+// The desktop app (vexward-app.exe, Windows only) is a release file of its own,
+// listed in the same signed SHA256SUMS.txt as vexward.exe. An update brings the
+// new app with the new vexward.exe (Download, Apply); a PC that has none, because
 // a version from before the app updated it, or it was set up from a bare
-// aba.exe, gets its version's from the release (KeepApp, run by the service).
+// vexward.exe, gets its version's from the release (KeepApp, run by the service).
 
 import (
 	"context"
@@ -96,7 +96,8 @@ func ensureApp(ctx context.Context, version, dir string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if _, err := lookup(sums, name); err != nil {
+	name, err = listed(sums, name)
+	if err != nil {
 		return false, errNoApp
 	}
 	body, err := fetchListed(ctx, r, sums, name, maxExe)
@@ -106,12 +107,12 @@ func ensureApp(ctx context.Context, version, dir string) (bool, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return false, err
 	}
-	tmp := AppBeside(filepath.Join(dir, "aba-"+version+".exe"))
+	tmp := AppBeside(filepath.Join(dir, "vexward-"+version+".exe"))
 	if err := writeFile(tmp, body, 0o755); err != nil {
 		return false, err
 	}
 	defer os.Remove(tmp)
-	// The download took a while: left out since (aba-app.off, ABA_NO_APP), or
+	// The download took a while: left out since (vexward-app.off, VEXWARD_NO_APP), or
 	// installed meanwhile? Then this one isn't wanted.
 	if !appWanted() || fileExists(appTarget()) {
 		return false, nil

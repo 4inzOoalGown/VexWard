@@ -30,7 +30,7 @@ import (
 func CurrentUser() (config.UserInfo, error) { return people.Current() }
 
 // cleanupSteps run right after the first check: clearing away what earlier
-// generations of ABA left behind.
+// generations of VexWard left behind.
 func cleanupSteps() []Step {
 	return []Step{{Name: "Cleaning up older versions", Soft: true, Run: migrateLegacy}}
 }
@@ -111,7 +111,7 @@ func deleteProgramFiles() (string, error) {
 		// Can't delete ourselves while running: let cmd do it after we exit.
 		return "finishes after this window closes", deleteDirAfterExit(paths.InstallDir())
 	}
-	// Close leftover ABA processes (e.g. an alert popup nobody clicked).
+	// Close leftover VexWard processes (e.g. an alert popup nobody clicked).
 	if snap, err := procinfo.Snapshot(); err == nil {
 		for pid := range snap {
 			if img, err := procinfo.ImagePath(pid); err == nil && paths.Under(img, paths.InstallDir()) && pid != uint32(os.Getpid()) && pid != sparedApp {
@@ -200,7 +200,7 @@ func AddToPath(dir string) error {
 	return errors.Join(editPath(dir, true), AddAlias(dir))
 }
 
-// AddAlias puts vexward.exe next to aba.exe: a copy, which VexWard knows as
+// AddAlias puts aba.exe next to vexward.exe: a copy, which VexWard knows as
 // itself by its hash, like famsvc.exe.
 func AddAlias(dir string) error {
 	src, dst := filepath.Join(dir, paths.CLIExe), filepath.Join(dir, paths.AliasName+".exe")
@@ -276,5 +276,5 @@ func labelSteps() []Step { return nil }
 // nothing to label here.
 func LabelProgramFiles() (string, error) { return "", nil }
 
-// tidyAfterData: the data folder has nothing around it of ABA's to remove.
+// tidyAfterData: the data folder has nothing around it of VexWard's to remove.
 func tidyAfterData() {}

@@ -96,7 +96,7 @@ func flashScreen() {
 	defer procDeleteObject.Call(brush)
 	var inst windows.Handle
 	windows.GetModuleHandleEx(0, nil, &inst)
-	class, _ := windows.UTF16PtrFromString("ABAFlash")
+	class, _ := windows.UTF16PtrFromString("VexWardFlash")
 	wc := wndClassEx{wndProc: procDefWindowProcW.Addr(), instance: inst, background: windows.Handle(brush), className: class}
 	wc.size = uint32(unsafe.Sizeof(wc))
 	procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc))) // (already registered: fine)

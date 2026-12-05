@@ -1,6 +1,6 @@
 package config
 
-// How Linux keeps ABA's data to itself: everything belongs to root and only
+// How Linux keeps VexWard's data to itself: everything belongs to root and only
 // root may read it, and a lock file serialises the service and the CLI.
 
 import (
@@ -20,7 +20,7 @@ import (
 // no such store that works everywhere (a TPM-bound one, systemd-creds, needs
 // a recent systemd and a TPM), so for now the secrets are protected by who
 // may read the file: root alone (restrictSecrets). Copying the file off the
-// machine takes root, and root can read any key ABA could keep here anyway.
+// machine takes root, and root can read any key VexWard could keep here anyway.
 func protect(b []byte) ([]byte, error) {
 	if len(b) == 0 {
 		b = []byte("{}")
@@ -71,7 +71,7 @@ func lockDir(dir, public string) error {
 			return nil
 		}
 		if d.Type()&os.ModeSymlink != 0 {
-			return nil // nothing of ABA's is a link; never follow one
+			return nil // nothing of VexWard's is a link; never follow one
 		}
 		own(p)
 		inPublic := p == public || paths.Under(p, public)

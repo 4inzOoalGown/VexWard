@@ -141,7 +141,7 @@ export function makeIcons() {
       g.add(mesh(new THREE.CylinderGeometry(.07, .07, 1.24, 12), m.steel, [-.5, 0, 0])); g.add(tubeOf([[.5, .26, 0], [.46, -.1, 0], [.1, -.3, 0], [-.5, -.5, 0]], .07, m.steel));
       n.forEach((p, i) => g.add(ball(.2, i === 2 ? m.glass : m.light, p))); g.add(ball(.08, m.glow, [.5, .26, .16])); return g;
     },
-    // The knob's shield: thin and unlit when ABA only tells you, solid when
+    // The knob's shield: thin and unlit when VexWard only tells you, solid when
     // it freezes, armoured with a bright rim and core when it takes the PC offline.
     shield(m, level = 1) {
       const g = new THREE.Group();

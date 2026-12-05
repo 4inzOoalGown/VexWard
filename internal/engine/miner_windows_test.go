@@ -116,7 +116,7 @@ func TestMinerAgainJoinsTheAlert(t *testing.T) {
 // `vexward miners test`: frozen, reported as a test, then ended.
 func TestMinerTest(t *testing.T) {
 	e, f := setup("strict")
-	img := `C:\Users\bob\AppData\Local\Temp\aba-test-0011223344556677.exe`
+	img := `C:\Users\bob\AppData\Local\Temp\vexward-test-0011223344556677.exe`
 	f.test = &TestRequest{PID: 604, Miner: true, Since: time.Now()}
 	e.HandleAccess(mine(604, img))
 	a := only(f)

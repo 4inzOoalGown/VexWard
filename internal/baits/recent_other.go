@@ -5,7 +5,7 @@ package baits
 import "github.com/4inzOoalGown/VexWard/internal/config"
 
 // CleanRecent: macOS keeps the files you opened in lists of its own that
-// ABA doesn't edit (Windows: recent_windows.go, Linux: recent_linux.go).
+// VexWard doesn't edit (Windows: recent_windows.go, Linux: recent_linux.go).
 func CleanRecent(config.UserInfo, map[string]string) []string { return nil }
 
 // RecentToBaits: nothing of the kind here.

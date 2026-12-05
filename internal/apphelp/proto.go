@@ -1,12 +1,12 @@
 //go:build linux || darwin
 
-// Package apphelp is how the desktop app reaches ABA on macOS and Linux
+// Package apphelp is how the desktop app reaches VexWard on macOS and Linux
 // (docs/app-unix.md). The app's window runs as the person at the screen,
-// with their ordinary rights; everything that needs root (ABA's data, every
+// with their ordinary rights; everything that needs root (VexWard's data, every
 // action) it asks of the service, over a local socket. The service checks
 // who is on the other end (the kernel says: uid and pid), and gives the full
 // view only to an app process holding a grant: a ticket only root can mint,
-// for an administrator at the screen when ABA caught something, or after an
+// for an administrator at the screen when VexWard caught something, or after an
 // administrator's password (`vexward app grant`). Each request is then checked
 // the way the Windows app's bridge checks the page's (package appapi).
 //
@@ -39,7 +39,7 @@ const (
 	OpCatalog     = "catalog"
 	OpTrusted     = "trusted"
 	OpAct         = "act"     // one of appapi's actions: Kind, ID, Arg
-	OpPending     = "pending" // an alert ABA wants shown, or ""
+	OpPending     = "pending" // an alert VexWard wants shown, or ""
 	OpShown       = "shown"   // the app showed alert ID
 	OpWelcomeDone = "welcome-done"
 	OpSetupLeft   = "setup-left" // Left

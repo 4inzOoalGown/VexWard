@@ -89,7 +89,7 @@ func TestParsePools(t *testing.T) {
 }
 
 // The pools' names stay out of the program: in it, they're what antivirus
-// engines look for in a crypto miner. No Go file that goes into aba.exe may
+// engines look for in a crypto miner. No Go file that goes into vexward.exe may
 // spell one out (test files and the screen previews don't go in).
 func TestPoolNamesNotCompiledIn(t *testing.T) {
 	root := filepath.Join("..", "..")
@@ -110,7 +110,7 @@ func TestPoolNamesNotCompiledIn(t *testing.T) {
 		}
 		src := string(b)
 		if strings.Contains(src, "//go:build preview") || strings.HasPrefix(filepath.ToSlash(path), "../../scripts/") {
-			return nil // never part of aba.exe
+			return nil // never part of vexward.exe
 		}
 		if strings.Contains(src, "go:embed") && strings.Contains(src, PoolsFileName) {
 			t.Errorf("%s embeds %s", path, PoolsFileName)

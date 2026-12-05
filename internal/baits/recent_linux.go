@@ -5,7 +5,7 @@ package baits
 // also keeps a shortcut file per document in ~/.local/share/RecentDocuments.
 // Search tools, assistants and "recent" panels read those lists, and then
 // open what they name: a bait you looked at yourself would keep tripping.
-// ABA takes baits out of both, the way it removes .lnk shortcuts on Windows.
+// VexWard takes baits out of both, the way it removes .lnk shortcuts on Windows.
 
 import (
 	"bufio"
@@ -138,7 +138,7 @@ func wanted(baitPaths map[string]string) map[string]bool {
 // the bait after it).
 func RecentToBaits(u config.UserInfo, baitPaths map[string]string) (hits []string) {
 	want := wanted(baitPaths)
-	// Read with the rights of whoever the lists belong to (see asOwner): ABA
+	// Read with the rights of whoever the lists belong to (see asOwner): VexWard
 	// is root here, the folders are theirs to point anywhere.
 	if x := xbelFile(u); x != "" {
 		asOwner(x, func() {
@@ -182,7 +182,7 @@ func CleanRecent(u config.UserInfo, baitPaths map[string]string) (removed []stri
 			if n == 0 {
 				return
 			}
-			tmp := filepath.Join(filepath.Dir(x), ".recently-used.xbel.aba")
+			tmp := filepath.Join(filepath.Dir(x), ".recently-used.xbel.vexward")
 			os.Remove(tmp)
 			f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, fi.Mode().Perm())
 			if err != nil {

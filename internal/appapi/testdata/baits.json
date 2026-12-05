@@ -175,7 +175,7 @@
         },
         {
           "alertId": "20261120-100003-77c2",
-          "program": "aba-test-8812.exe",
+          "program": "vexward-test-8812.exe",
           "time": "2026-11-20T10:00:03Z",
           "outcome": "stopped",
           "access": "read"

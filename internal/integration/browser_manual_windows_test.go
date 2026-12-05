@@ -17,7 +17,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
-// Does a real browser leave ABA's fake profile alone?
+// Does a real browser leave VexWard's fake profile alone?
 //
 // The profile baits (baits.embeddedProfile) rest on one assumption: a
 // Chromium browser only opens the profiles listed in its Local State, so a
@@ -28,7 +28,7 @@ import (
 // reports every open of its files. No admin rights needed (it watches with
 // oplocks, like instant freeze does). Manual, because it starts browsers:
 //
-//	ABA_BROWSER_TEST=1 go test ./internal/integration -run Browser -v
+//	VEXWARD_BROWSER_TEST=1 go test ./internal/integration -run Browser -v
 
 type opens struct {
 	mu   sync.Mutex
@@ -132,8 +132,8 @@ func killUsing(dataDir string) {
 // Part 1: a fresh, separate data folder per browser, so the browser can be
 // started and stopped freely without touching your real profile or windows.
 func TestBrowserLeavesAFakeProfileAloneAtStartup(t *testing.T) {
-	if os.Getenv("ABA_BROWSER_TEST") != "1" {
-		t.Skip("set ABA_BROWSER_TEST=1 to run (starts the browsers installed here, without windows)")
+	if os.Getenv("VEXWARD_BROWSER_TEST") != "1" {
+		t.Skip("set VEXWARD_BROWSER_TEST=1 to run (starts the browsers installed here, without windows)")
 	}
 	real, err := install.CurrentUser()
 	if err != nil {
@@ -212,15 +212,15 @@ func listing(dir string) string {
 // Part 2: the real thing. The fake profile goes into the data folder your
 // browsers actually use, for a while, with whatever browser is running.
 func TestRunningBrowsersLeaveAFakeProfileAlone(t *testing.T) {
-	if os.Getenv("ABA_BROWSER_TEST") != "1" {
-		t.Skip("set ABA_BROWSER_TEST=1 to run")
+	if os.Getenv("VEXWARD_BROWSER_TEST") != "1" {
+		t.Skip("set VEXWARD_BROWSER_TEST=1 to run")
 	}
 	u, err := install.CurrentUser()
 	if err != nil {
 		t.Fatal(err)
 	}
 	watch := 60 * time.Second
-	if s := os.Getenv("ABA_BROWSER_TEST_SECONDS"); s != "" {
+	if s := os.Getenv("VEXWARD_BROWSER_TEST_SECONDS"); s != "" {
 		var n int
 		fmt.Sscan(s, &n)
 		watch = time.Duration(n) * time.Second

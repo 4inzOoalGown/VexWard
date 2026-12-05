@@ -1,4 +1,4 @@
-// Package recorder is ABA's flight recorder: a quiet note, kept in memory,
+// Package recorder is VexWard's flight recorder: a quiet note, kept in memory,
 // of every open of your real passwords, cookies, wallets and keys (the real
 // counterparts of the baits, see baits.RealStores), and of which process made
 // it.

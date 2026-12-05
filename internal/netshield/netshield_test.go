@@ -164,7 +164,7 @@ func TestDecide(t *testing.T) {
 	if v := r.Decide("x.ads.example.com"); !v.Blocked || v.Category != "ads" || v.Listed != "ads.example.com" {
 		t.Fatalf("on: %+v", v)
 	}
-	// ABA's phone server is protected once it's told about it.
+	// VexWard's phone server is protected once it's told about it.
 	if v := r.Decide("discord.com"); !v.Blocked {
 		t.Fatalf("discord.com: %+v", v)
 	}

@@ -79,7 +79,7 @@ func TestCompiledInStoreListIsTheText(t *testing.T) {
 	}
 }
 
-// TestStoreListIsUnchanged pins storelist.bin to what ABA watched before
+// TestStoreListIsUnchanged pins storelist.bin to what VexWard watched before
 // macOS builds read it from there (stores.go, stores_<os>.go up to v0.11):
 // every OS's, whatever OS the test runs on.
 func TestStoreListIsUnchanged(t *testing.T) {
@@ -181,7 +181,7 @@ func TestStoreListIsNotPlainText(t *testing.T) {
 }
 
 // TestDamagedStoreListIsNoticed: a damaged storelist.bin isn't read as a
-// list (storelist_darwin_test.go: and ABA still runs).
+// list (storelist_darwin_test.go: and VexWard still runs).
 func TestDamagedStoreListIsNoticed(t *testing.T) {
 	bad := storeListBinFile(t)
 	bad[len(bad)/2] ^= 0xff

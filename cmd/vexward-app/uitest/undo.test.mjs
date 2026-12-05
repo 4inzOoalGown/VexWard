@@ -27,20 +27,20 @@ async function open(query) {
   page.on('dialog', d => { problems.push('dialog: ' + d.message()); d.dismiss(); });
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   await page.goto(srv.url + '?manual=1&fast=1&tier=light&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   let t = 0;
   const settle = async (secs = 6) => {
-    await page.evaluate(([a, b]) => { for (let x = a; x <= b; x += .25) window.__aba.frame(x); }, [t, t + secs]); t += secs;
+    await page.evaluate(([a, b]) => { for (let x = a; x <= b; x += .25) window.__vexward.frame(x); }, [t, t + secs]); t += secs;
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   await settle(9);
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
-  const calls = names => page.evaluate(n => window.__abaDev.calls.filter(c => n.includes(c[0]) && (c[0] !== 'Act' || /^undo/.test(c[1]))).map(c => c.filter(Boolean).join(' ')), names);
+  const calls = names => page.evaluate(n => window.__vexwardDev.calls.filter(c => n.includes(c[0]) && (c[0] !== 'Act' || /^undo/.test(c[1]))).map(c => c.filter(Boolean).join(' ')), names);
   return { page, settle, done, calls };
 }
 
@@ -60,7 +60,7 @@ test('undo: Settings › Undo shows the copies, the room and the settings; each 
   await pane.getByRole('radio', { name: '7 days' }).click();
   await pane.getByRole('radio', { name: '5%' }).click();
   await pane.getByRole('button', { name: 'Take a copy now' }).click();
-  await o.page.waitForFunction(() => window.__abaDev.calls.some(c => c[1] === 'undo-now'));
+  await o.page.waitForFunction(() => window.__vexwardDev.calls.some(c => c[1] === 'undo-now'));
   assert.deepEqual(await o.calls(['Act']), ['Act undo-every 8', 'Act undo-keep 7', 'Act undo-cap 5', 'Act undo-now']);
   await o.done();
 });
@@ -76,7 +76,7 @@ test('undo: a cap chosen before 3% was the default (10%) shows as one more choic
   await earlier.click();
   assert.deepEqual(await o.calls(['Act']), [], 'picking it again changes nothing');
   await pane.getByRole('radio', { name: '3%' }).click();
-  await o.page.waitForFunction(() => window.__abaDev.calls.some(c => c[1] === 'undo-cap'));
+  await o.page.waitForFunction(() => window.__vexwardDev.calls.some(c => c[1] === 'undo-cap'));
   assert.deepEqual(await o.calls(['Act']), ['Act undo-cap 3']);
   await o.settle(3);
   assert.equal(await pane.getByRole('radio', { name: '10% (your earlier choice)' }).count(), 0, 'gone once another is picked');
@@ -96,7 +96,7 @@ test('undo: turning it off asks first (only VexWard’s copies go), and Cancel c
   assert.deepEqual(await o.calls(['Act']), []);
   await sw.click();
   await o.page.getByRole('dialog').getByRole('button', { name: 'Turn it off' }).click();
-  await o.page.waitForFunction(() => window.__abaDev.state().settings.undo.on === false);
+  await o.page.waitForFunction(() => window.__vexwardDev.state().settings.undo.on === false);
   assert.deepEqual(await o.calls(['Act']), ['Act undo off']);
   await o.done();
 });
@@ -107,7 +107,7 @@ test('undo: off, the switch turns it on (consent is that click); not available, 
   await o.settle(3);
   assert.match(await o.page.locator('#sp-undo').innerText(), /Off[\s\S]*Uses some disk space\. Off until you turn it on/);
   await o.page.locator('#sp-undo').getByRole('switch', { name: 'Ransomware undo' }).click();
-  await o.page.waitForFunction(() => window.__abaDev.state().settings.undo.on === true);
+  await o.page.waitForFunction(() => window.__vexwardDev.state().settings.undo.on === true);
   assert.deepEqual(await o.calls(['Act']), ['Act undo on']);
   await o.done();
 
@@ -170,7 +170,7 @@ test('undo: never in the welcome tour; an old install that left "undo" to ask ge
   assert.ok(!steps.includes('undo'), 'no undo step: ' + steps);
   assert.ok(!/Undo ransomware/.test(await o.page.locator('#welcome').innerText()));
   assert.deepEqual(await o.calls(['Act']), [], 'undo never turned on by the tour');
-  assert.equal(await o.page.evaluate(() => window.__abaDev.state().settings.undo.on), false);
+  assert.equal(await o.page.evaluate(() => window.__vexwardDev.state().settings.undo.on), false);
   await o.done();
 
   // An install whose welcome-tour.json still lists "undo" (internal/tour drops it): nothing to ask.

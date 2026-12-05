@@ -91,7 +91,7 @@ func TestLocalStateSweepByAnythingElse(t *testing.T) {
 	}
 }
 
-// The real Brave moved into the fake Brave profile (ABA retires it): its
+// The real Brave moved into the fake Brave profile (VexWard retires it): its
 // own reads and writes there, MetaMask's files inside it included, aren't
 // counted toward a sweep, and a write to them isn't ransomware.
 func TestGenuineAppAtHomeInItsDecoy(t *testing.T) {

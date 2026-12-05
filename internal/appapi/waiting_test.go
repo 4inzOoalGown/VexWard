@@ -7,7 +7,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// A bait macOS didn't let ABA plant yet (issue #102) is neither counted as
+// A bait macOS didn't let VexWard plant yet (issue #102) is neither counted as
 // planted nor offered to add again: the catalog says why it isn't there.
 func TestWaitingBaitIsNotPlanted(t *testing.T) {
 	s := catalogSource()

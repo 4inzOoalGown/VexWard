@@ -14,7 +14,7 @@ report files from a real release (the hashes in that release's
   https://www.virustotal.com/gui/file/31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7
   The ready-to-paste texts are in [v0.10.2 VexWard-Setup.exe](#v0102-vexward-setupexe-what-to-send) below.
 - What was found (tests from 2026-11-30): nothing inside this Setup is
-  malicious-looking. Its two `aba.exe` files are clean in Defender, and a
+  malicious-looking. Its two `vexward.exe` files are clean in Defender, and a
   fresh build of the very same v0.10.2 source scores 3 of 72 (three
   machine-learning engines that also flag an empty Inno Setup installer),
   with Microsoft, Kaspersky, Symantec and Sophos all clean. Changing any one
@@ -27,27 +27,27 @@ report files from a real release (the hashes in that release's
   cloud setting. To keep it clean after users start downloading it, do the
   [release-day step](#on-release-day-tell-microsoft-first) below.
 - **Kaspersky on macOS (`HEUR:Trojan-PSW.OSX.Agent.b`)** flags the macOS
-  `aba` and `ABA-macOS.pkg` of every release since at least v0.10.2 (1 of
+  `vexward` and `VexWard-macOS.pkg` of every release since at least v0.10.2 (1 of
   about 63 engines). Cause, found by blanking strings: the plain list of the
   real browser, keychain and Safari files the flight recorder watches,
   together with the bait catalog: what a password stealer carries. Fixed
   after v0.11: macOS builds carry that list scrambled
   (`internal/baits/storelist.txt` is the readable copy). Local release-flag
-  builds of `aba` for macOS: before 3 of 3 flagged by Kaspersky, after 0 of 4
+  builds of `vexward` for macOS: before 3 of 3 flagged by Kaspersky, after 0 of 4
   (arm64 and Intel, two version tags). Windows and Linux keep the list as it
-  was: scrambled, it made Elastic flag Windows x64 `aba.exe` (6 of 6
+  was: scrambled, it made Elastic flag Windows x64 `vexward.exe` (6 of 6
   builds), so they're left unchanged (Elastic 0 of 3). Nothing to report for
   the next release. For already released macOS files, a Kaspersky report
   (below, same text, this detection name) is optional.
 - The BitDefender "Generic.GoDiscorder" detection never reached a release; it
-  was fixed in #66 (`aba.exe` 0 of 68, `aba-app.exe` 1 of 68).
+  was fixed in #66 (`vexward.exe` 0 of 68, `vexward-app.exe` 1 of 68).
 
 ## Before you report
 
 1. Open the release's `SHA256SUMS.txt` and copy the hash of each Windows
-   file: `aba_<tag>_windows_amd64.exe`, `aba_<tag>_windows_arm64.exe`,
-   `aba-app_<tag>_windows_amd64.exe`, `aba-app_<tag>_windows_arm64.exe` and
-   `VexWard-Setup.exe`. `famsvc.exe` (the service) is an exact copy of `aba.exe`,
+   file: `vexward_<tag>_windows_amd64.exe`, `vexward_<tag>_windows_arm64.exe`,
+   `vexward-app_<tag>_windows_amd64.exe`, `vexward-app_<tag>_windows_arm64.exe` and
+   `VexWard-Setup.exe`. `famsvc.exe` (the service) is an exact copy of `vexward.exe`,
    so it has the same hash.
 2. Look up each hash at `https://www.virustotal.com/gui/file/<hash>`. If
    VirusTotal has never seen the file, upload it from the Mac: Windows
@@ -63,7 +63,7 @@ usually clears all of them within a few days: **BitDefender, eScan
 
 - Form: https://www.bitdefender.com/submit. Choose "False Positive", give
   the detection name, and attach the file (the limit is 25 MB, so zip
-  `aba.exe` first; `aba-app.exe` is also under 25 MB zipped).
+  `vexward.exe` first; `vexward-app.exe` is also under 25 MB zipped).
 - Also paste the VirusTotal link of the file.
 - Text you can paste:
 
@@ -114,8 +114,8 @@ SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
    > decoy files and stopping programs that read them
    > (https://github.com/4inzOoalGown/VexWard). VexWard-Setup.exe is an
    > Inno Setup 6.7.4 installer built by GitHub Actions from the public source
-   > (installer/vexward.iss). It carries two copies of aba.exe (x64 and Arm64),
-   > which your engine does not flag, and runs `aba.exe install`, which
+   > (installer/vexward.iss). It carries two copies of vexward.exe (x64 and Arm64),
+   > which your engine does not flag, and runs `vexward.exe install`, which
    > installs VexWard's Windows service. The SHA-256 above is listed in the
    > release's signed SHA256SUMS.txt. A rebuild of the same source is not
    > detected, and changing any byte of this file removes the detection, so
@@ -137,7 +137,7 @@ builds of the same source are clean. So report each release.
   mail) to newvirus@kaspersky.com with the subject `False alarm`.
 - Paste the Microsoft text above, with the detection name changed to
   `Trojan-Downloader.Win32.Bitser.hyn`. Add: "It downloads nothing in v0.10.2;
-  it only runs the aba.exe it carries."
+  it only runs the vexward.exe it carries."
 
 ### Symantec, Sophos and the others
 
@@ -156,7 +156,7 @@ Use the same pasted text each time, with that company's detection name.
 Each new `VexWard-Setup.exe` is a new file nobody has seen. Unsigned installers
 from a new publisher build their reputation from scratch, and v0.10.2 was
 flagged after release. Right after publishing a release (before announcing
-it), submit the new `VexWard-Setup.exe` and `aba_<tag>_windows_amd64.exe` to
+it), submit the new `VexWard-Setup.exe` and `vexward_<tag>_windows_amd64.exe` to
 Microsoft as above, choosing **Software developer** and **"I believe this
 file should not be detected"** (wording on the form may differ slightly),
 with the same text and the new version number. (From the version after

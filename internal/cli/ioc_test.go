@@ -124,7 +124,7 @@ func TestIocCommandsAreThere(t *testing.T) {
 	for _, args := range [][]string{{"ioc", "list"}, {"ioc", "webhook-delete"}, {"ioc", "bot-report"}, {"alerts", "done"}, {"bait", "replant"}, {"phone", "weekly"}} {
 		c, _, err := root.Find(args)
 		if err != nil || c.Name() != args[1] || c.Hidden {
-			t.Errorf("no `aba %s`: %v", strings.Join(args, " "), err)
+			t.Errorf("no `vexward %s`: %v", strings.Join(args, " "), err)
 		}
 	}
 }

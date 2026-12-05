@@ -168,7 +168,7 @@ func TestNoDangerousCalls(t *testing.T) {
 			if p != "logo.svg" && p != "logo-big.svg" {
 				t.Errorf("%s: unexpected picture in the page", p)
 			}
-			if regexp.MustCompile(`(?i)<script|\son\w+\s*=|href|<foreignObject|<image|<use|url\((?:[^#)]|#[^a])|javascript:|@import`).MatchString(src) {
+			if regexp.MustCompile(`(?i)<script|\son\w+\s*=|href|<foreignObject|<image|<use|url\((?:[^#)]|#[^v])|javascript:|@import`).MatchString(src) {
 				t.Errorf("%s has a script, a link or something it loads", p)
 			}
 		default:

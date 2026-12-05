@@ -1,8 +1,8 @@
 package cli
 
-// A caught program's full report as a page in the web browser (`aba
+// A caught program's full report as a page in the web browser (`vexward
 // report`), and every report, newest first (`vexward reports`, the Start
-// menu's "ABA reports"). What the page says is `vexward autopsy`'s report (its
+// menu's "VexWard reports"). What the page says is `vexward autopsy`'s report (its
 // headings and its answer in the language picked in the app, or the
 // system's: see notify.ReportWords); how it gets to the browser without a
 // copy being left anywhere is package report.

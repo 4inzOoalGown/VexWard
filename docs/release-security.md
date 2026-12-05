@@ -72,7 +72,7 @@ From that version on, PCs accept releases signed with either key.
    ```
 
    Sign its checksum lists on the offline machine, for example
-   `ABA_SIGNING_KEY_FILE=next.key go run ./scripts/sign SHA256SUMS.txt SHA256SUMS.txt.sig` (the same for the Linux
+   `VEXWARD_SIGNING_KEY_FILE=next.key go run ./scripts/sign SHA256SUMS.txt SHA256SUMS.txt.sig` (the same for the Linux
    and macOS lists), and upload the `.sig` files to the release.
 3. Update `$releaseKey` in `install.ps1` and `RELEASE_KEY` in `install.sh` to the new key in the same commit.
 4. Replace the `ABA_SIGNING_KEY` environment secret with the new current key, or stop keeping it on GitHub at all
@@ -89,7 +89,7 @@ With the settings above, signing needs an approved run, but the key still sits o
 1. CI builds and publishes the release **as a draft**, with the unsigned checksum lists and their attestations.
 2. The maintainer downloads the lists, checks their attestations
    (`gh attestation verify SHA256SUMS.txt --repo 4inzOoalGown/VexWard`), signs them on their own machine
-   with `ABA_SIGNING_KEY_FILE` (ideally from a hardware token), uploads the `.sig` files and publishes the draft.
+   with `VEXWARD_SIGNING_KEY_FILE` (ideally from a hardware token), uploads the `.sig` files and publishes the draft.
 
 `scripts/sign` already reads the key from a file. What's left is splitting `release.yml` into "build a draft" and
 "check the published release" (`installer/verify.ps1` and `scripts/packages-linux.sh` need the signatures), which

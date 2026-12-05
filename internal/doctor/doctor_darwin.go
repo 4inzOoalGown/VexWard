@@ -91,7 +91,7 @@ func recentFolder(u config.UserInfo) string { return "" }
 func checkAppControl(running bool, add func(l Level, name, detail, fix string)) {}
 
 // waitingWhy says why the baits in the "Baits waiting" check aren't planted
-// yet, and what lets ABA plant them: Full Disk Access, unless the service
+// yet, and what lets VexWard plant them: Full Disk Access, unless the service
 // has it already (then it's up to macOS: the service keeps trying).
 func waitingWhy(*config.Config, *config.State) (why, fix string) {
 	if svcctl.Watching() {

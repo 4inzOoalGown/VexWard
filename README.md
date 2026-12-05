@@ -36,7 +36,7 @@ On a Mac or Linux? See [Linux and macOS](#linux-and-macos-early).
 
 ### Installer (Windows 10/11, 64-bit)
 
-Download **[VexWard-Setup.exe](https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-Setup.exe)** and double-click it. It carries both the x64 and Arm64 builds of `aba.exe`, asks no questions, and protects the PC right away with the recommended baits, Balanced protection and automatic updates. Then the VexWard app opens: its short welcome tour offers phone alerts, the [clipper](#clipboard-bait-windows) and [miner](#miner-trap-windows) traps and [NetShield](#netshield-windows-linux-macos) (off until you turn them on; the recommended ones are ready, so it's one click each) and ends with a **safe test**. Skip it and Home says "Finish setting up" until you do. Running Setup again on an existing install updates or repairs VexWard without changing your settings.
+Download **[VexWard-Setup.exe](https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-Setup.exe)** and double-click it. It carries both the x64 and Arm64 builds of `vexward.exe`, asks no questions, and protects the PC right away with the recommended baits, Balanced protection and automatic updates. Then the VexWard app opens: its short welcome tour offers phone alerts, the [clipper](#clipboard-bait-windows) and [miner](#miner-trap-windows) traps and [NetShield](#netshield-windows-linux-macos) (off until you turn them on; the recommended ones are ready, so it's one click each) and ends with a **safe test**. Skip it and Home says "Finish setting up" until you do. Running Setup again on an existing install updates or repairs VexWard without changing your settings.
 
 > Releases aren't code-signed, so Windows SmartScreen warns that the publisher is unknown. Check the file's SHA-256 against `SHA256SUMS.txt` on [Releases](https://github.com/4inzOoalGown/VexWard/releases/latest) first:
 > ```powershell
@@ -52,7 +52,7 @@ Prefer the terminal (or want to pick every bait and response yourself)? In Power
 irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
 ```
 
-It downloads the latest release for your PC, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and installs the same way as VexWard-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the VexWard app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch VexWard freeze it). Afterwards `vexward` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:ABA_ARGS = 'install'` first (or run `vexward configure` later).
+It downloads the latest release for your PC, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and installs the same way as VexWard-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the VexWard app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch VexWard freeze it). Afterwards `vexward` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:VEXWARD_ARGS = 'install'` first (or run `vexward configure` later).
 
 <p align="center"><img src="docs/setup.png" alt="The end of setup: every step ticked, then a summary card saying you're protected" width="720"></p>
 
@@ -84,10 +84,10 @@ Optional flags (first install only; an existing install keeps its settings):
 **Test VM, no questions asked** (strict mode, no learning period):
 
 ```powershell
-$env:ABA_ARGS = 'install --yes --preset strict --learning 0'; irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
+$env:VEXWARD_ARGS = 'install --yes --preset strict --learning 0'; irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
 ```
 
-**By hand:** download `aba_<version>_windows_amd64.exe` (or `arm64`) from [Releases](https://github.com/4inzOoalGown/VexWard/releases/latest), verify its SHA-256 against `SHA256SUMS.txt`, and run it with `install`.
+**By hand:** download `vexward_<version>_windows_amd64.exe` (or `arm64`) from [Releases](https://github.com/4inzOoalGown/VexWard/releases/latest), verify its SHA-256 against `SHA256SUMS.txt`, and run it with `install`.
 
 > Only ever paste `irm … | iex` commands from sources you trust: it's also how many infostealers get installed ("paste this to fix your PC"). This script is open, and refuses to run a download that isn't in a checksum list signed with VexWard's release key.
 
@@ -104,7 +104,7 @@ Infostealers (Lumma, RedLine, Vidar, StealC…) are the most common malware on p
 
 VexWard catches infostealers by **what they do**, not by recognising the file, so it works on brand-new ones no antivirus has a signature for yet.
 
-Longer guides on the original project's website: [What is an infostealer?](https://abetterantivirus.com/what-is-an-infostealer/) · [How to check your PC for an infostealer](https://abetterantivirus.com/check-for-infostealers/) · [Canary files against infostealers](https://abetterantivirus.com/canary-files/) · [VexWard vs antivirus](https://abetterantivirus.com/aba-vs-antivirus/)
+Longer guides on the original project's website: [What is an infostealer?](https://abetterantivirus.com/what-is-an-infostealer/) · [How to check your PC for an infostealer](https://abetterantivirus.com/check-for-infostealers/) · [Canary files against infostealers](https://abetterantivirus.com/canary-files/) · [VexWard vs antivirus](https://abetterantivirus.com/vexward-vs-antivirus/)
 
 ```
 > vexward test
@@ -293,7 +293,7 @@ Hidden crypto miners use your PC to make money for someone else: they come with 
 
 With the miner trap on, those pools' names lead to a fake pool on this PC. A program that logs in there to mine has given itself away, whatever it is and whoever signed it: it's frozen and cut off like a stealer at a bait, and the alert says which wallet it mines for, which pool it wanted, what the miner calls itself and where the program came from. You can report the wallet to the pool, which can block it. Nothing reaches the real pool, and VexWard sends nothing anywhere.
 
-- **How:** a Windows name-resolution rule (the Name Resolution Policy Table, the same mechanism VPNs use) sends lookups of the pools' names, and only those, to a small name server VexWard's service runs on the loopback address `127.97.98.97`. It answers with that same address, where the fake pool listens on the ports pools use (443, 3333, 5555, 7777, 10128, 14444 and more), with or without TLS. The list of pools is [internal/minertrap/miner-pools.txt](internal/minertrap/miner-pools.txt), a plain file installed next to `aba.exe` and covered by the signed `SHA256SUMS.txt` (it isn't built into the program: antivirus engines take a program that holds mining pools' names for a miner).
+- **How:** a Windows name-resolution rule (the Name Resolution Policy Table, the same mechanism VPNs use) sends lookups of the pools' names, and only those, to a small name server VexWard's service runs on the loopback address `127.97.98.97`. It answers with that same address, where the fake pool listens on the ports pools use (443, 3333, 5555, 7777, 10128, 14444 and more), with or without TLS. The list of pools is [internal/minertrap/miner-pools.txt](internal/minertrap/miner-pools.txt), a plain file installed next to `vexward.exe` and covered by the signed `SHA256SUMS.txt` (it isn't built into the program: antivirus engines take a program that holds mining pools' names for a miner).
 - **If you mine on purpose,** turn it off: `vexward miners off`. With it on, your miner is caught like any other, and the alert says so. While it's on, the pools' websites don't open either.
 - **What it can't catch:** a miner that connects to a pool by its IP address, to a private pool or proxy, or through its own encrypted DNS. Those still need Defender. While the service isn't running, the pools' names lead nowhere.
 - `vexward miners test` lets a harmless fake miner try it: it looks up a real pool's name and logs in, and connects only once the name has led to the fake pool. The app's welcome tour offers the trap (recommended, unless you mine yourself); Setup alone leaves it off. `vexward miners on|off` changes it; turning it off or uninstalling removes the rule at once.
@@ -385,7 +385,7 @@ Want new versions a few days early? Turn on **Get new versions early (beta)** in
 | What | Where | Undone by uninstall |
 |---|---|---|
 | Program | `C:\Program Files\File Access Monitor` | ✓ |
-| Service | `FileAccessMonitor`, shown as "File Access Monitor", runs `famsvc.exe` (a copy of `aba.exe`; LocalSystem, auto-start) | ✓ |
+| Service | `FileAccessMonitor`, shown as "File Access Monitor", runs `famsvc.exe` (a copy of `vexward.exe`; LocalSystem, auto-start) | ✓ |
 | Data, alerts, logs | `C:\ProgramData\FileAccessMonitor` (admins only; a status summary in `public\`) | alerts kept unless `--purge` |
 | Audit policy | "Audit File System: Success" | ✓ restored to what it was |
 | Flight recorder | an audit rule (read data, files directly in the folder only) on the folders holding your real browser profiles, wallets and keys; listed in VexWard's state | ✓ only that rule is removed |
@@ -395,7 +395,7 @@ Want new versions a few days early? Turn on **Get new versions early (beta)** in
 | Firewall filters | WFP provider "VexWard" (only while responding) | ✓ |
 | Name rules (miner trap on) | Name Resolution Policy Table rules `{ABA0A0A0-…}` under `HKLM\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsPolicyConfig`, for mining pools' names only | ✓ (and by `vexward miners off`) |
 | Shadow copies (ransomware undo on) | Volume Shadow Copies of the disk holding your folders, VexWard's own (listed in its state and its journal `undo\copies.log`); Windows' shadow storage limit raised by VexWard's cap (never lowered below what it was) | ✓ VexWard's copies deleted; the limit put back unless copies now use the room (then it says so) |
-| Icon by the clock | `aba-app.exe --tray`, started as you by the service when you sign in (no Run key, no scheduled task; `vexward tray off` hides it) | ✓ closed by uninstall |
+| Icon by the clock | `vexward-app.exe --tray`, started as you by the service when you sign in (no Run key, no scheduled task; `vexward tray off` hides it) | ✓ closed by uninstall |
 | Installed apps & Start menu | **VexWard** entry in Windows' Installed apps and Start menu | ✓ |
 | PATH | adds the program folder | ✓ |
 
@@ -415,13 +415,13 @@ Yes: it asks your VPN's DNS server, so your VPN's own names keep working and not
 
 ### What is famsvc.exe ("File Access Monitor")?
 
-It's VexWard's background service, not malware. `famsvc.exe` is an identical copy of `aba.exe` that Windows runs as the service **File Access Monitor** (`FileAccessMonitor`), as LocalSystem, from `C:\Program Files\File Access Monitor\famsvc.exe`. The neutral name is on purpose: a stealer listing services doesn't see "antivirus" there, while Installed apps and the Start menu show VexWard by name. To check yours:
+It's VexWard's background service, not malware. `famsvc.exe` is an identical copy of `vexward.exe` that Windows runs as the service **File Access Monitor** (`FileAccessMonitor`), as LocalSystem, from `C:\Program Files\File Access Monitor\famsvc.exe`. The neutral name is on purpose: a stealer listing services doesn't see "antivirus" there, while Installed apps and the Start menu show VexWard by name. To check yours:
 
-- Right-click it, **Properties → Details**: product name *VexWard*, original file name `aba.exe`, the version, and this project's address.
+- Right-click it, **Properties → Details**: product name *VexWard*, original file name `vexward.exe`, the version, and this project's address.
 - `vexward doctor` names the service and the exact program it runs, and says so if that was ever changed.
-- Releases aren't code-signed, so compare its SHA-256 with the release's `SHA256SUMS.txt` (the line for `aba_<version>_windows_amd64.exe`, or `arm64`): `(Get-FileHash "C:\Program Files\File Access Monitor\famsvc.exe").Hash`. That list itself carries VexWard's release signature, which the updater checks.
+- Releases aren't code-signed, so compare its SHA-256 with the release's `SHA256SUMS.txt` (the line for `vexward_<version>_windows_amd64.exe`, or `arm64`): `(Get-FileHash "C:\Program Files\File Access Monitor\famsvc.exe").Hash`. That list itself carries VexWard's release signature, which the updater checks.
 
-On macOS the same service is the launchd daemon `com.fileaccessmonitor.service`, running `famsvc` inside `/Library/Application Support/File Access Monitor/File Access Monitor.app` (the name you switch on under Full Disk Access). On Linux it's the systemd unit `file-access-monitor.service`, running `/usr/local/lib/file-access-monitor/famsvc`. `sudo vexward doctor` shows both, and `/usr/local/bin/aba` is a link to that same program.
+On macOS the same service is the launchd daemon `com.fileaccessmonitor.service`, running `famsvc` inside `/Library/Application Support/File Access Monitor/File Access Monitor.app` (the name you switch on under Full Disk Access). On Linux it's the systemd unit `file-access-monitor.service`, running `/usr/local/lib/file-access-monitor/famsvc`. `sudo vexward doctor` shows both, and `/usr/local/bin/vexward` is a link to that same program.
 
 ## Linux and macOS (early)
 
@@ -451,10 +451,10 @@ The script downloads the latest release for your machine, checks that its checks
 ```
 go test ./...
 go run ./scripts/winres                 # Windows icons, manifest and file properties (made, not kept in git)
-go build -o dist/aba.exe ./cmd/vexward
+go build -o dist/vexward.exe ./cmd/vexward
 ```
 
-Admin-only integration tests (real audit rules, Security log, WFP) run in CI, or locally from an elevated shell with `ABA_INTEGRATION=1 go test ./internal/integration/`. CI also runs full end-to-end suites (install → fake stealers → freeze/kill/isolate → uninstall) on real Windows and Linux machines for every push. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Admin-only integration tests (real audit rules, Security log, WFP) run in CI, or locally from an elevated shell with `VEXWARD_INTEGRATION=1 go test ./internal/integration/`. CI also runs full end-to-end suites (install → fake stealers → freeze/kill/isolate → uninstall) on real Windows and Linux machines for every push. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
