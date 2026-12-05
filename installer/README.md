@@ -33,9 +33,9 @@ terminal window instead of opening the app.
 
 | File | What it is |
 |---|---|
-| `aba.iss` | The Inno Setup script: pages, wording, and the call to `aba.exe install`. |
+| `vexward.iss` | The Inno Setup script: pages, wording, and the call to `aba.exe install`. |
 | `art/` | Setup's pictures and icon (the VexWard app's dark look), and how they're rendered. See `art/README.md`. |
-| `build/` | `go run ./installer/build`: compiles `aba.iss`. GoReleaser calls it once per built `aba.exe` and `aba-app.exe` (`-app`). |
+| `build/` | `go run ./installer/build`: compiles `vexward.iss`. GoReleaser calls it once per built `aba.exe` and `aba-app.exe` (`-app`). |
 | `get-inno.ps1` | Fetches the Inno Setup compiler (one fixed version, SHA-256 checked, no admin rights). |
 | `verify.ps1` | Checks a GoReleaser `dist\` folder: the installer is in `SHA256SUMS.txt` and holds the published `aba.exe` files. |
 | `test.ps1` | Installs, checks and uninstalls for real. **CI runners only.** |
@@ -120,15 +120,15 @@ dist\installer\VexWard-Setup-preview.exe /PREVIEWWEBVIEW2=missing  # WebView2 mi
 
 ## Changing things
 
-- **The look** (always dark, VexWard's colors, the pictures) is the `[Setup]` section of `aba.iss` plus `art/`.
+- **The look** (always dark, VexWard's colors, the pictures) is the `[Setup]` section of `vexward.iss` plus `art/`.
   Setup turns its own colors off in a Windows high-contrast theme, and the green headline follows.
-- **Wording** is in `aba.iss`. Same rules as everywhere (CONTRIBUTING.md): plain words, short sentences, say
+- **Wording** is in `vexward.iss`. Same rules as everywhere (CONTRIBUTING.md): plain words, short sentences, say
   what happened and what to do next. The "What Setup changes on your PC" window mirrors the README's table of
   the same name: change them together.
 - **Setup asks nothing**, on purpose: a new setting goes into the app's welcome
-  tour (`cmd/aba-app/frontend/js/screens/welcome.js`, item in `internal/tour`) and, for IT, a flag on `aba install`
+  tour (`cmd/vexward-app/frontend/js/screens/welcome.js`, item in `internal/tour`) and, for IT, a flag on `aba install`
   that Setup passes on from its command line.
-- **Anything that reaches `aba.exe`'s command line** must go through `OnlyChars` in `aba.iss`, so that nothing
+- **Anything that reaches `aba.exe`'s command line** must go through `OnlyChars` in `vexward.iss`, so that nothing
   typed into Setup or passed to it can add an option.
 - **The name in Installed apps and the Start menu** is `install.AppName` in the Go code, not here.
 - **A newer Inno Setup:** change the version, URL and SHA-256 at the top of `get-inno.ps1`, in one commit.

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // order: the account at the start of the chain of processes (whoever signed

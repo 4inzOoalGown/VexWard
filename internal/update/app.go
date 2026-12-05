@@ -15,7 +15,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/install"
 )
 
 // hasApp: Windows, macOS and Linux have the desktop app (tests switch it).

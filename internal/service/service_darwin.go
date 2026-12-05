@@ -35,18 +35,18 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/eswatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/classify"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/detect"
+	"github.com/4inzOoalGown/VexWard/internal/eswatch"
+	"github.com/4inzOoalGown/VexWard/internal/netguard"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/recorder"
+	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
 // Run runs the service: under launchd, or in the foreground when console is

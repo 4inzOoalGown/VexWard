@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // The locked view is built from config.Public only: nothing in it may name

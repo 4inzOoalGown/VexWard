@@ -3,7 +3,7 @@ version: 2
 # every update bundled, instead of one pull request per dependency.
 updates:
   - package-ecosystem: gomod
-    directories: ["/", "/cmd/aba-app"]
+    directories: ["/", "/cmd/vexward-app"]
     schedule:
       interval: monthly
     groups:

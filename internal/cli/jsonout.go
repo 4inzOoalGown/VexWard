@@ -13,7 +13,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
 // --json and --yes are for programs that run aba (the desktop app):

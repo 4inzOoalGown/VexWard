@@ -135,7 +135,7 @@ html = html.replace(map, '')
   .replace('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="demo.css">\n<meta name="robots" content="noindex">')
   .replace('<title>VexWard</title>', '<title>VexWard (demo)</title>\n<link rel="icon" href="../logo.svg" type="image/svg+xml">');
 if (!html.includes('demo.js') || !html.includes('demo.css')) throw new Error('index.html: the head has changed; update site-demo.mjs');
-fs.writeFileSync(path.join(OUT, 'index.html'), '<!-- Built by cmd/aba-app/uitest/site-demo.mjs from cmd/aba-app/frontend. Don\'t edit: run it again. -->\n' + html);
+fs.writeFileSync(path.join(OUT, 'index.html'), '<!-- Built by cmd/vexward-app/uitest/site-demo.mjs from cmd/vexward-app/frontend. Don\'t edit: run it again. -->\n' + html);
 
 let total = 0; const list = [];
 for (const f of fs.readdirSync(OUT, { recursive: true })) { const p = path.join(OUT, f); if (fs.statSync(p).isFile()) { total += fs.statSync(p).size; list.push(f + ' ' + fs.statSync(p).size); } }

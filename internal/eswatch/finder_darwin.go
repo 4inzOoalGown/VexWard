@@ -35,7 +35,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // Sender is a process that sent Finder Apple events.

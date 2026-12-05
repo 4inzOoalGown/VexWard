@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
 )
 
 func TestParseVersion(t *testing.T) {

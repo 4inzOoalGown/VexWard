@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // The task is well-formed XML that runs the script with Windows' script

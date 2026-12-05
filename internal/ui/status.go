@@ -3,8 +3,8 @@ package ui
 import (
 	"errors"
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/report"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/report"
 	"path/filepath"
 	"strings"
 	"time"
@@ -12,10 +12,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
 // StatusData is everything the dashboard shows.

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
 )
 
 var now = time.Date(2026, 11, 30, 15, 0, 0, 0, time.Local)

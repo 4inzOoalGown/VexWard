@@ -7,10 +7,10 @@ import (
 	"os/exec"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/session"
+	"github.com/4inzOoalGown/VexWard/internal/update"
 )
 
 // updateLoop checks for a new signed release a few minutes after start, then

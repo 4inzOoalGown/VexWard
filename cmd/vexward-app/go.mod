@@ -1,9 +1,9 @@
-module github.com/vulnix0x4/a-better-antivirus/cmd/aba-app
+module github.com/4inzOoalGown/VexWard/cmd/vexward-app
 
 go 1.27.4
 
 require (
-	github.com/vulnix0x4/a-better-antivirus v0.0.0
+	github.com/4inzOoalGown/VexWard v0.0.0
 	github.com/wailsapp/go-webview2 v1.0.23
 	github.com/wailsapp/wails/v2 v2.17.1
 	golang.org/x/sys v0.50.0
@@ -41,7 +41,7 @@ require (
 // The app is a module of its own so that Wails and its dependencies stay out
 // of the CLI's and the service's build (and out of go.mod at the root); it
 // uses the rest of ABA from this checkout.
-replace github.com/vulnix0x4/a-better-antivirus => ../..
+replace github.com/4inzOoalGown/VexWard => ../..
 
 // As in the root go.mod (replace directives of a dependency don't apply).
 replace github.com/tailscale/wf => ../../third_party/wf

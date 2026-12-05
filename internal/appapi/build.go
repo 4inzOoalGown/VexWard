@@ -2,20 +2,20 @@ package appapi
 
 import (
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/undo"
+	"github.com/4inzOoalGown/VexWard/internal/undo"
 	"runtime"
 	"sort"
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/activity"
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/autopsy"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/takedown"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"github.com/4inzOoalGown/VexWard/internal/activity"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/autopsy"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/takedown"
+	"github.com/4inzOoalGown/VexWard/internal/trust"
 )
 
 // Source is everything the screens are built from: read from disk by Load

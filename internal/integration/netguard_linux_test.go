@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/netguard"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // listener answers TCP connections on loopback until the test ends.

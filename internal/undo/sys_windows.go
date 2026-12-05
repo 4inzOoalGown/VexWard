@@ -23,7 +23,7 @@ import (
 	"golang.org/x/sys/windows/registry"
 	"golang.org/x/sys/windows/svc/mgr"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/evtlog"
+	"github.com/4inzOoalGown/VexWard/internal/evtlog"
 )
 
 var (

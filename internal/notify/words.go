@@ -12,10 +12,10 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/i18n"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 )
 
 // Lang is the language this process's popups and notifications speak (one

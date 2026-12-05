@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 )
 
 // Watch would keep r from this system's own record of network sends. There

@@ -15,11 +15,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
-	"github.com/vulnix0x4/a-better-antivirus/internal/eswatch"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/classify"
+	"github.com/4inzOoalGown/VexWard/internal/detect"
+	"github.com/4inzOoalGown/VexWard/internal/engine"
+	"github.com/4inzOoalGown/VexWard/internal/eswatch"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // passwordTools are the programs the trap looks at (classify.PromptOf).

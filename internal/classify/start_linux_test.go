@@ -3,7 +3,7 @@ package classify
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // A scheduled backup trusted by its exact command, in its folder, with every

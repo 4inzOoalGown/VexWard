@@ -27,7 +27,7 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"github.com/4inzOoalGown/VexWard/internal/update"
 )
 
 func main() {

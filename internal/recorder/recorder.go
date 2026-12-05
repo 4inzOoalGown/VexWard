@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
 )
 
 // Open is one open of a real store's file, as a watcher reported it.

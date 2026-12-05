@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/weekly"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/weekly"
 )
 
 // The phone messages the service (and `vexward phone test`) sends about itself, in lang (PhoneLang):

@@ -38,7 +38,7 @@ it is), and it never comes up together with the tour or over a catch.
 2. If it offers to turn something on, use an `Act` kind the app already has, and a `When` condition if it only
    makes sense on some PCs (add the condition to `Facts`/`applies`, with a test).
 3. `go test ./internal/whatsnew -update` rewrites the page's fixture (`internal/appapi/testdata/whatsnew.json`);
-   the Playwright tests in `cmd/aba-app/uitest/whatsnew.test.mjs` show the card from it.
+   the Playwright tests in `cmd/vexward-app/uitest/whatsnew.test.mjs` show the card from it.
 
 ## The notification after an update that brought the app
 

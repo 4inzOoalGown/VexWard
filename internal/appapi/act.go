@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // The actions the page may ask for. Each runs the installed CLI (aba.exe)

@@ -1,6 +1,6 @@
 package install
 
-// The desktop app (aba-app.exe, cmd/aba-app): installed next to aba.exe, in
+// The desktop app (aba-app.exe, cmd/vexward-app): installed next to aba.exe, in
 // the Start menu as "ABA".
 //
 // Like everything else, ABA installs and removes it itself, whichever way ABA
@@ -26,11 +26,11 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/pehash"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/pehash"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // AppShortcutName is the app's Start menu entry.
@@ -295,7 +295,7 @@ func closeApp() {
 }
 
 // quitTrays asks ABA's icon in the taskbar's corner to go, in every session
-// that has the app running (cmd/aba-app tray_windows.go: its quit event),
+// that has the app running (cmd/vexward-app tray_windows.go: its quit event),
 // and gives them a moment: an icon that goes by itself takes itself out of
 // the taskbar, one that's ended stays drawn there until the mouse passes
 // over it. Whatever's left is ended with the rest of the app.
@@ -339,7 +339,7 @@ func quitTrays() {
 }
 
 // trayQuitName is the icon's quit event's name in its session (it makes it:
-// see cmd/aba-app tray_windows.go).
+// see cmd/vexward-app tray_windows.go).
 const trayQuitName = "ABA.Tray.Quit"
 
 // sparedApp is the app that runs this uninstall (0: none), and the account

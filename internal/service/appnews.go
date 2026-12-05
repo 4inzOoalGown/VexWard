@@ -5,12 +5,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/session"
+	"github.com/4inzOoalGown/VexWard/internal/update"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 // The one notification after an update brought the desktop app

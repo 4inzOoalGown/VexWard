@@ -547,7 +547,7 @@ func TestParseSite(t *testing.T) {
 	}
 }
 
-// Setup's /NETSHIELD= option (installer/aba.iss; its words are in
+// Setup's /NETSHIELD= option (installer/vexward.iss; its words are in
 // installer/messages.iss) names the same lists, in the same order, when it
 // tells IT what it takes.
 func TestInstallerLists(t *testing.T) {

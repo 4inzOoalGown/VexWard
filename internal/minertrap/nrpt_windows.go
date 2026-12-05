@@ -23,7 +23,7 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/dnsclient"
+	"github.com/4inzOoalGown/VexWard/internal/dnsclient"
 )
 
 const (

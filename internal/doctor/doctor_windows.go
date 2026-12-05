@@ -3,11 +3,11 @@ package doctor
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/defblind"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/defblind"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/winsec"
 )
 
 // checkDetection checks the Windows audit policy: without "Audit File System"

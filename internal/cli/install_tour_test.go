@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
+	"github.com/4inzOoalGown/VexWard/internal/tour"
 )
 
 // What Setup's command-line options decide isn't asked again in the app's
@@ -65,18 +65,18 @@ func TestInstallFlagsDecide(t *testing.T) {
 	}
 }
 
-// Every flag VexWard-Setup.exe passes to `vexward install` (installer/aba.iss,
+// Every flag VexWard-Setup.exe passes to `vexward install` (installer/vexward.iss,
 // AbaArguments: literal " --flag" and OnOffArgument('flag', ...)) is one
 // `vexward install` has: a renamed flag would fail every Setup.
 func TestSetupFlagsExist(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "..", "installer", "aba.iss"))
+	b, err := os.ReadFile(filepath.Join("..", "..", "installer", "vexward.iss"))
 	if err != nil {
 		t.Skip(err)
 	}
 	src := string(b)
 	i := regexp.MustCompile(`(?m)^function AbaArguments`).FindStringIndex(src)
 	if i == nil {
-		t.Fatal("aba.iss has no AbaArguments")
+		t.Fatal("vexward.iss has no AbaArguments")
 	}
 	body := src[i[0]:]
 	body = body[:regexp.MustCompile(`(?m)^end;`).FindStringIndex(body)[1]]

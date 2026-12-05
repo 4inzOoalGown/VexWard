@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/apphelp"
+	"github.com/4inzOoalGown/VexWard/internal/apphelp"
 )
 
 // appCmds: `vexward app grant`, what the desktop app runs through the system's

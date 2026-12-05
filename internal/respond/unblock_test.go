@@ -3,7 +3,7 @@ package respond
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // After the program that put its code into the browser you're using was

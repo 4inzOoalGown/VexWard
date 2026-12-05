@@ -23,7 +23,7 @@ import (
 	"encoding/json"
 	"regexp"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 // The requests.

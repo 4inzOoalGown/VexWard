@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
 )
 
 // fakeReleases serves one release, v9.9.9, the way GitHub does: its JSON,

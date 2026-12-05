@@ -3,7 +3,7 @@ package autopsy
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/recorder"
+	"github.com/4inzOoalGown/VexWard/internal/recorder"
 )
 
 // A real browser frozen for something else opens its own profiles all day:

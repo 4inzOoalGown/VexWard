@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 var updateStoreList = flag.Bool("update-storelist", false, "rewrite storelist.bin from storelist.txt")

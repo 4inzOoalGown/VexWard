@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
 // Most commands need administrator rights (see requireAdmin, which is up to

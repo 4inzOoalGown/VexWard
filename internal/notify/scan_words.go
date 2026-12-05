@@ -3,8 +3,8 @@ package notify
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // FullScanFoundIn is the phone message, in lang, when the monthly full scan

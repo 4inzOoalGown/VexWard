@@ -4,7 +4,7 @@
 #   aba_<tag>_darwin_arm64, aba_<tag>_darwin_amd64
 #       the program, what `aba update` downloads and what install.sh fetches
 #   aba-app_<tag>_darwin_arm64, aba-app_<tag>_darwin_amd64
-#       the desktop app's program (cmd/aba-app, docs/app-unix.md), what
+#       the desktop app's program (cmd/vexward-app, docs/app-unix.md), what
 #       `aba update` downloads with the program
 #   VexWard-<tag>.pkg
 #       an installer package: the program's bundle and /Applications/ABA.app
@@ -112,7 +112,7 @@ say "Building $TAG"
 export MACOSX_DEPLOYMENT_TARGET=14.0
 for arch in arm64 amd64; do
   CGO_ENABLED=1 CGO_CFLAGS="-O2 -mmacosx-version-min=14.0" CGO_LDFLAGS="-mmacosx-version-min=14.0" \
-    GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$TAG" -o "$OUT/aba_${TAG}_darwin_$arch" ./cmd/aba
+    GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$TAG" -o "$OUT/aba_${TAG}_darwin_$arch" ./cmd/vexward
   otool -l "$OUT/aba_${TAG}_darwin_$arch" | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0' || { echo "aba_${TAG}_darwin_$arch doesn't say macOS 14"; exit 1; }
   sign "$OUT/aba_${TAG}_darwin_$arch"
 done
@@ -121,7 +121,7 @@ done
 # ---- the desktop app (cgo: WKWebView, through Wails) ----
 say "The desktop app"
 for arch in arm64 amd64; do
-  (cd cmd/aba-app && CGO_ENABLED=1 CGO_CFLAGS="-O2 -mmacosx-version-min=14.0" CGO_LDFLAGS="-mmacosx-version-min=14.0" \
+  (cd cmd/vexward-app && CGO_ENABLED=1 CGO_CFLAGS="-O2 -mmacosx-version-min=14.0" CGO_LDFLAGS="-mmacosx-version-min=14.0" \
     GOOS=darwin GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -X main.version=$TAG" -o "$OUT/aba-app_${TAG}_darwin_$arch" .)
   otool -l "$OUT/aba-app_${TAG}_darwin_$arch" | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0' || { echo "aba-app_${TAG}_darwin_$arch doesn't say macOS 14"; exit 1; }
   if [ -n "$SIGNED" ]; then # its own identifier, and no exceptions to the hardened runtime
