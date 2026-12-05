@@ -98,9 +98,9 @@ changes how every release is made, so it's left to the maintainer.
 ## Checking a release yourself
 
 ```sh
-gh release download vX.Y.Z --repo vulnix0x4/a-better-antivirus -p 'ABA-Setup.exe' -p 'SHA256SUMS.txt*'
+gh release download vX.Y.Z --repo vulnix0x4/a-better-antivirus -p 'VexWard-Setup.exe' -p 'SHA256SUMS.txt*'
 sha256sum -c --ignore-missing SHA256SUMS.txt
-gh attestation verify ABA-Setup.exe --repo vulnix0x4/a-better-antivirus
+gh attestation verify VexWard-Setup.exe --repo vulnix0x4/a-better-antivirus
 ```
 
 The attestation says which workflow, commit and tag built the file. It doesn't replace the signature check (that

@@ -1,7 +1,7 @@
 // Package tour is what a first install leaves for the ABA app's welcome
 // tour to ask.
 //
-// ABA-Setup.exe asks no questions: it installs with the recommended baits,
+// VexWard-Setup.exe asks no questions: it installs with the recommended baits,
 // the Balanced response and automatic updates, and leaves the optional
 // extras (phone alerts, the clipboard bait, the miner trap, ransomware undo,
 // NetShield) off.

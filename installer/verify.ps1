@@ -3,10 +3,10 @@
   Checks what a GoReleaser run left in dist\ before (or after) it is published.
 
 .DESCRIPTION
-  The promises a release makes about ABA-Setup.exe:
+  The promises a release makes about VexWard-Setup.exe:
 
-  - SHA256SUMS.txt lists ABA-Setup.exe, with the hash of the file that is uploaded.
-  - The two aba.exe files compiled into ABA-Setup.exe are byte for byte the
+  - SHA256SUMS.txt lists VexWard-Setup.exe, with the hash of the file that is uploaded.
+  - The two aba.exe files compiled into VexWard-Setup.exe are byte for byte the
     aba_<tag>_windows_<arch>.exe downloads of the same release, and the two
     aba-app.exe files (the desktop app) the aba-app_<tag>_windows_<arch>.exe ones.
   - The files the auto-updater in installed copies looks for are all still
@@ -18,7 +18,7 @@
   published carries a valid, timestamped Authenticode signature, checked with
   `signtool verify /pa` (ABA_SIGNTOOL) and Get-AuthenticodeSignature: both
   aba_<tag>_windows_<arch>.exe files, the two aba-app_<tag>_windows_<arch>.exe
-  files, the aba.exe in each zip, ABA-Setup.exe and the four programs inside it.
+  files, the aba.exe in each zip, VexWard-Setup.exe and the four programs inside it.
 
   Exits with an error if any of them doesn't hold.
 #>
@@ -40,10 +40,10 @@ foreach ($line in Get-Content $sumsFile) {
 Write-Host "SHA256SUMS.txt lists: $(($sums.Keys | Sort-Object) -join ', ')"
 
 # The installer itself.
-$setup = Join-Path $Dist 'installer\ABA-Setup.exe'
+$setup = Join-Path $Dist 'installer\VexWard-Setup.exe'
 if (-not (Test-Path $setup)) { throw "$setup is missing: the installer was not built." }
-if ($sums['ABA-Setup.exe'] -eq (Sha $setup)) { Ok 'ABA-Setup.exe is in SHA256SUMS.txt with the hash of the built file' }
-else { Bad "ABA-Setup.exe: SHA256SUMS.txt says '$($sums['ABA-Setup.exe'])', the built file is $(Sha $setup)" }
+if ($sums['VexWard-Setup.exe'] -eq (Sha $setup)) { Ok 'VexWard-Setup.exe is in SHA256SUMS.txt with the hash of the built file' }
+else { Bad "VexWard-Setup.exe: SHA256SUMS.txt says '$($sums['VexWard-Setup.exe'])', the built file is $(Sha $setup)" }
 
 # What went into it against what is published next to it.
 foreach ($arch in 'amd64', 'arm64') {
@@ -51,19 +51,19 @@ foreach ($arch in 'amd64', 'arm64') {
     if ($names.Count -ne 1) { Bad "expected one aba_<tag>_windows_$arch.exe in SHA256SUMS.txt, found $($names.Count)"; continue }
     $inside = Join-Path $Dist "installer\bin\aba-$arch.exe"
     if (-not (Test-Path $inside)) { Bad "$inside is missing"; continue }
-    if ($sums[$names[0]] -eq (Sha $inside)) { Ok "the $arch aba.exe inside ABA-Setup.exe is $($names[0]), byte for byte" }
-    else { Bad "the $arch aba.exe inside ABA-Setup.exe differs from $($names[0])" }
+    if ($sums[$names[0]] -eq (Sha $inside)) { Ok "the $arch aba.exe inside VexWard-Setup.exe is $($names[0]), byte for byte" }
+    else { Bad "the $arch aba.exe inside VexWard-Setup.exe differs from $($names[0])" }
 
-    if (@($sums.Keys | Where-Object { $_ -match "^aba_v?[^_]+_windows_$arch\.zip$" }).Count -eq 1) { Ok "aba_<tag>_windows_$arch.zip is still published" }
-    else { Bad "aba_<tag>_windows_$arch.zip is missing from SHA256SUMS.txt" }
+    if (@($sums.Keys | Where-Object { $_ -match "^vexward_v?[^_]+_windows_$arch\.zip$" }).Count -eq 1) { Ok "vexward_<tag>_windows_$arch.zip is still published" }
+    else { Bad "vexward_<tag>_windows_$arch.zip is missing from SHA256SUMS.txt" }
 
     # The desktop app: what updates and install.ps1 look for (internal/update AppAssetName).
     $apps = @($sums.Keys | Where-Object { $_ -match "^aba-app_v?[^_]+_windows_$arch\.exe$" })
     if ($apps.Count -ne 1) { Bad "expected one aba-app_<tag>_windows_$arch.exe in SHA256SUMS.txt, found $($apps.Count)"; continue }
     $inside = Join-Path $Dist "installer\bin\aba-app-$arch.exe"
     if (-not (Test-Path $inside)) { Bad "$inside is missing"; continue }
-    if ($sums[$apps[0]] -eq (Sha $inside)) { Ok "the $arch app inside ABA-Setup.exe is $($apps[0]), byte for byte" }
-    else { Bad "the $arch app inside ABA-Setup.exe differs from $($apps[0])" }
+    if ($sums[$apps[0]] -eq (Sha $inside)) { Ok "the $arch app inside VexWard-Setup.exe is $($apps[0]), byte for byte" }
+    else { Bad "the $arch app inside VexWard-Setup.exe differs from $($apps[0])" }
 }
 
 if ($Signed) {
@@ -74,7 +74,7 @@ if ($Signed) {
     # upload: its artifact list says where it is.
     $artifacts = Get-Content (Join-Path $Dist 'artifacts.json') -Raw | ConvertFrom-Json
     foreach ($name in @($sums.Keys | Sort-Object)) {
-        if ($name -like '*.exe' -and $name -ne 'ABA-Setup.exe') {
+        if ($name -like '*.exe' -and $name -ne 'VexWard-Setup.exe') {
             $a = @($artifacts | Where-Object { $_.name -eq $name })
             if ($a.Count -ne 1 -or -not (Test-Path $a[0].path)) { Bad "${name}: not found through $Dist\artifacts.json"; continue }
             $programs += (Resolve-Path $a[0].path).Path
@@ -94,7 +94,7 @@ if ($Signed) {
         if (-not $sig.TimeStamperCertificate) { Bad "${label}: the signature has no timestamp, so it would stop being valid when the certificate expires"; continue }
         Ok "$label is signed by '$($sig.SignerCertificate.Subject)', timestamped"
     }
-    if ($programs.Count -ne 11) { Bad "expected 11 Windows programs to check (4 downloads, 2 in the zips, ABA-Setup.exe and the 4 inside it), found $($programs.Count)" }
+    if ($programs.Count -ne 11) { Bad "expected 11 Windows programs to check (4 downloads, 2 in the zips, VexWard-Setup.exe and the 4 inside it), found $($programs.Count)" }
     Remove-Item -Recurse -Force $unzipped -ErrorAction SilentlyContinue
 }
 
@@ -105,7 +105,7 @@ if ($sums['miner-pools.txt'] -and $sums['miner-pools.txt'] -eq (Sha $pools)) { O
 else { Bad "miner-pools.txt: SHA256SUMS.txt says '$($sums['miner-pools.txt'])', the source file is $(Sha $pools)" }
 
 # Nothing else slipped in.
-if ($sums.Count -eq 8) { Ok 'eight files in all: the four there always were, ABA-Setup.exe, miner-pools.txt and the two aba-app files' }
+if ($sums.Count -eq 8) { Ok 'eight files in all: the four there always were, VexWard-Setup.exe, miner-pools.txt and the two aba-app files' }
 else { Bad "expected 8 files in SHA256SUMS.txt, found $($sums.Count)" }
 
 if ($script:bad) { Write-Host "`n$($script:bad) check(s) failed." -ForegroundColor Red; exit 1 }

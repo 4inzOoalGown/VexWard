@@ -1,4 +1,4 @@
-﻿; ABA-Setup.exe's own words, in every language Setup speaks (aba.iss
+﻿; VexWard-Setup.exe's own words, in every language Setup speaks (aba.iss
 ; [Languages]): Inno Setup's words that VexWard says its own way ([Messages]),
 ; then VexWard's ([CustomMessages]). %n is a new line, %1 %2 what the code fills
 ; in. Glossary and rules: docs/translations.md. Keep every key in every

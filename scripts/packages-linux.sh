@@ -65,7 +65,7 @@ BIN=$(ls "$DIST"/aba_*_linux_amd64 2>/dev/null | head -n1)
 [ -n "$BIN" ] || fail "no aba_<tag>_linux_amd64 in $DIST"
 TAG=$(basename "$BIN"); TAG=${TAG#aba_}; TAG=${TAG%_linux_amd64}
 for arch in amd64 arm64; do
-  for f in "aba_${TAG}_linux_$arch" "aba_${TAG}_linux_$arch.tar.gz" "aba_${TAG}_linux_$arch.deb" "aba_${TAG}_linux_$arch.rpm" "aba-app_${TAG}_linux_$arch"; do
+  for f in "aba_${TAG}_linux_$arch" "vexward_${TAG}_linux_$arch.tar.gz" "vexward_${TAG}_linux_$arch.deb" "vexward_${TAG}_linux_$arch.rpm" "aba-app_${TAG}_linux_$arch"; do
     [ -f "$DIST/$f" ] || fail "$f is missing from $DIST"
     want=$(awk -v n="$f" '{ x = $2; sub(/^\*/, "", x) } x == n { print $1 }' "$SUMS")
     [ "$want" = "$(sha256sum "$DIST/$f" | cut -d' ' -f1)" ] || fail "$f: SHA256SUMS-linux.txt says '$want'"
@@ -78,9 +78,9 @@ say "The same program in every package"
 for arch in amd64 arm64; do
   want=$(sha256sum "$DIST/aba_${TAG}_linux_$arch" | cut -d' ' -f1)
   mkdir -p "$WORK/deb-$arch" "$WORK/tar-$arch"
-  dpkg-deb -x "$DIST/aba_${TAG}_linux_$arch.deb" "$WORK/deb-$arch" || fail "can't unpack the $arch .deb"
+  dpkg-deb -x "$DIST/vexward_${TAG}_linux_$arch.deb" "$WORK/deb-$arch" || fail "can't unpack the $arch .deb"
   [ "$(sha256sum "$WORK/deb-$arch/usr/bin/aba" | cut -d' ' -f1)" = "$want" ] || fail "/usr/bin/aba in the $arch .deb isn't aba_${TAG}_linux_$arch"
-  tar -xzf "$DIST/aba_${TAG}_linux_$arch.tar.gz" -C "$WORK/tar-$arch" || fail "can't unpack the $arch tarball"
+  tar -xzf "$DIST/vexward_${TAG}_linux_$arch.tar.gz" -C "$WORK/tar-$arch" || fail "can't unpack the $arch tarball"
   [ "$(sha256sum "$WORK/tar-$arch/aba" | cut -d' ' -f1)" = "$want" ] || fail "aba in the $arch tarball isn't aba_${TAG}_linux_$arch"
   [ -x "$WORK/tar-$arch/aba" ] && [ -f "$WORK/tar-$arch/install.sh" ] || fail "the $arch tarball's aba isn't executable, or install.sh is missing"
   app=$(sha256sum "$DIST/aba-app_${TAG}_linux_$arch" | cut -d' ' -f1)
@@ -88,13 +88,13 @@ for arch in amd64 arm64; do
   [ "$(sha256sum "$WORK/tar-$arch/aba-app" | cut -d' ' -f1)" = "$app" ] && [ -x "$WORK/tar-$arch/aba-app" ] || fail "the app in the $arch tarball isn't aba-app_${TAG}_linux_$arch"
   if command -v rpm2cpio >/dev/null && command -v cpio >/dev/null; then
     mkdir -p "$WORK/rpm-$arch"
-    (cd "$WORK/rpm-$arch" && rpm2cpio "$DIST/aba_${TAG}_linux_$arch.rpm" | cpio -idm --quiet) || fail "can't unpack the $arch .rpm"
+    (cd "$WORK/rpm-$arch" && rpm2cpio "$DIST/vexward_${TAG}_linux_$arch.rpm" | cpio -idm --quiet) || fail "can't unpack the $arch .rpm"
     [ "$(sha256sum "$WORK/rpm-$arch/usr/bin/aba" | cut -d' ' -f1)" = "$want" ] || fail "/usr/bin/aba in the $arch .rpm isn't aba_${TAG}_linux_$arch"
     [ "$(sha256sum "$WORK/rpm-$arch/usr/lib/a-better-antivirus/aba-app" | cut -d' ' -f1)" = "$app" ] || fail "the app in the $arch .rpm isn't aba-app_${TAG}_linux_$arch"
   fi
   ok "$arch: the .deb$(command -v rpm2cpio >/dev/null && echo ', the .rpm') and the tarball hold aba_${TAG}_linux_$arch"
 done
-dpkg-deb -I "$DIST/aba_${TAG}_linux_amd64.deb" | sed 's/^/      /'
+dpkg-deb -I "$DIST/vexward_${TAG}_linux_amd64.deb" | sed 's/^/      /'
 "$DIST/aba_${TAG}_linux_$ME_ARCH" --version || fail "the $ME_ARCH program doesn't run"
 
 say "install.sh, against this copy of the release"
@@ -140,7 +140,7 @@ say "The .deb: install, set up, remove"
 # pipewire, pulled in by the app's WebKitGTK Recommends, failed v0.11.0's check): refresh the
 # lists and try again, then without the Recommends (the service doesn't need them), before
 # blaming the package.
-deb="$DIST/aba_${TAG}_linux_$ME_ARCH.deb"
+deb="$DIST/vexward_${TAG}_linux_$ME_ARCH.deb"
 sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1 ||
   { sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1; } ||
   { echo "      (WebKitGTK couldn't be fetched: installing without the Recommends)"; sudo apt-get install -y -qq --no-install-recommends "$deb" > "$WORK/apt.txt" 2>&1; } ||

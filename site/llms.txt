@@ -29,7 +29,7 @@ What ABA does not do (its honest limits):
 
 Install:
 
-- Windows 10 and 11 (x64 and Arm, one installer, asks no questions): https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/ABA-Setup.exe
+- Windows 10 and 11 (x64 and Arm, one installer, asks no questions): https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/VexWard-Setup.exe
 - Windows, from PowerShell: `irm https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.ps1 | iex`
 - macOS 14+ (Apple silicon and Intel): https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/ABA-macOS.pkg
 - Linux with systemd: `curl -fsSL https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.sh | sh` (also .deb, .rpm and tarball on the releases page)

@@ -458,7 +458,7 @@ func runTest() error {
 
 // signedByMicrosoftCmd: `aba signed-by-microsoft <file>` exits 0 only if
 // file is code-signed by Microsoft, with a chain to one of Microsoft's own
-// roots and not revoked (provenance.VerifyMicrosoft). ABA-Setup.exe runs it
+// roots and not revoked (provenance.VerifyMicrosoft). VexWard-Setup.exe runs it
 // (with the aba.exe it has just installed) on the WebView2 installer it
 // downloads, before it starts that installer as administrator.
 func signedByMicrosoftCmd() *cobra.Command {

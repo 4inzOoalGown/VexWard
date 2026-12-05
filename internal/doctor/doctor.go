@@ -243,7 +243,7 @@ func checkTraps(cfg *config.Config, add func(l Level, name, detail, fix string))
 	case err != nil:
 		add(Warning, "Miner trap", "can't read the redirect: "+err.Error(), "")
 	case cfg.MinerTrap && listErr != nil:
-		add(Warning, "Miner trap", fmt.Sprintf("on, but %v. The service fetches it again every hour; ABA-Setup.exe brings it too", listErr), "")
+		add(Warning, "Miner trap", fmt.Sprintf("on, but %v. The service fetches it again every hour; VexWard-Setup.exe brings it too", listErr), "")
 	case cfg.MinerTrap && n == want:
 		add(OK, "Miner trap", fmt.Sprintf("on: %d mining pools' names lead to VexWard's fake pool", len(minertrap.Pools())), "")
 	case cfg.MinerTrap:

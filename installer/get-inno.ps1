@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Gets the Inno Setup compiler that ABA-Setup.exe is built with.
+  Gets the Inno Setup compiler that VexWard-Setup.exe is built with.
 
 .DESCRIPTION
   Downloads one fixed version of Inno Setup, checks the download against the

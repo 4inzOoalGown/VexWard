@@ -73,7 +73,7 @@ jobs:
           path: |
             dist/aba_windows_*/aba.exe
             dist/*.zip
-            dist/installer/ABA-Setup.exe
+            dist/installer/VexWard-Setup.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7

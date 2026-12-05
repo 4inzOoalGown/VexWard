@@ -1,6 +1,6 @@
 name: Installer
 
-# Builds ABA-Setup.exe the way a release does, then installs ABA with it on
+# Builds VexWard-Setup.exe the way a release does, then installs ABA with it on
 # throwaway Windows machines (x64 and Arm64), checks it, and uninstalls it.
 
 on:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build ABA-Setup.exe
+    name: Build VexWard-Setup.exe
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -42,7 +42,7 @@ jobs:
           version: "~> v2"
           args: release --snapshot --clean --skip=sign
 
-      # ABA-Setup.exe is in SHA256SUMS.txt, holds the same aba.exe files that
+      # VexWard-Setup.exe is in SHA256SUMS.txt, holds the same aba.exe files that
       # are published next to it, and the existing files kept their names.
       - name: Check the installer against the release files
         shell: pwsh
@@ -64,8 +64,8 @@ jobs:
         with:
           name: installer
           path: |
-            dist/installer/ABA-Setup.exe
-            dist/installer-older/ABA-Setup.exe
+            dist/installer/VexWard-Setup.exe
+            dist/installer-older/VexWard-Setup.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
@@ -95,19 +95,19 @@ jobs:
       # apps entry and the Start menu shortcut, a second run that must keep
       # every setting, an older installer that must be refused, and an
       # uninstall after which nothing may be left.
-      - name: Install with ABA-Setup.exe, check, uninstall
+      - name: Install with VexWard-Setup.exe, check, uninstall
         shell: pwsh
         run: >
           ./installer/test.ps1
-          -Setup artifacts/installer/ABA-Setup.exe
-          -OldSetup artifacts/installer-older/ABA-Setup.exe
+          -Setup artifacts/installer/VexWard-Setup.exe
+          -OldSetup artifacts/installer-older/VexWard-Setup.exe
           -Sums artifacts/SHA256SUMS.txt
           -Arch ${{ matrix.arch }}
 
   # The code-signing steps of a release, with a throwaway certificate in place
   # of the real one (scripts/setup-windows-signing.ps1 -Mode test), so they are
   # proven before a release depends on them: every aba.exe is signed before it
-  # goes into ABA-Setup.exe, the zips and SHA256SUMS.txt, ABA-Setup.exe is
+  # goes into VexWard-Setup.exe, the zips and SHA256SUMS.txt, VexWard-Setup.exe is
   # signed too, and the signed installer still installs and uninstalls.
   signed:
     name: Code-signed build (test certificate), install and uninstall
@@ -148,11 +148,11 @@ jobs:
             go run ./installer/build -app -arch $arch -bin "dist/installer/bin/aba-app-$arch.exe" -version v0.0.0 -out dist/installer-older
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
-      - name: Install with the signed ABA-Setup.exe, check, uninstall
+      - name: Install with the signed VexWard-Setup.exe, check, uninstall
         shell: pwsh
         run: >
           ./installer/test.ps1
-          -Setup dist/installer/ABA-Setup.exe
-          -OldSetup dist/installer-older/ABA-Setup.exe
+          -Setup dist/installer/VexWard-Setup.exe
+          -OldSetup dist/installer-older/VexWard-Setup.exe
           -Sums dist/SHA256SUMS.txt
           -Arch amd64

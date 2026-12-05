@@ -6,7 +6,7 @@
 #   aba-app_<tag>_darwin_arm64, aba-app_<tag>_darwin_amd64
 #       the desktop app's program (cmd/aba-app, docs/app-unix.md), what
 #       `aba update` downloads with the program
-#   ABA-<tag>.pkg
+#   VexWard-<tag>.pkg
 #       an installer package: the program's bundle and /Applications/ABA.app
 #       put in place, then `aba install --yes`
 #   SHA256SUMS-macos.txt (+ .sig)
@@ -221,7 +221,7 @@ if pkgutil --payload-files "$WORK/component.pkg" | grep -q '/\._'; then
   echo "the package holds ._ files (extended attributes on the build files)"
   [ "$UPLOAD" = --upload ] || [ -n "${CI:-}" ] && exit 1
 fi
-PKG="$OUT/ABA-$TAG.pkg"
+PKG="$OUT/VexWard-$TAG.pkg"
 if [ -n "$SIGNED" ]; then
   productbuild --package "$WORK/component.pkg" --sign "$INSTALLER_ID" --timestamp "$PKG"
   pkgutil --check-signature "$PKG"
@@ -251,15 +251,15 @@ elif [ -n "$SIGNED" ]; then
   echo "no notarization key: signed, but not notarized"
 fi
 # The same package under a name that never changes, for a link that always
-# gets the newest one (releases/latest/download/ABA-macOS.pkg), like
-# ABA-Setup.exe on Windows. Copied after stapling, so it carries the ticket.
-cp "$PKG" "$OUT/ABA-macOS.pkg"
+# gets the newest one (releases/latest/download/VexWard-macOS.pkg), like
+# VexWard-Setup.exe on Windows. Copied after stapling, so it carries the ticket.
+cp "$PKG" "$OUT/VexWard-macOS.pkg"
 
 # ---- the checksum list ----
 say "Checksums"
 (
   cd "$OUT"
-  files=(aba_${TAG}_darwin_arm64 aba_${TAG}_darwin_amd64 aba-app_${TAG}_darwin_arm64 aba-app_${TAG}_darwin_amd64 "ABA-$TAG.pkg" "ABA-macOS.pkg")
+  files=(aba_${TAG}_darwin_arm64 aba_${TAG}_darwin_amd64 aba-app_${TAG}_darwin_arm64 aba-app_${TAG}_darwin_amd64 "VexWard-$TAG.pkg" "VexWard-macOS.pkg")
   shasum -a 256 "${files[@]}" > SHA256SUMS-macos.txt
   cat SHA256SUMS-macos.txt
 )
@@ -272,6 +272,6 @@ fi
 if [ "$UPLOAD" = --upload ]; then
   say "Uploading to the release $TAG"
   [ -n "${ABA_SIGNING_KEY:-}" ] || { echo "refusing to publish an unsigned checksum list"; exit 1; }
-  files=("$OUT"/aba_${TAG}_darwin_* "$OUT"/aba-app_${TAG}_darwin_* "$PKG" "$OUT/ABA-macOS.pkg" "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig")
+  files=("$OUT"/aba_${TAG}_darwin_* "$OUT"/aba-app_${TAG}_darwin_* "$PKG" "$OUT/VexWard-macOS.pkg" "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig")
   gh release upload "$TAG" "${files[@]}" --clobber
 fi

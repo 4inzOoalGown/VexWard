@@ -301,24 +301,24 @@
    "<span class=\"tag tag-you\" hidden>Seu sistema</span>"
   ],
   [
-   "</svg>\n          Download ABA-Setup.exe",
-   "</svg>\n          Baixar ABA-Setup.exe"
+   "</svg>\n          Download VexWard-Setup.exe",
+   "</svg>\n          Baixar VexWard-Setup.exe"
   ],
   [
    "<p class=\"fine\">One installer for x64 and Arm. It asks no questions: it plants the recommended baits and opens the app. The app's short tour offers phone alerts, NetShield and a safe test, so you can watch it work.</p>",
    "<p class=\"fine\">Um só instalador para x64 e Arm. Ele não pergunta nada: coloca as iscas recomendadas e abre o app. O tour rápido do app oferece alertas no celular, o NetShield e um teste seguro, para você ver o ABA funcionando.</p>"
   ],
   [
-   "<p><strong>Windows will warn you first.</strong> The installer isn't code-signed yet, so SmartScreen says the publisher is unknown. Click <b>More info</b>, check the app is <code>ABA-Setup.exe</code>, then click <b>Run anyway</b>.</p>",
-   "<p><strong>O Windows vai avisar primeiro.</strong> O instalador ainda não tem assinatura de código, então o SmartScreen diz que o editor é desconhecido. Clique em <b>Mais informações</b>, confira se o app é <code>ABA-Setup.exe</code> e clique em <b>Executar assim mesmo</b>.</p>"
+   "<p><strong>Windows will warn you first.</strong> The installer isn't code-signed yet, so SmartScreen says the publisher is unknown. Click <b>More info</b>, check the app is <code>VexWard-Setup.exe</code>, then click <b>Run anyway</b>.</p>",
+   "<p><strong>O Windows vai avisar primeiro.</strong> O instalador ainda não tem assinatura de código, então o SmartScreen diz que o editor é desconhecido. Clique em <b>Mais informações</b>, confira se o app é <code>VexWard-Setup.exe</code> e clique em <b>Executar assim mesmo</b>.</p>"
   ],
   [
    "<summary>Check the file before you run it</summary>",
    "<summary>Confira o arquivo antes de executar</summary>"
   ],
   [
-   "<p>Find the line for <code>ABA-Setup.exe</code> in <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a>, then run this in PowerShell. It only reads the file. The two must match.</p>",
-   "<p>Encontre a linha de <code>ABA-Setup.exe</code> em <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a> e execute isto no PowerShell. Ele só lê o arquivo. Os dois precisam ser iguais.</p>"
+   "<p>Find the line for <code>VexWard-Setup.exe</code> in <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a>, then run this in PowerShell. It only reads the file. The two must match.</p>",
+   "<p>Encontre a linha de <code>VexWard-Setup.exe</code> em <a href=\"https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/SHA256SUMS.txt\">SHA256SUMS.txt</a> e execute isto no PowerShell. Ele só lê o arquivo. Os dois precisam ser iguais.</p>"
   ],
   [
    "aria-label=\"PowerShell command\"",

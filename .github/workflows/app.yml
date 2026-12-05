@@ -20,7 +20,7 @@ permissions:
 jobs:
   # Both builds, from one machine, with the release's flags (.goreleaser.yaml):
   # each must be a windowed program for its processor (installer/build checks
-  # the same before ABA-Setup.exe takes it).
+  # the same before VexWard-Setup.exe takes it).
   build:
     name: build (amd64 + arm64)
     runs-on: ubuntu-latest
@@ -233,7 +233,7 @@ jobs:
         timeout-minutes: 15
         run: |
           bash scripts/release-macos.sh v0.0.0-ci dist-macos
-          pkgutil --payload-files dist-macos/ABA-v0.0.0-ci.pkg | grep -q '^./Applications/ABA.app/Contents/MacOS/aba-app$'
+          pkgutil --payload-files dist-macos/VexWard-v0.0.0-ci.pkg | grep -q '^./Applications/ABA.app/Contents/MacOS/aba-app$'
           grep -c aba-app_v0.0.0-ci_darwin dist-macos/SHA256SUMS-macos.txt | grep -q 2
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
