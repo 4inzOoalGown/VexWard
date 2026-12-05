@@ -209,6 +209,8 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   ticks in the alert (`aba alerts done`, `aba alerts show` shows them).
 - `mine` {pool, wallet, agent} for a miner; `clipper` {wallet, note} for a
   clipper.
+- `scan` {scanner, time, folder, found, threats, error}: Microsoft Defender's (or ClamAV's) scan of the
+  program's file, and its folder when `folder`, right after a critical catch; absent when not scanned.
 - `report`: the full report, absent when ABA didn't look into the program.
 
 ### report

@@ -119,6 +119,10 @@ type Ops interface {
 	// NotifyAutopsy tells the person what the autopsy found, when it found
 	// that the program read real data.
 	NotifyAutopsy(a *alerts.Alert)
+	// ScanCaught has the system's scanner look at a caught program's file
+	// and the folder it came from, and tells the person when it finds
+	// something. Nil when there's no scanner here.
+	ScanCaught(a *alerts.Alert) *alerts.Scan
 	// Browser gathers the facts about the browser instance pid (running
 	// image) belongs to: see procinfo.Browser. procinfo.ErrGone when it has
 	// exited, procinfo.ErrUnsupported where the system doesn't say.
@@ -2147,6 +2151,9 @@ func (e *Engine) autopsy(a *alerts.Alert, c autopsy.Case, kill ...uint32) {
 		for _, k := range kill {
 			e.killIfStillFrozen(c.AlertID, k)
 		}
+		if a.Tier == config.TierCritical && !a.Test && !a.SelfTest && a.Process != nil {
+			go e.scanCaught(a)
+		}
 	}()
 	// What it ran, what it had loaded and who started it, while it's still
 	// frozen (the list can't change then): after the alert is out, never
@@ -2177,6 +2184,29 @@ func (e *Engine) autopsy(a *alerts.Alert, c autopsy.Case, kill ...uint32) {
 	}
 	if res.Answer == alerts.AnswerRead && !c.Test {
 		e.Ops.NotifyAutopsy(&cp)
+	}
+}
+
+// scanCaught has the system's scanner look at a critical catch's program,
+// after the autopsy (and the kill that waited for it), and keeps what it
+// said with the alert.
+func (e *Engine) scanCaught(a *alerts.Alert) {
+	defer func() {
+		if r := recover(); r != nil {
+			e.Ops.Logf("PANIC in the scan after %s: %v", a.ID, r)
+		}
+	}()
+	res := e.Ops.ScanCaught(a)
+	if res == nil {
+		return
+	}
+	e.mu.Lock()
+	a.Scan = res
+	cp := *a
+	cp.Baits = append([]alerts.BaitHit(nil), a.Baits...)
+	e.mu.Unlock()
+	if err := e.Ops.SaveAlert(&cp); err != nil {
+		e.Ops.Logf("save alert %s with its scan: %v", a.ID, err)
 	}
 }
 

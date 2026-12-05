@@ -21,6 +21,7 @@ import (
 
 type fakeOps struct {
 	mu      sync.Mutex
+	scanned []string // alerts ScanCaught was asked about
 	sigs    map[string]provenance.Result
 	modules []string
 	// modulesIncomplete: Modules says its list isn't complete; fileIDs:
@@ -247,6 +248,13 @@ func (f *fakeOps) NotifyAutopsy(a *alerts.Alert) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.told = append(f.told, a.ID)
+}
+
+func (f *fakeOps) ScanCaught(a *alerts.Alert) *alerts.Scan {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.scanned = append(f.scanned, a.ID)
+	return &alerts.Scan{Scanner: "Microsoft Defender", Paths: []string{a.Process.Image}, Found: 1, Threats: []string{"Trojan:Win32/Test"}}
 }
 
 func (f *fakeOps) Browser(pid uint32, image string) (*procinfo.BrowserInstance, error) {
@@ -1358,5 +1366,40 @@ func TestInstantAndEventLogNeverBothFreeze(t *testing.T) {
 	}
 	if e2.DecideInstant(200, discordBait) {
 		t.Fatal("instant path froze a process the event-log path already froze")
+	}
+}
+
+// A critical catch is scanned by the system's scanner once the autopsy is
+// done, and the alert keeps what it said. A program only suspicious isn't.
+func TestCriticalCatchIsScanned(t *testing.T) {
+	e, f := setup("balanced")
+	img := `C:\Users\bob\AppData\Local\Temp\x\stealer.exe`
+	e.HandleAccess(ev(100, img, desktopBait, 1))
+	var kept *alerts.Scan
+	for i := 0; i < 200 && kept == nil; i++ {
+		time.Sleep(10 * time.Millisecond)
+		f.mu.Lock()
+		for _, a := range f.saved {
+			if a.Scan != nil {
+				kept = a.Scan
+			}
+		}
+		f.mu.Unlock()
+	}
+	f.mu.Lock()
+	if len(f.scanned) != 1 || kept == nil || kept.Found != 1 {
+		t.Errorf("scanned %v, kept %+v", f.scanned, kept)
+	}
+	f.mu.Unlock()
+
+	e, f = setup("balanced")
+	signed := `C:\Program Files\Backup\backup.exe`
+	f.sigs[signed] = provenance.Result{Signed: true, Valid: true, Signer: "Backup Inc"}
+	e.HandleAccess(ev(200, signed, desktopBait, 1))
+	time.Sleep(100 * time.Millisecond)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if len(f.scanned) != 0 {
+		t.Errorf("a program that wasn't caught was scanned: %v", f.scanned)
 	}
 }

@@ -96,6 +96,25 @@ func Run(ctx context.Context, home string) config.FullScanState {
 	return st
 }
 
+// ScanPaths has the scanner look at just these files and folders (a caught
+// program's), for up to MaxPathsRun. It deals with what it finds as it does
+// in a full scan.
+func ScanPaths(ctx context.Context, paths []string) (found int, items []string, err error) {
+	ctx, cancel := context.WithTimeout(ctx, MaxPathsRun)
+	defer cancel()
+	found, items, err = scanPaths(ctx, paths)
+	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		err = errors.New("it took longer than " + strconv.Itoa(int(MaxPathsRun.Minutes())) + " minutes and was stopped")
+	}
+	if len(items) > maxItems {
+		items = items[:maxItems]
+	}
+	return found, items, err
+}
+
+// MaxPathsRun is the longest a scan of a caught program's folder may take.
+const MaxPathsRun = 30 * time.Minute
+
 // ErrNoScanner: there's nothing here to do a full scan with.
 var ErrNoScanner = errors.New("there's no scanner here to do a full scan with")
 

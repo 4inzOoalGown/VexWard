@@ -404,6 +404,9 @@ type Alert struct {
 	Mine *Mine `json:"mine,omitempty"`
 	// Clipper is the wallet a caught clipper swapped in.
 	Clipper *Clipper `json:"clipper,omitempty"`
+	// Scan is what the system's scanner said about the program's file and
+	// its folder, right after a critical catch (absent: not scanned).
+	Scan *ScanView `json:"scan,omitempty"`
 
 	// Report is the full report: nil when ABA didn't (or couldn't) look into
 	// the program (an alert about ABA itself, an old alert, Alert only).
@@ -599,6 +602,16 @@ type Mine struct {
 type Clipper struct {
 	Wallet string `json:"wallet"`
 	Note   string `json:"note"`
+}
+
+// ScanView is a scan of a caught program by the system's scanner.
+type ScanView struct {
+	Scanner string    `json:"scanner"`
+	Time    time.Time `json:"time"`
+	Folder  bool      `json:"folder"` // its folder was scanned, not only the file
+	Found   int       `json:"found"`
+	Threats []string  `json:"threats"`
+	Error   string    `json:"error,omitempty"`
 }
 
 // Report is the full report (from the autopsy).
