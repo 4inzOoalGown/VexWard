@@ -1,5 +1,5 @@
 // UI tests for the "What's new" card (internal/whatsnew): the first time the
-// app opens after an update from the terminal-only ABA. The same rules as
+// app opens after an update from the terminal-only VexWard. The same rules as
 // ui.test.mjs: the real page, the app's CSP, the mock bridge, and any console
 // error, CSP violation, dialog or request leaving the app fails.
 import test, { before, after } from 'node:test';
@@ -64,7 +64,7 @@ test('whats-new: after an update, the card walks through the app and NetShield; 
   await o.shown();
   assert.equal(await o.step(), 'app');
   const t1 = await o.card().innerText();
-  assert.match(t1, /1 of 4[\s\S]*ABA has an app now[\s\S]*Home[\s\S]*History[\s\S]*Baits[\s\S]*Settings/);
+  assert.match(t1, /1 of 4[\s\S]*VexWard has an app now[\s\S]*Home[\s\S]*History[\s\S]*Baits[\s\S]*Settings/);
   assert.equal(await o.page.locator('#whatsnew .wn-points li').count(), 4);
   assert.ok(await o.page.evaluate(() => document.querySelector('#rail').inert && document.querySelector('#stage').inert), 'the app behind is out of reach');
   assert.deepEqual(await o.calls(['WhatsNewSeen']), ['WhatsNewSeen app'], 'shown = seen');

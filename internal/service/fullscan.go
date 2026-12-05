@@ -55,7 +55,7 @@ func (s *server) fullScanCheck(ctx context.Context) {
 			// The service is stopping: tried again in a few hours.
 			s.log.Printf("full scan: stopped with the service")
 			config.UpdateState(func(st *config.State) error {
-				st.FullScan.Outcome, st.FullScan.Detail = fullscan.OutcomeFailed, "stopped with ABA's service"
+				st.FullScan.Outcome, st.FullScan.Detail = fullscan.OutcomeFailed, "stopped with VexWard's service"
 				return nil
 			})
 			return

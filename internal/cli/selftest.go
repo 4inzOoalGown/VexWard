@@ -76,7 +76,7 @@ func runSelfTest() error {
 		if died {
 			return fail(false, "the fake stealer stopped before it read anything")
 		}
-		return fail(true, "ABA didn't react within 20 seconds")
+		return fail(true, "VexWard didn't react within 20 seconds")
 	}
 	res.OK, res.LatencyMS = true, found.LatencyMS
 	// Nothing of it stays: the alert, and the frozen fake on record.

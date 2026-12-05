@@ -310,7 +310,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 		// (it's retired only for an app ABA has checked). A padded fake is
 		// "too big", not slow: that isn't excused.
 		return Verdict{Tier: config.TierWarn, Reasons: []string{
-			name + " is where the genuine app installs and read that app's (decoy) data, but ABA couldn't check its signature just then: not frozen for that, and the decoy stays", sig.String()}}
+			name + " is where the genuine app installs and read that app's (decoy) data, but VexWard couldn't check its signature just then: not frozen for that, and the decoy stays", sig.String()}}
 	}
 	if sig != nil && valid && bait.OwnerSigner != "" && contains(bait.OwnerExes, name) &&
 		provenance.SignerIs(signer, bait.OwnerSigner) && c.installedAt(image, bait.OwnerDirs) {
@@ -351,7 +351,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	// your apps' data or rewrites folder after folder.)
 	if sig != nil && valid && bait.Document && syncClient(image, signer) {
 		return Verdict{Tier: config.TierInfo, Reasons: []string{
-			name + " is your folders' sync client: it uploads the documents in them, ABA's among them", sigNote}}
+			name + " is your folders' sync client: it uploads the documents in them, VexWard's among them", sigNote}}
 	}
 
 	// Where the program's own file says too little about who is behind a

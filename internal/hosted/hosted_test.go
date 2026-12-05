@@ -134,7 +134,7 @@ func TestFind(t *testing.T) {
 			&Target{Kind: KindCOM, CLSID: "{11111111-2222-3333-4444-555555555555}", Path: `C:\Users\bob\AppData\Local\server.exe`}},
 		{"COM in the person's own folders, unplaced", r32, `rundll32.exe -sta {33333333-2222-3333-4444-555555555555}`,
 			&Target{Kind: KindCOM, CLSID: "{33333333-2222-3333-4444-555555555555}", Path: `%APPDATA%\x\com.dll`,
-				Skip: "it names a folder from the person's own settings that ABA couldn't work out"}},
+				Skip: "it names a folder from the person's own settings that VexWard couldn't work out"}},
 		{"nothing to run", r32, `rundll32.exe`, nil},
 		{"only spaces", r32, `rundll32.exe    `, nil},
 

@@ -75,7 +75,7 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 	c := &cobra.Command{
 		Use:   "install",
 		Short: "Set it up, or repair it",
-		Long:  "Installs A Better Antivirus with a guided setup. Run it again any time to repair or change settings.",
+		Long:  "Installs VexWard with a guided setup. Run it again any time to repair or change settings.",
 		Example: "  aba install\n" +
 			"  aba install --yes --preset balanced\n" +
 			"  aba install --yes --preset strict --learning 3 --ntfy-topic my-secret-topic\n" +
@@ -92,7 +92,7 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 		},
 	}
 	c.Flags().BoolVarP(&f.yes, "yes", "y", false, "non-interactive: use defaults and flags")
-	c.Flags().StringVar(&f.user, "user", "", "the account to protect (default: the person at this computer; once set up, ABA keeps protecting the same account unless this names another)")
+	c.Flags().StringVar(&f.user, "user", "", "the account to protect (default: the person at this computer; once set up, VexWard keeps protecting the same account unless this names another)")
 	c.Flags().StringVar(&f.preset, "preset", "balanced", "alert | balanced | strict")
 	c.Flags().IntVar(&f.learning, "learning", 3, "learning mode days, 0 = respond fully right away (only changes something with strict)")
 	c.Flags().StringVar(&f.canaryEmail, "canary-email", "", "create canary tokens that email this address")
@@ -103,7 +103,7 @@ func newInstallCmd(run func(installFlags) error) *cobra.Command {
 	c.Flags().BoolVar(&f.miners, "miners", false, "detect hidden crypto miners with the miner trap (--miners=false to turn it off; not given: as it is, off on a first install)")
 	c.Flags().BoolVar(&f.undo, "undo", false, "ransomware undo: keep copies of your files to restore after a catch; uses disk space (--undo=false to turn it off; not given: as it is, off on a first install)")
 	c.Flags().StringVar(&f.netshield, "netshield", "", "block sites with NetShield: lists, comma-separated (malware,ads,telemetry,adult,gambling,social,piracy,bypass), \"default\" (malware,ads), \"all\" or \"off\" (not given: as it is, off on a first install)")
-	c.Flags().BoolVar(&f.keep, "keep-settings", false, "with --yes, when ABA is already installed: repair or upgrade it and keep every setting (the other flags then only count on a first install)")
+	c.Flags().BoolVar(&f.keep, "keep-settings", false, "with --yes, when VexWard is already installed: repair or upgrade it and keep every setting (the other flags then only count on a first install)")
 	return c
 }
 
@@ -203,7 +203,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 	o.Version = Version
 	o.User = f.user
 	fmt.Println()
-	title := "Setting up A Better Antivirus"
+	title := "Setting up VexWard"
 	if existing != nil {
 		title = "Updating your setup"
 	}
@@ -225,7 +225,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 	fmt.Println()
 	run := true
 	if err := huh.NewConfirm().Title("Want to see it catch something?").
-		Description("A harmless copy of ABA in your Temp folder reads a bait, the way a stealer would.\n" +
+		Description("A harmless copy of VexWard in your Temp folder reads a bait, the way a stealer would.\n" +
 			words.testNothingLeaves).
 		Affirmative("Run the safe test").Negative("Not now").Value(&run).WithTheme(theme()).Run(); err != nil || !run {
 		fmt.Println(ui.Hint("Any time:", "aba test"))
@@ -267,7 +267,7 @@ func tourLeft(f installFlags, has support) []string {
 func doneCard(first bool) string {
 	cfg, err := config.LoadConfig()
 	if err != nil {
-		return ui.Good.Render(ui.IconOK) + " A Better Antivirus is installed."
+		return ui.Good.Render(ui.IconOK) + " VexWard is installed."
 	}
 	st, _ := config.LoadState()
 	sec, _ := config.LoadSecrets()
@@ -392,7 +392,7 @@ func uninstallCmd() *cobra.Command {
 				if !purge {
 					desc += "\nYour alert history is kept (add --purge to delete it too)."
 				}
-				huh.NewConfirm().Title("Uninstall A Better Antivirus?").Description(desc).Affirmative("Uninstall").Negative("Cancel").Value(&ok).WithTheme(theme()).Run()
+				huh.NewConfirm().Title("Uninstall VexWard?").Description(desc).Affirmative("Uninstall").Negative("Cancel").Value(&ok).WithTheme(theme()).Run()
 				if !ok {
 					fmt.Println(ui.Dim.Render("Cancelled. Nothing was changed."))
 					return nil
@@ -405,10 +405,10 @@ func uninstallCmd() *cobra.Command {
 				install.SpareCallingApp()
 			}
 			links := install.CanaryLinks() // (gone with the secrets file afterwards)
-			if err := ui.RunSteps("Removing A Better Antivirus", install.UninstallSteps(purge)); err != nil {
+			if err := ui.RunSteps("Removing VexWard", install.UninstallSteps(purge)); err != nil {
 				return err
 			}
-			fmt.Println("\n" + ui.Good.Render(ui.IconOK) + " " + ui.Bold.Render("A Better Antivirus is uninstalled.") + ui.Dim.Render(words.uninstallDone))
+			fmt.Println("\n" + ui.Good.Render(ui.IconOK) + " " + ui.Bold.Render("VexWard is uninstalled.") + ui.Dim.Render(words.uninstallDone))
 			if len(links) > 0 {
 				if jsonMode {
 					// Each link manages its token: the app shows them in a window
@@ -426,7 +426,7 @@ func uninstallCmd() *cobra.Command {
 	}
 	c.Flags().BoolVar(&purge, "purge", false, "also delete alert history and logs")
 	c.Flags().BoolVarP(&yes, "yes", "y", false, "don't ask for confirmation")
-	c.Flags().BoolVar(&fromApp, "from-app", false, "asked for in the ABA app (which stays open to show what's left to do)")
+	c.Flags().BoolVar(&fromApp, "from-app", false, "asked for in the VexWard app (which stays open to show what's left to do)")
 	c.Flags().MarkHidden("from-app")
 	return c
 }

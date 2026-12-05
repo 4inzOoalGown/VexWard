@@ -233,7 +233,7 @@ func TestGuardFailsOpen(t *testing.T) {
 	})
 	g.wait(t, "ready")
 	dead.Store(true)
-	if why := g.ended(t); why != "ABA's resolver stopped answering" {
+	if why := g.ended(t); why != "VexWard's resolver stopped answering" {
 		t.Fatalf("why %q", why)
 	}
 

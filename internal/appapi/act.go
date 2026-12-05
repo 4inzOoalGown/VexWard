@@ -354,7 +354,7 @@ func (a *Actor) Act(kind, id, arg string) Result {
 		return Result{OK: false, Message: kind + ": too long"}
 	}
 	if !a.run.TryLock() {
-		return Result{OK: false, Message: "ABA is still busy with the last thing you asked. Try again in a moment."}
+		return Result{OK: false, Message: "VexWard is still busy with the last thing you asked. Try again in a moment."}
 	}
 	defer a.run.Unlock()
 	a.mu.Lock()
@@ -402,10 +402,10 @@ func (a *Actor) Act(kind, id, arg string) Result {
 	}
 	res, perr := ParseResult(last)
 	if perr != nil {
-		msg := "ABA didn't answer as expected"
+		msg := "VexWard didn't answer as expected"
 		switch {
 		case errors.Is(ctx.Err(), context.DeadlineExceeded):
-			msg = "ABA took too long to answer"
+			msg = "VexWard took too long to answer"
 		case runErr != nil:
 			msg += " (" + runErr.Error() + ")"
 		}

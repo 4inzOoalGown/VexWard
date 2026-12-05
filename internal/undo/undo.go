@@ -194,4 +194,4 @@ func key(name string) string {
 
 // ErrBusy: another job on ABA's copies is running (a copy being taken, a
 // restore).
-var ErrBusy = errors.New("ABA is busy with its copies (a copy is being taken, or a restore is running): try again in a minute")
+var ErrBusy = errors.New("VexWard is busy with its copies (a copy is being taken, or a restore is running): try again in a minute")

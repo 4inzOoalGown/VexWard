@@ -5,12 +5,12 @@ files all day, and so do the shells and tools it starts: `grep -r` through your 
 folder. To a tripwire that looks like a stealer going through your baits. Without help, a developer would get
 alerts all day, and on Strict their agent would be frozen in the middle of its work.
 
-So ABA trusts the coding agents it knows, narrowly. This page says which ones, how they're recognized, what is
+So VexWard trusts the coding agents it knows, narrowly. This page says which ones, how they're recognized, what is
 trusted, and what still isn't.
 
 ## What you'll see
 
-| Who read the bait | What ABA does |
+| Who read the bait | What VexWard does |
 |---|---|
 | A known agent, checked by its publisher's signature, or a shell or tool it started (see below) | Noted quietly in `aba alerts` (no popup), never frozen or cut off at any protection level, and it may go through several apps' data without being taken for a stealer |
 | A known agent installed with npm (`npm install -g @openai/codex`, `@anthropic-ai/claude-code`, `@google/gemini-cli`), started from a terminal you typed into | A warning, so you hear about it, but never frozen or cut off at any level, and it may go through several apps' data |
@@ -18,7 +18,7 @@ trusted, and what still isn't.
 
 ## Which agents, and how they're recognized
 
-Never by a program's name or folder: anything can call itself `claude` or sit in a folder called `Cursor`. ABA
+Never by a program's name or folder: anything can call itself `claude` or sit in a folder called `Cursor`. VexWard
 checks who signed the program and which of their programs it is.
 
 **macOS**: the Developer ID team that signed it and the program's signing identifier (which the signature covers, so
@@ -57,7 +57,7 @@ signature covers too. The product name matters: Microsoft also signs PowerShell,
 Antigravity's own `Antigravity.exe` (version 2.37) comes **unsigned** in its installer, and so does its language
 server: until Google signs them, they aren't recognized and are judged as before.
 
-**Linux** has no code signatures, so "vouched for" means what it means everywhere else in ABA on Linux: a package
+**Linux** has no code signatures, so "vouched for" means what it means everywhere else in VexWard on Linux: a package
 installed the program, in folders only root can write to. An agent is known by the package that owns its program
 and the program's name, as the publishers' own Debian packages install them: `code` and `code-insiders` (VS Code),
 `cursor`, `windsurf` and `devin-desktop` (Windsurf, with its language server and `devin` program), `antigravity`
@@ -91,7 +91,7 @@ Each of these is judged exactly as it was before this feature:
   (`bash ./setup.sh`, a Makefile), Homebrew's ad-hoc-signed tools on macOS (Homebrew's `rg` run by Claude Code is
   judged as before), Codex's own unsigned `rg.exe` on Windows (except when Codex was installed with npm, see
   below). One unsigned link anywhere in the chain is enough.
-- **Code that isn't in a file ABA can check**: `python -c`, `python -m`, `node -e` (they can load a project's own
+- **Code that isn't in a file VexWard can check**: `python -c`, `python -m`, `node -e` (they can load a project's own
   modules from the folder they run in), commands piped into a shell, script hosts (`wscript`, `mshta`…).
 - **An agent malware started**: an unvouched program starting Claude Code (`claude -p "…"`), a command-line agent
   started in the background (a launch agent, cron, a systemd unit, a scheduled task or service), by a one-off
@@ -107,7 +107,7 @@ Each of these is judged exactly as it was before this feature:
 ## Agents installed with npm
 
 `npm install -g @openai/codex` (or `@anthropic-ai/claude-code`, `@google/gemini-cli`) puts the agent's script, and
-often the Node.js that runs it, in folders anything running as you can change, and nothing in them is signed. ABA
+often the Node.js that runs it, in folders anything running as you can change, and nothing in them is signed. VexWard
 can't tell such an agent from a copy someone changed, so it doesn't trust it the same way. When a known agent
 package's entry script runs from where npm installs packages for everyone (`/opt/homebrew/lib/node_modules`,
 `/usr/local/lib/node_modules`, `/usr/lib/node_modules`, nvm's and fnm's folders, `%APPDATA%\npm\node_modules`, the
@@ -130,8 +130,8 @@ Being honest about what this trust can't tell apart:
   (`claude -p "…" --dangerously-skip-permissions` in your own terminal), makes the agent do the reading, and that
   is trusted like any other work it does.
 - **Startup files.** A shell an agent starts may `source` your own startup files (`~/.zshrc`), which anything
-  running as you can change. ABA judges how the shell was started, not what those files say.
-- **A process can change its own command line and environment** after it started. ABA reads them when it judges
+  running as you can change. VexWard judges how the shell was started, not what those files say.
+- **A process can change its own command line and environment** after it started. VexWard reads them when it judges
   the read; a program that already runs code of its own can hide this way, but it has to be running inside the
   agent first.
 - **A Node.js debugger can be switched on after start** (a signal to a program run as Node.js). That needs code

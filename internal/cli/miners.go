@@ -47,7 +47,7 @@ func minersCmd() *cobra.Command {
 					if list, err := minertrap.LoadPools(); err != nil {
 						fmt.Println(ui.Warn.Render(fmt.Sprintf("%v.", err)) + ui.Dim.Render(" See `aba doctor`."))
 					} else {
-						fmt.Println(ui.Dim.Render(fmt.Sprintf("%d mining pools' names lead to ABA's fake pool on this %s.", len(list), platform.PC)))
+						fmt.Println(ui.Dim.Render(fmt.Sprintf("%d mining pools' names lead to VexWard's fake pool on this %s.", len(list), platform.PC)))
 					}
 				}
 				return nil
@@ -80,7 +80,7 @@ func minersCmd() *cobra.Command {
 		Use:   "test",
 		Short: "Watch it catch a harmless fake miner",
 		Long: "Starts a harmless fake miner from your Temp folder. It looks up a real mining pool's name, which\n" +
-			"the trap points at ABA's fake pool, and logs in there. Nothing leaves this PC: it connects only\n" +
+			"the trap points at VexWard's fake pool, and logs in there. Nothing leaves this PC: it connects only\n" +
 			"once the name has led to the fake pool.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {

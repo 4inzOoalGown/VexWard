@@ -27,11 +27,11 @@ func undoCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "undo [on|off]",
 		Short: "Ransomware undo: copies of your files to restore after a catch",
-		Long: "With ransomware undo on, ABA keeps the system's own point-in-time copies of your disk (Windows:\n" +
-			"shadow copies, the kind System Restore makes; Mac: APFS snapshots). After ABA stops ransomware,\n" +
+		Long: "With ransomware undo on, VexWard keeps the system's own point-in-time copies of your disk (Windows:\n" +
+			"shadow copies, the kind System Restore makes; Mac: APFS snapshots). After VexWard stops ransomware,\n" +
 			"it shows which of your files the attack changed and puts them back as they were before it started.\n\n" +
-			"It uses disk space, so it's off until you turn it on. ABA never deletes copies it didn't make.\n" +
-			"Ransomware running as administrator can delete the copies; ABA tells you if that happens.",
+			"It uses disk space, so it's off until you turn it on. VexWard never deletes copies it didn't make.\n" +
+			"Ransomware running as administrator can delete the copies; VexWard tells you if that happens.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) == 1 {
@@ -60,14 +60,14 @@ func undoCmd() *cobra.Command {
 	sets := func(c *cobra.Command) {
 		c.Flags().String("every", "", "how often to take a copy: 2h, 4h, 8h or 24h")
 		c.Flags().String("keep", "", "how long to keep copies: 1d, 3d or 7d")
-		c.Flags().Int("cap", 0, "the most of the disk ABA's copies may take, in percent: 2, 3 or 5 (Windows only; default 3)")
+		c.Flags().Int("cap", 0, "the most of the disk VexWard's copies may take, in percent: 2, 3 or 5 (Windows only; default 3)")
 	}
 	on := &cobra.Command{Use: "on", Short: "Turn it on (and take the first copy)", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error { return undoOn(cmd) }}
 	sets(on)
-	off := &cobra.Command{Use: "off", Short: "Turn it off (ABA's copies age out by themselves)", Args: cobra.NoArgs,
+	off := &cobra.Command{Use: "off", Short: "Turn it off (VexWard's copies age out by themselves)", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error { return undoOff(cmd) }}
-	off.Flags().Bool("delete-copies", false, "also delete ABA's copies now (asks first; a terminal only)")
+	off.Flags().Bool("delete-copies", false, "also delete VexWard's copies now (asks first; a terminal only)")
 	set := &cobra.Command{Use: "set", Short: "Change how often copies are taken, how long they're kept, how much room they take", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -107,7 +107,7 @@ func undoCmd() *cobra.Command {
 			}
 			return undoTake(cfg)
 		}}
-	list := &cobra.Command{Use: "list", Short: "Every copy of your disk on this " + platform.PC + " (ABA's and the system's)", Args: cobra.NoArgs,
+	list := &cobra.Command{Use: "list", Short: "Every copy of your disk on this " + platform.PC + " (VexWard's and the system's)", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
 				return err
@@ -274,7 +274,7 @@ func undoOff(cmd *cobra.Command) error {
 	}
 	if del {
 		ok := false
-		huh.NewConfirm().Title("Delete ABA's copies of your disk now?").
+		huh.NewConfirm().Title("Delete VexWard's copies of your disk now?").
 			Description("Files can't be put back from them any more. (Turned off without this, they age out by themselves.)").
 			Affirmative("Delete them").Negative("Cancel").Value(&ok).WithTheme(theme()).Run()
 		if !ok {
@@ -313,9 +313,9 @@ func printUndoStatus(s undo.Status) {
 	case !s.On:
 		fmt.Println("Ransomware undo is " + ui.Bad.Render("off") + ".  " + ui.Hint("Turn on:", "aba undo on"))
 		if s.Copies > 0 {
-			left := fmt.Sprintf("ABA's %d copies are left to age out (files can still be put back from them).", s.Copies)
+			left := fmt.Sprintf("VexWard's %d copies are left to age out (files can still be put back from them).", s.Copies)
 			if s.Copies == 1 {
-				left = "ABA's copy is left to age out (files can still be put back from it)."
+				left = "VexWard's copy is left to age out (files can still be put back from it)."
 			}
 			fmt.Println(ui.Dim.Render(left))
 		}

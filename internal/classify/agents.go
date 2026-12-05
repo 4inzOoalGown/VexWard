@@ -203,9 +203,9 @@ func takeover(args, env []string, own func(string) bool, abs func(string) string
 // started) that ABA trusts.
 func agentNote(reader, agent, program, signer string) string {
 	if reader == program {
-		return program + " is part of " + agent + ", a coding agent (" + signer + "): reading and searching your files is its job, so ABA only notes it and never stops it"
+		return program + " is part of " + agent + ", a coding agent (" + signer + "): reading and searching your files is its job, so VexWard only notes it and never stops it"
 	}
-	return reader + " was started by " + agent + " (" + program + ", " + signer + "), a coding agent: reading and searching your files is its job, so ABA only notes it and never stops it"
+	return reader + " was started by " + agent + " (" + program + ", " + signer + "), a coding agent: reading and searching your files is its job, so VexWard only notes it and never stops it"
 }
 
 // npmNote is what's said about a read by an agent installed with npm, run
@@ -215,5 +215,5 @@ func npmNote(reader, agent, script, shell string) string {
 	if reader != "node" && reader != "node.exe" {
 		who = reader + ", started by " + who + ","
 	}
-	return who + " was run from a terminal (" + shell + "): coding agents read and search your files, so ABA doesn't stop it. Its files are in a folder anything running as you can change, so it tells you, in case that wasn't you"
+	return who + " was run from a terminal (" + shell + "): coding agents read and search your files, so VexWard doesn't stop it. Its files are in a folder anything running as you can change, so it tells you, in case that wasn't you"
 }

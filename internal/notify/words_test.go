@@ -30,12 +30,12 @@ var otherKeys = []string{
 	"PC", "Mac", "machine",
 	"Signature", "Package",
 	`Windows' own "Do you want to allow this app to make changes" question`,
-	`macOS's own password window, naming A Better Antivirus`,
+	`macOS's own password window, naming VexWard`,
 	"your desktop's own administrator password window",
 	"the Start menu", "Applications, Launchpad or Spotlight", "your applications",
 	showReportLabel, AppArrivedTitle,
 	// report.Where, on each system.
-	"Start menu > ABA", "Start menu > ABA reports", "in Terminal, run sudo aba reports", "in a terminal, run sudo aba reports",
+	"Start menu > VexWard", "Start menu > VexWard reports", "in Terminal, run sudo aba reports", "in a terminal, run sudo aba reports",
 }
 
 // literalKeys are the strings written in tr( and T( calls in the notify
@@ -182,21 +182,21 @@ func TestPopupInGerman(t *testing.T) {
 	a := sampleAlert()
 	d := Details(a)
 	for _, want := range []string{
-		"Wahrscheinlicher Datendieb: FreeRobux.exe hat einen Köder von ABA geöffnet.",
+		"Wahrscheinlicher Datendieb: FreeRobux.exe hat einen Köder von VexWard geöffnet.",
 		"Was ist passiert:", "Es hat den Köder passwords.txt gelesen", in("Desktop", "passwords.txt"),
 		"Welches Programm:", "FreeRobux.exe (Prozessnummer 4812)", in("Downloads", "FreeRobux.exe"),
 		"Heruntergeladen von: https://free-robux.example/download/FreeRobux.exe", "Gestartet von: explorer.exe",
-		"Was ABA getan hat:", "✓ Eingefroren: Es kann nichts mehr tun", "✓ Internet gesperrt",
+		"Was VexWard getan hat:", "✓ Eingefroren: Es kann nichts mehr tun", "✓ Internet gesperrt",
 	} {
 		if !strings.Contains(d, want) {
 			t.Errorf("details lack %q:\n%s", want, d)
 		}
 	}
-	if title := popupTitle(a); title != "ABA: FreeRobux.exe wurde eingefroren" {
+	if title := popupTitle(a); title != "VexWard: FreeRobux.exe wurde eingefroren" {
 		t.Errorf("title %q", title)
 	}
 	title, body := ToastText(ToastAlert(a), true)
-	if title != "ABA: FreeRobux.exe wurde eingefroren" || !strings.HasPrefix(body, "Wahrscheinlicher Datendieb: FreeRobux.exe") || strings.Contains(body, in()) {
+	if title != "VexWard: FreeRobux.exe wurde eingefroren" || !strings.HasPrefix(body, "Wahrscheinlicher Datendieb: FreeRobux.exe") || strings.Contains(body, in()) {
 		t.Errorf("toast %q / %q", title, body)
 	}
 	if t.Failed() || os.Getenv("ABA_SHOW_POPUP") != "" {
@@ -320,7 +320,7 @@ func TestEveryLanguageHasEveryPopup(t *testing.T) {
 			if os.Getenv("ABA_SHOW_POPUP") == lang {
 				t.Logf("----\n%s", s)
 			}
-			if strings.Contains(s, "\nYes = ") || strings.Contains(s, "Kill it?") || strings.Contains(s, "What ABA did:") {
+			if strings.Contains(s, "\nYes = ") || strings.Contains(s, "Kill it?") || strings.Contains(s, "What VexWard did:") {
 				t.Errorf("%s: English left in a popup:\n%s", lang, s)
 			}
 			// (The verdict's reason stays English: it's said so.)
@@ -340,7 +340,7 @@ func TestEveryLanguageHasEveryPopup(t *testing.T) {
 func TestPhoneInGerman(t *testing.T) {
 	a := sampleAlert()
 	m := FromAlertIn("de", a)
-	for _, want := range []string{"Wahrscheinlicher Datendieb: FreeRobux.exe hat einen Köder von ABA geöffnet.",
+	for _, want := range []string{"Wahrscheinlicher Datendieb: FreeRobux.exe hat einen Köder von VexWard geöffnet.",
 		"• Es hat den Köder passwords.txt gelesen", "Programm: FreeRobux.exe (Prozessnummer 4812)", "✓ Eingefroren", "Warnung A1"} {
 		if !strings.Contains(m.Body, want) {
 			t.Errorf("phone alert lacks %q:\n%s", want, m.Body)
@@ -364,7 +364,7 @@ func TestPhoneInGerman(t *testing.T) {
 func TestWeeklyInGerman(t *testing.T) {
 	w := weekly.Week{Baits: 20, Healthy: 18, Catches: 1, Quiet: 3, Waiting: 1, ShieldOn: true, Blocked: 1240, Computer: "DESKTOP-1"}
 	title, body := WeeklyIn("de", w, "PC")
-	if title != "ABA-Wochenübersicht (DESKTOP-1)" || body != "Diese Woche: 18 von 20 Ködern scharf (2 brauchen Aufmerksamkeit), 1 Fang, "+
+	if title != "VexWard-Wochenübersicht (DESKTOP-1)" || body != "Diese Woche: 18 von 20 Ködern scharf (2 brauchen Aufmerksamkeit), 1 Fang, "+
 		"3 harmlose Zugriffe notiert, NetShield hat 1.240 unerwünschte Seiten gesperrt. 1 Warnung wartet am PC auf Ihre Antwort." {
 		t.Errorf("%q\n%q", title, body)
 	}
@@ -381,10 +381,10 @@ func TestWeeklyInGerman(t *testing.T) {
 func TestOffMessagesInGerman(t *testing.T) {
 	now := time.Date(2026, 12, 3, 15, 4, 0, 0, time.Local)
 	m := StoppedMessage("de", now)
-	if !strings.HasPrefix(m.Title, "ABA wurde ausgeschaltet") || m.Priority != 5 || !strings.Contains(m.Body, "wurde um 15:04 ausgeschaltet") {
+	if !strings.HasPrefix(m.Title, "VexWard wurde ausgeschaltet") || m.Priority != 5 || !strings.Contains(m.Body, "wurde um 15:04 ausgeschaltet") {
 		t.Errorf("%q\n%s", m.Title, m.Body)
 	}
-	if m := BackOnMessage("de", now.Add(-150*time.Minute), now); !strings.Contains(m.Body, "ABA war 3 Stunden lang aus (seit 12:34).") {
+	if m := BackOnMessage("de", now.Add(-150*time.Minute), now); !strings.Contains(m.Body, "VexWard war 3 Stunden lang aus (seit 12:34).") {
 		t.Error(m.Body)
 	}
 	if m := BackOnMessage("de", now.Add(-26*time.Hour), now); !strings.Contains(m.Body, "(seit 02.12. 13:04)") {
@@ -404,17 +404,17 @@ func TestPopupInEnglishUnchanged(t *testing.T) {
 	defer func(l string) { Lang = l }(Lang)
 	Lang = "en"
 	a := sampleAlert()
-	if popupTitle(a) != "ABA: "+a.Title {
+	if popupTitle(a) != "VexWard: "+a.Title {
 		t.Errorf("title %q", popupTitle(a))
 	}
 	d := Details(a)
 	if !strings.HasPrefix(d, "Unsigned program running from a user-writable folder") || !strings.Contains(d, "Program: FreeRobux.exe (pid 4812)") {
 		t.Errorf("details:\n%s", d)
 	}
-	if title, body := ToastText(a, false); title != "ABA: "+a.Title || body != a.Summary {
+	if title, body := ToastText(a, false); title != "VexWard: "+a.Title || body != a.Summary {
 		t.Errorf("toast %q / %q", title, body)
 	}
-	if title, _ := ToastText(&alerts.Alert{Title: "ABA: x"}, true); title != "ABA: x" {
+	if title, _ := ToastText(&alerts.Alert{Title: "VexWard: x"}, true); title != "VexWard: x" {
 		t.Errorf("toast title prefixed twice: %q", title)
 	}
 	// A language with no catalog: English.

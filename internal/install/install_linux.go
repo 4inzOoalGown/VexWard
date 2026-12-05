@@ -88,12 +88,12 @@ func detectionSteps() []Step {
 	return []Step{{Name: "Checking that this kernel can watch files", Run: func() (string, error) {
 		w, err := fanwatch.New()
 		if err != nil {
-			return "", fmt.Errorf("ABA can't watch files here: %w", err)
+			return "", fmt.Errorf("VexWard can't watch files here: %w", err)
 		}
 		held := w.Held()
 		w.Close()
 		go w.Run() // lets go of it
-		detail := "fanotify: the kernel stops whoever opens a bait until ABA has looked"
+		detail := "fanotify: the kernel stops whoever opens a bait until VexWard has looked"
 		if !held {
 			detail = "fanotify without permission events: readers are frozen a moment after they open a bait, not before"
 		}
@@ -162,7 +162,7 @@ func AddToPath(dir string) error {
 		return nil
 	}
 	if _, err := os.Lstat(pathLink); err == nil {
-		return fmt.Errorf("%s already exists and isn't ABA's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
+		return fmt.Errorf("%s already exists and isn't VexWard's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
 	}
 	if err := os.MkdirAll(filepath.Dir(pathLink), 0o755); err != nil {
 		return err

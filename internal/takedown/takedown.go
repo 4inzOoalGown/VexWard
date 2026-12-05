@@ -127,11 +127,11 @@ func (c *Client) http() *http.Client {
 func (c *Client) DeleteWebhook(ctx context.Context, addr string) Result {
 	id, token, err := Webhook(addr)
 	if err != nil {
-		return Result{State: Failed, Words: "ABA didn't try: " + err.Error() + "."}
+		return Result{State: Failed, Words: "VexWard didn't try: " + err.Error() + "."}
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, c.base()+id+"/"+token, nil)
 	if err != nil {
-		return Result{State: Failed, Words: "ABA couldn't make the request: " + err.Error() + "."}
+		return Result{State: Failed, Words: "VexWard couldn't make the request: " + err.Error() + "."}
 	}
 	resp, err := c.http().Do(req)
 	if err != nil {
@@ -140,7 +140,7 @@ func (c *Client) DeleteWebhook(ctx context.Context, addr string) Result {
 		case errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &ne) && ne.Timeout()):
 			return Result{State: Failed, Words: "Discord didn't answer in time. The webhook may still work: try again in a while."}
 		default:
-			return Result{State: Failed, Words: "ABA couldn't reach Discord (" + plainErr(err) + "). The webhook may still work: try again once this computer is online."}
+			return Result{State: Failed, Words: "VexWard couldn't reach Discord (" + plainErr(err) + "). The webhook may still work: try again once this computer is online."}
 		}
 	}
 	defer resp.Body.Close()
@@ -160,7 +160,7 @@ func (c *Client) DeleteWebhook(ctx context.Context, addr string) Result {
 		// 50027 "Invalid Webhook Token": the key ABA has isn't the webhook's.
 		// It may have been read wrong from the program's memory (cut short,
 		// or with text run on): the webhook itself may well still work.
-		return Result{State: Failed, Words: "Discord refused the key ABA found for it. ABA may have read it wrong from the program's memory: the webhook may still work. Copy the address and report it to Discord if you can."}
+		return Result{State: Failed, Words: "Discord refused the key VexWard found for it. VexWard may have read it wrong from the program's memory: the webhook may still work. Copy the address and report it to Discord if you can."}
 	case resp.StatusCode == http.StatusTooManyRequests:
 		wait := time.Duration(dj.RetryAfter * float64(time.Second))
 		if wait <= 0 {
@@ -265,7 +265,7 @@ func BotReport(token, sha256 string, when time.Time) (Report, error) {
 	b.WriteString("\nPlease shut this bot down.\n\nThank you.\n")
 	return Report{To: AbuseAddress, Subject: "Malware is sending stolen data to Telegram bot " + id, Body: b.String(), BotID: id,
 		Notes: []string{
-			"Send it from your own email, from any device. ABA doesn't send it for you.",
+			"Send it from your own email, from any device. VexWard doesn't send it for you.",
 			"It holds the bot's ID and key, and the program's fingerprint: nothing of yours.",
 			"Only Telegram can take a bot down: an outsider can't delete it, the way a Discord webhook can be deleted.",
 		}}, nil

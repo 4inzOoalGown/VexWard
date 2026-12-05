@@ -27,10 +27,10 @@ func autopsyCmd() *cobra.Command {
 	var now bool
 	c := &cobra.Command{
 		Use:   "autopsy <alert-id>",
-		Short: "Did it take your real data? Everything ABA found about a caught program",
-		Long: "Shows what ABA found out about a program it caught, while it was frozen: which of your real\n" +
+		Short: "Did it take your real data? Everything VexWard found about a caught program",
+		Long: "Shows what VexWard found out about a program it caught, while it was frozen: which of your real\n" +
 			"passwords, cookies, wallets and keys it had opened (from the flight recorder), what it has open,\n" +
-			"what it staged, and where it was sending. ABA does this by itself a moment after every catch.\n\n" +
+			"what it staged, and where it was sending. VexWard does this by itself a moment after every catch.\n\n" +
 			"--now looks into the program again from here (if it's still frozen), without the flight\n" +
 			"recorder and the network record, which only the service has.",
 		Args: cobra.ExactArgs(1),
@@ -64,7 +64,7 @@ func autopsyCmd() *cobra.Command {
 				case a.Process == nil:
 					fmt.Println(ui.Dim.Render("It isn't about a program."))
 				case a.Tier != config.TierCritical && !a.Did(config.ActionFreeze):
-					fmt.Println(ui.Dim.Render("ABA looks into programs it caught as stealers, and anything it froze; this one was only noted."))
+					fmt.Println(ui.Dim.Render("VexWard looks into programs it caught as stealers, and anything it froze; this one was only noted."))
 				default:
 					fmt.Println(ui.Hint("If it's still frozen:", "aba autopsy "+args[0]+" --now"))
 				}
@@ -213,7 +213,7 @@ func recorderCmd() *cobra.Command {
 		Use:   "recorder [on|off]",
 		Short: "Note who opens your real passwords, cookies and keys, for after a catch",
 		Long: "The flight recorder quietly notes which program opens your real browser data, wallets and keys,\n" +
-			"and keeps that in memory. It never alerts on its own: after ABA catches a stealer, it's how ABA\n" +
+			"and keeps that in memory. It never alerts on its own: after VexWard catches a stealer, it's how VexWard\n" +
 			"can tell whether the stealer had already been at the real thing. On unless you switch it off.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -256,7 +256,7 @@ func recorderCmd() *cobra.Command {
 // administrator here, the folder is the person's).
 func writeNew(u config.UserInfo, dir, name, ext string, b []byte) (string, error) {
 	if dir == "" || !filepath.IsAbs(dir) {
-		return "", exitf("ABA doesn't know your Downloads folder")
+		return "", exitf("VexWard doesn't know your Downloads folder")
 	}
 	fi, err := os.Lstat(dir)
 	if err != nil || !fi.IsDir() {

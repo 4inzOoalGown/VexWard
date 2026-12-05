@@ -541,7 +541,7 @@ func TestFrozenProcessCannotBeMovedOutThroughSystemd(t *testing.T) {
 		t.Logf("systemd left it in the frozen group (cgroup %s)", readCgroup(pid))
 		return
 	}
-	t.Logf("systemd moved it out, to %s: ABA has to notice", readCgroup(pid))
+	t.Logf("systemd moved it out, to %s: VexWard has to notice", readCgroup(pid))
 	esc := procinfo.Escaped()
 	if len(esc) != 1 || esc[0] != pid {
 		t.Fatalf("Escaped() = %v, want [%d]", esc, pid)

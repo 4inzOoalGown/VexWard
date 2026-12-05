@@ -327,7 +327,7 @@ func result(c *net.UnixConn, v any, err error) {
 	reply(c, Response{OK: true, Result: b})
 }
 
-var errNoGrant = errors.New("this needs administrator rights: use Open ABA")
+var errNoGrant = errors.New("this needs administrator rights: use Open VexWard")
 
 func (s *Server) answer(c *net.UnixConn, p Peer, r Request) {
 	full := s.authorize(p, r.Ticket)
@@ -439,7 +439,7 @@ func (s *Server) act(c *net.UnixConn, p Peer, r Request) {
 		return
 	}
 	if !s.claim(busyGrace) {
-		reply(c, Response{Error: "ABA is still busy with the last thing you asked. Try again in a moment.", Refused: true})
+		reply(c, Response{Error: "VexWard is still busy with the last thing you asked. Try again in a moment.", Refused: true})
 		return
 	}
 	start := s.Start
@@ -450,7 +450,7 @@ func (s *Server) act(c *net.UnixConn, p Peer, r Request) {
 	out, err := start(r.Kind, inv, func() { s.busy.Store(false) })
 	if err != nil {
 		s.busy.Store(false)
-		reply(c, Response{Error: "ABA couldn't start that: " + err.Error()})
+		reply(c, Response{Error: "VexWard couldn't start that: " + err.Error()})
 		return
 	}
 	defer out.Close()

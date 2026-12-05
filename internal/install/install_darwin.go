@@ -51,10 +51,10 @@ func detectionSteps() []Step {
 		v := strings.TrimSpace(string(out))
 		major, _ := strconv.Atoi(strings.Split(v, ".")[0])
 		if major != 0 && major < 14 {
-			return "", fmt.Errorf("ABA needs macOS 14 or newer (this Mac has %s)", v)
+			return "", fmt.Errorf("VexWard needs macOS 14 or newer (this Mac has %s)", v)
 		}
 		if _, err := os.Stat("/usr/bin/eslogger"); err != nil {
-			return "", errors.New("this Mac has no /usr/bin/eslogger, which ABA watches files with")
+			return "", errors.New("this Mac has no /usr/bin/eslogger, which VexWard watches files with")
 		}
 		return "macOS " + v + ", Apple's Endpoint Security (eslogger)", nil
 	}}}
@@ -76,7 +76,7 @@ func restoreSteps() []Step {
 // service has already asked for it once, which is what put "File Access
 // Monitor" in the list; switching it on takes effect at once.
 func permissionSteps() []Step {
-	return []Step{{Name: "Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (ABA's background service) in the window that opens", Soft: true, Run: func() (string, error) {
+	return []Step{{Name: "Full Disk Access: switch on \"" + paths.ServiceDisplayName + "\" (VexWard's background service) in the window that opens", Soft: true, Run: func() (string, error) {
 		if svcctl.Watching() {
 			return "already on", nil
 		}
@@ -97,7 +97,7 @@ func permissionSteps() []Step {
 			time.Sleep(500 * time.Millisecond)
 		}
 		svcctl.Send(svcctl.CheckNow)
-		return "", fmt.Errorf("not switched on yet. Until it is, ABA can't see the baits being opened: open System Settings > Privacy & Security > Full Disk Access and switch on \"%s\" (ABA's background service; `aba doctor` checks)", paths.ServiceDisplayName)
+		return "", fmt.Errorf("not switched on yet. Until it is, VexWard can't see the baits being opened: open System Settings > Privacy & Security > Full Disk Access and switch on \"%s\" (VexWard's background service; `aba doctor` checks)", paths.ServiceDisplayName)
 	}}}
 }
 
@@ -126,7 +126,7 @@ func AddToPath(dir string) error {
 		os.Remove(pathLink) // the first version's link, to a copy that's gone
 	}
 	if _, err := os.Lstat(pathLink); err == nil {
-		return fmt.Errorf("%s already exists and isn't ABA's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
+		return fmt.Errorf("%s already exists and isn't VexWard's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
 	}
 	if err := os.MkdirAll(filepath.Dir(pathLink), 0o755); err != nil {
 		return err

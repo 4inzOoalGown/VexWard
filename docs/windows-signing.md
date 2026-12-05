@@ -1,6 +1,6 @@
 # Code-signing the Windows programs
 
-ABA's Windows programs (`aba_<version>_windows_amd64.exe`, `..._arm64.exe`, the `aba.exe` in each zip,
+VexWard's Windows programs (`aba_<version>_windows_amd64.exe`, `..._arm64.exe`, the `aba.exe` in each zip,
 `ABA-Setup.exe` and the two `aba.exe` files inside it) can be code-signed with Microsoft's
 **Artifact Signing** service (it used to be called Trusted Signing). A signature tells Windows who made the file
 and that nobody changed it since. Windows Defender and SmartScreen trust signed files sooner, and Windows shows a
@@ -92,10 +92,10 @@ Only after step 4 shows **Completed**.
 3. **Identity validation:** pick the one from step 4 (it shows your name). Leave the rest as it is.
 4. Click **Create**.
 
-### 6. Let ABA's GitHub release robot use it
+### 6. Let VexWard's GitHub release robot use it
 
 This lets the release robot on GitHub sign files, without any password being stored on GitHub: Azure only accepts
-requests that GitHub vouches come from ABA's release job.
+requests that GitHub vouches come from VexWard's release job.
 
 1. At the top of the portal, click the **Cloud Shell** icon (it looks like `>_`). Choose **Bash**. If it asks about
    storage, choose **No storage account required**, pick your subscription and click **Apply**.
@@ -106,7 +106,7 @@ requests that GitHub vouches come from ABA's release job.
 ACCOUNT=abasigning2611
 RG=aba-signing
 SCOPE=$(az resource show -g "$RG" -n "$ACCOUNT" --resource-type Microsoft.CodeSigning/codeSigningAccounts --query id -o tsv)
-APP=$(az ad app create --display-name "ABA GitHub release signing" --query appId -o tsv)
+APP=$(az ad app create --display-name "VexWard GitHub release signing" --query appId -o tsv)
 SP=$(az ad sp create --id "$APP" --query id -o tsv)
 az ad app federated-credential create --id "$APP" --parameters '{"name":"github-aba-release","issuer":"https://token.actions.githubusercontent.com","subject":"repo:vulnix0x4@187458047/a-better-antivirus@1460857444:environment:release","audiences":["api://AzureADTokenExchange"]}' >/dev/null
 sleep 30
@@ -134,7 +134,7 @@ echo "ARTIFACT_SIGNING_ENDPOINT=$(az resource show --ids "$SCOPE" --query proper
 | `ARTIFACT_SIGNING_PROFILE` | your certificate profile name from step 5 (`abapublic`) | No |
 
 None of these is a password. They are names and ID numbers: on their own they don't let anyone sign anything,
-because Azure only accepts signing requests from ABA's release job on GitHub.
+because Azure only accepts signing requests from VexWard's release job on GitHub.
 
 **Never send** (to me or anyone): your Microsoft/Azure password, sign-in codes, recovery codes, card details, or
 photos of your ID.
@@ -185,7 +185,7 @@ To stop paying: delete the signing account (portal → the account → **Delete*
   with a timestamp), so a bad signature fails the build before anything is published. `installer/verify.ps1
   -Signed` checks all seven programs again on the finished `dist\`.
 - On every pull request, the Installer workflow's **Code-signed build** job runs the same steps with a throwaway
-  certificate trusted only on that runner (`-Mode test`), and installs and uninstalls ABA with the signed
+  certificate trusted only on that runner (`-Mode test`), and installs and uninstalls VexWard with the signed
   `ABA-Setup.exe`.
 - `install.ps1` isn't signed: it's run as `irm ... | iex`, which never checks a script signature, and it's served
   straight from `main`, so a signature would have to be committed and redone on every edit. It already checks the

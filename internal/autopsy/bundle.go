@@ -22,13 +22,13 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
 )
 
-const readme = `ABA evidence for alert %s
+const readme = `VexWard evidence for alert %s
 ==========================================
 
-This folder was saved by A Better Antivirus while the program it caught was
+This folder was saved by VexWard while the program it caught was
 frozen, before anything could end it. Only administrators can read it.
 
-  autopsy.json     what ABA found: real data it opened, files it staged,
+  autopsy.json     what VexWard found: real data it opened, files it staged,
                    addresses it was sending to (also: aba report %s)
   program/         a copy of the program itself (renamed so it can't be run
                    by a double-click). It is MALWARE: don't run it.
@@ -198,7 +198,7 @@ func pruneEvidence(root, keep string, max int64, now time.Time) (removed []strin
 			removed = append(removed, sub)
 			note, err := os.OpenFile(filepath.Join(f, "removed.txt"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 			if err == nil {
-				fmt.Fprintf(note, "%s: ABA removed %s/ from this folder to make room for newer evidence.\n", now.Format("2006-01-02 15:04"), part)
+				fmt.Fprintf(note, "%s: VexWard removed %s/ from this folder to make room for newer evidence.\n", now.Format("2006-01-02 15:04"), part)
 				note.Close()
 			}
 		}

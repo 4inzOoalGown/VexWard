@@ -64,7 +64,7 @@
   for (const k of ['clipboard', 'miners']) if (tourLeft.includes(k)) settings[k].on = snap.traps[k].on = false;
   if (tourLeft.includes('netshield')) { NS.on = false; NS.filtering = false; for (const l of NS.lists) { l.on = false; l.blockedToday = 0; } NS.today.blocked = 0; NS.recent = []; }
   if (Q.has('nsoff')) { NS.on = false; NS.filtering = false; }
-  // "What's new" after an update from the terminal-only ABA (internal/whatsnew, fixture whatsnew.json):
+  // "What's new" after an update from the terminal-only VexWard (internal/whatsnew, fixture whatsnew.json):
   // ?whatsnew=1 shows every item, NetShield off; ?whatsnew=app only that one. Seen IDs are remembered.
   const newsSeen = new Set();
   let news = Q.has('whatsnew') ? clone(F.whatsnew).filter(it => Q.get('whatsnew') === '1' || Q.get('whatsnew').split(',').includes(it.id)) : [];
@@ -81,7 +81,7 @@
   if (Q.has('bot')) for (const a of Object.values(alerts)) if (a.report) a.report.addresses.push({ kind: 'telegram-bot', label: 'Telegram bot', value: '7012345678:AAHfake-token-for-tests-0123456789ab', where: 'file', shareable: true, n: a.report.addresses.length + 1, action: 'report' });
   // an older service: no 30-day chart yet (Home lists the last harmless touches instead)
   if (Q.has('notouch')) { delete snap.touches; snap.absent = [...snap.absent, 'touchChart']; }
-  if (Q.has('noreplant')) for (const b of baits.items.slice(0, 3)) { b.replant = false; b.replantWhy = b.files[0].path + ' changed after ABA made it (something else may use it now): ABA leaves it as it is'; }
+  if (Q.has('noreplant')) for (const b of baits.items.slice(0, 3)) { b.replant = false; b.replantWhy = b.files[0].path + ' changed after VexWard made it (something else may use it now): VexWard leaves it as it is'; }
   if (Q.has('update')) { for (const o of [snap.update, settings.update]) { o.latest = 'v0.10.3'; o.available = true; } }
   // The look (Settings › Display): ?theme=dark|light (else the system's), ?lang=es|pt-BR|fr|de (else
   // the browser's), ?zoom=125. SetPrefs keeps them for this page (and says the language it speaks).
@@ -123,12 +123,12 @@
   }
   async function act(kind, id, arg) {
     calls.push(['Act', kind, id, arg]);
-    if (Q.get('fail') === kind) { await wait(500); return { ok: false, message: "ABA couldn't do that: access is denied (mock)." }; }
+    if (Q.get('fail') === kind) { await wait(500); return { ok: false, message: "VexWard couldn't do that: access is denied (mock)." }; }
     const a = alerts[id];
     switch (kind) {
       case 'kill': await wait(1400); if (!a) break; resolve(a, 'killed', 'killed', 'Killed it'); return { ok: true, message: `Killed ${a.program ? a.program.name : 'it'}. The evidence is saved.` };
-      case 'resume': await wait(700); if (!a) break; resolve(a, 'resumed', 'let go once', 'Let it go, once'); return { ok: true, message: 'Unfrozen. It runs this once; ABA trusts nothing from it.' };
-      case 'trust': await wait(700); if (!a) break; resolve(a, 'trusted', 'you trusted this program', 'Unfroze it'); return { ok: true, message: 'Trusted. ABA will leave it alone from now on.' };
+      case 'resume': await wait(700); if (!a) break; resolve(a, 'resumed', 'let go once', 'Let it go, once'); return { ok: true, message: 'Unfrozen. It runs this once; VexWard trusts nothing from it.' };
+      case 'trust': await wait(700); if (!a) break; resolve(a, 'trusted', 'you trusted this program', 'Unfroze it'); return { ok: true, message: 'Trusted. VexWard will leave it alone from now on.' };
       case 'release': await wait(700); if (a) resolve(a, 'resumed', 'released'); return { ok: true, message: 'Reconnected.' };
       case 'instant': case 'recorder': await wait(350); settings[kind] = arg === 'on'; snap.traps[kind] = arg === 'on'; return { ok: true, message: '' };
       case 'clipboard': case 'miners': await wait(350); settings[kind].on = arg === 'on'; snap.traps[kind].on = arg === 'on'; return { ok: true, message: '' };
@@ -142,10 +142,10 @@
       case 'test': {
         progress = { running: true, kind, events: [] };
         step('A harmless fake stealer is about to read password list on the Desktop.'); await wait(1300);
-        step('Waiting for ABA to catch it…'); await wait(1700);
+        step('Waiting for VexWard to catch it…'); await wait(1700);
         step('Caught and frozen.'); await wait(300);
         progress.running = false;
-        return { ok: true, message: 'ABA caught the test.', details: { alertId: F['alert-test'].id, latencyMs: 110, instant: true } };
+        return { ok: true, message: 'VexWard caught the test.', details: { alertId: F['alert-test'].id, latencyMs: 110, instant: true } };
       }
       case 'update-check': await wait(900); return { ok: true, message: snap.update.available ? `${snap.update.latest} is available.` : 'You have the newest version.', details: { current: snap.update.version, latest: snap.update.latest, available: snap.update.available } };
       case 'update': progress = { running: true, kind, events: [] }; step('Downloading ' + snap.update.latest); await wait(1500); step('Installing and restarting the service'); await wait(1500); progress.running = false; for (const o of [snap.update, settings.update]) { o.version = o.latest; o.available = false; } return { ok: true, message: 'Updated to ' + snap.update.latest + '.' };
@@ -161,8 +161,8 @@
         const checks = [
           { level: 'ok', name: 'Service', detail: 'running, checked in 1 min ago' },
           { level: 'ok', name: 'Instant freeze', detail: 'armed on 14 baits' },
-          { level: kind === 'doctor' && !fixedOnce ? 'warning' : 'ok', name: 'Windows auditing', detail: kind === 'doctor' && !fixedOnce ? 'file auditing is off: the backup watcher is blind' : 'on', fix: kind === 'doctor' && !fixedOnce ? 'ABA can turn it back on.' : '' },
-          { level: kind === 'doctor' && !fixedOnce ? 'problem' : 'ok', name: 'Discord login bait', detail: kind === 'doctor' && !fixedOnce ? 'missing: the file was deleted' : 'in place', fix: kind === 'doctor' && !fixedOnce ? 'ABA plants it again.' : '' },
+          { level: kind === 'doctor' && !fixedOnce ? 'warning' : 'ok', name: 'Windows auditing', detail: kind === 'doctor' && !fixedOnce ? 'file auditing is off: the backup watcher is blind' : 'on', fix: kind === 'doctor' && !fixedOnce ? 'VexWard can turn it back on.' : '' },
+          { level: kind === 'doctor' && !fixedOnce ? 'problem' : 'ok', name: 'Discord login bait', detail: kind === 'doctor' && !fixedOnce ? 'missing: the file was deleted' : 'in place', fix: kind === 'doctor' && !fixedOnce ? 'VexWard plants it again.' : '' },
           { level: 'note', name: 'Clipboard bait', detail: 'waits until nobody is using the PC' },
         ];
         if (kind === 'doctor-fix') { fixedOnce = true; return { ok: true, message: 'Fixed 2 things.', details: { fixed: ['Turned Windows file auditing back on.', 'Planted the Discord login bait again.'], checks } }; }
@@ -178,10 +178,10 @@
       case 'ignore-add': { await wait(500); let j; try { j = JSON.parse(arg); } catch { break; }
         if (!(Q.get('os') && Q.get('os') !== 'windows' ? /^(\/|\*\*\/)/ : /^([A-Za-z]:\\|\*\*\\)/).test(j.path || '')) return { ok: false, message: 'The pattern must be a full path, like C:\\Program Files\\Backup\\*.exe.' };
         trusted.rules.push({ id: 'c0ffee' + String(trusted.rules.length).padStart(6, '0'), path: j.path, signer: j.signer || '', baits: [], tricks: !!j.allowTricks, note: j.note || '', says: (j.signer ? 'signed by ' + j.signer + '; ' : '') + 'all baits' + (j.allowTricks ? '; also when it reads in ways that look like evasion' : '') });
-        return { ok: true, message: 'ABA leaves it alone from now on.' }; }
-      case 'ignore-remove': { await wait(400); const i = trusted.rules.findIndex(r => r.id === id); if (i < 0) break; trusted.rules.splice(i, 1); return { ok: true, message: 'Taken back. ABA watches it again.' }; }
+        return { ok: true, message: 'VexWard leaves it alone from now on.' }; }
+      case 'ignore-remove': { await wait(400); const i = trusted.rules.findIndex(r => r.id === id); if (i < 0) break; trusted.rules.splice(i, 1); return { ok: true, message: 'Taken back. VexWard watches it again.' }; }
       case 'bait-add': { await wait(900); const c = catalog.items.find(x => x.id === id); if (!c || c.planted || !c.available) break; plant(c); return { ok: true, message: `Planted ${c.label}.` }; }
-      case 'bait-add-file': { await wait(900); if (!(Q.get('os') && Q.get('os') !== 'windows' ? /^\/[^*?\\]+[^/]$/ : /^[A-Za-z]:\\[^*?"<>|]+$/).test(arg) || arg.includes('..')) return { ok: false, message: "That isn't a file ABA can use: give the full path, like C:\\Users\\sam\\Desktop\\bank logins.txt." };
+      case 'bait-add-file': { await wait(900); if (!(Q.get('os') && Q.get('os') !== 'windows' ? /^\/[^*?\\]+[^/]$/ : /^[A-Za-z]:\\[^*?"<>|]+$/).test(arg) || arg.includes('..')) return { ok: false, message: "That isn't a file VexWard can use: give the full path, like C:\\Users\\sam\\Desktop\\bank logins.txt." };
         const name = arg.split('\\').pop(); const c = { id: 'custom-' + (0xa11 + baits.items.length).toString(16), label: name, icon: 'doc', name, category: 'Custom', kind: 'file', description: 'Your own file' };
         plant(c, arg, true); return { ok: true, message: `${name} is a bait now.` }; }
       case 'bait-remove': { await wait(700); const i = baits.items.findIndex(x => x.id === id); if (i < 0) break; const [b] = baits.items.splice(i, 1);
@@ -191,7 +191,7 @@
       case 'responses': { await wait(500); let j; try { j = JSON.parse(arg); } catch { break; } settings.responses = { info: [], warn: j.warn || [], critical: j.critical || [] }; settings.preset = 'custom'; snap.preset = { id: 'custom', name: 'Custom', says: 'On a catch: your own response' }; return { ok: true, message: 'Your own response is set.' }; }
       case 'recent': await wait(350); settings.cleanRecent = arg === 'on'; return { ok: true, message: '' };
       case 'hide-baits': await wait(350); settings.hideBaits.on = arg === 'on'; return { ok: true, message: '' };
-      case 'tray': await wait(350); settings.tray.on = arg === 'on'; return { ok: true, message: arg === 'on' ? "ABA's icon is in the taskbar's corner." : "No icon in the taskbar's corner." };
+      case 'tray': await wait(350); settings.tray.on = arg === 'on'; return { ok: true, message: arg === 'on' ? "VexWard's icon is in the taskbar's corner." : "No icon in the taskbar's corner." };
       case 'open-at-startup': await wait(350); settings.tray.openAtStartup = arg === 'on'; return { ok: true, message: '' };
       case 'alert-sound': await wait(350); settings.attention.sound = arg; return { ok: true, message: '' };
       case 'alert-flash': await wait(350); settings.attention.flash = arg === 'on'; return { ok: true, message: '' };
@@ -206,7 +206,7 @@
       case 'phone-tier': await wait(350); settings.phone.minTier = arg; return { ok: true, message: '' };
       case 'phone-reveal': await wait(300); if (settings.phone.via !== 'ntfy') return { ok: false, message: 'Phone alerts are not set up with ntfy.' }; return { ok: true, message: 'Shown in a window of its own.' };
       case 'canary-on': { await wait(1500); let j; try { j = JSON.parse(arg); } catch { break; } secretsSent.push(arg); settings.canary = { on: true, email: j.email, tokens: [{ kind: 'aws_keys', bait: 'aws', label: 'Fake AWS keys' }, { kind: 'web', bait: 'passwords', label: 'A link in the password list' }] }; return { ok: true, message: 'Canary tokens made. Anyone who tries them is reported to you.' }; }
-      case 'clipboard-test': await wait(2500); return { ok: true, message: 'A harmless fake clipper in your Temp folder is about to swap the fake wallet address ABA puts on the clipboard. Don\'t touch the mouse or keyboard for a few seconds. Bait out… Caught critical: it swapped the fake wallet address. Frozen while ABA proved it was the one. Cleaned up: the fake clipper was killed. ABA caught the fake clipper. Your clipboard is back as it was.' };
+      case 'clipboard-test': await wait(2500); return { ok: true, message: 'A harmless fake clipper in your Temp folder is about to swap the fake wallet address VexWard puts on the clipboard. Don\'t touch the mouse or keyboard for a few seconds. Bait out… Caught critical: it swapped the fake wallet address. Frozen while VexWard proved it was the one. Cleaned up: the fake clipper was killed. VexWard caught the fake clipper. Your clipboard is back as it was.' };
       case 'netshield': await wait(400); NS.on = arg === 'on'; NS.filtering = NS.on; if (!NS.on) NS.pausedUntil = undefined; nsSync(); return { ok: true, message: NS.on ? 'NetShield on: blocking ' + NS.lists.filter(l => l.on).map(l => l.label).join(', ') + '.' : 'NetShield off: name lookups go straight to your DNS servers again.' };
       case 'netshield-list': { await wait(400); const l = NS.lists.find(x => x.id === id); if (!l || (arg !== 'on' && arg !== 'off')) break; l.on = arg === 'on'; if (l.on && !l.names) { l.names = 12345; l.updated = snap.now; } if (l.on) NS.on = true; if (!NS.lists.some(x => x.on)) NS.on = false; nsSync(); return { ok: true, message: `${l.label} ${arg}.` }; }
       case 'netshield-allow': { await wait(350); const s2 = String(arg).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#:].*$/, ''); if (!/^([a-z0-9_-]+\.)+[a-z]{2,}$/.test(s2)) return { ok: false, message: `"${arg}" isn't a site's name (like example.com)` }; if (!NS.allow.includes(s2)) NS.allow.push(s2); NS.allow.sort(); return { ok: true, message: `${s2} unblocked, and everything under it. Give it up to a minute.` }; }
@@ -214,12 +214,12 @@
       case 'netshield-pause': await wait(350); NS.pausedUntil = arg === 'off' ? undefined : new Date(Date.parse(snap.now) + (+arg) * 60000).toISOString(); nsSync(); return { ok: true, message: arg === 'off' ? 'NetShield is blocking again.' : 'NetShield paused.' };
       case 'netshield-update': await wait(1500); return { ok: true, message: 'Block lists up to date: 1139755 names (0 changed).' };
       case 'netshield-forget': await wait(300); NS.recent = []; return { ok: true, message: 'The list of recently blocked sites is cleared.' };
-      case 'miners-test': await wait(2500); return { ok: true, message: 'ABA caught the fake miner at its fake pool.' };
-      case 'clipboard-key': await wait(300); if (!/^(bc1|[13]|0x|T)[A-Za-z0-9]{20,}$/.test(id)) return { ok: false, message: `${id} isn't an address ABA put out as a bait.` }; return { ok: true, message: 'Shown in a window of its own.' };
+      case 'miners-test': await wait(2500); return { ok: true, message: 'VexWard caught the fake miner at its fake pool.' };
+      case 'clipboard-key': await wait(300); if (!/^(bc1|[13]|0x|T)[A-Za-z0-9]{20,}$/.test(id)) return { ok: false, message: `${id} isn't an address VexWard put out as a bait.` }; return { ok: true, message: 'Shown in a window of its own.' };
       // ransomware undo: the plan is a real `aba undo preview --json` (testdata/undo-plan.json)
       case 'undo': { await wait(600); if (arg !== 'on' && arg !== 'off') break; const u = settings.undo; u.on = arg === 'on'; snap.traps.undo.on = u.on;
         if (u.on) { u.copies = Math.max(1, u.copies); u.newest = u.newest || snap.now; u.oldest = u.oldest || snap.now; }
-        return { ok: true, message: u.on ? 'Ransomware undo on. Copy taken.' : "Ransomware undo off: no new copies; ABA's copies stay until they age out" }; }
+        return { ok: true, message: u.on ? 'Ransomware undo on. Copy taken.' : "Ransomware undo off: no new copies; VexWard's copies stay until they age out" }; }
       case 'undo-now': await wait(800); settings.undo.copies++; settings.undo.newest = snap.now; return { ok: true, message: 'Copy taken.' };
       case 'undo-every': case 'undo-keep': case 'undo-cap': { await wait(300); const f = { 'undo-every': 'everyHours', 'undo-keep': 'keepDays', 'undo-cap': 'capPercent' }[kind];
         if (!settings.undo.choices[f].includes(+arg) || String(+arg) !== arg) break; settings.undo[f] = +arg; return { ok: true, message: '' }; }
@@ -241,13 +241,13 @@
           const bot = ad.value.split(':')[0];
           return { ok: true, message: '', details: { n: +arg, report: { to: 'abuse@telegram.org', subject: 'Malware is sending stolen data to Telegram bot ' + bot, botId: bot,
             body: 'Hello,\n\nA malicious program (an information stealer) that ran on my computer was set up to send what it steals to a Telegram bot.\n\nBot ID: ' + bot + '\nBot token, as found in the program: ' + ad.value + '\n\nPlease shut this bot down.\n\nThank you.\n',
-            notes: ["Send it from your own email, from any device. ABA doesn't send it for you.", "It holds the bot's ID and key, and the program's fingerprint: nothing of yours."] } } };
+            notes: ["Send it from your own email, from any device. VexWard doesn't send it for you.", "It holds the bot's ID and key, and the program's fingerprint: nothing of yours."] } } };
         }
-        if (ad.action !== 'shutdown') return { ok: false, message: `address ${arg} isn't a Discord webhook: ABA only deletes those` };
+        if (ad.action !== 'shutdown') return { ok: false, message: `address ${arg} isn't a Discord webhook: VexWard only deletes those` };
         const state = Q.get('takedown') || 'deleted', t = new Date(Date.parse(snap.now) + 60000).toISOString();
         const words = { deleted: "Deleted. Discord took the webhook down: the thief's program can't send anything there any more, from any computer.",
           'already-gone': "It was already gone: Discord says this webhook doesn't exist any more (someone deleted it, maybe Discord itself).",
-          failed: "ABA couldn't reach Discord (no such host). The webhook may still work: try again once this computer is online.",
+          failed: "VexWard couldn't reach Discord (no such host). The webhook may still work: try again once this computer is online.",
           'rate-limited': 'Discord asked to wait before trying again (30 seconds). Nothing was deleted yet.' }[state];
         ad.takedown = { state, words, time: t }; if (state === 'rate-limited') ad.takedown.retryAt = new Date(Date.parse(snap.now) + 30000).toISOString();
         return state === 'deleted' || state === 'already-gone' ? { ok: true, message: words, details: { n: +arg, takedown: ad.takedown } } : { ok: false, message: words };
@@ -269,12 +269,12 @@
         if (arg === 'on' && !settings.phone.on) return { ok: false, message: 'phone alerts aren’t set up: set them up first, then switch the weekly summary on' };
         settings.phone.weekly = arg === 'on'; return { ok: true, message: arg === 'on' ? 'Your phone gets a short summary once a week, on Sunday evening.' : 'No weekly summary.' };
       }
-      case 'uninstall': await wait(2500); uninstalled = true; return { ok: true, message: arg === 'purge' ? 'ABA is removed, and its history with it.' : 'ABA is removed. Your alert history is kept.' };
+      case 'uninstall': await wait(2500); uninstalled = true; return { ok: true, message: arg === 'purge' ? 'VexWard is removed, and its history with it.' : 'VexWard is removed. Your alert history is kept.' };
     }
     return { ok: false, message: `no such thing: ${kind} ${id}` };
   }
 
-  const full = fn => (...a) => mode === 'full' ? fn(...a) : Promise.reject(new Error('this needs administrator rights: use Open ABA'));
+  const full = fn => (...a) => mode === 'full' ? fn(...a) : Promise.reject(new Error('this needs administrator rights: use Open VexWard'));
   const API = {
     Info: async () => ({ mode, elevated: mode === 'full', version: snap.version, alert: Q.has('open') ? (pick ? pick.id : snap.waiting[0] ? snap.waiting[0].id : '') : '', runtime: 'mock', guard: { ok: true }, selftest: false, probe: Q.has('probe'), welcome: mode === 'full' && tourLeft.length > 0 && !welcomed, tour: mode === 'full' ? tourLeft.slice() : [], os: Q.get("os") || "windows", prefs: clone(prefs), lang: langNow(), systemTheme: Q.get('systheme') || undefined,
       whatsNew: mode === 'full' && !(tourLeft.length > 0 && !welcomed) ? clone(news.filter(it => !newsSeen.has(it.id))) : [] }),
@@ -289,9 +289,9 @@
     WelcomeDone: async () => { calls.push(['WelcomeDone']); welcomed = true; return mode === 'full'; },
     WhatsNewSeen: async ids => { calls.push(['WhatsNewSeen', (ids || []).join(',')]); for (const id of ids || []) if (F.whatsnew.some(it => it.id === id)) newsSeen.add(id); return mode === 'full'; },
     SetupLeft: async left => { calls.push(['SetupLeft', (left || []).join(',')]); welcomed = true; tourLeft = tourLeft.filter(it => (left || []).includes(it)); if (!tourLeft.some(it => it !== 'updates')) tourLeft = []; return mode === 'full'; },
-    Act: (kind, id, arg) => mode === 'full' ? act(kind, id, arg) : Promise.resolve({ ok: false, message: 'this needs administrator rights: use Open ABA' }),
+    Act: (kind, id, arg) => mode === 'full' ? act(kind, id, arg) : Promise.resolve({ ok: false, message: 'this needs administrator rights: use Open VexWard' }),
     Progress: async () => clone(progress),
-    OpenElevated: async () => { calls.push(['OpenElevated']); await wait(300); return Q.has('uac') ? '' : "Windows didn't start ABA as administrator (mock)."; },
+    OpenElevated: async () => { calls.push(['OpenElevated']); await wait(300); return Q.has('uac') ? '' : "Windows didn't start VexWard as administrator (mock)."; },
     Copy: async text => { calls.push(['Copy', text]); window.__copied = text; return true; },
     Pending: async () => pending.shift() || '',
     SetPrefs: async (theme, lang, zoom) => {

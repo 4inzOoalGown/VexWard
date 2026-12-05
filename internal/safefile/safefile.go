@@ -94,20 +94,20 @@ type Options struct {
 
 // Words for Facts.Skip.
 const (
-	SkipLink    = "it's reached through a link, so ABA didn't follow it"
-	SkipHeld    = "another program is holding it, so ABA didn't wait for it"
+	SkipLink    = "it's reached through a link, so VexWard didn't follow it"
+	SkipHeld    = "another program is holding it, so VexWard didn't wait for it"
 	SkipBig     = "too big to fingerprint"
 	SkipSlow    = "reading it took too long"
-	SkipRemote  = "on another computer (or not a plain file): ABA didn't look at it"
-	SkipNoDrive = "not on a drive letter, so ABA didn't look at it"
-	SkipStream  = "a hidden part (a stream) of another file, so ABA didn't look at it"
-	SkipCloud   = "stored in the cloud, not downloaded, so ABA didn't read it"
-	SkipOldWin  = "ABA can't look at it safely on this version of Windows"
+	SkipRemote  = "on another computer (or not a plain file): VexWard didn't look at it"
+	SkipNoDrive = "not on a drive letter, so VexWard didn't look at it"
+	SkipStream  = "a hidden part (a stream) of another file, so VexWard didn't look at it"
+	SkipCloud   = "stored in the cloud, not downloaded, so VexWard didn't read it"
+	SkipOldWin  = "VexWard can't look at it safely on this version of Windows"
 	SkipNotFile = "not a plain file"
-	SkipFailed  = "ABA couldn't open it"
+	SkipFailed  = "VexWard couldn't open it"
 	SkipGone    = "it isn't there"
-	SkipBusy    = "ABA had too many other files to look at just then"
-	SkipCrashed = "ABA's own look at it failed"
+	SkipBusy    = "VexWard had too many other files to look at just then"
+	SkipCrashed = "VexWard's own look at it failed"
 )
 
 // Unchecked is the signature result for a file whose look was skipped
@@ -233,7 +233,7 @@ func Go(fn func()) bool {
 		now := time.Now().Unix()
 		if last := loggedAt.Load(); now-last >= 60 && loggedAt.CompareAndSwap(last, now) {
 			if f := logf.Load(); f != nil && *f != nil {
-				(*f)("ABA's file looks are all taken (%d under way, some stuck: a file that never answers): new ones are refused until they end", MaxInFlight)
+				(*f)("VexWard's file looks are all taken (%d under way, some stuck: a file that never answers): new ones are refused until they end", MaxInFlight)
 			}
 		}
 		return false

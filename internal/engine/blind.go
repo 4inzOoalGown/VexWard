@@ -30,7 +30,7 @@ import (
 const DefenderWatch = classify.ChangerBait
 
 // DefenderWatchName is its name in alerts.
-const DefenderWatchName = "Defender and browser protection (ABA's watch)"
+const DefenderWatchName = "Defender and browser protection (VexWard's watch)"
 
 // blindRepeat is how long one change (by its Key) is reported once: Windows
 // reports some twice within seconds (Defender's log and the policy watch).
@@ -194,7 +194,7 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 
 	v.Reasons = append(blindReasons(b, image, v.Tier), v.Reasons...)
 	if b.How != "" {
-		v.Reasons = append(v.Reasons, "how ABA knows which program it was: "+b.How)
+		v.Reasons = append(v.Reasons, "how VexWard knows which program it was: "+b.How)
 	}
 	learning := cfg.Learning(now)
 	acts := keepGoing(cfg.ActionsFor(v.Tier, now), v)
@@ -456,7 +456,7 @@ func describeBlind(a *alerts.Alert, b *detect.Blind, v classify.Verdict, toolOnl
 		a.Summary = v.Reasons[0]
 	}
 	if a.Did(config.ActionPutBack) {
-		a.Summary += ". ABA put it back"
+		a.Summary += ". VexWard put it back"
 	}
 }
 

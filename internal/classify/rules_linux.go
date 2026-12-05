@@ -667,7 +667,7 @@ func vouchNote(l *link) string {
 
 func judge(links []link, gone bool) origin {
 	if len(links) == 0 {
-		return origin{tier: config.TierWarn, reasons: []string{"ABA couldn't see which program this was"}}
+		return origin{tier: config.TierWarn, reasons: []string{"VexWard couldn't see which program this was"}}
 	}
 	me := &links[0]
 	critical := func(why string) origin {
@@ -765,12 +765,12 @@ func judge(links []link, gone bool) origin {
 			o = origin{tier: config.TierInfo, reasons: []string{"installed program", vouchNote(me)}}
 		}
 	case gone && len(links) == 1:
-		o = origin{tier: config.TierWarn, reasons: []string{me.name + " reads whatever it's told to, and it had finished before ABA could see what started it", vouchNote(me)}}
+		o = origin{tier: config.TierWarn, reasons: []string{me.name + " reads whatever it's told to, and it had finished before VexWard could see what started it", vouchNote(me)}}
 	case typed != nil && me.tty != 0:
 		o = origin{tier: config.TierWarn, sweeps: true, reasons: []string{
 			me.name + " was run from a terminal (" + typed.name + " on " + typed.terminal + "): fine if you typed that yourself, but a script can read your files the same way", vouchNote(me)}}
 	case me.code == codeHidden || me.code == codeGiven && me.kind == kindInterp:
-		o = origin{tier: config.TierWarn, reasons: []string{me.name + " ran code that isn't in a file ABA can check (a module, or a program given on its command line)", vouchNote(me)}}
+		o = origin{tier: config.TierWarn, reasons: []string{me.name + " ran code that isn't in a file VexWard can check (a module, or a program given on its command line)", vouchNote(me)}}
 	case req == nil:
 		o = origin{tier: config.TierWarn, reasons: []string{
 			me.name + " was started in the background (by " + by + "), not typed at a terminal: it reads whatever it's told to", vouchNote(me)}}

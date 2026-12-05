@@ -74,7 +74,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			// away from such files; this is for one that appeared since). It is
 			// not a bait and never becomes one. Not opened to look: it could be
 			// a bait itself, and opening one gets this program frozen.
-			return bs, fmt.Errorf("%s is already there and isn't ABA's: left as it is, and %s wasn't planted", f.Path, s.Name)
+			return bs, fmt.Errorf("%s is already there and isn't VexWard's: left as it is, and %s wasn't planted", f.Path, s.Name)
 		}
 		if there {
 			// Take over the file you chose yourself (`aba bait add <path>`):
@@ -432,7 +432,7 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 				// A file of yours ABA kept no copy of (too big): fake
 				// content under your file's name would be no help to you.
 				if firstErr == nil {
-					firstErr = fmt.Errorf("%s is missing: it's a file of yours ABA kept no copy of, so it wasn't put back", p.File)
+					firstErr = fmt.Errorf("%s is missing: it's a file of yours VexWard kept no copy of, so it wasn't put back", p.File)
 				}
 				continue
 			}
@@ -704,21 +704,21 @@ func Replantable(bs *config.BaitState) string {
 	case bs.Status == "retired":
 		return "the real app is installed where it was, so it isn't a bait any more"
 	case len(bs.Files) == 0:
-		return "it has no files ABA made"
+		return "it has no files VexWard made"
 	}
 	for _, f := range bs.Files {
 		if !f.Created {
-			return f.Path + " is a file of yours (you made it a bait): ABA never writes over it"
+			return f.Path + " is a file of yours (you made it a bait): VexWard never writes over it"
 		}
 		fi, err := os.Lstat(f.Path)
 		if errors.Is(err, os.ErrNotExist) {
 			continue // gone: planted again
 		}
 		if err != nil {
-			return fmt.Sprintf("ABA can't look at %s (%v)", f.Path, err)
+			return fmt.Sprintf("VexWard can't look at %s (%v)", f.Path, err)
 		}
 		if !fi.Mode().IsRegular() || fi.Size() != f.Size || !fi.ModTime().Equal(f.ModTime) {
-			return f.Path + " changed after ABA made it (something else may use it now): ABA leaves it as it is"
+			return f.Path + " changed after VexWard made it (something else may use it now): VexWard leaves it as it is"
 		}
 	}
 	return ""

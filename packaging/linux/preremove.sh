@@ -1,5 +1,5 @@
 #!/bin/sh
-# Before the package goes: when it's being removed (not upgraded), take ABA
+# Before the package goes: when it's being removed (not upgraded), take VexWard
 # off this machine too, the way `sudo aba uninstall` does (the service, every
 # bait, the firewall rules, the frozen and cut-off groups). Alert history is
 # kept in /var/lib/file-access-monitor; `aba uninstall --purge` before
@@ -10,7 +10,7 @@ case "${1:-}" in
     if [ -e /etc/systemd/system/file-access-monitor.service ]; then
       for aba in /usr/local/lib/file-access-monitor/aba /usr/bin/aba; do
         if [ -x "$aba" ]; then
-          "$aba" uninstall --yes </dev/null || echo "A Better Antivirus couldn't remove itself completely: run 'sudo $aba uninstall' to retry." >&2
+          "$aba" uninstall --yes </dev/null || echo "VexWard couldn't remove itself completely: run 'sudo $aba uninstall' to retry." >&2
           break
         fi
       done

@@ -153,7 +153,7 @@ func Reconcile(sys System) []string {
 		}
 	})
 	if len(ids) > 0 {
-		Logf("ransomware undo: back on ABA's record (from its journal): %s", strings.Join(ids, ", "))
+		Logf("ransomware undo: back on VexWard's record (from its journal): %s", strings.Join(ids, ", "))
 	}
 	return ids
 }

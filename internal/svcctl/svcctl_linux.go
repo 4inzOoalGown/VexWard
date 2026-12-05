@@ -23,7 +23,7 @@ const (
 	unitFile = "/etc/systemd/system/" + Unit
 )
 
-var errNoSystemd = errors.New("this system isn't run by systemd, which ABA's service needs for now")
+var errNoSystemd = errors.New("this system isn't run by systemd, which VexWard's service needs for now")
 
 func systemctl(args ...string) (string, error) {
 	bin := ""

@@ -250,7 +250,7 @@ func (s *server) startWatching(ctx context.Context) {
 	// ABA's own name for the firewall, learnt now, not when cutting the
 	// network (see netguard.PrepareSelf).
 	if err := netguard.PrepareSelf(s.selfExe); err != nil {
-		s.log.Printf("ABA's own firewall name (for its alerts to get out of an isolated PC): %v (asked again when isolating)", err)
+		s.log.Printf("VexWard's own firewall name (for its alerts to get out of an isolated PC): %v (asked again when isolating)", err)
 	}
 	events := make(chan string, 1024)
 	go s.subscribeLoop(ctx, events)
@@ -382,7 +382,7 @@ func (s *server) tooBusy(dir, who string) {
 	s.log.Printf("flight recorder: %s logged %d opens within an hour (by %s, among others); not watched for a day", path, recBudget, who)
 	for _, st := range s.rec.Stores() {
 		if paths.Under(path, st.Root) || paths.Same(path, st.Root) {
-			s.rec.NotWatching(st.ID, time.Now(), "Windows was logging too many opens of it ("+filepath.Base(who)+" opens it all the time), so ABA stopped watching "+path+" for a day, to keep the Security log for the baits")
+			s.rec.NotWatching(st.ID, time.Now(), "Windows was logging too many opens of it ("+filepath.Base(who)+" opens it all the time), so VexWard stopped watching "+path+" for a day, to keep the Security log for the baits")
 		}
 	}
 }
@@ -404,7 +404,7 @@ func (s *server) watchStores(stores []baits.Store) (why, gap map[string]string) 
 			t, busy := s.recBusy[k]
 			s.mu.Unlock()
 			if busy && now.Sub(t) < 24*time.Hour {
-				why[st.ID] = "Windows was logging too many opens of " + d + ", so ABA isn't watching it until " + t.Add(24*time.Hour).Format("Jan 2 15:04")
+				why[st.ID] = "Windows was logging too many opens of " + d + ", so VexWard isn't watching it until " + t.Add(24*time.Hour).Format("Jan 2 15:04")
 				continue
 			}
 			want[k] = d
@@ -437,7 +437,7 @@ func (s *server) watchStores(stores []baits.Store) (why, gap map[string]string) 
 			} else if len(prev) > 0 {
 				for _, id := range owner[k] {
 					if gap[id] == "" {
-						gap[id] = "a new folder of it appeared (" + d + "), which ABA only watches from its next check"
+						gap[id] = "a new folder of it appeared (" + d + "), which VexWard only watches from its next check"
 					}
 				}
 			}
@@ -446,7 +446,7 @@ func (s *server) watchStores(stores []baits.Store) (why, gap map[string]string) 
 		if err != nil {
 			for _, id := range owner[k] {
 				if why[id] == "" {
-					why[id] = "ABA couldn't put its audit rule on " + d + " (" + err.Error() + ")"
+					why[id] = "VexWard couldn't put its audit rule on " + d + " (" + err.Error() + ")"
 				}
 			}
 			continue
@@ -564,7 +564,7 @@ func (s *server) formerCopies(path string) []formerCopy {
 		where, exists, err := paths.WhereIs(id, path)
 		if err != nil {
 			s.log.Printf("bait %s: where its former file went: %v", path, err)
-			exists, where = true, "(somewhere ABA couldn't look)"
+			exists, where = true, "(somewhere VexWard couldn't look)"
 		}
 		out = append(out, formerCopy{id: id, where: where, exists: exists})
 	}
@@ -712,7 +712,7 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 		add("File auditing", true, "on")
 		if changed && !startup {
 			s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierWarn, "File auditing was switched off",
-				"Something turned off Windows file auditing, which blinds ABA. It has been turned back on. Malware with admin rights does this; so do some 'optimizer' tools.", nil)
+				"Something turned off Windows file auditing, which blinds VexWard. It has been turned back on. Malware with admin rights does this; so do some 'optimizer' tools.", nil)
 		}
 	}
 }
@@ -816,7 +816,7 @@ func (s *server) onBlocked(path string, pids []uint32) {
 		name = st.Baits[id].Name
 	}
 	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "A bait is being held open: "+name,
-		strings.Join(who, ", ")+" keeps this bait open, so ABA can't guard it for instant freeze. Reading it is still caught through Windows' event log, a moment later. Holding a bait open like this is one way to weaken ABA.",
+		strings.Join(who, ", ")+" keeps this bait open, so VexWard can't guard it for instant freeze. Reading it is still caught through Windows' event log, a moment later. Holding a bait open like this is one way to weaken VexWard.",
 		[]alerts.BaitHit{{Name: name, Path: path, Access: "held open", Time: time.Now()}})
 }
 
@@ -836,7 +836,7 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string)) {}
 func (s *server) isolate() error {
 	err := netguard.Isolate(s.selfExe)
 	if e := netguard.SelfPermitted(); err == nil && e != nil {
-		s.log.Printf("isolated, but without ABA's own exception (%v): its phone alerts can't get out until the network is back", e)
+		s.log.Printf("isolated, but without VexWard's own exception (%v): its phone alerts can't get out until the network is back", e)
 	}
 	return err
 }

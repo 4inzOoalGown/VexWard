@@ -104,7 +104,7 @@ func TestReviewLab(t *testing.T) {
 		_ = r
 	}
 	if got := listing(data); strings.Join(got, "|") != strings.Join(beforeData, "|") {
-		t.Errorf("ABA's data folder changed: %v -> %v", beforeData, got)
+		t.Errorf("VexWard's data folder changed: %v -> %v", beforeData, got)
 	}
 	if n := len(listing(filepath.Join(sys.SystemRoot, "System32"))); n != beforeSys {
 		t.Errorf("System32 has %d entries, had %d", n, beforeSys)
@@ -151,7 +151,7 @@ func TestReviewLab(t *testing.T) {
 		act(ActBaitRemove, id, "", true)
 	}
 	if _, err := os.Stat(filepath.Join(docs, "Taxes 2026")); !os.IsNotExist(err) {
-		t.Errorf("the folder ABA made is still there: %v", err)
+		t.Errorf("the folder VexWard made is still there: %v", err)
 	}
 	if fi, err := os.Lstat(filepath.Join(docs, "my notes.txt")); err != nil || fi.Size() != notes.Size() || !fi.ModTime().Equal(notes.ModTime()) {
 		t.Errorf("your own file after removing its bait: %v", err)

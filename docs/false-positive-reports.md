@@ -1,7 +1,7 @@
 # Reporting a false positive to antivirus companies
 
 This is for the owner. When VirusTotal shows antivirus engines flagging a
-**released** ABA file, report it to the companies behind those engines. Only
+**released** VexWard file, report it to the companies behind those engines. Only
 report files from a real release (the hashes in that release's
 `SHA256SUMS.txt`). Test builds never reach users, so don't report them.
 
@@ -21,7 +21,7 @@ report files from a real release (the hashes in that release's
   byte of the released file makes Defender stop flagging it. So these are
   detections of **that one file**, added by the companies after many people
   downloaded it and it was uploaded to VirusTotal 50 times. Reporting removes
-  them; nothing in ABA needs to change for that.
+  them; nothing in VexWard needs to change for that.
 - The next release: the `ABA-Setup.exe` built from current `main` scores 1 of
   72 (Rising only) and is clean in Defender, even with Defender's strictest
   cloud setting. To keep it clean after users start downloading it, do the
@@ -67,8 +67,8 @@ usually clears all of them within a few days: **BitDefender, eScan
 - Also paste the VirusTotal link of the file.
 - Text you can paste:
 
-  > A Better Antivirus is an open-source program that protects Windows PCs
-  > from password stealers (https://github.com/vulnix0x4/a-better-antivirus).
+  > VexWard is an open-source program that protects Windows PCs
+  > from password stealers (https://github.com/giudicea/VexWard).
   > Your engine flags `<file name>` (SHA-256 `<hash>`) as `<detection
   > name>`. It contains Discord's name because it watches decoy Discord files
   > and can send its own alerts to the user's Discord webhook. It does not
@@ -83,7 +83,7 @@ company takes reports: https://docs.virustotal.com/docs/false-positive-contacts
 ## Other engines that show up now and then
 
 - **Microsoft (Windows Defender):** the most important one, because it
-  deletes ABA on users' PCs. Sign in with your Microsoft account at
+  deletes VexWard on users' PCs. Sign in with your Microsoft account at
   https://www.microsoft.com/en-us/wdsi/filesubmission, choose "Software
   developer" and "Incorrectly detected as malware", and upload the file from
   the Mac (step by step: [Microsoft](#microsoft-do-this-one-first) below).
@@ -93,7 +93,7 @@ company takes reports: https://docs.virustotal.com/docs/false-positive-contacts
 
 ## v0.10.2 ABA-Setup.exe: what to send
 
-File: `ABA-Setup.exe` from https://github.com/vulnix0x4/a-better-antivirus/releases/tag/v0.10.2
+File: `ABA-Setup.exe` from https://github.com/giudicea/VexWard/releases/tag/v0.10.2
 SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
 (check it on the Mac with `shasum -a 256 ABA-Setup.exe` before uploading).
 
@@ -109,14 +109,14 @@ SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
 6. Detection name: `Trojan:Win32/Malgent`
 7. Additional information, paste:
 
-   > This is the installer of A Better Antivirus v0.10.2, an open-source
+   > This is the installer of VexWard v0.10.2, an open-source
    > program that protects Windows PCs from password stealers by planting
    > decoy files and stopping programs that read them
-   > (https://github.com/vulnix0x4/a-better-antivirus). ABA-Setup.exe is an
+   > (https://github.com/giudicea/VexWard). ABA-Setup.exe is an
    > Inno Setup 6.7.4 installer built by GitHub Actions from the public source
    > (installer/aba.iss). It carries two copies of aba.exe (x64 and Arm64),
    > which your engine does not flag, and runs `aba.exe install`, which
-   > installs ABA's Windows service. The SHA-256 above is listed in the
+   > installs VexWard's Windows service. The SHA-256 above is listed in the
    > release's signed SHA256SUMS.txt. A rebuild of the same source is not
    > detected, and changing any byte of this file removes the detection, so
    > it appears to be a detection of this single file. Users are installing

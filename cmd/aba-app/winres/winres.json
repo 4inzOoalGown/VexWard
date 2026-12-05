@@ -23,7 +23,7 @@
           "name": "ABA.App",
           "version": "0.0.0.0"
         },
-        "description": "ABA",
+        "description": "VexWard",
         "minimum-os": "win10",
         "execution-level": "as invoker",
         "ui-access": false,
@@ -50,12 +50,12 @@
         },
         "info": {
           "0409": {
-            "CompanyName": "A Better Antivirus contributors",
-            "ProductName": "A Better Antivirus",
-            "FileDescription": "ABA, the A Better Antivirus app",
+            "CompanyName": "giudicea",
+            "ProductName": "VexWard",
+            "FileDescription": "VexWard app",
             "InternalName": "aba-app",
             "OriginalFilename": "aba-app.exe",
-            "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors. MIT License.",
+            "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors, 2026 giudicea. MIT License.",
             "Comments": "Free, open-source tripwire for infostealers: the desktop app. Source code and release checksums: https://github.com/vulnix0x4/a-better-antivirus",
             "ProductVersion": "0.0.0",
             "FileVersion": "0.0.0"

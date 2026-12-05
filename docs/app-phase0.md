@@ -67,7 +67,7 @@ main design question for phase 1.
 ## Elevation model and launch from the service
 
 - Manifest `asInvoker` (go-winres, `cmd/aba-app/winres`). Elevated: full
-  view; not elevated: locked view whose "Open ABA" asks Windows to start it
+  view; not elevated: locked view whose "Open VexWard" asks Windows to start it
   again elevated (UAC prompt appeared in the VM). Screenshots below.
 - `session.LaunchApp` (from SYSTEM): WTSQueryUserToken, then the linked
   elevated token for a UAC-filtered admin, the token itself for a full

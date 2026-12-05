@@ -66,7 +66,7 @@
       }
     ],
     "security": [
-      "Started by \u003cmarquee\u003e‹U+202E›.exe, which is signed by AO Kaspersky Lab (Kaspersky, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so ABA didn't let it go for that: you decide."
+      "Started by \u003cmarquee\u003e‹U+202E›.exe, which is signed by AO Kaspersky Lab (Kaspersky, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so VexWard didn't let it go for that: you decide."
     ],
     "securityNotes": [
       {
@@ -420,7 +420,7 @@
       },
       {
         "key": "watched",
-        "title": "What ABA was watching while it ran",
+        "title": "What VexWard was watching while it ran",
         "lines": [
           "It started at 14:02:05; it opened the bait at 14:02:07.",
           "watched   your Chrome (since Nov 27 08:01)",
@@ -446,7 +446,7 @@
           "    info.txt",
           "    \u003ciframe src=javascript:alert(6)\u003e.txt  - named like a bait (\u003cu\u003ex\u003c/u\u003e)",
           "(‹U+…› marks characters that don't show on screen: a folder or file named so you can't see or type its name is a stealer's trick to hide what it collects.)",
-          "(Files that appeared in these places while it ran. Unless it has one open, ABA can't prove it made it.)"
+          "(Files that appeared in these places while it ran. Unless it has one open, VexWard can't prove it made it.)"
         ]
       },
       {
@@ -471,7 +471,7 @@
           "Downloaded from: javascript:alert(3)//https://example.com/\"\u003e\u003cb\u003ebold\u003c/b\u003e (NitroGen-Free.exe)",
           "Ran this DLL: C:\\Users\\sam\\AppData\\Local\\Temp\\\"‹U+202E›\u003csvg onload=alert(8)\u003e.dll\", function \"\u003e\u003cimg src=x onerror=alert(9)\u003e (signed by Evil \u003cb\u003eCorp\u003c/b\u003e)",
           "Started by: \u003cmarquee\u003e‹U+202E›.exe → explorer.exe (pid 5124) → \u003cimg src=x onerror=alert(1)\u003e.exe",
-          "Started by \u003cmarquee\u003e‹U+202E›.exe, which is signed by AO Kaspersky Lab (Kaspersky, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so ABA didn't let it go for that: you decide.",
+          "Started by \u003cmarquee\u003e‹U+202E›.exe, which is signed by AO Kaspersky Lab (Kaspersky, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so VexWard didn't let it go for that: you decide.",
           "Other add-ons (DLLs) it had loaded, not Windows' own:",
           "  C:\\Users\\sam\\AppData\\Local\\Temp\\\"‹U+200B›\u003cscript\u003ealert(10)\u003c\"/script\u003e.dll  not signed  SHA-256 \u003ci\u003ex\u003c/i\u003e",
           "Command line: \"\u003cscript\u003ealert('cmd')\u003c/script\u003e\" --x=\"\u003c/textarea\u003e\u003csvg onload=alert(2)\u003e\"",
@@ -480,12 +480,12 @@
       },
       {
         "key": "did",
-        "title": "What ABA did",
+        "title": "What VexWard did",
         "lines": [
           "Caught on Fri Nov 27 2026 at 14:02:07, the moment it opened the bait (stopped 120 ms after).",
           "Done: Froze it and 1 process(es) it started",
           "Done: Cut its internet",
-          "To answer it, type one of these in a command window opened as administrator (or answer ABA's first popup about it):",
+          "To answer it, type one of these in a command window opened as administrator (or answer VexWard's first popup about it):",
           "aba kill dead  it's malware: end it (it stays cut off)",
           "aba trust dead  it's yours: undo everything and stop alerting about it",
           "aba resume dead  not sure: let it run again, without trusting it"

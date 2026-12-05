@@ -73,14 +73,14 @@ func Release(alertID string) (*Report, error) {
 			unblockWhere(snap.Blocked, alertID, tried)
 			rep.Errors = append(rep.Errors, tried.Errors...)
 			for _, l := range tried.Lines {
-				rep.bad("%s, but it's still on ABA's records, so it may stay frozen or blocked", l)
+				rep.bad("%s, but it's still on VexWard's records, so it may stay frozen or blocked", l)
 			}
 		}
 		restored := ""
 		if netOK {
 			restored = "; the network was restored anyway"
 		}
-		rep.bad("couldn't update ABA's records (%v): run this again%s", err, restored)
+		rep.bad("couldn't update VexWard's records (%v): run this again%s", err, restored)
 		return rep, nil
 	}
 	released()

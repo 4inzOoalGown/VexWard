@@ -37,13 +37,13 @@ func checkRoot(path, sid string, moved bool) (string, error) {
 		return "", fmt.Errorf("%s: %w", path, err)
 	}
 	if t.Attributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 && t.ReparseTag&nameSurrogate != 0 {
-		return "", fmt.Errorf("%s is a junction or link: ABA doesn't restore through it", path)
+		return "", fmt.Errorf("%s is a junction or link: VexWard doesn't restore through it", path)
 	}
 	if t.Attributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0 {
 		return "", fmt.Errorf("%s isn't a folder", path)
 	}
 	if moved && !ownedBy(h, sid) {
-		return "", fmt.Errorf("%s doesn't belong to you, so ABA restores nothing there", path)
+		return "", fmt.Errorf("%s doesn't belong to you, so VexWard restores nothing there", path)
 	}
 	return handleID(h)
 }

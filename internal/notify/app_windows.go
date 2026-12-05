@@ -40,7 +40,7 @@ func openAppFor(a *alerts.Alert) (handled bool, err error) {
 // reportButtonNote is what the popup says under its "Show full report" button.
 func reportButtonNote() string {
 	if AppAvailable() {
-		return "Opens everything ABA found in the ABA app"
+		return "Opens everything VexWard found in the VexWard app"
 	}
-	return "Opens everything ABA found in your web browser"
+	return "Opens everything VexWard found in your web browser"
 }

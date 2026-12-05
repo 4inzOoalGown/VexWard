@@ -111,17 +111,17 @@ func autopsyAnswer(a *alerts.Alert) (string, []string) {
 			sum = append(sum, l+" ("+howWords(r.How)+").")
 		}
 		if len(ap.Unsure) > 0 {
-			sum = append(sum, tr("It may have taken more than this. ABA's reason, in English: %s", ap.Unsure[0]))
+			sum = append(sum, tr("It may have taken more than this. VexWard's reason, in English: %s", ap.Unsure[0]))
 		}
 		sum = append(sum, sentWords(a, after, before)...)
 	case ap.Answer == alerts.AnswerUnknown && (len(ap.Leads) > 0 || len(ap.Unsure) > 0):
 		switch ap.Sent {
 		case alerts.SentNothing:
-			head = tr("ABA can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this %s. You don't need to change anything.", pc)
+			head = tr("VexWard can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this %s. You don't need to change anything.", pc)
 		case alerts.SentSome:
-			head = tr("ABA can't tell whether it read anything real, and it connected to %s while it ran.", hostNames(after))
+			head = tr("VexWard can't tell whether it read anything real, and it connected to %s while it ran.", hostNames(after))
 		default:
-			head = tr("ABA can't tell whether it read anything real.")
+			head = tr("VexWard can't tell whether it read anything real.")
 		}
 		first := ""
 		if len(ap.Leads) > 0 {
@@ -129,14 +129,14 @@ func autopsyAnswer(a *alerts.Alert) (string, []string) {
 		} else {
 			first = ap.Unsure[0]
 		}
-		sum = append(sum, tr("Why ABA can't tell (in English): %s", first))
+		sum = append(sum, tr("Why VexWard can't tell (in English): %s", first))
 		if ap.Sent != alerts.SentNothing {
-			sum = append(sum, tr("To be safe, treat what ABA couldn't see as taken:"))
+			sum = append(sum, tr("To be safe, treat what VexWard couldn't see as taken:"))
 		}
 		sum = append(sum, sentWords(a, after, before)...)
 	case ap.Answer == alerts.AnswerNoSign && strings.HasPrefix(ap.Headline, "No sign it read anything real: "):
-		head = tr("No sign it read anything real: ABA found none of the usual places your passwords, cookies, wallets and keys are kept on this %s, so there was nothing of that kind to take.", pc)
-		sum = append(sum, tr("ABA only knows the places listed in its catalog; data kept anywhere else wasn't watched."))
+		head = tr("No sign it read anything real: VexWard found none of the usual places your passwords, cookies, wallets and keys are kept on this %s, so there was nothing of that kind to take.", pc)
+		sum = append(sum, tr("VexWard only knows the places listed in its catalog; data kept anywhere else wasn't watched."))
 		sum = append(sum, whileItRan(ap.Sends)...)
 	case ap.Answer == alerts.AnswerNoSign:
 		var watched []string
@@ -156,11 +156,11 @@ func autopsyAnswer(a *alerts.Alert) (string, []string) {
 			return ap.Headline, ap.Summary
 		}
 		if since.IsZero() {
-			head = tr("No sign it read anything real. ABA was watching %s the whole time it ran, and saw it open none of them.", joinNames(watched))
+			head = tr("No sign it read anything real. VexWard was watching %s the whole time it ran, and saw it open none of them.", joinNames(watched))
 		} else {
-			head = tr("No sign it read anything real. ABA was watching %s (since %s) the whole time it ran, and saw it open none of them.", joinNames(watched), watchDay(since))
+			head = tr("No sign it read anything real. VexWard was watching %s (since %s) the whole time it ran, and saw it open none of them.", joinNames(watched), watchDay(since))
 		}
-		sum = append(sum, tr("That's what ABA saw, not proof: a program can get at your data in ways ABA doesn't see, and connections it had already closed aren't known."))
+		sum = append(sum, tr("That's what VexWard saw, not proof: a program can get at your data in ways VexWard doesn't see, and connections it had already closed aren't known."))
 		sum = append(sum, whileItRan(ap.Sends)...)
 	default:
 		return ap.Headline, ap.Summary
@@ -202,9 +202,9 @@ func sentWords(a *alerts.Alert, after, before []alerts.NetSend) []string {
 		}
 	case alerts.SentNothing:
 		if read {
-			out = append(out, tr("From the moment it opened your data until it was frozen, neither it nor anything it started sent anything over the network: ABA's network record was running the whole time and missed nothing."))
+			out = append(out, tr("From the moment it opened your data until it was frozen, neither it nor anything it started sent anything over the network: VexWard's network record was running the whole time and missed nothing."))
 		} else {
-			out = append(out, tr("From the moment it started until it was frozen, neither it nor anything it started sent anything over the network: ABA's network record was running the whole time and missed nothing."))
+			out = append(out, tr("From the moment it started until it was frozen, neither it nor anything it started sent anything over the network: VexWard's network record was running the whole time and missed nothing."))
 		}
 		end := tr("End it (aba kill %s) and delete anything it left behind; there's nothing else to do.", a.ID)
 		cut := a.Did(config.ActionBlockProgram)
@@ -216,10 +216,10 @@ func sentWords(a *alerts.Alert, after, before []alerts.NetSend) []string {
 		} else {
 			out = append(out, tr("It's frozen now, so it can't send anything more.")+" "+end)
 		}
-		out = append(out, tr("(ABA sees what this program and the programs it started send; not data it may have handed to another program.)"))
+		out = append(out, tr("(VexWard sees what this program and the programs it started send; not data it may have handed to another program.)"))
 	case alerts.SentUnknown:
 		if len(ap.SentWhy) > 0 {
-			out = append(out, tr("ABA can't tell whether anything left this %s. The reason, in English: %s", tr(platform.PC), ap.SentWhy[0]))
+			out = append(out, tr("VexWard can't tell whether anything left this %s. The reason, in English: %s", tr(platform.PC), ap.SentWhy[0]))
 		}
 	}
 	return out
@@ -541,7 +541,7 @@ func FromAutopsyIn(lang string, a *alerts.Alert) (m Message) {
 		}
 		// (The app on the phone already says it's ABA: see fromAlertLocalized.)
 		title := AutopsyTitle(a)
-		if rest, ok := strings.CutPrefix(title, "ABA"); ok {
+		if rest, ok := strings.CutPrefix(title, "VexWard"); ok {
 			title = sentence(strings.TrimLeft(rest, ": \u00a0\u202f"))
 		}
 		m = Message{Title: titled(title), Priority: 5}
@@ -574,37 +574,37 @@ func ReportWords() report.Words {
 		Lang:         Lang,
 		Date:         tr("Mon Jan 2 2006, 15:04"),
 		DateSeconds:  tr("Mon Jan 2 2006, 15:04:05"),
-		ReportTitle:  tr("ABA report: %s"),
-		ReportsTitle: tr("ABA reports"),
+		ReportTitle:  tr("VexWard report: %s"),
+		ReportsTitle: tr("VexWard reports"),
 		Reports:      tr("Reports"),
-		ReportsIntro: tr("Every program ABA caught and looked into, newest first. Pick one to see its full report."),
-		NoReports:    tr("No reports yet. ABA writes one each time it catches a program and looks into what it did."),
+		ReportsIntro: tr("Every program VexWard caught and looked into, newest first. Pick one to see its full report."),
+		NoReports:    tr("No reports yet. VexWard writes one each time it catches a program and looks into what it did."),
 		AllReports:   tr("← All reports"),
 		Shown:        tr("Shown %s"),
 		Alert:        tr("alert %s"),
-		Footer: tr("This page isn't saved anywhere on this computer. ABA keeps its reports where only administrators can read them, " +
-			"because they name ABA's bait files: a stealer that could read them would know which files to leave alone. To see a report again: %s."),
+		Footer: tr("This page isn't saved anywhere on this computer. VexWard keeps its reports where only administrators can read them, " +
+			"because they name VexWard's bait files: a stealer that could read them would know which files to leave alone. To see a report again: %s."),
 		FooterPrint: tr("To keep one, print it (Ctrl+P, or ⌘P on a Mac). A copy saved on this computer could be read by any program running as you."),
 		Where:       reportsWhere(),
 		StepsNow:    tr("Do this now, from another device"),
 		StepsSafe:   tr("To be safe"),
 		Done:        tr("(done) "),
 		Titles: map[string]string{
-			autopsy.SecUnsure:    tr("Why ABA can't be sure"),
+			autopsy.SecUnsure:    tr("Why VexWard can't be sure"),
 			autopsy.SecLeads:     tr("Leads"),
 			autopsy.SecSent:      tr("What it sent over the network"),
 			autopsy.SecReads:     tr("Real data it opened"),
-			autopsy.SecWatched:   tr("What ABA was watching while it ran"),
+			autopsy.SecWatched:   tr("What VexWard was watching while it ran"),
 			autopsy.SecOpen:      tr("Files it has open"),
 			autopsy.SecStaged:    tr("Files that appeared while it ran"),
 			autopsy.SecLeft:      tr("What it left behind"),
 			autopsy.SecAddresses: tr("Where it was sending"),
 			autopsy.SecProgram:   tr("The program"),
-			autopsy.SecDid:       tr("What ABA did"),
+			autopsy.SecDid:       tr("What VexWard did"),
 			autopsy.SecEvidence:  tr("Evidence"),
 			autopsy.SecNotes:     tr("Notes"),
 		},
-		InEnglish: tr("The details below are in English, the way ABA writes them down for whoever helps you."),
+		InEnglish: tr("The details below are in English, the way VexWard writes them down for whoever helps you."),
 		Answer: func(a *alerts.Alert) (title, headline string, summary, steps []string) {
 			headline, summary, steps = autopsyWords(a)
 			return popupTitle(a), headline, summary, steps

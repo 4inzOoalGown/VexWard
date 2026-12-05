@@ -1,14 +1,14 @@
-; ABA-Setup.exe: the "Next, Next, Finish" way to install A Better Antivirus.
+; ABA-Setup.exe: the "Next, Next, Finish" way to install VexWard.
 ;
 ;
-; This is a front end for ABA's own installer, not a second one. It asks no
+; This is a front end for VexWard's own installer, not a second one. It asks no
 ; questions: it runs
 ;
 ;     aba.exe install --yes --keep-settings ...
 ;
 ; which protects the PC with the recommended baits, the Balanced response and
 ; automatic updates. The optional extras (phone alerts, the clipboard and
-; miner traps, NetShield) stay off: the ABA app's welcome tour offers them
+; miner traps, NetShield) stay off: the VexWard app's welcome tour offers them
 ; the first time it opens, which is what Setup's last page does (aba install
 ; leaves it what to ask: internal/tour). Ransomware undo stays off too and is
 ; never offered: it uses disk space, so it's turned on in the app's
@@ -17,11 +17,11 @@
 ; the tour doesn't ask those again; /UNDO=1 is IT's explicit way to turn undo
 ; on at install.
 ;
-; from the copy it carries. ABA does everything itself: it copies itself to
+; from the copy it carries. VexWard does everything itself: it copies itself to
 ; Program Files, creates the service, plants the baits, and adds its own entry
 ; to Windows' "Installed apps" list and the Start menu. So this program
 ; installs no files and registers no uninstaller: uninstalling is always
-; `aba uninstall`, whichever way ABA was installed. (While it runs, it keeps
+; `aba uninstall`, whichever way VexWard was installed. (While it runs, it keeps
 ; what it runs in a folder of its own in Program Files: see Stage.)
 ;
 ; Build it with `go run ./installer/build` (see installer/README.md), which
@@ -71,9 +71,9 @@
   #endif
 #endif
 
-#define AppName "A Better Antivirus"
+#define AppName "VexWard"
 #define AppURL "https://github.com/giudicea/VexWard"
-; Where ABA puts itself (internal/paths). Low-profile names, on purpose.
+; Where VexWard puts itself (internal/paths). Low-profile names, on purpose.
 #define ProgramDir "{commonpf}\File Access Monitor"
 #define InstalledExe ProgramDir + "\aba.exe"
 #define InstalledApp ProgramDir + "\aba-app.exe"
@@ -84,7 +84,7 @@ AppId=ABA-Setup
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=A Better Antivirus contributors
+AppPublisher=giudicea (based on A Better Antivirus)
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
 VersionInfoVersion={#AppVersionNumeric}
@@ -101,14 +101,14 @@ OutputBaseFilename=ABA-Setup
 PrivilegesRequired=admin
 #endif
 
-; ABA is built for 64-bit Windows 10 and 11, x64 and Arm64. Setup itself is a
+; VexWard is built for 64-bit Windows 10 and 11, x64 and Arm64. Setup itself is a
 ; 32-bit program that runs on both; "64-bit install mode" makes {commonpf} the
 ; real Program Files folder.
 MinVersion=10.0
 ArchitecturesAllowed=x64os or arm64
 ArchitecturesInstallIn64BitMode=x64os or arm64
 
-; ABA installs and uninstalls itself. Nothing for Inno Setup to put on disk,
+; VexWard installs and uninstalls itself. Nothing for Inno Setup to put on disk,
 ; nothing for it to undo.
 CreateAppDir=no
 Uninstallable=no
@@ -116,7 +116,7 @@ CreateUninstallRegKey=no
 CloseApplications=no
 RestartApplications=no
 
-; The look of the ABA app: always dark, ABA's near-black page, its ice-blue
+; The look of the VexWard app: always dark, VexWard's near-black page, its ice-blue
 ; gem in the corner and the tripwire web of glowing baits on the first and
 ; last page (installer/art, README.md there says how it's made). Several
 ; sizes of each picture: Setup picks the one that fits this screen's scaling,
@@ -139,7 +139,7 @@ SolidCompression=no
 
 ; Setup speaks the language Windows is shown in (LanguageDetectionMethod's
 ; default), English when it isn't one of these. Inno Setup's own words come
-; from its official translations; ABA's are in installer\messages.iss
+; from its official translations; VexWard's are in installer\messages.iss
 ; (docs/translations.md has the glossary).
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
@@ -164,7 +164,7 @@ Source: "{#AddBackslash(BinDir)}aba-app-arm64.exe"; Flags: dontcopy
 
 [Run]
 ; Offered on the last page. A first install opens the app: its welcome tour
-; shows ABA, offers the extras Setup left off, and ends with the safe test.
+; shows VexWard, offers the extras Setup left off, and ends with the safe test.
 ; The app needs administrator rights, which Setup has: it opens without
 ; another prompt.
 Filename: "{#InstalledApp}"; Description: "{cm:AbaOpen}"; Flags: postinstall nowait skipifsilent runascurrentuser; Check: AppReady and Fresh
@@ -197,7 +197,7 @@ const
 
 var
   // What's on this PC already (worked out once, in InitializeSetup).
-  Existing: Boolean;        // ABA is set up here: keep its settings, change nothing
+  Existing: Boolean;        // VexWard is set up here: keep its settings, change nothing
   ExistingVersion: String;  // '' if there is no aba.exe, '?' if it wouldn't say
   IsUpgrade: Boolean;       // the installed version is older than this one
 
@@ -409,14 +409,14 @@ begin
 end;
 
 // AppControlText is what to tell someone whose Windows refused to start one
-// of ABA's programs: Smart App Control (or a company's app policy) blocks
-// programs it doesn't know, and ABA's aren't signed yet.
+// of VexWard's programs: Smart App Control (or a company's app policy) blocks
+// programs it doesn't know, and VexWard's aren't signed yet.
 function AppControlText: String;
 begin
   Result := CustomMessage('AbaAppControl');
 end;
 
-// AppControlCheck runs before anything else: S mode can't run ABA at all,
+// AppControlCheck runs before anything else: S mode can't run VexWard at all,
 // and Smart App Control will most likely block it. Said plainly, before
 // Setup gets to a confusing failure. /PREVIEWSAC=1 (on) or 2 (evaluating)
 // and /PREVIEWSMODE=1 pretend, in the look-only build.
@@ -441,7 +441,7 @@ begin
     Exit;
   end;
   if SacState = 1 then begin
-    // Asked, not stopped: Windows may know ABA by now. A silent install tries.
+    // Asked, not stopped: Windows may know VexWard by now. A silent install tries.
     if SuppressibleMsgBox(CustomMessage('AbaSacAsk'),
          mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDYES) <> IDYES then begin
       Log('Stopping: Smart App Control is on and trying anyway was not chosen.');
@@ -477,7 +477,7 @@ begin
   Existing := ExistingVersion <> '';
   NeedWebView2 := Lowercase(Param('PREVIEWWEBVIEW2', 'there')) = 'missing';
 #else
-  // ABA counts as set up when its settings file exists (the same test ABA
+  // VexWard counts as set up when its settings file exists (the same test VexWard
   // itself uses). `aba uninstall` removes that file.
   Existing := FileExists(ExpandConstant('{#DataDir}\config.json'));
   ExistingVersion := InstalledVersion;
@@ -565,7 +565,7 @@ begin
 end;
 
 // AbaArguments is the command line for aba.exe install. --keep-settings is
-// always there: if ABA turns out to be set up already, it keeps what it has
+// always there: if VexWard turns out to be set up already, it keeps what it has
 // and the rest is ignored, so Setup can never reset anyone's settings.
 function AbaArguments: String;
 begin
@@ -584,7 +584,7 @@ begin
     Result := Result + ' --baits ' + Param('BAITS', '');
   // /USER=: the account to protect, named by whoever runs Setup (IT, an
   // administrator). Without it: the person signed in where Setup runs, or
-  // whom ABA protects already.
+  // whom VexWard protects already.
   if Param('USER', '') <> '' then
     Result := Result + ' --user "' + Param('USER', '') + '"';
 end;
@@ -697,14 +697,14 @@ begin
   Title.Font.Name := 'Segoe UI Semibold';
   Title.Font.Style := [];
   Title.Font.Size := 18;
-  // One line: every headline here is short ("Update A Better Antivirus" is
+  // One line: every headline here is short ("Update VexWard" is
   // the longest). The label is laid out two lines tall: make it one.
   Title.Height := (-Title.Font.Height) * 4 / 3;
   Body.Top := Title.Top + Title.Height + ScaleY(10);
   Body.Height := Bottom - Body.Top;
 end;
 
-// ABA's green, for "You're protected". Only with Setup's own dark colors: a
+// VexWard's green, for "You're protected". Only with Setup's own dark colors: a
 // high-contrast theme turns them off, and its own colors must win then.
 procedure MakeGreen(L: TNewStaticText);
 begin
@@ -787,7 +787,7 @@ begin
   ChangesLink.Visible := not Existing;
   if IsDarkInstallMode then begin
     ChangesLink.StyleElements := ChangesLink.StyleElements - [seFont];
-    ChangesLink.Font.Color := $FFDBA6; // ABA's ice blue, #a6dbff, written blue-green-red
+    ChangesLink.Font.Color := $FFDBA6; // VexWard's ice blue, #a6dbff, written blue-green-red
   end;
 
   // ---- progress, shown while aba.exe works ----
@@ -812,14 +812,14 @@ end;
 
 // ---- running aba.exe install ----
 
-// StepLine picks ABA's step lines out of its output. Each step prints one line
+// StepLine picks VexWard's step lines out of its output. Each step prints one line
 // when it's done: a mark, a space, then the step and what it did:
 //     <ok> Planting baits 14 in place
 //     ! Sending a test to your phone: couldn't reach ...
 //     <bad> Starting the background service: ...
 // The marks aren't plain ASCII except "!", so they're recognised by position
 // (one to three characters at the very start of the line, not a letter or
-// digit) rather than by value. Everything else ABA prints is indented or
+// digit) rather than by value. Everything else VexWard prints is indented or
 // starts with a word.
 function StepLine(const S: String; var Mark, Rest: String): Boolean;
 var
@@ -875,22 +875,22 @@ begin
   Ending := Lowercase(Param('PREVIEWRESULT', 'ok'));
   Log('A real build would run: aba.exe ' + AbaArguments);
   SetArrayLength(Lines, 9);
-  // The marks ABA prints: a tick and a cross.
+  // The marks VexWard prints: a tick and a cross.
   Ok := #$2713;
   Bad := #$2717;
-  Lines[0] := 'Setting up A Better Antivirus';
+  Lines[0] := 'Setting up VexWard';
   Lines[1] := Ok + ' Checking this PC protecting PC\you';
   Lines[2] := Ok + ' Installing program files ' + ProgramDir;
   Lines[3] := Ok + ' Saving your settings Balanced (recommended), 14 baits, automatic updates';
-  Lines[4] := Ok + ' Turning on Windows file auditing how ABA sees who opens a bait';
+  Lines[4] := Ok + ' Turning on Windows file auditing how VexWard sees who opens a bait';
   Lines[5] := Ok + ' Planting baits 14 in place';
   if Ending = 'fail' then
     Lines[6] := Bad + ' Starting the background service: the service did not start (preview)'
   else
     Lines[6] := Ok + ' Starting the background service "File Access Monitor", starts with Windows';
-  Lines[7] := Ok + ' Installing the ABA app in the Start menu as "ABA"';
+  Lines[7] := Ok + ' Installing the VexWard app in the Start menu as "VexWard"';
   if Ending = 'warn' then
-    Lines[8] := '! Adding ABA to Installed apps and the Start menu: access is denied (preview)'
+    Lines[8] := '! Adding VexWard to Installed apps and the Start menu: access is denied (preview)'
   else
     Lines[8] := Ok + ' Optional extras phone alerts, the clipboard and miner traps, NetShield and updates: the app asks when it opens';
   for I := 0 to GetArrayLength(Lines) - 1 do begin
@@ -1057,7 +1057,7 @@ end;
 // InstallWebView2 downloads Microsoft's Evergreen bootstrapper over HTTPS
 // from Microsoft, checks it's signed by Microsoft, and runs it from Setup's
 // own folder (see Stage): being run as administrator, it installs the
-// runtime for the whole PC. Anything that goes wrong is a warning: ABA
+// runtime for the whole PC. Anything that goes wrong is a warning: VexWard
 // protects the PC without the app.
 procedure InstallWebView2;
 var
@@ -1076,7 +1076,7 @@ begin
     AddWarning(CustomMessage('AbaWv2Download'));
     Exit;
   end;
-  // Run from Setup's own folder once ABA (just installed, in Program Files)
+  // Run from Setup's own folder once VexWard (just installed, in Program Files)
   // has checked it's signed by Microsoft (see Stage).
   Exe := StageDir + '\MicrosoftEdgeWebview2Setup.exe';
   try
@@ -1114,7 +1114,7 @@ begin
   LastStepLine := '';
   Warnings := '';
   Problem := '';
-  // About how many steps ABA will report, for the bar (it grows if there are more).
+  // About how many steps VexWard will report, for the bar (it grows if there are more).
   StepsExpected := 13;
   if not Existing and (Param('NTFYTOPIC', '') <> '') then
     StepsExpected := StepsExpected + 1;
@@ -1148,7 +1148,7 @@ end;
 
 // ---- the last page's words, from what was given ----
 
-// WhatItDoes is what ABA does now: the response chosen (/PRESET) and updates (/AUTOUPDATE).
+// WhatItDoes is what VexWard does now: the response chosen (/PRESET) and updates (/AUTOUPDATE).
 function WhatItDoes: String;
 var
   Key: String;

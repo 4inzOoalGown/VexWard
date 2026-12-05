@@ -102,11 +102,11 @@ test('i18n: the theme: the system’s unless picked; picking Light changes it at
   await ctx.close();
 });
 
-test('i18n: in another language ABA’s English (the report, the CLI’s reasons) is marked as English for screen readers', async () => {
+test('i18n: in another language VexWard’s English (the report, the CLI’s reasons) is marked as English for screen readers', async () => {
   const { page, ctx } = await open('home=frozen&screen=report&lang=es');
   await page.evaluate(() => window.__aba.revealAll());
   const en = await page.evaluate(() => [...document.querySelectorAll('#report [lang=en]')].length);
   assert.ok(en > 3, 'English parts carry lang="en"');
-  assert.match(await screenText(page), /ABA redacta sus informes en inglés\./);
+  assert.match(await screenText(page), /VexWard redacta sus informes en inglés\./);
   await ctx.close();
 });

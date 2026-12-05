@@ -13,7 +13,7 @@ import (
 func hint(inApp, command string) string {
 	if runtime.GOOS == "windows" {
 		if _, err := os.Stat(paths.InstalledApp()); err == nil {
-			return "in ABA: " + inApp
+			return "in VexWard: " + inApp
 		}
 	}
 	return "`" + command + "`"

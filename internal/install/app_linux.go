@@ -21,7 +21,7 @@ func appSources(self string) []string {
 	return []string{filepath.Join(filepath.Dir(self), paths.AppExe), paths.PackagedApp()}
 }
 
-func appWhere() string { return "in your applications as \"ABA\"" }
+func appWhere() string { return "in your applications as \"VexWard\"" }
 
 // InstallApp puts the app program at src in place with its launcher entry.
 // Whoever calls it has checked src (a root-only place, or the release's
@@ -32,7 +32,7 @@ func InstallApp(src string) error {
 		return err
 	}
 	if fi.Size() > maxApp {
-		return errors.New(src + " is too big to be the ABA app")
+		return errors.New(src + " is too big to be the VexWard app")
 	}
 	if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 		return err
@@ -53,9 +53,9 @@ func InstallApp(src string) error {
 func desktopEntry() string {
 	return "[Desktop Entry]\n" +
 		"Type=Application\n" +
-		"Name=ABA\n" +
-		"GenericName=A Better Antivirus\n" +
-		"Comment=Whether you're protected, and anything ABA caught\n" +
+		"Name=VexWard\n" +
+		"GenericName=VexWard\n" +
+		"Comment=Whether you're protected, and anything VexWard caught\n" +
 		"Exec=" + paths.InstalledApp() + " --elevate\n" +
 		"TryExec=" + paths.InstalledApp() + "\n" +
 		"Icon=aba\n" +
@@ -69,8 +69,8 @@ func desktopEntry() string {
 // thing, ask the service for a ticket for the person pkexec says asked.
 func grantProgram() string {
 	return "#!/bin/sh\n" +
-		"# The ABA app runs this through pkexec (an administrator's password) to get\n" +
-		"# its full view: a one-time ticket from ABA's service for the person who asked.\n" +
+		"# The VexWard app runs this through pkexec (an administrator's password) to get\n" +
+		"# its full view: a one-time ticket from VexWard's service for the person who asked.\n" +
 		"exec " + paths.InstalledCLI() + " app grant\n"
 }
 
@@ -84,12 +84,12 @@ func polkitPolicy() string {
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>A Better Antivirus</vendor>
+  <vendor>VexWard</vendor>
   <vendor_url>https://github.com/vulnix0x4/a-better-antivirus</vendor_url>
   <icon_name>aba</icon_name>
   <action id="com.fileaccessmonitor.aba">
-    <description>Open ABA</description>
-    <message>A Better Antivirus needs an administrator's password to open.</message>
+    <description>Open VexWard</description>
+    <message>VexWard needs an administrator's password to open.</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

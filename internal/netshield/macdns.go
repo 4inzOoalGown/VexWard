@@ -247,7 +247,7 @@ func guardLoop(sIn io.Writer, sOut io.Reader, from io.Reader, beat io.Writer, pr
 		}
 	}
 	if !ok {
-		return "", errors.New("ABA's resolver doesn't answer")
+		return "", errors.New("VexWard's resolver doesn't answer")
 	}
 	if _, err := io.WriteString(sIn, scutilAdd()); err != nil {
 		return "", err
@@ -280,7 +280,7 @@ func guardLoop(sIn io.Writer, sOut io.Reader, from io.Reader, beat io.Writer, pr
 		if err := probe(); err != nil {
 			failed++
 			if failed >= misses {
-				return "ABA's resolver stopped answering", nil
+				return "VexWard's resolver stopped answering", nil
 			}
 			continue
 		}

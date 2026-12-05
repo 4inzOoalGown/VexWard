@@ -90,7 +90,7 @@ func TestRemoveCreatedDirs(t *testing.T) {
 	os.Remove(filepath.Join(cfg, "keep", "theirs"))
 	RemoveCreatedDirs([]string{cfg}, u)
 	if _, err := os.Lstat(filepath.Join(cfg, "keep")); err != nil {
-		t.Error("an empty folder ABA didn't make was removed")
+		t.Error("an empty folder VexWard didn't make was removed")
 	}
 	os.Remove(filepath.Join(cfg, "keep"))
 	RemoveCreatedDirs([]string{cfg}, u)

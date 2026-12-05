@@ -24,7 +24,7 @@ func TestReplantable(t *testing.T) {
 	}
 	ok := &config.BaitState{ID: "a", Status: "ok", Files: []config.BaitFile{mk("a.txt", "fake"), mk("b.txt", "fake too")}}
 	if why := Replantable(ok); why != "" {
-		t.Fatalf("ABA's own files, as ABA left them: %s", why)
+		t.Fatalf("VexWard's own files, as VexWard left them: %s", why)
 	}
 	// One of them gone: planted again (that's what replant is for).
 	gone := *ok
@@ -38,7 +38,7 @@ func TestReplantable(t *testing.T) {
 	f := mk("c.txt", "fake")
 	os.WriteFile(f.Path, []byte("someone else's now"), 0o600)
 	changed.Files = []config.BaitFile{f}
-	if why := Replantable(&changed); !strings.Contains(why, "changed after ABA made it") {
+	if why := Replantable(&changed); !strings.Contains(why, "changed after VexWard made it") {
 		t.Fatalf("changed: %q", why)
 	}
 	// Same size, touched later: also changed.
@@ -81,6 +81,6 @@ func TestRepairLeavesYourBigFileMissing(t *testing.T) {
 		t.Error("fake content was written under your file's name")
 	}
 	if bs.Files[0].Created {
-		t.Error("your file is now on record as ABA's")
+		t.Error("your file is now on record as VexWard's")
 	}
 }

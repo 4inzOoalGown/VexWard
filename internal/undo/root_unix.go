@@ -25,7 +25,7 @@ func checkRoot(path, uid string, moved bool) (string, error) {
 		return "", err
 	}
 	if fi.Mode()&os.ModeSymlink != 0 {
-		return "", fmt.Errorf("%s is a link: ABA doesn't restore through it", path)
+		return "", fmt.Errorf("%s is a link: VexWard doesn't restore through it", path)
 	}
 	if !fi.IsDir() {
 		return "", fmt.Errorf("%s isn't a folder", path)
@@ -37,7 +37,7 @@ func checkRoot(path, uid string, moved bool) (string, error) {
 	if uid == "" && testing.Testing() {
 		// (tests: their own folders, whoever runs them)
 	} else if want, err := strconv.ParseUint(uid, 10, 32); err != nil || uint64(st.Uid) != want {
-		return "", fmt.Errorf("%s doesn't belong to you, so ABA restores nothing there", path)
+		return "", fmt.Errorf("%s doesn't belong to you, so VexWard restores nothing there", path)
 	}
 	return fmt.Sprintf("%x:%x", uint64(st.Dev), uint64(st.Ino)), nil
 }

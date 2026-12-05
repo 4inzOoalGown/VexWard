@@ -87,7 +87,7 @@ func phoneSetCmd() *cobra.Command {
 			"already go the same way. The guided way is `aba configure`.\n\n" +
 			"\"slot\":\"extra\" sets up a second way alerts go (someone else, or you another way): it gets\n" +
 			"everything the first gets. Telegram: make a bot with @BotFather, write to it once, then give\n" +
-			"its token; ABA finds your chat with it.",
+			"its token; VexWard finds your chat with it.",
 		Example: `  echo {"kind":"ntfy","ntfy":{"topic":"my-secret-topic"}} | aba phone set` + "\n" +
 			`  aba phone set < discord.json      {"kind":"discord","discord":{"webhookUrl":"<the webhook address you copied from Discord>"}}` + "\n" +
 			`  aba phone set < email.json        {"kind":"email","email":{"host":"smtp.gmail.com","port":587,"username":"…","password":"…","to":"me@example.com"},"minTier":"critical"}` + "\n" +
@@ -443,7 +443,7 @@ func recentCmd() *cobra.Command {
 		Use:   "recent [on|off]",
 		Short: "Keep baits out of your Recent files",
 		Long: "If you open a bait yourself, Windows lists it under Recent files, and apps like Copilot then read it.\n" +
-			"With this on (the default), ABA removes those shortcuts.",
+			"With this on (the default), VexWard removes those shortcuts.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -482,7 +482,7 @@ func hideBaitsCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "hide-baits [on|off]",
 		Short: "Hide the bait documents in Explorer",
-		Long: "Hides the documents ABA puts in your folders (password lists, seed phrase, backup codes, KeePass file,\n" +
+		Long: "Hides the documents VexWard puts in your folders (password lists, seed phrase, backup codes, KeePass file,\n" +
 			"the ransomware early warning) in Explorer, so you don't open one by mistake. Programs that list the\n" +
 			"folder still see them. Careful: a stealer that skips hidden files skips them too. Off by default. Windows only.",
 		Args: cobra.MaximumNArgs(1),

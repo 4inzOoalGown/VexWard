@@ -1,14 +1,14 @@
-# A Better Antivirus installer.
+# VexWard installer.
 #
 #   irm https://raw.githubusercontent.com/giudicea/VexWard/main/install.ps1 | iex
 #
 # Downloads the latest release for this PC, checks that the release's
-# SHA256SUMS.txt carries a valid signature from ABA's release key (the same
+# SHA256SUMS.txt carries a valid signature from VexWard's release key (the same
 # key the automatic updates check, its public half written out below), checks
 # the download against that list, and runs `aba install --yes --keep-settings`
 # (Windows asks for permission, and it continues in its own window). It asks
 # nothing, like ABA-Setup.exe: the recommended baits, the Balanced response
-# and automatic updates; then the ABA app opens, and its welcome tour offers
+# and automatic updates; then the VexWard app opens, and its welcome tour offers
 # phone alerts, two more traps and NetShield. An install that's there already
 # is updated or repaired, its settings kept. Afterwards `aba` works in this
 # window too.
@@ -17,7 +17,7 @@
 #   $env:ABA_ARGS = 'install --yes --preset strict --learning 0'
 # NetShield's block lists for an unattended install (with --yes in ABA_ARGS):
 #   $env:ABA_NETSHIELD = 'malware,ads'   (or default, all, off)
-# The ABA app (aba-app.exe, ABA's window) comes along, checked the same way.
+# The VexWard app (aba-app.exe, VexWard's window) comes along, checked the same way.
 # To leave it out, and have updates leave it out too:
 #   $env:ABA_NO_APP = '1'
 
@@ -45,7 +45,7 @@
         throw 'aba-install-stopped'
     }
 
-    # ABA's release key (ed25519, base64): the same one the automatic updates
+    # VexWard's release key (ed25519, base64): the same one the automatic updates
     # check (internal/update) and install.sh carries.
     $releaseKey = 'gll+7fLGt7Kp3NvkyN+lDk1Fb/vQGMWcDtqH1tJRUK4='
 
@@ -144,7 +144,7 @@
     # <<< ed25519
 
     Write-Host ''
-    Write-Host ' A Better Antivirus' -NoNewline
+    Write-Host ' VexWard' -NoNewline
     Write-Host "   it's not an antivirus. it's a better one." -ForegroundColor $dim
     Write-Host ''
 
@@ -152,22 +152,22 @@
     $held = @()
     try {
         if ([Environment]::OSVersion.Version.Major -lt 10) {
-            Stop-Install 'A Better Antivirus needs Windows 10 or 11.'
+            Stop-Install 'VexWard needs Windows 10 or 11.'
         }
         # What Windows lets run, said plainly before anything is downloaded:
         # S mode runs only Store apps, Smart App Control blocks programs that
-        # aren't signed or known to Microsoft (ABA's aren't signed yet), and a
+        # aren't signed or known to Microsoft (VexWard's aren't signed yet), and a
         # PowerShell held to its "constrained" mode (Smart App Control, or a
         # company's policy) can't run the checks below.
         $sacOn = $false
         $ciPolicy = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue
-        $sacHint = 'ABA can only run with Smart App Control off (Windows Security > App & browser control). Turning it off is your choice: it can''t be turned back on without resetting Windows.'
+        $sacHint = 'VexWard can only run with Smart App Control off (Windows Security > App & browser control). Turning it off is your choice: it can''t be turned back on without resetting Windows.'
         if ($ciPolicy -and $ciPolicy.SkuPolicyRequired -eq 1) {
-            Stop-Install 'This PC runs Windows in S mode, which only runs apps from the Microsoft Store, so ABA can''t run on it.' 'Leaving S mode is free (Settings > System > Activation), but it can''t be undone.'
+            Stop-Install 'This PC runs Windows in S mode, which only runs apps from the Microsoft Store, so VexWard can''t run on it.' 'Leaving S mode is free (Settings > System > Activation), but it can''t be undone.'
         }
         if ($ciPolicy -and $ciPolicy.VerifiedAndReputablePolicyState -eq 1) {
             $sacOn = $true
-            Say '!' 'Smart App Control is on: Windows will most likely block ABA.' 'Yellow'
+            Say '!' 'Smart App Control is on: Windows will most likely block VexWard.' 'Yellow'
             Write-Host "   $sacHint Trying anyway." -ForegroundColor $dim
         }
         if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
@@ -221,7 +221,7 @@
         if ($appAsset) { $size += $appAsset.size }
         Say $ok "Downloaded $tag" 'Green' ('{0:N1} MB, {1}' -f ($size / 1MB), $arch)
 
-        # The checksum list must be signed with ABA's release key: whoever can
+        # The checksum list must be signed with VexWard's release key: whoever can
         # change a release's files can change its checksum list too, but can't
         # sign it.
         $sumBytes = [IO.File]::ReadAllBytes($sumFile)
@@ -232,9 +232,9 @@
             $signed = ($verdict -is [bool]) -and $verdict
         } catch { $signed = $false }
         if (-not $signed) {
-            Stop-Install "The release's checksum list isn't signed with ABA's key, so nothing was run." 'Run the command again. If it keeps happening, please open an issue on GitHub.'
+            Stop-Install "The release's checksum list isn't signed with VexWard's key, so nothing was run." 'Run the command again. If it keeps happening, please open an issue on GitHub.'
         }
-        Say $ok "Signed with ABA's release key" 'Green' 'ed25519'
+        Say $ok "Signed with VexWard's release key" 'Green' 'ed25519'
 
         # The programs are held open from here until setup has finished, letting
         # others only read them: what was checked is what setup runs and copies
@@ -280,7 +280,7 @@
             Say $arrow 'Starting setup' 'Green' 'Windows asks for permission, then setup runs in its own window'
             if (-not $wasThere -and -not $noApp) {
                 # The setup window waits for Enter at the end (so it can be read): the app opens after that.
-                Write-Host '   When that window says "Press Enter to close this window", press Enter: ABA opens next.' -ForegroundColor $dim
+                Write-Host '   When that window says "Press Enter to close this window", press Enter: VexWard opens next.' -ForegroundColor $dim
             }
         }
         # No questions (the app's welcome tour asks); an install that's there keeps its settings.
@@ -306,10 +306,10 @@
             # Refused by Windows itself ("An Application Control policy has
             # blocked this file", or an antivirus): say why in words.
             if ($sacOn -or "$_" -match 'Application Control|Smart App Control|policy has blocked') {
-                Stop-Install 'Windows blocked ABA''s program: Smart App Control (or a company''s app policy) only lets signed or known programs run, and ABA''s aren''t signed yet.' $sacHint
+                Stop-Install 'Windows blocked VexWard''s program: Smart App Control (or a company''s app policy) only lets signed or known programs run, and VexWard''s aren''t signed yet.' $sacHint
             }
             if ("$_" -match 'virus|potentially unwanted') {
-                Stop-Install 'Windows Security (or another antivirus) took ABA''s program for a threat and stopped it.' 'ABA plants fake passwords and watches who opens them, which some antivirus programs mistake for malware. If you trust this download, allow it in your antivirus and run the command again.'
+                Stop-Install 'Windows Security (or another antivirus) took VexWard''s program for a threat and stopped it.' 'VexWard plants fake passwords and watches who opens them, which some antivirus programs mistake for malware. If you trust this download, allow it in your antivirus and run the command again.'
             }
             throw
         }
@@ -320,11 +320,11 @@
         $app = Join-Path $env:ProgramFiles 'File Access Monitor\aba-app.exe'
         Write-Host ''
         if ($code -eq 0 -and $installed) {
-            Say $ok 'A Better Antivirus is installed.'
+            Say $ok 'VexWard is installed.'
             if (-not $wasThere -and -not $env:ABA_ARGS -and (Test-Path $app)) {
-                # A first install: the app shows ABA, offers the extras and ends with the safe test.
-                Say $arrow 'Opening ABA' 'Green' 'Windows asks for permission; ABA then shows you around'
-                try { Start-Process -FilePath $app -ArgumentList '--elevate' } catch { Write-Host '   Open it from the Start menu: ABA' -ForegroundColor $dim }
+                # A first install: the app shows VexWard, offers the extras and ends with the safe test.
+                Say $arrow 'Opening VexWard' 'Green' 'Windows asks for permission; VexWard then shows you around'
+                try { Start-Process -FilePath $app -ArgumentList '--elevate' } catch { Write-Host '   Open it from the Start menu: VexWard' -ForegroundColor $dim }
             } elseif (-not (Test-Path $app)) {
                 Write-Host '   Phone alerts, the clipper and miner traps and NetShield are off. Turn them on with ' -NoNewline -ForegroundColor $dim
                 Write-Host 'aba configure' -NoNewline -ForegroundColor Green

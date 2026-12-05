@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test of ABA on macOS, in the spirit of scripts/e2e-linux.sh:
+# End-to-end test of VexWard on macOS, in the spirit of scripts/e2e-linux.sh:
 # install as a launchd daemon, Full Disk Access, fake stealers frozen, kill, a
 # tool let through, resume, trust, release, a sweep, a hard-link trick, a copy
 # made through Finder, the autopsy of a stealer that read a real key before
@@ -16,7 +16,7 @@
 # Mac.
 #
 # Every program that reads a bait is started detached from this script (its
-# parent is launchd): ABA freezes a stealer together with the script that
+# parent is launchd): VexWard freezes a stealer together with the script that
 # started it, and this script would be that script.
 
 set -uo pipefail
@@ -123,7 +123,7 @@ trap 'cleanup' EXIT
 
 # =====================================================================
 say "Before: nothing installed"
-[ -e "$PLIST" ] && fail "ABA is already installed on this Mac: this test is for a throwaway one"
+[ -e "$PLIST" ] && fail "VexWard is already installed on this Mac: this test is for a throwaway one"
 command -v jq >/dev/null || fail "jq is needed"
 csrutil status | grep -q disabled || fail "System Integrity Protection is on: this test needs a throwaway Mac with it off (it writes the privacy database)"
 mkdir -p "$HOME/Documents" "$HOME/Downloads"
@@ -142,7 +142,7 @@ ok "Full Disk Access granted ahead of the install, in the privacy database"
 REALKEY="$HOME/.ssh/id_e2e_real"
 mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"
 [ -e "$REALKEY" ] && fail "$REALKEY exists already"
-printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key: ABA end-to-end test\n-----END OPENSSH PRIVATE KEY-----\n' > "$REALKEY"; chmod 600 "$REALKEY"
+printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key: VexWard end-to-end test\n-----END OPENSSH PRIVATE KEY-----\n' > "$REALKEY"; chmod 600 "$REALKEY"
 
 # =====================================================================
 say "Install"
@@ -169,7 +169,7 @@ printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"aba-e2e"}}
 sudo chmod 600 "$DATA/secrets.json"
 r=$(reloads); sudo kill -HUP "$(service_pid)" || fail "couldn't tell the service to reload"; wait_reloaded "$r"
 sudo aba phone test || fail "aba phone test"
-wait_until 50 has_line 'POST /aba-e2e | A Better Antivirus test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
+wait_until 50 has_line 'POST /aba-e2e | VexWard test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
 ok "aba phone test reached the phone"
 
 sudo aba bait list | sed 's/^/      /'
@@ -193,7 +193,7 @@ mkdir -p "$OUT/plain"
 launch /usr/bin/osascript -e "tell application \"Finder\" to duplicate (POSIX file \"$PASSWORDS\" as alias) to folder (POSIX file \"$OUT/plain\" as alias) with replacing" >/dev/null
 a=$(wait_alert '((.process.image // "") | test("osascript$"))') || fail "no record of osascript having Finder copy the bait"
 [ "$(field "$a" .tier)" != critical ] || fail "an AppleScript one-liner having Finder copy a file is critical: $(field "$a" '.verdict.reasons | tostring')"
-[ "$(field "$a" '[.actions[]? | select(.action=="freeze")] | length')" = 0 ] || fail "ABA froze something for an ordinary copy: $(field "$a" '.actions | tostring')"
+[ "$(field "$a" '[.actions[]? | select(.action=="freeze")] | length')" = 0 ] || fail "VexWard froze something for an ordinary copy: $(field "$a" '.actions | tostring')"
 ok "a $(field "$a" .tier), nothing frozen ($(field "$a" '.verdict.reasons[0]'))"
 
 # =====================================================================
@@ -231,7 +231,7 @@ ok "the stealer and what it started are gone"
 say "A tool with nothing suspicious behind it is let through"
 launch /bin/cat "$PASSWORDS" >/dev/null
 a=$(wait_alert '((.process.image // "") | test("/cat$")) and .tier == "warn"') || fail "no warning for cat reading the bait"
-[ "$(field "$a" '[.actions[]? | select(.action=="freeze")] | length')" = 0 ] || fail "ABA froze cat: $(field "$a" '.actions | tostring')"
+[ "$(field "$a" '[.actions[]? | select(.action=="freeze")] | length')" = 0 ] || fail "VexWard froze cat: $(field "$a" '.actions | tostring')"
 ok "cat, started in the background: a warning, not frozen ($(field "$a" '.verdict.reasons[0]'))"
 
 say "The same tool, run by a script from Downloads"
@@ -430,14 +430,14 @@ ok "isolated: nothing gets out"
 sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null | sed 's/^/      /'
 sudo aba release || fail "aba release"
 curl -s -m 10 -o /dev/null https://www.apple.com || fail "the internet didn't come back after aba release"
-check "pf has no rules of ABA's left" test -z "$(sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null)"
+check "pf has no rules of VexWard's left" test -z "$(sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null)"
 ok "aba release gave the internet back"
 kill -9 "$pid" 2>/dev/null
 
 # =====================================================================
 say "NetShield"
 # A resolver for every name in configd's settings, as a temporary key that
-# ABA's guard process holds: gone as soon as the service dies.
+# VexWard's guard process holds: gone as soon as the service dies.
 NSKEY=State:/Network/Service/ABA-NetShield/DNS
 ns_held() { echo "show $NSKEY" | scutil | grep -q "0 : 127.97.98.97"; }
 ns_dns() { scutil --dns | grep -v -E '^ *(reach|order) '; }
@@ -484,7 +484,7 @@ for f in "${BAIT_FILES[@]}"; do [ -e "$f" ] && fail "bait left behind: $f"; done
 ok "every bait is gone (${#BAIT_FILES[@]} files)"
 check "no pf rules" test -z "$(sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null)"
 check "no NetShield setting" ns_gone
-check "no address of ABA's on the loopback interface" bash -c "! ifconfig lo0 | grep -q 127.97.98.97"
+check "no address of VexWard's on the loopback interface" bash -c "! ifconfig lo0 | grep -q 127.97.98.97"
 check "the real-looking key was left as it was" grep -q "not a real key" "$REALKEY"
 rm -f "$REALKEY"
 say "All good"

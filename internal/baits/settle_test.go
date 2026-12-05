@@ -110,9 +110,9 @@ func TestOwnBaitsAreNotInTheWay(t *testing.T) {
 	s := pooled(dir)
 	u := config.UserInfo{Variant: "a1b2c3"}
 	p := s.Files(u)[0].Path
-	write(t, p, "an ABA bait")
+	write(t, p, "an VexWard bait")
 	if in := Settle(s, &u, map[string]bool{paths.Key(p): true}); len(in) != 0 || len(u.Names) != 0 {
-		t.Fatalf("ABA's own bait counted as yours: %v %v", in, u.Names)
+		t.Fatalf("VexWard's own bait counted as yours: %v %v", in, u.Names)
 	}
 
 	legacy := "login: " + legacyMarkers[0]

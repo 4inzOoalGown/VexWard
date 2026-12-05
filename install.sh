@@ -1,10 +1,10 @@
 #!/bin/sh
-# A Better Antivirus installer for Linux.
+# VexWard installer for Linux.
 #
 #   curl -fsSL https://raw.githubusercontent.com/giudicea/VexWard/main/install.sh | sh
 #
 # Downloads the latest release for this machine, checks that the release's
-# SHA256SUMS-linux.txt carries a valid signature from ABA's release key (the
+# SHA256SUMS-linux.txt carries a valid signature from VexWard's release key (the
 # same key the automatic updates check, its public half written out below),
 # checks the download against that list, and runs `sudo aba install`.
 # Afterwards `aba` works in this terminal.
@@ -35,15 +35,15 @@ stop() {
   exit 1
 }
 
-printf "\n A Better Antivirus   %sit's not an antivirus. it's a better one.%s\n\n" "$D" "$N"
+printf "\n VexWard   %sit's not an antivirus. it's a better one.%s\n\n" "$D" "$N"
 
 [ "$(uname -s)" = Linux ] || stop "This installer is for Linux." "On Windows, see https://github.com/$REPO#install"
 case "$(uname -m)" in
   x86_64|amd64) ARCH=amd64 ;;
   aarch64|arm64) ARCH=arm64 ;;
-  *) stop "There's no build of A Better Antivirus for $(uname -m) yet." ;;
+  *) stop "There's no build of VexWard for $(uname -m) yet." ;;
 esac
-[ -d /run/systemd/system ] || stop "A Better Antivirus needs a system run by systemd, for now."
+[ -d /run/systemd/system ] || stop "VexWard needs a system run by systemd, for now."
 
 fetch() { # fetch URL FILE
   case "$1" in
@@ -86,7 +86,7 @@ fetch "$BASE/$NAME" "$DIR/aba" && fetch "$BASE/$SUMS" "$DIR/$SUMS" && fetch "$BA
   || stop "Release $TAG has no build for this machine ($ARCH), or the download didn't finish." "Check your internet connection and run the command again."
 say "Downloaded $TAG" "$(du -k "$DIR/aba" | cut -f1) KB, $ARCH"
 
-# The checksum list must be signed with ABA's release key.
+# The checksum list must be signed with VexWard's release key.
 command -v openssl >/dev/null 2>&1 || stop "openssl is needed to check the release's signature." "Install it (it's the openssl package) and run the command again."
 printf '%s\n' "$RELEASE_KEY" > "$DIR/key.pem"
 base64 -d "$DIR/$SUMS.sig" > "$DIR/sig.bin" 2>/dev/null || stop "The release's signature is malformed, so nothing was run."
@@ -94,9 +94,9 @@ if ! openssl pkeyutl -verify -pubin -inkey "$DIR/key.pem" -rawin -in "$DIR/$SUMS
   if ! openssl pkeyutl -help 2>&1 | grep -q rawin; then
     stop "This openssl is too old to check the release's signature (it needs OpenSSL 3)." "Install the release by hand instead: see https://github.com/$REPO#linux"
   fi
-  stop "The release's checksum list isn't signed with ABA's key, so nothing was run." "Run the command again. If it keeps happening, please open an issue on GitHub."
+  stop "The release's checksum list isn't signed with VexWard's key, so nothing was run." "Run the command again. If it keeps happening, please open an issue on GitHub."
 fi
-say "Signed with ABA's release key" "ed25519"
+say "Signed with VexWard's release key" "ed25519"
 
 WANT=$(awk -v n="$NAME" '{ f = $2; sub(/^\*/, "", f) } f == n && length($1) == 64 { print tolower($1); exit }' "$DIR/$SUMS")
 GOT=$(sha256sum "$DIR/aba" | cut -d' ' -f1)
@@ -106,7 +106,7 @@ chmod 755 "$DIR/aba"
 
 SUDO=""
 if [ "$(id -u)" != 0 ]; then
-  command -v sudo >/dev/null 2>&1 || stop "Setting ABA up needs root, and sudo isn't here." "Run this as root instead."
+  command -v sudo >/dev/null 2>&1 || stop "Setting VexWard up needs root, and sudo isn't here." "Run this as root instead."
   SUDO=sudo
 fi
 if [ -z "${ABA_ARGS:-}" ]; then
@@ -132,7 +132,7 @@ R=""
 trap '"'"'[ -z "$R" ] || rm -rf "$R"'"'"' EXIT INT TERM
 refuse() { echo "$1: nothing was run." >&2; exit "$2"; }
 # A new folder only root can change, where programs may run (some systems
-# mount /var/tmp or /tmp noexec): /usr/local/lib first, where ABA goes anyway.
+# mount /var/tmp or /tmp noexec): /usr/local/lib first, where VexWard goes anyway.
 for d in /usr/local/lib /var/lib /root /var/tmp; do
   [ -d "$d" ] || continue
   R=$(mktemp -d "$d/aba-install.XXXXXX" 2>/dev/null) || { R=""; continue; }
@@ -153,7 +153,7 @@ for d in /usr/local/lib /var/lib /root /var/tmp; do
   if "$R/aba" --version >/dev/null 2>&1; then break; fi
   rm -rf "$R"; R=""
 done
-[ -n "$R" ] || refuse "No folder here lets ABA run as root" 92
+[ -n "$R" ] || refuse "No folder here lets VexWard run as root" 92
 "$R/aba" "$@"'
 set +e
 # shellcheck disable=SC2086 # ABA_ARGS is a list of words on purpose
@@ -162,7 +162,7 @@ CODE=$?
 set -e
 printf '\n'
 if [ "$CODE" = 0 ] && [ -x /usr/local/lib/file-access-monitor/aba ]; then
-  say "A Better Antivirus is installed."
+  say "VexWard is installed."
   printf '   %sType%s aba%s for the dashboard, or%s aba test%s to watch it catch a fake stealer.%s\n\n' "$D" "$G" "$D" "$G" "$D" "$N"
 elif [ "$CODE" != 0 ]; then
   printf ' %s✗ Setup didn'"'"'t finish (exit code %s).%s  %sRun the command again to retry.%s\n\n' "$R" "$CODE" "$N" "$D" "$N"

@@ -68,7 +68,7 @@ func TestMissingDocumentsIsntMadeAndTheBaitWaits(t *testing.T) {
 				t.Fatal("nothing to discard, yet Discard says something stays")
 			}
 			if _, err := os.Stat(filepath.Join(u.Profile, strings.Split(rel, `\`)[0])); !errors.Is(err, os.ErrNotExist) {
-				t.Fatalf("ABA made the person's own folder: %v", err)
+				t.Fatalf("VexWard made the person's own folder: %v", err)
 			}
 			// A decoy app's folders are still made as before.
 			brave, _ := ByID("brave")

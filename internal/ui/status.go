@@ -49,7 +49,7 @@ func LoadStatus() StatusData {
 	pub, err := config.LoadPublic()
 	if err != nil {
 		if d.Service == svcctl.Running {
-			d.Err = errors.New("ABA is running, but its status isn't available yet (it's published within a minute of starting)")
+			d.Err = errors.New("VexWard is running, but its status isn't available yet (it's published within a minute of starting)")
 		}
 		return d
 	}
@@ -542,7 +542,7 @@ func AlertDetail(a *alerts.Alert) string {
 		}
 	}
 	if a.Status == alerts.StatusNoted {
-		b.WriteString("\n" + Dim.Render("Noted quietly: it looks legitimate, so ABA didn't interrupt you about it. Nothing waits for an answer; if it's yours, trusting it keeps it out of the history too.") + "\n")
+		b.WriteString("\n" + Dim.Render("Noted quietly: it looks legitimate, so VexWard didn't interrupt you about it. Nothing waits for an answer; if it's yours, trusting it keeps it out of the history too.") + "\n")
 	}
 	if a.Status == "resolved" {
 		b.WriteString("\n" + Good.Render(IconOK+" Resolved: "+a.Note) + "\n")

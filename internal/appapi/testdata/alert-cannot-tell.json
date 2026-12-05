@@ -96,9 +96,9 @@
     "finished": "2026-11-26T22:15:39Z",
     "answer": "cannot-tell",
     "tone": "warn",
-    "headline": "ABA can't tell whether it took anything of yours.",
+    "headline": "VexWard can't tell whether it took anything of yours.",
     "summary": [
-      "It started before ABA did, so the flight recorder didn't see its first seconds."
+      "It started before VexWard did, so the flight recorder didn't see its first seconds."
     ],
     "steps": [
       "Kill Setup.exe.",
@@ -106,7 +106,7 @@
     ],
     "stepsUrgent": false,
     "unsure": [
-      "It had been running for 3 minutes before ABA's service started.",
+      "It had been running for 3 minutes before VexWard's service started.",
       "Your Telegram data wasn't watched (installed after the flight recorder started)."
     ],
     "leads": [
@@ -178,8 +178,8 @@
         "key": "answer",
         "title": "Answer",
         "lines": [
-          "ABA can't tell whether it took anything of yours.",
-          "It started before ABA did, so the flight recorder didn't see its first seconds."
+          "VexWard can't tell whether it took anything of yours.",
+          "It started before VexWard did, so the flight recorder didn't see its first seconds."
         ]
       },
       {
@@ -192,9 +192,9 @@
       },
       {
         "key": "unsure",
-        "title": "Why ABA can't be sure",
+        "title": "Why VexWard can't be sure",
         "lines": [
-          "It had been running for 3 minutes before ABA's service started.",
+          "It had been running for 3 minutes before VexWard's service started.",
           "Your Telegram data wasn't watched (installed after the flight recorder started)."
         ]
       },
@@ -209,12 +209,12 @@
         "key": "sent",
         "title": "What it sent over the network",
         "lines": [
-          "ABA can't tell: the network record wasn't running when it started (the service had just restarted)."
+          "VexWard can't tell: the network record wasn't running when it started (the service had just restarted)."
         ]
       },
       {
         "key": "watched",
-        "title": "What ABA was watching while it ran",
+        "title": "What VexWard was watching while it ran",
         "lines": [
           "watched   your Chrome (since Nov 27 08:01)",
           "not here  your Firefox",
@@ -226,7 +226,7 @@
         "title": "Files that appeared while it ran",
         "lines": [
           "C:\\Users\\sam\\AppData\\Local\\Temp\\_MEI66402  212 files, 31.0 MB: the program's own code, unpacked there while it ran (it runs code from this folder); not listed",
-          "(Files that appeared in these places while it ran. Unless it has one open, ABA can't prove it made it.)"
+          "(Files that appeared in these places while it ran. Unless it has one open, VexWard can't prove it made it.)"
         ]
       },
       {
@@ -251,12 +251,12 @@
       },
       {
         "key": "did",
-        "title": "What ABA did",
+        "title": "What VexWard did",
         "lines": [
           "Caught on Thu Nov 26 2026 at 22:15:30, the moment it opened the bait (stopped 120 ms after).",
           "Done: Froze it and 1 process(es) it started",
           "Done: Cut its internet",
-          "To answer it, type one of these in a command window opened as administrator (or answer ABA's first popup about it):",
+          "To answer it, type one of these in a command window opened as administrator (or answer VexWard's first popup about it):",
           "aba kill c41e  it's malware: end it (it stays cut off)",
           "aba trust c41e  it's yours: undo everything and stop alerting about it",
           "aba resume c41e  not sure: let it run again, without trusting it"

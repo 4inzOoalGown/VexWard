@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security problem privately
-    url: https://github.com/vulnix0x4/a-better-antivirus/security/advisories/new
-    about: A way to get around ABA, disable it, or abuse it. Please don't post these publicly. See SECURITY.md.
+    url: https://github.com/giudicea/VexWard/security/advisories/new
+    about: A way to get around VexWard, disable it, or abuse it. Please don't post these publicly. See SECURITY.md.
   - name: Security policy (SECURITY.md)
-    url: https://github.com/vulnix0x4/a-better-antivirus/blob/main/SECURITY.md
+    url: https://github.com/giudicea/VexWard/blob/main/SECURITY.md
     about: What counts as a vulnerability, and how releases and updates are protected.
   - name: Questions (FAQ)
-    url: https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/FAQ.md
+    url: https://github.com/giudicea/VexWard/blob/main/docs/FAQ.md
     about: famsvc.exe, speed, false positives, VPNs, several accounts, uninstalling, privacy.

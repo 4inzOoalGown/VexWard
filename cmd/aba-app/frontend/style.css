@@ -860,6 +860,7 @@ html[data-still] .rt-line path{stroke-dashoffset:0}
 .uh-list,.ud-list{display:flex;flex-direction:column;gap:22px;margin-top:8px}
 .uh-list li,.ud-list li{display:flex;gap:16px;align-items:flex-start}
 .uh-list b,.ud-list b{display:block;font:600 18px var(--disp)}.uh-list p{color:var(--ink2);font-size:14px;margin-top:3px}
+.uh-origin{margin-top:28px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);color:var(--ink3);font-size:13px;line-height:1.45}
 
 /* Ransomware undo */
 .r-undo .ud-top{display:flex;gap:16px;align-items:flex-start;margin-bottom:12px}

@@ -52,11 +52,11 @@ func TestDocumentsBaitsWaitAndSetupGoesOn(t *testing.T) {
 	}
 	line := r.words(u.Name)
 	if !strings.HasPrefix(line, "2 of 6 in place; 4 baits wait (password list in Documents, ") ||
-		!strings.Contains(line, "your Documents folder ("+u.Documents+") isn't there, and ABA doesn't make it") {
+		!strings.Contains(line, "your Documents folder ("+u.Documents+") isn't there, and VexWard doesn't make it") {
 		t.Errorf("step line: %q", line)
 	}
 	if _, err := os.Stat(filepath.Join(home, "OneDrive")); !os.IsNotExist(err) {
-		t.Fatalf("ABA made the missing folder: %v", err)
+		t.Fatalf("VexWard made the missing folder: %v", err)
 	}
 	if w := st.Waiting["keepass"]; w == nil || !strings.Contains(w.Why, "isn't there") {
 		t.Fatalf("waiting: %+v", w)

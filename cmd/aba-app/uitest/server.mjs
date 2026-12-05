@@ -54,5 +54,5 @@ export function start(port = 0) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const s = await start(Number(process.argv[2]) || 8787);
-  console.log('ABA app page (mock bridge): ' + s.url + '?home=frozen');
+  console.log('VexWard app page (mock bridge): ' + s.url + '?home=frozen');
 }

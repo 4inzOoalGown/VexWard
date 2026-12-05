@@ -5,18 +5,18 @@ guards with App-Bound Encryption (Chrome 127+, Edge, Brave) can't decrypt them
 from their own process: the browser's elevation service only answers the
 browser itself. So the strongest public tools, and the stealers that copy
 them, run their code **inside the genuine, signed browser**, and that code reads
-every profile's databases from there. ABA plants a fake profile (`Profile 23`
+every profile's databases from there. VexWard plants a fake profile (`Profile 23`
 or similar) inside each real browser's own data folder. The browser itself
 never opens it (it only opens the profiles listed in its `Local State`), so
 the browser opening it means code that isn't the browser's is running in it.
 
 The policy (`internal/engine/host.go`, since #34) decides by which browser it is:
 
-| the browser that opened the fake profile | ABA does |
+| the browser that opened the fake profile | VexWard does |
 |---|---|
-| created suspended and never ran as a browser, started hidden, with no window on your screen, started with windowless switches, or started by a program ABA would stop itself | **critical, frozen whole** (main process and everything it started) inside the open, with what started it; the starter's internet is cut |
+| created suspended and never ran as a browser, started hidden, with no window on your screen, started with windowless switches, or started by a program VexWard would stop itself | **critical, frozen whole** (main process and everything it started) inside the open, with what started it; the starter's internet is cut |
 | the browser window you're using (a window on screen, or visibility unknown, started normally) | **critical, kept running**: every window of that browser loses its internet until you say so. Freezing it would lose your tabs and unsaved work, and it isn't where a stealer keeps what it took. **The program that put its code in is frozen and cut off** (new on this branch, see below) |
-| already exited when ABA looked | critical, reported; nothing to freeze |
+| already exited when VexWard looked | critical, reported; nothing to freeze |
 
 This document is the evidence that it does what it says on real tools, and
 that a normal PC never trips it. The owner's bar: "only if it actually works
@@ -54,7 +54,7 @@ rest.
 
 ## Lab results
 
-ABA: `main` ea78d85 installed with the real `ABA-Setup.exe` from CI
+VexWard: `main` ea78d85 installed with the real `ABA-Setup.exe` from CI
 (installer.yml run 46404831539), preset Balanced. The tools were run as the
 desktop user from Downloads, the way a stealer runs. Evidence:
 `~/aba-vm-lab/traps-wave-b/` (RESULTS.md and the per-run folders).
@@ -94,14 +94,14 @@ browser: it hands what it reads back to the program that put it there (a
 pipe), and that program sends it on. Cutting the browser's internet doesn't
 stop that program, and nothing else was looking for it.
 
-What the lab showed: while ABA decides, the injector still holds the process
+What the lab showed: while VexWard decides, the injector still holds the process
 handle it injected with (full access) and waits for its data. Nothing else
 outside Windows' core processes and the browser's own processes holds a
 handle to a browser that can write into its memory or start a thread in it.
 Measured with three browsers open: only System, `csrss`, `lsass`, two
 `svchost` (all session 0 or protected) and the browser itself.
 
-So on this branch, when the browser you're using opens its fake profile, ABA
+So on this branch, when the browser you're using opens its fake profile, VexWard
 first cuts the browser's internet, then reads the system handle table once
 (`procinfo.HandleHolders`, the same list the autopsy already reads). It looks
 for processes holding a handle to the process that opened the profile, or to
@@ -109,7 +109,7 @@ the browser's main process, that can write into its memory, map a section
 into it or change its memory (`PROCESS_VM_OPERATION`), or start a thread in
 it.
 
-- **Left out:** the browser instance's own processes; ABA; what ABA never
+- **Left out:** the browser instance's own processes; VexWard; what VexWard never
   touches (Windows' core processes); Windows' own and signed programs
   outside a person's session (services hold such handles to every process).
   A process is one of the browser's own only if it runs the browser's
@@ -123,7 +123,7 @@ it.
     (`PROC_THREAD_ATTRIBUTE_PARENT_PROCESS`, which only needs
     `PROCESS_CREATE_PROCESS` on the browser). A copy of the browser's
     program that names the browser as its parent is taken for one of the
-    browser's own, and isn't frozen. ABA can't tell it apart cheaply. The
+    browser's own, and isn't frozen. VexWard can't tell it apart cheaply. The
     obvious check, "the browser holds a handle to every process it
     started", is false for the browser's own crash handler. Tried in the
     lab, it froze the person's crash handler. The copy's code is still cut
@@ -133,17 +133,17 @@ it.
   run its code in it, and use that copy to write into the browser you're
   using. That copy isn't part of your browser, and nothing makes a browser
   open another copy of itself with such rights. It's frozen with whatever
-  started it (unless that's one of Windows', ABA, or trusted), and the
+  started it (unless that's one of Windows', VexWard, or trusted), and the
   starter's file is cut off if it's unsigned in your folders. The browser's
   own file is never cut off for it.
-- **Outside your session:** a holder that ABA would stop for reading a bait
+- **Outside your session:** a holder that VexWard would stop for reading a bait
   (a stealer made into a SYSTEM scheduled task, an unsigned program in
   ProgramData) is frozen as well. Anything else outside your session is
   named, unless it's Windows' own or signed. Windows' own signed tools from
   System32 (PowerShell, cmd) running outside your session are named, not
   frozen: that's how a PC's management software (Intune, SCCM, an RMM agent)
   runs them, and they can hold such handles for their own reasons.
-- **Frozen:** a holder ABA's trust rules would stop for reading a bait
+- **Frozen:** a holder VexWard's trust rules would stop for reading a bait
   (unsigned in your folders, a script host), elevated or not (stealers
   elevate, so the instant path judges admins too). It's frozen with what it
   started, but **the browser is always spared**, even when that program
@@ -168,7 +168,7 @@ it.
   its internet was cut.
 
 - **A browser a script started** (a `.bat`, PowerShell) counts as started
-  by a program ABA wouldn't trust, under the rule `main` already had. When it
+  by a program VexWard wouldn't trust, under the rule `main` already had. When it
   opens its fake profile, it's frozen whole with the script, like a stealer's
   copy, even if its window is on screen (lab: "a Chrome started by cmd.exe",
   frozen in 130 ms). That rule isn't new here; it stays until the owner
@@ -176,14 +176,14 @@ it.
   easily. When such a browser had a window on screen, the alert, the app and
   the popup say so plainly: "Your Chrome window froze because
   open-browser.bat in your Downloads folder started it, and then it opened
-  ABA's fake profile. Resume gives it back." The app says it, and the
+  VexWard's fake profile. Resume gives it back." The app says it, and the
   "kept running, cut off / froze the program that put its code in / also
   has access, usually normal" lines, in all five of its languages (the
   popup and the CLI are English).
 
 What the person sees:
 
-- The popup: "ABA froze X: it holds a way into Chrome's memory, so it's the
+- The popup: "VexWard froze X: it holds a way into Chrome's memory, so it's the
   program that put its code there. Kill it? Yes = Kill it (recommended), then
   close Chrome and open it again; No = unfreeze it and give Chrome its
   internet back".
@@ -198,7 +198,7 @@ Found and fixed on the way:
 
 - `aba kill` ran the CLI's evidence-saving autopsy of the alert's program,
   which is the browser here. That autopsy checksums baits to recognise staged
-  copies, and from the CLI that read raised a critical alert against ABA's own
+  copies, and from the CLI that read raised a critical alert against VexWard's own
   `aba.exe` (alert 6499 in the Arm run). Now the CLI's autopsy of such an
   alert is about the frozen injector.
 - An autopsy run by the CLI (the fallback when the service didn't run one)
@@ -231,7 +231,7 @@ the browser into another program of yours. The worst it gets out of that:
 - **Freezing that program** (the browser is never frozen), which it could do
   anyway as you.
 - **Cutting the internet of that program's file**, but only if the file is
-  unsigned and in your folders. ABA's own programs, Windows' tools (`cmd`,
+  unsigned and in your folders. VexWard's own programs, Windows' tools (`cmd`,
   PowerShell, `ssh`, `wsl`) and anything signed can't be cut off this way.
 
 ### Re-test after the review (Arm lab, branch build twb3/twb4, Chrome 158)
@@ -275,7 +275,7 @@ right after an update, the fake one included, when its update snapshot runs
 
 A 4-hour scripted session on a fresh clone of the clean Edge lab (Windows 11
 Arm, real internet through NAT, no test tools on it), running this branch's
-ABA (v0.10.3-dev.twb2, Balanced) over the real CI Setup. Browsers came from
+VexWard (v0.10.3-dev.twb2, Balanced) over the real CI Setup. Browsers came from
 their official installers: Chrome 158.0.8127.89, Edge 158.0.4370.45, Brave
 1.100.59, Firefox 161. Fake profiles were planted in Chrome (`Profile 29`),
 Edge (`Profile 16`) and Brave (`Profile 13`).
@@ -305,10 +305,10 @@ cycle doing all of this:
 | what | result |
 |---|---|
 | a genuine browser opening its fake profile | **0** |
-| any ABA alert about a browser's fake profile | **0** |
+| any VexWard alert about a browser's fake profile | **0** |
 | other alerts | 11 × info "msedge.exe read a bait (looks legitimate)", noted quietly: Edge's own Desktop-shortcut scan reading the Desktop password list about 60 s after each Edge start (known since issue #35; unrelated to this trap) |
 | fake profiles at the end | still there and untouched next to the new `Profile 1`–`3` |
-| inject-capable handles to browsers (logged every minute, 245 rounds) | Windows' own (System, `csrss`, `lsass`, `svchost`), each browser's own processes, Firefox's `crashhelper.exe` (signed, Program Files: never stopped), and the driver's own `powershell.exe`, which keeps the handle of every browser it started. That last one would be stopped only if that browser opened its fake profile, which never happened. It matches the rule `main` already has: a browser started by a program ABA would stop is no longer "the browser you're using" |
+| inject-capable handles to browsers (logged every minute, 245 rounds) | Windows' own (System, `csrss`, `lsass`, `svchost`), each browser's own processes, Firefox's `crashhelper.exe` (signed, Program Files: never stopped), and the driver's own `powershell.exe`, which keeps the handle of every browser it started. That last one would be stopped only if that browser opened its fake profile, which never happened. It matches the rule `main` already has: a browser started by a program VexWard would stop is no longer "the browser you're using" |
 
 Not covered: browser sync and import (they need real accounts), and a
 browser upgrading to a new major version mid-session (the updaters found

@@ -226,7 +226,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 					start = t
 				}
 			} else if p == c.PID {
-				startWhy = "it had exited by the time ABA looked"
+				startWhy = "it had exited by the time VexWard looked"
 			}
 		}
 		members = append(members, m)
@@ -312,7 +312,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 		}
 		f.net, f.netOn, f.netWhy = res, why == "", why
 	} else {
-		f.netWhy = "only ABA's service keeps it"
+		f.netWhy = "only VexWard's service keeps it"
 	}
 
 	realFiles := map[string]string{}
@@ -367,7 +367,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 	since := start
 	if since.IsZero() {
 		since = c.BaitAt.Add(-10 * time.Minute)
-		a.Notes = append(a.Notes, "Not knowing when it started, ABA looked for files that appeared in the 10 minutes before the catch.")
+		a.Notes = append(a.Notes, "Not knowing when it started, VexWard looked for files that appeared in the 10 minutes before the catch.")
 	}
 	var dirs []Dir
 	if h.StagingDirs != nil {
@@ -460,12 +460,12 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 		if kind := archiveKind(st.Path); kind != "" {
 			st.Archive = kind
 			if kind == "7z" || kind == "rar" {
-				st.What = "a " + kind + " archive (ABA can't list what's in one)"
+				st.What = "a " + kind + " archive (VexWard can't list what's in one)"
 			} else {
 				entries, more, err := k.listArchive(st.Path, kind)
 				st.Entries, st.More = entries, more
 				if err != nil {
-					st.What = "an archive ABA couldn't read all of: " + err.Error()
+					st.What = "an archive VexWard couldn't read all of: " + err.Error()
 				}
 				nb, nr := 0, 0
 				for _, e := range entries {

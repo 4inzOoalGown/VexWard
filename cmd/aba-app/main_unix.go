@@ -52,7 +52,7 @@ func main() {
 	selftestOut := flag.String("selftest-out", "", "also write the self-test report here")
 	flag.Bool("probe", false, "(Windows only)")
 	debugLog := flag.String("debug-log", "", "write start-up steps to this file")
-	elevate := flag.Bool("elevate", false, "ask for an administrator's password first (the launcher's ABA)")
+	elevate := flag.Bool("elevate", false, "ask for an administrator's password first (the launcher's VexWard)")
 	fromService := flag.Bool("from-service", false, "started by the service for --alert (its ticket on standard input)")
 	flag.Parse()
 	// macOS starts an app from Launchpad, Spotlight, the Dock or Finder
@@ -201,7 +201,7 @@ func (a *App) run() int {
 		}()
 	}
 	opts := &options.App{
-		Title:  "ABA",
+		Title:  "VexWard",
 		Width:  1440,
 		Height: 900,
 		// Smaller than on Windows: a 13-inch Mac at its default resolution
@@ -242,7 +242,7 @@ func (a *App) run() int {
 			TitleBar: mac.TitleBarHiddenInset(),
 			// (no Appearance: the window follows the system's light or
 			// dark, and so does the page when it's set to follow it)
-			About: &mac.AboutInfo{Title: "ABA", Message: "A Better Antivirus " + a.version},
+			About: &mac.AboutInfo{Title: "VexWard", Message: "VexWard " + a.version},
 		},
 	}
 	if !a.selftest {
@@ -351,7 +351,7 @@ func (a *App) fatal(err error) int {
 		a.finish(map[string]any{"ok": false, "error": err.Error()})
 		os.Exit(1)
 	}
-	fmt.Fprintln(os.Stderr, "ABA can't open:", err)
+	fmt.Fprintln(os.Stderr, "VexWard can't open:", err)
 	if !(a.fromService && a.alert != "") {
 		tellCantOpen(err)
 	}

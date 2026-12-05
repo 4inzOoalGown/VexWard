@@ -99,7 +99,7 @@ func (s *server) undoMaintain() {
 			s.undoWatchLocked(cfg)
 			if drops, err := undo.PruneNow(sys, cfg, now); err == nil {
 				for _, d := range drops {
-					s.log.Printf("ransomware undo (off): let go of ABA's copy %s from %s: %s", d.Copy.ID, d.Copy.Created.Local().Format(time.DateTime), d.Why)
+					s.log.Printf("ransomware undo (off): let go of VexWard's copy %s from %s: %s", d.Copy.ID, d.Copy.Created.Local().Format(time.DateTime), d.Why)
 				}
 			}
 			s.undoDisks(cfg)
@@ -116,7 +116,7 @@ func (s *server) undoMaintain() {
 		s.log.Printf("ransomware undo: pruning: %v", err)
 	} else {
 		for _, d := range drops {
-			s.log.Printf("ransomware undo: deleted ABA's copy %s from %s: %s", d.Copy.ID, d.Copy.Created.Local().Format(time.DateTime), d.Why)
+			s.log.Printf("ransomware undo: deleted VexWard's copy %s from %s: %s", d.Copy.ID, d.Copy.Created.Local().Format(time.DateTime), d.Why)
 		}
 	}
 	if undo.DueNow(sys, cfg, now) {
@@ -152,7 +152,7 @@ func (s *server) undoNoticeOff(cfg *config.Config) {
 	default:
 		left += ", so files can still be put back meanwhile"
 	}
-	summary := fmt.Sprintf("ABA takes no new copies of your disk. %s. "+
+	summary := fmt.Sprintf("VexWard takes no new copies of your disk. %s. "+
 		"If you didn't turn it off, something else did: turn it back on in Settings › Undo, and check this %s.", left, platform.PC)
 	s.log.Printf("ransomware undo: turned off; %d copies left to age out", n)
 	s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "Ransomware undo was turned off", summary, nil)
@@ -207,22 +207,22 @@ func (s *server) undoWatchLocked(cfg *config.Config) {
 		ids = append(ids, g.ID)
 	}
 	if evicted {
-		s.log.Printf("ransomware undo: the system removed ABA's cop%s itself (to make room, or a feature update): %s", plural(len(gone)), strings.Join(ids, ", "))
+		s.log.Printf("ransomware undo: the system removed VexWard's cop%s itself (to make room, or a feature update): %s", plural(len(gone)), strings.Join(ids, ", "))
 		if runtime.GOOS == "windows" {
 			// Told quietly: a note in History, no popup, nothing to the phone.
-			s.eng.SystemAlert(alerts.KindTamper, config.TierInfo, fmt.Sprintf("Windows removed %d of ABA's restore copies", len(gone)),
-				"Windows dropped them itself: its records say it deleted shadow copies to make room (the disk or the copies' storage was full), or a feature update was installed. ABA takes a new copy at its next check.", nil)
+			s.eng.SystemAlert(alerts.KindTamper, config.TierInfo, fmt.Sprintf("Windows removed %d of VexWard's restore copies", len(gone)),
+				"Windows dropped them itself: its records say it deleted shadow copies to make room (the disk or the copies' storage was full), or a feature update was installed. VexWard takes a new copy at its next check.", nil)
 		}
 		return
 	}
-	s.log.Printf("ransomware undo: ABA's cop%s vanished without ABA: %s", plural(len(gone)), strings.Join(ids, ", "))
+	s.log.Printf("ransomware undo: VexWard's cop%s vanished without VexWard: %s", plural(len(gone)), strings.Join(ids, ", "))
 	if runtime.GOOS != "windows" {
 		return
 	}
-	summary := fmt.Sprintf("%d of ABA's restore copies of your disk were deleted, and not by ABA or by Windows making room. "+
+	summary := fmt.Sprintf("%d of VexWard's restore copies of your disk were deleted, and not by VexWard or by Windows making room. "+
 		"Ransomware deletes them first, with administrator rights, just before it encrypts. If you didn't do this "+
 		"(System Protection, Disk Cleanup, vssadmin), unplug this PC from the network now and check it.", len(gone))
-	s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Something deleted ABA's restore copies", summary, nil)
+	s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Something deleted VexWard's restore copies", summary, nil)
 }
 
 func plural(n int) string {
@@ -248,7 +248,7 @@ func (s *server) undoOnAlert(a *alerts.Alert) {
 	// out after undo went off is worth keeping for it).
 	if undo.Offer(a) && len(undo.Copies()) > 0 {
 		undo.HoldCopies(a, time.Now())
-		s.log.Printf("ransomware undo: holding ABA's copies from before %s for alert %s", a.Time.Local().Format(time.DateTime), a.ID)
+		s.log.Printf("ransomware undo: holding VexWard's copies from before %s for alert %s", a.Time.Local().Format(time.DateTime), a.ID)
 	}
 	cfg := s.undoCfg()
 	if cfg == nil || undo.Ransomware(a) {

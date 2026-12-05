@@ -24,7 +24,7 @@ func checksCmds() []*cobra.Command {
 	scan := &cobra.Command{
 		Use:   "full-scan [on|off|now]",
 		Short: "The monthly full scan of the computer",
-		Long: "Once a month ABA asks the system's own scanner to look at everything: Microsoft Defender's\n" +
+		Long: "Once a month VexWard asks the system's own scanner to look at everything: Microsoft Defender's\n" +
 			"full scan on Windows, ClamAV on Linux where it's installed (macOS has none a program can start).\n" +
 			"What it found goes to your phone and into the weekly summary. On unless switched off.\n" +
 			"`aba full-scan now` runs one now and waits for it (it can take an hour or more).",
@@ -83,8 +83,8 @@ func checksCmds() []*cobra.Command {
 	self := &cobra.Command{
 		Use:   "self-test [on|off]",
 		Short: "The weekly self-test",
-		Long: "Once a week ABA runs its safe test by itself, quietly: a harmless fake stealer reads a bait, and\n" +
-			"the weekly summary says whether ABA caught it (your phone hears at once if it didn't). No popup,\n" +
+		Long: "Once a week VexWard runs its safe test by itself, quietly: a harmless fake stealer reads a bait, and\n" +
+			"the weekly summary says whether VexWard caught it (your phone hears at once if it didn't). No popup,\n" +
 			"no phone alert for the test itself. On unless switched off. `aba test` runs it with you watching.",
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -129,7 +129,7 @@ func checksCmds() []*cobra.Command {
 			}
 			setDetails(map[string]any{"value": v})
 			if v == "on" {
-				fmt.Println(ui.Good.Render(ui.IconOK) + " ABA tests itself once a week, quietly.")
+				fmt.Println(ui.Good.Render(ui.IconOK) + " VexWard tests itself once a week, quietly.")
 			} else {
 				fmt.Println(ui.Good.Render(ui.IconOK) + " No weekly self-test.")
 			}

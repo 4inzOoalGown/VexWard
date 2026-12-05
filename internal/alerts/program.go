@@ -84,15 +84,15 @@ func (h *Hosted) Noun() string {
 func (h *Hosted) Note() string {
 	switch {
 	case h.Kind == "url":
-		return "on the internet: ABA didn't fetch it"
+		return "on the internet: VexWard didn't fetch it"
 	case h.Kind == "code":
 		return ""
 	case h.Kind == "com" && h.Path == "":
-		return "ABA couldn't tell which file that is"
+		return "VexWard couldn't tell which file that is"
 	case h.Remote:
 		return safefile.NotLocalWord(h.Path)
 	case h.Bait != "":
-		return "that's one of ABA's baits"
+		return "that's one of VexWard's baits"
 	case h.Skip != "":
 		return h.Skip
 	case h.Missing:
@@ -146,7 +146,7 @@ func (h *Hosted) aside() string {
 // LinkedBeforeWord says that dir, a folder Windows searches first, is a
 // link ABA didn't follow.
 func LinkedBeforeWord(dir string) string {
-	return "Windows looks in " + dir + " first, a link ABA didn't follow: the DLL it ran may be one there instead"
+	return "Windows looks in " + dir + " first, a link VexWard didn't follow: the DLL it ran may be one there instead"
 }
 
 // Short is h in a few words for a phone alert: the file's name, never its
@@ -160,7 +160,7 @@ func (h *Hosted) Short() string {
 	case h.Kind == "url":
 		l = h.Label() + ": " + Visible(h.Path)
 	case h.Bait != "":
-		return h.Label() + ": one of ABA's baits"
+		return h.Label() + ": one of VexWard's baits"
 	case h.Path != "":
 		l = h.Label() + ": " + Visible(baseName(h.Path))
 	default:
@@ -201,7 +201,7 @@ func ModuleLine(m Module, show func(string) string) string {
 
 // ModulesIncompleteWord is said when the list of what a program had loaded
 // couldn't be finished.
-const ModulesIncompleteWord = "ABA couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it"
+const ModulesIncompleteWord = "VexWard couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it"
 
 // ModuleWord is who signed an add-on, or why ABA didn't look at it.
 func ModuleWord(m Module) string {
@@ -277,7 +277,7 @@ type SecurityNote struct {
 }
 
 // SecurityJudge is said once after the SecurityNotes: what to make of them.
-const SecurityJudge = "Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so ABA didn't let it go for that: you decide."
+const SecurityJudge = "Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so VexWard didn't let it go for that: you decide."
 
 // SecurityNotes say when a security company vouches for the caught program,
 // what it ran, or a program that started it: security programs sometimes

@@ -81,6 +81,6 @@ func holdLock(p string) bool {
 // (the terminal has it too).
 func tellCantOpen(err error) {
 	if p, e := exec.LookPath("notify-send"); e == nil {
-		exec.Command(p, "-a", "ABA", "ABA can't open", err.Error()).Run()
+		exec.Command(p, "-a", "VexWard", "VexWard can't open", err.Error()).Run()
 	}
 }
