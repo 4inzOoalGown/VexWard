@@ -523,7 +523,7 @@ function ReportPage([string[]]$cmd) {
 $pagesBefore = @(PageFiles)
 $rp = ReportPage @('report', $ac.id)
 Check ($rp.Status -eq 200 -and $rp.Page.Contains($ac.autopsy.headline)) "aba report $($ac.id): the page has the headline ($($rp.Url))"
-Check ($rp.Page.Contains('What it sent over the network') -and $rp.Page.Contains("aba kill $(($ac.id -split '-')[-1])")) 'and the rest of the report: where it sent, and how to end it'
+Check ($rp.Page.Contains('What it sent over the network') -and $rp.Page.Contains("vexward kill $(($ac.id -split '-')[-1])")) 'and the rest of the report: where it sent, and how to end it'
 # Only markup counts: the report's text quotes addresses the stealer used
 # (escaped, never loaded), which may well end in .png or .js.
 $loads = [regex]::Matches($rp.Raw, '(?i)<(script|iframe|object|embed)\b|@import|<[a-z][^>]*\s(src|href|action|data)\s*=\s*["'']?\s*(https?:|//|javascript:)|url\(\s*["'']?\s*(https?:|//)') | ForEach-Object { $_.Value }
