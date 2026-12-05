@@ -431,7 +431,7 @@ function showNews() {
   S.info = info;
   setOS(info.os);
   const prefs = info.prefs || {};
-  S.prefs = { theme: prefs.theme || 'system', lang: prefs.lang || 'system', zoom: prefs.zoom || 100 };
+  S.prefs = { theme: prefs.theme || 'dark', lang: prefs.lang || 'system', zoom: prefs.zoom || 100 };
   setTheme(S.prefs.theme, info.systemTheme); setZoom(S.prefs.zoom);
   await setLanguage(info.lang || 'en');
   localizeFrame();

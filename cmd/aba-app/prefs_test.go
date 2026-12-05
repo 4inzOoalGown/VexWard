@@ -30,6 +30,9 @@ func TestPrefsKeptWholeAndReadBack(t *testing.T) {
 	if got := loadPrefs(f); got != defaultPrefs() {
 		t.Fatalf("no file: %+v, want the defaults", got)
 	}
+	if defaultPrefs().Theme != "dark" {
+		t.Fatalf("a new install should start dark, not %q", defaultPrefs().Theme)
+	}
 	want := Prefs{"light", "fr", 150}
 	if err := savePrefs(f, want); err != nil {
 		t.Fatal(err)
