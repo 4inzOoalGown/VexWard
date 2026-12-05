@@ -55,7 +55,7 @@ body:
       options:
         - VexWard-Setup.exe
         - PowerShell (install.ps1)
-        - VexWard .pkg (macOS, built from source)
+        - VexWard-macOS.pkg
         - install.sh
         - .deb or .rpm package
         - Something else
