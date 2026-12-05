@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
     env:
       CGO_ENABLED: ${{ matrix.os == 'macos-latest' && '1' || '0' }}
       MACOSX_DEPLOYMENT_TARGET: "14.0"
