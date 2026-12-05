@@ -25,6 +25,8 @@
   codes, the KeePass file, the ransomware early-warning files), so you don't open one by mistake. Programs that list
   the folder still see them, but a stealer that skips hidden files skips them too, which the switch says.
   Settings › Traps, or `aba hide-baits on|off` (Windows).
+- Git for Windows' `ls`, `dir` and `vdir` (installed in Program Files) reading a bait is only noted, no longer a
+  warning: they peek into every file they list. Its other tools, and copies anywhere else, are judged as before.
 - VexWard updates itself from its own releases (github.com/giudicea/VexWard), checked with VexWard's own release
   key: Settings › Updates › Check now, or `aba update`. Releases of the original project aren't taken.
 - Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave
