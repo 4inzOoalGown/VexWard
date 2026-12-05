@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // memState is ABA's state in memory, for the parts of the package that read

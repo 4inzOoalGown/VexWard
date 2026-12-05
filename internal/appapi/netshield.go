@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/netshield"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 // NetShield on the Settings screen (`Settings().netshield`).

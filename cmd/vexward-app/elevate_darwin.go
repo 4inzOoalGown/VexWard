@@ -11,8 +11,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/apphelp"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/apphelp"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // askTicket asks macOS for an administrator's password and, with it, a

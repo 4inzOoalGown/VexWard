@@ -1,4 +1,4 @@
-// Command build compiles VexWard-Setup.exe from installer/aba.iss with Inno Setup.
+// Command build compiles VexWard-Setup.exe from installer/vexward.iss with Inno Setup.
 //
 // In a release, GoReleaser runs it once for each aba.exe and each aba-app.exe
 // (the desktop app, -app) it has just built:
@@ -41,7 +41,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/pehash"
+	"github.com/4inzOoalGown/VexWard/internal/pehash"
 )
 
 // Machine types in a Windows program's header.
@@ -53,7 +53,7 @@ func main() {
 	app := flag.Bool("app", false, "-bin is the desktop app, aba-app.exe")
 	version := flag.String("version", "", "version of the aba.exe files, like v1.2.3")
 	out := flag.String("out", filepath.Join("dist", "installer"), "folder for VexWard-Setup.exe (the binaries are kept in its bin subfolder)")
-	script := flag.String("script", filepath.Join("installer", "aba.iss"), "the Inno Setup script")
+	script := flag.String("script", filepath.Join("installer", "vexward.iss"), "the Inno Setup script")
 	preview := flag.Bool("preview", false, "build VexWard-Setup-preview.exe: the wizard only, with no aba.exe inside")
 	signScript := flag.String("sign-script", filepath.Join("scripts", "sign-windows.ps1"), "signs a file in place, when ABA_WINDOWS_SIGNING is set")
 	flag.Parse()
@@ -231,7 +231,7 @@ func compile(script, out, binDir, version string, preview bool) error {
 	} else {
 		args = append(args, "/DBinDir="+binDir)
 		// The SHA-256 of each file Setup carries: it checks its copies against
-		// them before it runs anything (see RunAba in aba.iss).
+		// them before it runs anything (see RunAba in vexward.iss).
 		for _, w := range []string{"aba", "aba-app"} {
 			for _, a := range []string{"amd64", "arm64"} {
 				sum, err := sha256File(staged(binDir, w, a))

@@ -16,7 +16,7 @@
 // No phone alert yet (the owner's choice, 2026-11-29: later).
 package watchdog
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/platform"
+import "github.com/4inzOoalGown/VexWard/internal/platform"
 
 // Name is what the check is called where the system lists it, next to the
 // service's own name.

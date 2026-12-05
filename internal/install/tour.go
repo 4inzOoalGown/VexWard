@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/tour"
 )
 
 // leaveTour leaves what a first install didn't decide for the app's welcome

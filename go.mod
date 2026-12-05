@@ -1,4 +1,4 @@
-module github.com/vulnix0x4/a-better-antivirus
+module github.com/4inzOoalGown/VexWard
 
 go 1.27.4
 

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 // Every bait touch is counted for the 30-day chart (package activity):

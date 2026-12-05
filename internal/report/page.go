@@ -23,8 +23,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/autopsy"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/autopsy"
 )
 
 // The order the page shows the sections in: the answer and what to do

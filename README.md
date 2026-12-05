@@ -451,7 +451,7 @@ The script downloads the latest release for your machine, checks that its checks
 ```
 go test ./...
 go run ./scripts/winres                 # Windows icons, manifest and file properties (made, not kept in git)
-go build -o dist/aba.exe ./cmd/aba
+go build -o dist/aba.exe ./cmd/vexward
 ```
 
 Admin-only integration tests (real audit rules, Security log, WFP) run in CI, or locally from an elevated shell with `ABA_INTEGRATION=1 go test ./internal/integration/`. CI also runs full end-to-end suites (install → fake stealers → freeze/kill/isolate → uninstall) on real Windows and Linux machines for every push. See [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // ABA's notifications show "ABA" and its gem as who they're from, not

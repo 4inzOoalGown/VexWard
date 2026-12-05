@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/fanwatch"
+	"github.com/4inzOoalGown/VexWard/internal/fanwatch"
 )
 
 // A bait deleted, replaced, or taken away with its folder is reported the

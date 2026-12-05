@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 func TestHostedLine(t *testing.T) {

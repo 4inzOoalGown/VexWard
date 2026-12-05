@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"github.com/4inzOoalGown/VexWard/internal/session"
 )
 
 func main() {

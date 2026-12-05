@@ -2,7 +2,7 @@
 // (docs/tray.md): which picture, the one line under the mouse, and the menu's
 // alert item. It reads only what anyone may read: the public status
 // (config.Public) and whether the service runs. The drawing is the app's
-// (cmd/aba-app, tray_windows.go); a macOS menu bar item could use the same
+// (cmd/vexward-app, tray_windows.go); a macOS menu bar item could use the same
 // decisions.
 //
 // Words are message keys of the app's catalogs (frontend/js/i18n), with
@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // Icons.

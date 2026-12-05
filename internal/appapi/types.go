@@ -16,7 +16,7 @@ package appapi
 import (
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/undo"
+	"github.com/4inzOoalGown/VexWard/internal/undo"
 )
 
 // Schema is the version of the shapes below. It changes when a field is

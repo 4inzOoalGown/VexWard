@@ -2,7 +2,7 @@
 
 package baits
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/config"
+import "github.com/4inzOoalGown/VexWard/internal/config"
 
 // earlySynced: only macOS asks before planting in a folder that syncs (the
 // other file baits on Windows and Linux don't either).

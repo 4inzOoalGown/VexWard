@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // SweepTrustable reports whether a reader that went through several apps'

@@ -69,10 +69,10 @@ import (
 	"github.com/google/nftables/expr"
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
 // TableName is the nftables table ABA keeps its rules in (family inet).

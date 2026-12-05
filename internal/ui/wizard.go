@@ -3,7 +3,7 @@ package ui
 import (
 	"errors"
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"net/mail"
 	"net/url"
 	"slices"
@@ -12,13 +12,13 @@ import (
 
 	"github.com/charmbracelet/huh"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/undo"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/netshield"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/undo"
 )
 
 // TrapsAvailable says which traps setup offers: the clipboard bait and the
@@ -36,7 +36,7 @@ var TrapsAvailable = func() (clipboard, miners bool) {
 }
 
 // The two traps' questions, in the words of the setup program too
-// (installer/aba.iss).
+// (installer/vexward.iss).
 const (
 	clippersTitle = "Detect clippers?"
 	clippersWhy   = "Clippers swap a crypto wallet address you copy for the attacker's. When you're away from your PC, VexWard puts a fake address on the clipboard and freezes any program that swaps it. Your clipboard is put back."

@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -18,7 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // Tier is how suspicious a reader is.

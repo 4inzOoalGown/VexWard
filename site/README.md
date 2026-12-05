@@ -44,11 +44,11 @@ Everything the page says follows the README. If ABA's behaviour changes, update 
 
 ## The live demo (`app/`)
 
-`app/` is `cmd/aba-app/frontend` on the mock bridge the app's tests use, built by
-`cmd/aba-app/uitest/site-demo.mjs`:
+`app/` is `cmd/vexward-app/frontend` on the mock bridge the app's tests use, built by
+`cmd/vexward-app/uitest/site-demo.mjs`:
 
 ```
-cd cmd/aba-app/uitest && npm ci && node site-demo.mjs
+cd cmd/vexward-app/uitest && npm ci && node site-demo.mjs
 ```
 
 Run it again whenever the app's page or its fixtures change, and commit what it writes. The scenario is

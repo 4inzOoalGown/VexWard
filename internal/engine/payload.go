@@ -14,15 +14,15 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/autopsy"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
-	"github.com/vulnix0x4/a-better-antivirus/internal/origin"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/autopsy"
+	"github.com/4inzOoalGown/VexWard/internal/classify"
+	"github.com/4inzOoalGown/VexWard/internal/hosted"
+	"github.com/4inzOoalGown/VexWard/internal/origin"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/safefile"
 )
 
 const (

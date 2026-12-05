@@ -1,6 +1,6 @@
 package baits
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/config"
+import "github.com/4inzOoalGown/VexWard/internal/config"
 
 // extraStores are real stores no bait stands in for: the keys in your own
 // .ssh folder, your AWS keys, and the desktop's own password stores (GNOME

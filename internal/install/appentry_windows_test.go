@@ -13,7 +13,7 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // testEntry is an app entry under the current user's registry and in a temp

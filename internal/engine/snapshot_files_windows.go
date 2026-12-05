@@ -5,7 +5,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"github.com/4inzOoalGown/VexWard/internal/safefile"
 )
 
 // born is when a file or folder was made: a copy gets its own creation

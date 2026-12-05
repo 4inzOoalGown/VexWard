@@ -25,10 +25,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/netshield"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
 )
 
 // The shared DNS listener on minertrap.Addr port 53.

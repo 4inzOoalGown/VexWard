@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/install"
 )
 
 // fakeApp switches the desktop app on (whatever this system is) and installs

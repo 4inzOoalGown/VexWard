@@ -3,7 +3,7 @@ package notify
 import (
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // prefsPath: the desktop app's settings, in its admin-only folder. The

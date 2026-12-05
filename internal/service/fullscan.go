@@ -5,10 +5,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/fullscan"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/fullscan"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 )
 
 // fullScanning: the monthly full scan is running (it takes hours; the main

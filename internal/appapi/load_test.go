@@ -4,7 +4,7 @@ import (
 	"go/build"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/update"
+	"github.com/4inzOoalGown/VexWard/internal/update"
 )
 
 func TestVersionChecksMatchUpdate(t *testing.T) {
@@ -45,11 +45,11 @@ func TestNoActingPackages(t *testing.T) {
 			walk(i)
 		}
 	}
-	walk("github.com/vulnix0x4/a-better-antivirus/internal/appapi")
+	walk("github.com/4inzOoalGown/VexWard/internal/appapi")
 	for _, bad := range []string{"netguard", "respond", "install", "update", "minertrap", "engine", "service", "clipbait", "machmem", "github.com/tailscale/wf"} {
 		p := bad
 		if bad[0] != 'g' {
-			p = "github.com/vulnix0x4/a-better-antivirus/internal/" + bad
+			p = "github.com/4inzOoalGown/VexWard/internal/" + bad
 		}
 		if seen[p] {
 			t.Errorf("appapi imports %s", p)

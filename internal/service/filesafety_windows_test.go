@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/safefile"
 )
 
 // holdOplock requests a read-write-handle (else read-handle) oplock on p

@@ -1,6 +1,6 @@
 name: App
 
-# The desktop app (cmd/aba-app): build it the way a release does (both
+# The desktop app (cmd/vexward-app): build it the way a release does (both
 # processors, cross-built), then run its self-test on throwaway Windows
 # machines: as administrator (GitHub's runners have UAC off, so that's a full
 # admin token) and as an ordinary program (medium integrity, no admin rights:
@@ -38,7 +38,7 @@ jobs:
           # Icon, manifest and file properties (made, not kept in git). The
           # generator runs here, so it's built for this machine, not Windows.
           env -u GOOS -u GOARCH go run ./scripts/winres
-          cd cmd/aba-app
+          cd cmd/vexward-app
           for arch in amd64 arm64; do
             GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -H=windowsgui -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app-$arch.exe .
           done
@@ -77,7 +77,7 @@ jobs:
           go run ./scripts/winres # the app's icon, manifest and file properties (made, not kept in git)
           go vet ./internal/appsec/ ./internal/session/ ./scripts/applaunch/
           go test -count=1 ./internal/appsec/ ./internal/session/ ./internal/paths/ ./internal/update/ ./internal/install/
-          Push-Location cmd/aba-app
+          Push-Location cmd/vexward-app
           go vet -tags desktop,production .
           go test -count=1 .
           Pop-Location
@@ -87,7 +87,7 @@ jobs:
         env:
           CGO_ENABLED: "0"
         run: |
-          Push-Location cmd/aba-app
+          Push-Location cmd/vexward-app
           go build -trimpath -tags desktop,production -ldflags "-s -w -H=windowsgui -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app.exe .
           Pop-Location
           go build -o dist/medium.exe ./scripts/medium
@@ -173,14 +173,14 @@ jobs:
           sudo apt-get install -y -qq libgtk-3-dev libwebkit2gtk-4.1-dev xvfb xauth dbus-x11 >/dev/null
           pkg-config --modversion webkit2gtk-4.1
       - name: Unit tests
-        working-directory: cmd/aba-app
+        working-directory: cmd/vexward-app
         run: |
           go vet -tags desktop,production,webkit2_41 .
           go test -count=1 -tags desktop,production,webkit2_41 .
           cd ../.. && go test -count=1 ./internal/apphelp/ ./internal/appapi/ ./internal/session/ ./internal/update/
       - name: Build (macOS, arm64 + amd64)
         if: runner.os == 'macOS'
-        working-directory: cmd/aba-app
+        working-directory: cmd/vexward-app
         env:
           CGO_CFLAGS: "-O2 -mmacosx-version-min=14.0"
           CGO_LDFLAGS: "-mmacosx-version-min=14.0"
@@ -193,7 +193,7 @@ jobs:
           ls -l ../../dist
       - name: Build (Linux)
         if: runner.os == 'Linux'
-        working-directory: cmd/aba-app
+        working-directory: cmd/vexward-app
         run: |
           go build -trimpath -tags desktop,production,webkit2_41 -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o ../../dist/aba-app_linux_${{ matrix.arch }} .
           cd ../../dist

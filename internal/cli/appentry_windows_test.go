@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/install"
 )
 
 // Windows' "Installed apps" list runs a command line that ABA wrote into the

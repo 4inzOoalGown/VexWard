@@ -1,5 +1,5 @@
 # Third-party files the app embeds, unmodified, with their SHA-256.
-# Checked by TestVendorManifest (cmd/aba-app/app_test.go): a changed,
+# Checked by TestVendorManifest (cmd/vexward-app/app_test.go): a changed,
 # missing or unlisted file fails the build's tests.
 #
 # Sources (npm tarballs, each checked against the registry's sha512 integrity):

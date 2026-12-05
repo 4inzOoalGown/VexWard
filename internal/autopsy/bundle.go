@@ -11,7 +11,7 @@ package autopsy
 import (
 	"bufio"
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
 	"io"
 	"os"
 	"path/filepath"
@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
 )
 
 const readme = `VexWard evidence for alert %s

@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"github.com/4inzOoalGown/VexWard/internal/winsec"
 )
 
 // restrictSecrets leaves the secrets file to SYSTEM + Administrators only, no

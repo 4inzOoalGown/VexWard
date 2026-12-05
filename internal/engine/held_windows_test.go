@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/instant"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/instant"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 // CI, right after a service restart: find.exe read the Desktop passwords,

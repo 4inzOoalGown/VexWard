@@ -13,10 +13,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/report"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/report"
+	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
 // whyAdmin is what the reports need administrator rights for, in words.

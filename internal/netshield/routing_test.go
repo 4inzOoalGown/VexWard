@@ -230,7 +230,7 @@ func TestBypassWarnsAboutVPNs(t *testing.T) {
 	if !ok || c.Default || !strings.Contains(c.Caveat, "VPN app") || !strings.Contains(c.Warn, "VPN") {
 		t.Fatalf("bypass: default %v, caveat %q, warn %q", c.Default, c.Caveat, c.Warn)
 	}
-	b, err := os.ReadFile("../../cmd/aba-app/frontend/js/screens/welcome.js")
+	b, err := os.ReadFile("../../cmd/vexward-app/frontend/js/screens/welcome.js")
 	if err != nil {
 		t.Skip(err)
 	}

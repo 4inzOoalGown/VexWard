@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // A service that stopped while it held something frozen before its verdict

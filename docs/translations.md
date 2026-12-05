@@ -9,10 +9,10 @@ language follows.
 
 | What | Where | Checked by |
 |---|---|---|
-| The app's page | `cmd/aba-app/frontend/js/i18n/<lang>.js` (`en.js` is the source) | `cmd/aba-app/i18n_test.go`: every key in every language, the same `{values}`, an `other` branch in every plural/select, no key unused, no key missing |
+| The app's page | `cmd/vexward-app/frontend/js/i18n/<lang>.js` (`en.js` is the source) | `cmd/vexward-app/i18n_test.go`: every key in every language, the same `{values}`, an `other` branch in every plural/select, no key unused, no key missing |
 | Words VexWard's Go code writes that the app shows (bait names, health checks, the checklist after a catch) | the same catalogs, as `"go:<the English exactly>"` (not in `en.js`) | `TestGoWordsStillExist`: the English is still in the Go code |
 | The catch popup and its notification (Go) | `internal/notify/words_<lang>.go` (keys are the English the code passes to `tr`) | `internal/notify/words_test.go`: every key in every catalog, the same `%s`/`%d` in the same order, answers named the way the buttons are (`Sí = …`), French no-break spaces, every kind of popup shown in every language |
-| The Windows installer | `installer/messages.iss` (`[CustomMessages]`, `lang.Name=` per language, and the few `[Messages]` VexWard words its own way), included by `installer/aba.iss`, and the official Inno Setup `.isl` files | `installer/build` `TestSetupMessagesInEveryLanguage` (every message in every language, the same `%1`s), and the installer build compiles every language |
+| The Windows installer | `installer/messages.iss` (`[CustomMessages]`, `lang.Name=` per language, and the few `[Messages]` VexWard words its own way), included by `installer/vexward.iss`, and the official Inno Setup `.isl` files | `installer/build` `TestSetupMessagesInEveryLanguage` (every message in every language, the same `%1`s), and the installer build compiles every language |
 | The website | `scripts/sitei18n/<lang>.json` ([English, translation] pieces of `site/index.html`); `go run ./scripts/sitei18n` writes `site/es/`, `site/pt-br/`, `site/fr/`, `site/de/`. The words `site/js/site.js` writes are in it, per language | `go test ./scripts/sitei18n`: the pages are up to date, nothing a reader sees is still English, every page has every language's hreflang |
 
 The app picks the language the system uses (Windows' display language,
@@ -145,5 +145,5 @@ from Portugal gets the Brazilian words.
 2. Change the same key in every other language. A key that's new in
    English fails `TestCatalogsHaveEveryMessageInEveryLanguage` until it's
    in all of them: that's on purpose.
-3. `cd cmd/aba-app && go test -run 'Catalog|GoWords' .` and the page tests
+3. `cd cmd/vexward-app && go test -run 'Catalog|GoWords' .` and the page tests
    (`uitest`: every screen in every language, nothing cut off).

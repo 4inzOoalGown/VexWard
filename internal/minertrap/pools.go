@@ -30,7 +30,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // Addr is the loopback address the trap's DNS responder and fake pool listen

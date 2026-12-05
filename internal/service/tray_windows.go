@@ -5,8 +5,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/session"
 )
 
 // trayEvery is how often the service looks for new sign-ins.

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/session"
+	"github.com/4inzOoalGown/VexWard/internal/session"
 )
 
 // keeperGuard is a Guard that saves and puts back the clipboard through the

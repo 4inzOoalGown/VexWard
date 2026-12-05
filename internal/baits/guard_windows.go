@@ -13,11 +13,11 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/safefile"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/winsec"
 )
 
 // Bait files on Windows: every change ABA makes to a bait or to a folder it

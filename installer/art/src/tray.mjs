@@ -1,5 +1,5 @@
 // Renders the icons of ABA's icon in the taskbar's corner (docs/tray.md) from
-// logo.mjs: cmd/aba-app/winres/tray-<state>.ico, each size drawn for itself.
+// logo.mjs: cmd/vexward-app/winres/tray-<state>.ico, each size drawn for itself.
 //   node tray.mjs
 // Needs Google Chrome and ImageMagick (`magick`), like icons.mjs. Then run
 // `go run ./scripts/winres`.
@@ -45,7 +45,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aba-tray-'));
 for (const [name, svg] of Object.entries(icons)) {
   const parts = [];
   for (const s of sizes) { const f = path.join(tmp, `${name}-${s}.png`); await png(svg(), s, f); parts.push(f); }
-  execFileSync('magick', [...parts, path.join(ROOT, `cmd/aba-app/winres/tray-${name}.ico`)]);
+  execFileSync('magick', [...parts, path.join(ROOT, `cmd/vexward-app/winres/tray-${name}.ico`)]);
   if (process.env.PREVIEW) { // a big one to look at
     await png(svg(), 128, path.join(process.env.PREVIEW, `tray-${name}.png`));
     for (const s of [16, 24, 32]) fs.copyFileSync(path.join(tmp, `${name}-${s}.png`), path.join(process.env.PREVIEW, `tray-${name}-${s}.png`));

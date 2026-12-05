@@ -9,7 +9,7 @@ VexWard-Setup.exe wears the ABA app's look: always dark, on ABA's near-black (`#
 | `header-<size>.png` | ABA's logo (the web with a caught virus) in the top right corner of every other page, without its tile. |
 | `aba-setup.ico` | VexWard-Setup.exe's own icon and the window's: ABA's logo, each size drawn for itself. |
 
-Each picture comes in several sizes, the ones Inno Setup's help lists for 100% to 250% scaling. `aba.iss`
+Each picture comes in several sizes, the ones Inno Setup's help lists for 100% to 250% scaling. `vexward.iss`
 names them all, and Setup picks the one that fits the screen, so nothing is blurry.
 
 ## Making them again
@@ -38,11 +38,11 @@ npm install
 node icons.mjs
 ```
 
-It writes the programs' icons (`cmd/*/winres/icon.ico`, `cmd/aba-app/winres/icon.png`,
+It writes the programs' icons (`cmd/*/winres/icon.ico`, `cmd/vexward-app/winres/icon.png`,
 `internal/install/appicon.png` and `toast-icon.png`), Setup's `aba-setup.ico` and `header-*.png`, the app's
 `frontend/logo.svg` and `logo-big.svg`, and the website's `logo.svg`, `favicon.png` and `apple-touch-icon.png`.
-Then run `go run ./scripts/winres` and `node cmd/aba-app/uitest/site-demo.mjs` (and `go run ./scripts/sitei18n`).
-`node tray.mjs` writes the four icons of ABA's icon by the clock (`cmd/aba-app/winres/tray-*.ico`: the small
+Then run `go run ./scripts/winres` and `node cmd/vexward-app/uitest/site-demo.mjs` (and `go run ./scripts/sitei18n`).
+`node tray.mjs` writes the four icons of ABA's icon by the clock (`cmd/vexward-app/winres/tray-*.ico`: the small
 logo, with a red or amber mark, or greyed out; [docs/tray.md](../../docs/tray.md)); `PREVIEW=<folder>` also writes
 PNGs to look at. Run `go run ./scripts/winres` after it too.
 `site/og.jpg` is a picture, not rendered here: its two logos were painted in by hand.

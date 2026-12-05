@@ -114,7 +114,7 @@ SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
    > decoy files and stopping programs that read them
    > (https://github.com/4inzOoalGown/VexWard). VexWard-Setup.exe is an
    > Inno Setup 6.7.4 installer built by GitHub Actions from the public source
-   > (installer/aba.iss). It carries two copies of aba.exe (x64 and Arm64),
+   > (installer/vexward.iss). It carries two copies of aba.exe (x64 and Arm64),
    > which your engine does not flag, and runs `aba.exe install`, which
    > installs VexWard's Windows service. The SHA-256 above is listed in the
    > release's signed SHA256SUMS.txt. A rebuild of the same source is not

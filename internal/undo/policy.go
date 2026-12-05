@@ -6,7 +6,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // Due reports whether a new scheduled copy of volume is due at now: none of

@@ -68,12 +68,12 @@ If starting fails (no desktop yet), the service tries again on its next look, up
 
 ## Files
 
-- `cmd/aba-app/tray_windows.go`: the icon (Win32), `tray_words.go`: its words from the page's catalogs.
+- `cmd/vexward-app/tray_windows.go`: the icon (Win32), `tray_words.go`: its words from the page's catalogs.
 - `internal/tray`: what the icon shows, from the public status (all platforms, tested on all).
 - `internal/service/tray*.go`: starting it at sign-in; `internal/session/signin_windows.go`: who signed in when.
 - `internal/cli/tray.go`: `vexward tray` and `vexward open-at-startup`; the app's `Act` kinds `tray` and
   `open-at-startup` (Settings › Display).
-- `cmd/aba-app/winres/tray-*.ico`: the four icons, drawn by `installer/art/src/tray.mjs` from the logo.
+- `cmd/vexward-app/winres/tray-*.ico`: the four icons, drawn by `installer/art/src/tray.mjs` from the logo.
 
 ## Later: macOS menu bar
 

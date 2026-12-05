@@ -3,7 +3,7 @@ package install
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
+	"github.com/4inzOoalGown/VexWard/internal/tour"
 )
 
 func TestTourWords(t *testing.T) {

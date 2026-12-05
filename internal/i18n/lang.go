@@ -2,7 +2,7 @@
 // there are, which one a system's settings ask for, and the words of the
 // app's data (the catalogs in this folder, used by package appapi and
 // package whatsnew). The app's page has catalogs of its own
-// (cmd/aba-app/frontend/js/i18n); docs/translations.md has the glossary
+// (cmd/vexward-app/frontend/js/i18n); docs/translations.md has the glossary
 // both follow.
 package i18n
 

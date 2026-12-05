@@ -2,7 +2,7 @@
 
 package minertrap
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/platform"
+import "github.com/4inzOoalGown/VexWard/internal/platform"
 
 // The redirect is Windows only for now. Elsewhere the trap is off, and
 // setup doesn't offer it.

@@ -4,7 +4,7 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // hint is where to change something, for a health check or a note in a

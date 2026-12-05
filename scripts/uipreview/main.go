@@ -23,8 +23,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cli"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"github.com/4inzOoalGown/VexWard/internal/cli"
+	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
 func main() {

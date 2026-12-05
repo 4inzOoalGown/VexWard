@@ -27,8 +27,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/etw"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/etw"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // SessionName is the name of ABA's trace session (logman query -ets lists it).

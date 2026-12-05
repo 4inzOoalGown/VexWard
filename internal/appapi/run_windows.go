@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
 // RunCLI runs the CLI (a console program) without a console window and

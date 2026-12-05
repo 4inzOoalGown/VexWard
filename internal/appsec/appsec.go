@@ -1,4 +1,4 @@
-// Package appsec holds the security checks the desktop app (cmd/aba-app)
+// Package appsec holds the security checks the desktop app (cmd/vexward-app)
 // makes before it lets a browser engine run with administrator rights.
 //
 // The app runs elevated so that what it shows can't be read or clicked by

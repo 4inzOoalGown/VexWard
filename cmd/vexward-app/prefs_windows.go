@@ -5,8 +5,8 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/i18n"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // prefsFile: in the app's admin-only folder. Only the full view (an

@@ -28,7 +28,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // extraSpec is one "extra" line: a real store no bait stands in for.

@@ -286,7 +286,7 @@ On a Mac, macOS deleting snapshots after a day or under low space is normal, so 
   times, renames, conflicts, a folder turned into a link, a renamed bait never read), the cap's default and the
   move from 10 % (`TestCapLoweredFromTheOldDefault`). That nothing offers it: no tour item (`internal/tour`, an old
   "undo" dropped), no setup question (`internal/ui`), the What's new item only opens Settings
-  (`internal/whatsnew`). The app's actions (`internal/appapi` parity) and the page (`cmd/aba-app/uitest/
+  (`internal/whatsnew`). The app's actions (`internal/appapi` parity) and the page (`cmd/vexward-app/uitest/
   undo.test.mjs`: Settings › Undo, no tour step, the report's Undo the damage, hostile file names as text;
   `whatsnew.test.mjs`: the card's button opens Settings › Undo and turns nothing on).
 - **CI** (Windows runner, elevated): `TestLabShadowCopies` makes, reads and deletes a real shadow copy and checks no

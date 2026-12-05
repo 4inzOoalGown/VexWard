@@ -10,8 +10,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/appsec"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
 // AppLaunch is how the desktop app was started in one session. It holds the

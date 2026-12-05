@@ -31,8 +31,8 @@ func TestNoWebhookAddressInTheBuild(t *testing.T) {
 		name, dir, pkg string
 		tags           []string
 	}{
-		{"aba.exe", root, "./cmd/aba", nil},
-		{"aba-app.exe", filepath.Join(root, "cmd", "aba-app"), ".", []string{"-tags", "desktop,production"}},
+		{"aba.exe", root, "./cmd/vexward", nil},
+		{"aba-app.exe", filepath.Join(root, "cmd", "vexward-app"), ".", []string{"-tags", "desktop,production"}},
 	} {
 		out := filepath.Join(dir, b.name)
 		args := append([]string{"build", "-trimpath", "-ldflags", "-s -w"}, b.tags...)

@@ -43,9 +43,9 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           mkdir -p vb
-          go build -o vb/aba ./cmd/aba
+          go build -o vb/aba ./cmd/vexward
           if [ "$GOOS" = windows ]; then
-            (cd cmd/aba-app && go build -tags desktop,production -o ../../vb/aba-app .)
+            (cd cmd/vexward-app && go build -tags desktop,production -o ../../vb/aba-app .)
           fi
       - name: govulncheck
         run: for b in vb/*; do echo "== $b"; govulncheck -mode=binary "$b" || exit 1; done
@@ -74,7 +74,7 @@ jobs:
           # Vendored libraries aren't ABA's code to fix.
           config: |
             paths-ignore:
-              - cmd/aba-app/frontend/vendor
+              - cmd/vexward-app/frontend/vendor
               - third_party
       - if: matrix.language == 'go'
         env:

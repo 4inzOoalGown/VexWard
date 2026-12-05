@@ -28,7 +28,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // The things the tour can ask, in its order.

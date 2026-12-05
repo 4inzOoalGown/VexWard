@@ -1,4 +1,4 @@
-// Command apphash builds the desktop app (cmd/aba-app) for both Windows
+// Command apphash builds the desktop app (cmd/vexward-app) for both Windows
 // architectures exactly as .goreleaser.yaml does, and prints what the
 // release build of aba.exe needs to know about them, as environment
 // variable lines for $GITHUB_ENV:
@@ -28,7 +28,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/pehash"
+	"github.com/4inzOoalGown/VexWard/internal/pehash"
 )
 
 func main() {
@@ -70,7 +70,7 @@ func run(tag string) error {
 		// The same as the aba-app build in .goreleaser.yaml.
 		cmd := exec.Command("go", "build", "-trimpath", "-tags", "desktop,production",
 			"-ldflags", "-s -w -H=windowsgui -X main.version="+tag, "-o", exe, ".")
-		cmd.Dir = filepath.Join("cmd", "aba-app")
+		cmd.Dir = filepath.Join("cmd", "vexward-app")
 		cmd.Env = append(os.Environ(), "CGO_ENABLED=0", "GOOS=windows", "GOARCH="+arch)
 		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr
 		if err := cmd.Run(); err != nil {

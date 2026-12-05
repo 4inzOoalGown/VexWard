@@ -1,14 +1,14 @@
 package appapi
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 	"net/url"
 	"runtime"
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/trust"
 )
 
 // The rest of `vexward configure`, the bait catalog and the trusted programs

@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // Secrets hold credentials for phone alerts and canary tokens. The file is

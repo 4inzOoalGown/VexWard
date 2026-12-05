@@ -10,10 +10,10 @@ import (
 )
 
 // Setup's words (installer/messages.iss): every message in every language
-// aba.iss lists, with the same %1 %2 to fill in, and every message the code
+// vexward.iss lists, with the same %1 %2 to fill in, and every message the code
 // asks for there.
 func TestSetupMessagesInEveryLanguage(t *testing.T) {
-	iss, err := os.ReadFile("../aba.iss")
+	iss, err := os.ReadFile("../vexward.iss")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22,7 +22,7 @@ func TestSetupMessagesInEveryLanguage(t *testing.T) {
 		langs = append(langs, m[1])
 	}
 	if len(langs) < 5 {
-		t.Fatalf("aba.iss [Languages]: %v", langs)
+		t.Fatalf("vexward.iss [Languages]: %v", langs)
 	}
 	f, err := os.Open("../messages.iss")
 	if err != nil {
@@ -75,7 +75,7 @@ func TestSetupMessagesInEveryLanguage(t *testing.T) {
 	for _, m := range regexp.MustCompile(`CustomMessage\('(\w+)'\)|\{cm:(\w+)\}`).FindAllStringSubmatch(string(iss), -1) {
 		k := m[1] + m[2]
 		if _, ok := en[k]; !ok && !strings.HasPrefix(k, "AbaWhat") {
-			t.Errorf("aba.iss asks for %s: not in messages.iss", k)
+			t.Errorf("vexward.iss asks for %s: not in messages.iss", k)
 		}
 	}
 	for _, k := range []string{"AbaWhatRecAlert", "AbaWhatRecBalanced", "AbaWhatRecStrict", "AbaWhatMineAlert", "AbaWhatMineBalanced", "AbaWhatMineStrict"} {

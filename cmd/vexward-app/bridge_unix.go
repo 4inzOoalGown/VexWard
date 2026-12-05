@@ -12,9 +12,9 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
-	"github.com/vulnix0x4/a-better-antivirus/internal/apphelp"
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/apphelp"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 // The bridge on macOS and Linux: the same methods as on Windows

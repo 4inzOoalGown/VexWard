@@ -6,8 +6,8 @@ package main
 import (
 	"os"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/cli"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/cli"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
 // Set by the release build: -ldflags "-X main.version=v0.1.0"

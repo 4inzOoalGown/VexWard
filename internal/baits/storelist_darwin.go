@@ -4,7 +4,7 @@ import (
 	_ "embed"
 	"runtime"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // storelist.bin is storelist.txt scrambled (storelist.go says why).

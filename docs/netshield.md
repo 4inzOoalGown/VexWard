@@ -15,7 +15,7 @@ asked for it explicitly; it is the one VexWard feature that isn't a trap.)
 Code: `internal/netshield` (lists, matcher, resolver, per-system switch),
 `internal/service/netshield.go` (the service's side), `internal/cli/netshield.go`
 (`vexward netshield`), `internal/appapi/netshield.go` (the app's read model),
-`cmd/aba-app/frontend/js/screens/netshield.js` (Settings › NetShield).
+`cmd/vexward-app/frontend/js/screens/netshield.js` (Settings › NetShield).
 
 ## The lists
 
