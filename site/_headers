@@ -7,7 +7,7 @@
 # The page's own scripts make no network requests. Scripts may only reach this
 # site (connect-src 'self', not 'none') so that checkers that run inside the
 # page, such as Lighthouse, can read robots.txt and llms.txt. Anything hosted
-# elsewhere is blocked until it is added here, which is the point: ABA
+# elsewhere is blocked until it is added here, which is the point: VexWard
 # promises no telemetry and the site keeps to it.
 #
 # The live demo (app/, the real app's page on made-up data) is shown in a

@@ -1,6 +1,6 @@
 // Package hosted works out what a Windows host program was told to run.
 //
-// When ABA catches rundll32.exe, regsvr32.exe, mshta.exe, wscript.exe,
+// When VexWard catches rundll32.exe, regsvr32.exe, mshta.exe, wscript.exe,
 // cscript.exe or PowerShell, the program itself is Windows' own and signed
 // by Microsoft: that says nothing. What matters is the DLL, script or code it
 // was told to run, which is written in its command line. Find reads it from
@@ -67,10 +67,10 @@ type Target struct {
 	Unchecked bool
 	// Skip says, in words, why the file couldn't be placed ("" when it
 	// could): a COM registration naming a folder of the person's own
-	// settings that ABA can't work out.
+	// settings that VexWard can't work out.
 	Skip string
 	// LinkedBefore is a PATH folder searched before the one the file was
-	// found in that's a link ABA didn't follow: Windows may have run a
+	// found in that's a link VexWard didn't follow: Windows may have run a
 	// file of that name from there instead.
 	LinkedBefore string
 }
@@ -96,7 +96,7 @@ type Env struct {
 }
 
 // Find works out what the host program image was told to run by cmdline.
-// nil when image isn't a host program ABA knows, or the command line names
+// nil when image isn't a host program VexWard knows, or the command line names
 // nothing to run.
 func Find(image, cmdline string, env Env) *Target {
 	if len(cmdline) > maxCmdLine {
@@ -514,7 +514,7 @@ func com(id string, env Env, local bool) *Target {
 	switch {
 	case reg == "":
 	case strings.Contains(reg, "%"):
-		// A folder of the person's own settings ABA couldn't work out.
+		// A folder of the person's own settings VexWard couldn't work out.
 		t.Path, t.Skip = reg, "it names a folder from the person's own settings that VexWard couldn't work out"
 	default:
 		t.at(library(reg, env))
@@ -561,7 +561,7 @@ func (t *Target) at(pl place) {
 // (relative ones from the folder it runs in), a bare name in the host's
 // folder, System32, System, Windows, the folder it runs in, then PATH.
 // Without an extension, ".dll" is added (a name ending in "." gets none).
-// A folder where ABA can't tell (a link in the way) ends the search there:
+// A folder where VexWard can't tell (a link in the way) ends the search there:
 // Windows might have found the file in it, so the next folder's file isn't
 // necessarily the one.
 func library(name string, env Env) place {
@@ -585,7 +585,7 @@ func library(name string, env Env) place {
 	first := len(dirs) // where PATH's folders start
 	dirs = append(dirs, env.Path...)
 	seen := map[string]bool{}
-	var pathSkip place // a PATH folder ABA couldn't look in
+	var pathSkip place // a PATH folder VexWard couldn't look in
 	for i, d := range dirs {
 		if d == "" || seen[strings.ToLower(d)] {
 			continue

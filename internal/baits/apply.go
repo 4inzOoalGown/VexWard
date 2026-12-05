@@ -45,7 +45,7 @@ func Create(s Spec, u config.UserInfo, g *Gen) (bs *config.BaitState, err error)
 	return bs, err
 }
 
-// maxAdoptText is the most of a file you make a bait that ABA keeps a copy
+// maxAdoptText is the most of a file you make a bait that VexWard keeps a copy
 // of (to put it back if it's deleted, and for `vexward bait show`). A bigger one
 // is still a bait; it just isn't read.
 const maxAdoptText = 64 << 10
@@ -86,7 +86,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 			if f.Text && b != nil {
 				bf.Text = string(b)
 			}
-			bf.Created = hasLegacyMarker(b) // the original honeypot script's: cleaned up as ABA's
+			bf.Created = hasLegacyMarker(b) // the original honeypot script's: cleaned up as VexWard's
 		} else {
 			data := f.Gen(g)
 			if err := fs.writeNew(f.Path, data); err != nil {
@@ -109,7 +109,7 @@ func create(s Spec, u config.UserInfo, g *Gen) (*config.BaitState, error) {
 		}
 		bs.Files = append(bs.Files, bf)
 	}
-	// Folders ABA made: owned by you and older than what's in them, like a
+	// Folders VexWard made: owned by you and older than what's in them, like a
 	// real app's. (Last, because creating a file updates its folder's dates.)
 	made := madeSet(bs)
 	for _, d := range bs.CreatedDirs {
@@ -137,7 +137,7 @@ func topMissingDir(dir string) string {
 // A bait has to pass for an ordinary file at a glance, because a stealer can
 // look at a file's properties (a folder listing gives them all) without
 // opening it, and so without tripping anything. Things real files have that a
-// freshly planted one doesn't, unless ABA takes care of them:
+// freshly planted one doesn't, unless VexWard takes care of them:
 //
 //   - an age: nothing a browser wrote was created this minute;
 //   - three different timestamps: created, modified and last opened are never
@@ -146,7 +146,7 @@ func topMissingDir(dir string) string {
 //   - you as the owner: files created by an installer running as
 //     administrator belong to "Administrators", which nothing on your Desktop
 //     normally does;
-//   - the same indexing setting as their neighbours. (ABA used to mark baits
+//   - the same indexing setting as their neighbours. (VexWard used to mark baits
 //     "don't index" to keep Windows Search away, which made them the only such
 //     files in Documents. Windows Search is ignored by name anyway.)
 //
@@ -166,7 +166,7 @@ func ageFile(fs *bfs, path string) {
 	fs.setTimes(path, created, accessed, written)
 }
 
-// ageTree makes a folder ABA created (and the folders inside it ABA made too,
+// ageTree makes a folder VexWard created (and the folders inside it VexWard made too,
 // listed in made by paths.Key) look as old as its contents: created a while
 // before its oldest entry, last changed when its newest was. A folder inside
 // it that something else made since (another app's, in ~/.config) only counts
@@ -229,7 +229,7 @@ const legacyEmptyDB = 4096
 
 // Blend brings the baits of an install made by an older version in line with
 // the list above: owner and indexing, and real-looking databases in place of
-// the empty ones (see sqlite.go). Only files ABA created itself and nothing
+// the empty ones (see sqlite.go). Only files VexWard created itself and nothing
 // has written to since. It reports whether it rewrote anything.
 func Blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed bool) {
 	if len(bs.Files) == 0 {
@@ -257,7 +257,7 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 			continue
 		}
 		untouched := fi.Size() == f.Size && fi.ModTime().Equal(f.ModTime)
-		// Handed to the person only while it's still the file ABA made: a
+		// Handed to the person only while it's still the file VexWard made: a
 		// file that's been changed, or put at this name since, may be
 		// somebody else's (see bfs.ownedBy).
 		if untouched {
@@ -293,7 +293,7 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 	}
 	made := madeSet(bs)
 	for _, d := range bs.CreatedDirs {
-		// A folder newer than something in it is one ABA made in a hurry.
+		// A folder newer than something in it is one VexWard made in a hurry.
 		newer := false
 		if !fs.plainDir(d) {
 			continue
@@ -312,7 +312,7 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 			ageTree(fs, d, made)
 		}
 	}
-	// Owner: only of folders ABA made itself, not of whatever else turned up
+	// Owner: only of folders VexWard made itself, not of whatever else turned up
 	// inside them since.
 	for _, d := range madeDirs(bs) {
 		fs.ownedBy(d)
@@ -320,9 +320,9 @@ func blend(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen) (changed boo
 	return changed
 }
 
-// madeDirs lists the folders ABA made for bs: each one it recorded making
+// madeDirs lists the folders VexWard made for bs: each one it recorded making
 // (CreatedDirs, the highest it made on the way to a file) and those between
-// it and the files ABA made below it (made at the same time).
+// it and the files VexWard made below it (made at the same time).
 func madeDirs(bs *config.BaitState) []string {
 	var out []string
 	seen := map[string]bool{}
@@ -429,7 +429,7 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 				continue
 			}
 			if !bf.Created && (bf.Text == "" || !spec.Text) {
-				// A file of yours ABA kept no copy of (too big): fake
+				// A file of yours VexWard kept no copy of (too big): fake
 				// content under your file's name would be no help to you.
 				if firstErr == nil {
 					firstErr = fmt.Errorf("%s is missing: it's a file of yours VexWard kept no copy of, so it wasn't put back", p.File)
@@ -481,7 +481,7 @@ func repair(bs *config.BaitState, s Spec, u config.UserInfo, g *Gen, probs []Pro
 }
 
 // Remove takes a bait away: audit rules first (so deleting doesn't alert),
-// then files ABA created, then folders it created if they're now empty.
+// then files VexWard created, then folders it created if they're now empty.
 // Adopted files the user made themselves are kept. u is the person whose
 // bait it is.
 func Remove(bs *config.BaitState, u config.UserInfo) (err error) {
@@ -534,7 +534,7 @@ func remove(bs *config.BaitState, u config.UserInfo) error {
 		return firstErr
 	}
 	// A just-deleted file can linger for a moment while another handle on it
-	// closes (e.g. ABA's own instant-freeze guard letting go), so retry briefly.
+	// closes (e.g. VexWard's own instant-freeze guard letting go), so retry briefly.
 	for i := len(bs.CreatedDirs) - 1; i >= 0; i-- {
 		for try := 0; try < 5; try++ {
 			if removeEmptyTree(fs, bs.CreatedDirs[i]) {
@@ -551,7 +551,7 @@ func remove(bs *config.BaitState, u config.UserInfo) error {
 
 // removeFile deletes path, giving a program that has it open a few seconds to
 // let go. On Windows a file can't be deleted while a program has it open
-// without allowing that (most do, e.g. ABA's own guard; many don't, e.g. any
+// without allowing that (most do, e.g. VexWard's own guard; many don't, e.g. any
 // Go or C program's plain open), and the bait was often read just before it
 // is removed: by a reader that was frozen, then let go or killed, and is still
 // on its way out.
@@ -592,11 +592,11 @@ func removeEmptyTree(fs *bfs, dir string) bool {
 	return false
 }
 
-// RemoveCreatedDirs makes a last pass over folders ABA created for baits
+// RemoveCreatedDirs makes a last pass over folders VexWard created for baits
 // that are all gone now. One made for one bait can hold another's (~/.config,
 // made for the first bait planted in it, holds the next one's folder too), so
 // it's only empty once the last of them is removed: uninstalling left it.
-// Only the folders ABA recorded making, deepest first, and only when empty:
+// Only the folders VexWard recorded making, deepest first, and only when empty:
 // one an app made in there since (~/.config/autostart) keeps it.
 func RemoveCreatedDirs(dirs []string, u config.UserInfo) {
 	sort.Slice(dirs, func(i, j int) bool { return len(dirs[i]) > len(dirs[j]) })
@@ -692,10 +692,10 @@ func onlyPendingDeletes(dir string, bs *config.BaitState) bool {
 }
 
 // Replantable says why bait bs can't be planted again with fresh fake
-// content ("" when it can): only a bait whose every file ABA made, and
-// still exactly as ABA left it. A file of yours you made a bait, a file
+// content ("" when it can): only a bait whose every file VexWard made, and
+// still exactly as VexWard left it. A file of yours you made a bait, a file
 // something rewrote since (the real app may have moved in), a retired
-// decoy: ABA never writes over those. Decided from each file's metadata
+// decoy: VexWard never writes over those. Decided from each file's metadata
 // alone (Lstat): never opened, which would trip it.
 func Replantable(bs *config.BaitState) string {
 	switch {

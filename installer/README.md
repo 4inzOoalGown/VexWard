@@ -8,36 +8,36 @@ welcome tour then shows VexWard, offers what Setup left off (phone alerts, the c
 NetShield, with the recommended ones already chosen) and ends with the safe test. Skipped, the extras stay off and
 the app's Home says "Finish setting up" until the tour is gone through.
 
-It is a front end for VexWard's own installer, not a second one. It carries the x64 and the Arm64 `aba.exe` (and
-the same two builds of the VexWard app, `aba-app.exe`) and runs
+It is a front end for VexWard's own installer, not a second one. It carries the x64 and the Arm64 `vexward.exe` (and
+the same two builds of the VexWard app, `vexward-app.exe`) and runs
 
 ```
-aba.exe install --yes --keep-settings --preset balanced --learning 0 [--auto-update=...] [--ntfy-topic ...] [--clippers=...] [--miners=...] [--netshield=...]
+vexward.exe install --yes --keep-settings --preset balanced --learning 0 [--auto-update=...] [--ntfy-topic ...] [--clippers=...] [--miners=...] [--netshield=...]
 ```
 
 from the copy for this PC. VexWard does the rest itself, exactly as it does when installed from PowerShell or by
 hand: it copies itself to `C:\Program Files\File Access Monitor`, creates the service, plants the baits, and
 adds its own entry to Windows' "Installed apps" list. On a first install it also leaves the app what the tour is
 to ask (`welcome-tour.json` in VexWard's admin-only data folder, package `internal/tour`): everything no option decided. It also puts the app that Setup unpacked next to it
-(`aba-app.exe`) into the program folder, and the Start menu gets one entry, "VexWard", which opens the app (without the
-app: "VexWard" and "VexWard reports" instead). `aba uninstall`
-takes all of it away again, and the app's WebView2 profile (`%LocalAppData%\ABA\webview`) too. So Setup puts
+(`vexward-app.exe`) into the program folder, and the Start menu gets one entry, "VexWard", which opens the app (without the
+app: "VexWard" and "VexWard reports" instead). `vexward uninstall`
+takes all of it away again, and the app's WebView2 profile (`%LocalAppData%\VexWard\webview`) too. So Setup puts
 no files on the PC and registers no uninstaller of its own.
 
 The one thing Setup does itself: when this PC has no machine-wide Microsoft Edge WebView2 runtime (the app's
 window needs it; a runtime installed for one person doesn't count, the app only uses the one in Program Files),
 it downloads Microsoft's Evergreen bootstrapper from `go.microsoft.com` and runs it (the welcome page says so;
 `/WEBVIEW2=0` doesn't). Without WebView2 VexWard protects the PC the same; what it catches shows in a small window
-instead of the app, the extras stay off (`aba configure` turns them on), and the last page offers the safe test in a
+instead of the app, the extras stay off (`vexward configure` turns them on), and the last page offers the safe test in a
 terminal window instead of opening the app.
 
 | File | What it is |
 |---|---|
-| `vexward.iss` | The Inno Setup script: pages, wording, and the call to `aba.exe install`. |
+| `vexward.iss` | The Inno Setup script: pages, wording, and the call to `vexward.exe install`. |
 | `art/` | Setup's pictures and icon (the VexWard app's dark look), and how they're rendered. See `art/README.md`. |
-| `build/` | `go run ./installer/build`: compiles `vexward.iss`. GoReleaser calls it once per built `aba.exe` and `aba-app.exe` (`-app`). |
+| `build/` | `go run ./installer/build`: compiles `vexward.iss`. GoReleaser calls it once per built `vexward.exe` and `vexward-app.exe` (`-app`). |
 | `get-inno.ps1` | Fetches the Inno Setup compiler (one fixed version, SHA-256 checked, no admin rights). |
-| `verify.ps1` | Checks a GoReleaser `dist\` folder: the installer is in `SHA256SUMS.txt` and holds the published `aba.exe` files. |
+| `verify.ps1` | Checks a GoReleaser `dist\` folder: the installer is in `SHA256SUMS.txt` and holds the published `vexward.exe` files. |
 | `test.ps1` | Installs, checks and uninstalls for real. **CI runners only.** |
 
 ## What Setup does when VexWard is already there
@@ -76,7 +76,7 @@ same on a double-click):
 | `/PRESET=alert\|balanced\|strict` | What happens when something takes a bait. Default `balanced`. |
 | `/LEARNING=3` | Days of learning mode. Only changes something with `strict`. Default `0`. |
 | `/CANARYEMAIL=me@example.com` | Create canary tokens that email this address. |
-| `/BAITS=id,id` | Plant these baits instead of the recommended set (`aba bait catalog` lists them). |
+| `/BAITS=id,id` | Plant these baits instead of the recommended set (`vexward bait catalog` lists them). |
 | `/LOG=setup.log` | Inno Setup's log, including every line VexWard printed. Keep it private: it records Setup's command line, so it holds the ntfy topic if you passed one, and it names your user folder. Without `/LOG` nothing is written. |
 
 These only count on a first install. If VexWard is already set up, its settings are kept and the options are ignored.
@@ -90,11 +90,11 @@ Exit codes: `0` VexWard is installed and running. `7` one of VexWard's install s
 Setup stopped before changing anything: a newer version is installed, or an option couldn't be used. Other
 codes are [Inno Setup's](https://jrsoftware.org/ishelp/topic_setupexitcodes.htm).
 
-To uninstall without questions: `aba uninstall --yes` (that is also the entry's `QuietUninstallString`).
+To uninstall without questions: `vexward uninstall --yes` (that is also the entry's `QuietUninstallString`).
 
 ## Building
 
-A release builds it: GoReleaser's build hook (`.goreleaser.yaml`) gives each finished `aba.exe` to
+A release builds it: GoReleaser's build hook (`.goreleaser.yaml`) gives each finished `vexward.exe` to
 `installer/build`, and the second one to arrive compiles `dist\installer\VexWard-Setup.exe`. The checksum list is
 written after that, so the installer's hash is in the signed `SHA256SUMS.txt`.
 
@@ -107,7 +107,7 @@ goreleaser release --snapshot --clean --skip=sign
 ```
 
 **Don't run the result on your own PC unless you mean to install VexWard.** To look at the pages, build the
-look-only version instead. It has no `aba.exe` inside, needs no administrator rights and can't install
+look-only version instead. It has no `vexward.exe` inside, needs no administrator rights and can't install
 anything; it plays back sample output where the real one runs VexWard:
 
 ```powershell
@@ -126,9 +126,9 @@ dist\installer\VexWard-Setup-preview.exe /PREVIEWWEBVIEW2=missing  # WebView2 mi
   what happened and what to do next. The "What Setup changes on your PC" window mirrors the README's table of
   the same name: change them together.
 - **Setup asks nothing**, on purpose: a new setting goes into the app's welcome
-  tour (`cmd/vexward-app/frontend/js/screens/welcome.js`, item in `internal/tour`) and, for IT, a flag on `aba install`
+  tour (`cmd/vexward-app/frontend/js/screens/welcome.js`, item in `internal/tour`) and, for IT, a flag on `vexward install`
   that Setup passes on from its command line.
-- **Anything that reaches `aba.exe`'s command line** must go through `OnlyChars` in `vexward.iss`, so that nothing
+- **Anything that reaches `vexward.exe`'s command line** must go through `OnlyChars` in `vexward.iss`, so that nothing
   typed into Setup or passed to it can add an option.
 - **The name in Installed apps and the Start menu** is `install.AppName` in the Go code, not here.
 - **A newer Inno Setup:** change the version, URL and SHA-256 at the top of `get-inno.ps1`, in one commit.

@@ -26,7 +26,7 @@ const appNewsExpiry = 14 * 24 * time.Hour
 
 // appNewsStart runs once when the service starts:
 //   - an update by hand from v0.10.x ran the old version's code: it never
-//     owed the news nor refreshed ABA's entries (Installed apps, Start menu,
+//     owed the news nor refreshed VexWard's entries (Installed apps, Start menu,
 //     the notifications' name and icon). An install with no first-install
 //     mark in the "What's new" list, nothing said about the news yet, and
 //     the app still to come is such an update: the news is owed now. And the
@@ -69,7 +69,7 @@ func oweOnStart(st *config.State, base string, arrives bool) bool {
 // appNewsCheck shows, once, the notification that an update brought the
 // desktop app: as soon as the app is there and can run, to whoever is
 // signed in. Never after a first install (only an update owes it). Left out
-// since (aba-app.off), or two weeks without being able to show it: dropped.
+// since (vexward-app.off), or two weeks without being able to show it: dropped.
 // Clicking it opens nothing: it says where the app is (the app runs as
 // administrator, and only a catch opens it by itself).
 func (s *server) appNewsCheck() {

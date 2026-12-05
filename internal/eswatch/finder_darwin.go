@@ -14,7 +14,7 @@ package eswatch
 //
 // Measured on macOS 15 and 26: that line is written ~25 ms before the copy
 // helper is started, and reaches `log stream` within a few ms. So by the time
-// the helper opens a bait, ABA knows who has been driving Finder. Following
+// the helper opens a bait, VexWard knows who has been driving Finder. Following
 // it, the spike named and froze a fake stealer behind a Finder copy in 16 of
 // 16 runs on a Mac and 20 of 20 on GitHub's runners.
 //

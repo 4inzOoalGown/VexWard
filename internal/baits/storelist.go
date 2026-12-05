@@ -4,7 +4,7 @@ package baits
 //
 // A plain list of browser password files, the login keychain, Safari's
 // cookies and wallet folders is exactly what a password stealer carries, and
-// Kaspersky (HEUR:Trojan-PSW.OSX.Agent.b) called ABA for macOS a stealer
+// Kaspersky (HEUR:Trojan-PSW.OSX.Agent.b) called VexWard for macOS a stealer
 // because of it. So macOS builds carry storelist.bin: storelist.txt with
 // every byte swapped for another (storelist_codec.go), read back when the
 // program starts (storelist_darwin.go). None of it is readable in the
@@ -13,14 +13,14 @@ package baits
 //
 // Windows and Linux builds keep the lists written out in Go, exactly as
 // before (stores_plain.go, stores_<os>.go): Kaspersky's detection is for
-// macOS only, and Elastic's machine learning on VirusTotal flags aba.exe
+// macOS only, and Elastic's machine learning on VirusTotal flags vexward.exe
 // after almost any change around this list (every build carrying it
 // scrambled; some carrying storelist.txt as plain text), while it has never
 // flagged the unchanged code. storelist.txt holds every system's lists all
 // the same, and a test checks each build's against it.
 //
 // It is embedded, not a file next to the program: nothing on disk that a
-// stealer could change to make ABA stop watching your real files.
+// stealer could change to make VexWard stop watching your real files.
 
 import (
 	"bufio"

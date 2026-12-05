@@ -36,7 +36,7 @@ type Catch struct {
 	Names []string
 }
 
-// Pool is the pool it wanted, as best as ABA can tell, and whether that's
+// Pool is the pool it wanted, as best as VexWard can tell, and whether that's
 // sure (it said so) or a guess (the pool name looked up last before it
 // connected: programs look a name up right before connecting to it).
 func (c Catch) Pool() (string, bool) {
@@ -75,7 +75,7 @@ type Trap struct {
 	// OnQuery, if set, hears about every DNS question answered.
 	OnQuery func(Query)
 	// ExternalDNS, when set, is the address of a DNS listener someone else
-	// runs (ABA's service shares one between the trap and NetShield): the
+	// runs (VexWard's service shares one between the trap and NetShield): the
 	// trap opens none, and that listener answers pool names with Answer and
 	// tells the trap with Heard.
 	ExternalDNS string

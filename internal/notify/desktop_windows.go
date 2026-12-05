@@ -15,7 +15,7 @@ import (
 )
 
 // toastScript is the PowerShell that shows a notification with the title
-// and body it finds in the ABA_TOAST_TITLE and ABA_TOAST_BODY environment
+// and body it finds in the VEXWARD_TOAST_TITLE and VEXWARD_TOAST_BODY environment
 // variables, from app ID appID with sound: the same script as ever (PR #49),
 // whose only parts that vary are two literals, each one of a fixed few
 // (powershellAppID or paths.ToastAppID; soundAlarm, soundNote or soundSilent). What an
@@ -27,8 +27,8 @@ func toastScript(appID, sound string) string {
 		`$x = New-Object Windows.Data.Xml.Dom.XmlDocument; ` +
 		`$x.LoadXml('<toast><visual><binding template=''ToastGeneric''><text/><text/></binding></visual>` + audioXML(sound) + `</toast>'); ` +
 		`$t = $x.GetElementsByTagName('text'); ` +
-		`[void]$t.Item(0).AppendChild($x.CreateTextNode($env:ABA_TOAST_TITLE)); ` +
-		`[void]$t.Item(1).AppendChild($x.CreateTextNode($env:ABA_TOAST_BODY)); ` +
+		`[void]$t.Item(0).AppendChild($x.CreateTextNode($env:VEXWARD_TOAST_TITLE)); ` +
+		`[void]$t.Item(1).AppendChild($x.CreateTextNode($env:VEXWARD_TOAST_BODY)); ` +
 		`$id = '` + appID + `'; ` +
 		`[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($id).Show([Windows.UI.Notifications.ToastNotification]::new($x))`
 }
@@ -61,12 +61,12 @@ func catchSound() string {
 	return soundAlarm
 }
 
-// powershellAppID is who a notification is from when ABA's own app ID isn't
+// powershellAppID is who a notification is from when VexWard's own app ID isn't
 // registered (an install from before, not refreshed yet): Windows always
 // shows PowerShell's.
 const powershellAppID = `{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe`
 
-// toastAppID is ABA's own app ID ("ABA" and its gem, registered by the
+// toastAppID is VexWard's own app ID ("VexWard" and its gem, registered by the
 // install: see install.registerToast) when it's there, else PowerShell's.
 func toastAppID() string {
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Classes\AppUserModelId\`+paths.ToastAppID, registry.QUERY_VALUE)
@@ -100,7 +100,7 @@ func toastCmd(title, body, sound string) *exec.Cmd {
 		sound = soundAlarm
 	}
 	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", toastScript(toastAppID(), sound))
-	cmd.Env = append(os.Environ(), "ABA_TOAST_TITLE="+oneLine(title), "ABA_TOAST_BODY="+oneLine(body))
+	cmd.Env = append(os.Environ(), "VEXWARD_TOAST_TITLE="+oneLine(title), "VEXWARD_TOAST_BODY="+oneLine(body))
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: windows.CREATE_NO_WINDOW}
 	return cmd
 }
@@ -126,7 +126,7 @@ func messageBox(title, text string, flags uint32) int32 {
 	return r
 }
 
-// RunElevated starts aba with args via a UAC prompt (the click is the proof
+// RunElevated starts vexward with args via a UAC prompt (the click is the proof
 // a human, not malware, asked for it).
 func RunElevated(exe string, args ...string) error {
 	verb, _ := windows.UTF16PtrFromString("runas")

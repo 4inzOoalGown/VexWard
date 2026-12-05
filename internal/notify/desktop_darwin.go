@@ -78,7 +78,7 @@ func messageBox(title, text string, flags uint32) int32 {
 	return 0
 }
 
-// RunElevated starts aba with args with administrator rights, after macOS
+// RunElevated starts vexward with args with administrator rights, after macOS
 // has asked the person at the screen for an administrator's password (the
 // password is the proof a human, not malware, asked for it).
 func RunElevated(exe string, args ...string) error {

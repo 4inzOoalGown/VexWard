@@ -46,7 +46,7 @@ func TestPublicStatusGivesNothingAway(t *testing.T) {
 	cfg.LearningUntil = time.Now().Add(48 * time.Hour)
 	p := MakePublic(cfg, st, "v9.9.9", 7, 2)
 	b, _ := json.Marshal(p)
-	// Nor how ABA would respond: "alerts only" or "learning" would tell a
+	// Nor how VexWard would respond: "alerts only" or "learning" would tell a
 	// stealer that nothing stops it.
 	for _, secret := range []string{"bob", "discord", "Discord", "ldb", "leveldb", "bank", "custom", "MyTool", "tool.exe", "crack", "4242",
 		"jordan", "secret bait text", "c0ffee", "abcd", "Bookmark", "opera",

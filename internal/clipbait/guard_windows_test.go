@@ -32,7 +32,7 @@ var (
 	pSuspendThread              = kernel32.NewProc("SuspendThread")
 )
 
-const fakeEnv = "ABA_CLIPBAIT_FAKE"
+const fakeEnv = "VEXWARD_CLIPBAIT_FAKE"
 
 var (
 	testDesk     uintptr // the private desktop, for the guard's thread
@@ -461,7 +461,7 @@ func pids(cs []child) func() []uint32 {
 // cycle is g.Cycle, run again (a few times) when no bait went out only
 // because a fake program had the clipboard open: on a busy PC one can be kept
 // off the CPU while it does, longer than a cycle waits for the clipboard.
-// That's not what these tests are about (ABA tries again later too).
+// That's not what these tests are about (VexWard tries again later too).
 func cycle(t *testing.T, g *Guard, c Coin) (*Finding, error) {
 	t.Helper()
 	for i := 0; ; i++ {

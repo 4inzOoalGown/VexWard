@@ -10,7 +10,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// The check is a shell script the shell accepts, about ABA's own program.
+// The check is a shell script the shell accepts, about VexWard's own program.
 func TestScriptIsShell(t *testing.T) {
 	s := script()
 	cmd := exec.Command("/bin/sh", "-n")

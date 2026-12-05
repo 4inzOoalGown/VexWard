@@ -41,11 +41,11 @@ type Info struct {
 	Welcome  bool        `json:"welcome"`
 	Tour     []string    `json:"tour"`
 	// WhatsNew is the "What's new" card's items (package whatsnew, from
-	// ABA's service); WhatsNewSeen says they were shown.
+	// VexWard's service); WhatsNewSeen says they were shown.
 	WhatsNew []whatsnew.Item `json:"whatsNew"`
 	// Prefs: the theme, language and text size picked in Settings ›
 	// Display; Lang the language the app speaks now (the picked one, or
-	// the system's if ABA has it).
+	// the system's if VexWard has it).
 	Prefs Prefs  `json:"prefs"`
 	Lang  string `json:"lang"`
 	// SystemTheme: the system's light or dark where the page can't tell
@@ -53,7 +53,7 @@ type Info struct {
 	SystemTheme string `json:"systemTheme,omitempty"`
 	// OS is "darwin" or "linux": the page's wording and paths follow it.
 	OS string `json:"os"`
-	// Service: why ABA's service didn't answer ("" when it did).
+	// Service: why VexWard's service didn't answer ("" when it did).
 	Service string `json:"service,omitempty"`
 	// SoftwareGL: this machine draws without a GPU (the page can't tell:
 	// WebKit hides the renderer's name); the page draws its light scene.
@@ -136,7 +136,7 @@ func (p *API) Locked() any {
 	return appapi.LoadLocked(a.version, a.alert)
 }
 
-// OpenElevated (the locked view's "Open ABA"): an administrator's password,
+// OpenElevated (the locked view's "Open VexWard"): an administrator's password,
 // then the full view in this same window.
 func (p *API) OpenElevated() string {
 	a := p.a
@@ -261,7 +261,7 @@ func (p *API) WelcomeDone() bool {
 }
 
 // WhatsNewSeen: the "What's new" card showed these items; they don't come
-// up again (ABA's service keeps the list, admin-only).
+// up again (VexWard's service keeps the list, admin-only).
 func (p *API) WhatsNewSeen(ids []string) bool {
 	if !p.a.full() || p.a.selftest || len(ids) > 64 {
 		return false

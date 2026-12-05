@@ -1,4 +1,4 @@
-// Command winres makes the Windows resources of aba.exe and aba-app.exe:
+// Command winres makes the Windows resources of vexward.exe and vexward-app.exe:
 // cmd/vexward/rsrc_windows_<arch>.syso and cmd/vexward-app/rsrc_windows_<arch>.syso,
 // which `go build` links in. They hold each program's icon, the app's
 // manifest, and the file properties Windows shows under Properties > Details
@@ -12,9 +12,9 @@
 // .gitignore): a release stamps them with its version, and GoReleaser
 // refuses to build from a changed checkout. The same tag always gives the
 // same bytes, so scripts/apphash (which runs this first) and GoReleaser's
-// hook build the same aba-app.exe.
+// hook build the same vexward-app.exe.
 //
-// Run it before building either program yourself: without it, aba.exe has
+// Run it before building either program yourself: without it, vexward.exe has
 // no file properties, and the app has no icon or manifest.
 package main
 
@@ -60,6 +60,6 @@ func run(tag string) error {
 			return fmt.Errorf("%s: %w", dir, err)
 		}
 	}
-	fmt.Fprintln(os.Stderr, "winres: Windows resources for aba.exe and aba-app.exe, version "+v)
+	fmt.Fprintln(os.Stderr, "winres: Windows resources for vexward.exe and vexward-app.exe, version "+v)
 	return nil
 }

@@ -31,7 +31,7 @@ The account items below (A01–A12) are the edge-case view of it.
 | 1 | A01 | Standard user installs with an admin's password: the **admin** gets protected, not the person using the PC | High | Protect the account signed in to the installer's session; later, every account |
 | 2 | A02 | Running Setup again from another admin account switches the protected person; the old baits are orphaned and left behind by uninstall | High | Never change who is protected on a re-run; add instead |
 | 3 | D01 | Smart App Control (on by default on many new Windows 11 PCs) blocks unsigned VexWard since signing stopped | High | Detect it before installing and say so plainly; sign releases again |
-| 4 | D03 | Defender or another AV quarantines `famsvc.exe` / `aba.exe`: VexWard stops and nothing tells anyone | High | Check from a second place (app, Setup, scheduled check) and say "VexWard isn't running"; keep cutting false positives |
+| 4 | D03 | Defender or another AV quarantines `famsvc.exe` / `vexward.exe`: VexWard stops and nothing tells anyone | High | Check from a second place (app, Setup, scheduled check) and say "VexWard isn't running"; keep cutting false positives |
 | 5 | A03 | Every account except the protected one has no baits | High | Multi-account design |
 | 6 | W07 | OneDrive starts backing up Desktop/Documents **after** install: baits stay in the old local folders, where stealers no longer look | High | Re-read each person's known folders at sign-in and every health check; move the baits |
 | 7 | M02 | macOS: every update loses Full Disk Access (unsigned build = new identity); VexWard is blind until the person flips the switch | High | Developer ID signing; until then the existing critical alert plus a one-click fix |
@@ -280,8 +280,8 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Status**: **Done in stage 1**: Setup, install.ps1, doctor and the service-start error say so (registry state simulated in the VM).
 - **Today**: releases are unsigned since #54. Smart App Control (on by
   default on many clean Windows 11 installs that passed its evaluation)
-  blocks unsigned programs without good reputation: VexWard-Setup.exe, aba.exe,
-  famsvc.exe, aba-app.exe. Nothing in Setup, `install.ps1` or the service
+  blocks unsigned programs without good reputation: VexWard-Setup.exe, vexward.exe,
+  famsvc.exe, vexward-app.exe. Nothing in Setup, `install.ps1` or the service
   checks for it. **Untested** exactly what the person sees (expected:
   Setup won't start, or the service never starts). Windows in S mode only
   runs Store apps, so VexWard can't be installed at all.
@@ -328,7 +328,7 @@ The account items below (A01–A12) are the edge-case view of it.
   the default protected folders did *not* include the Desktop: only the
   four Documents baits failed, as in #116. That used to fail Setup as a
   whole. Now a bait Windows refuses waits (`baits.Refused`, State.Waiting,
-  as on macOS for #102): Setup finishes and says how to allow VexWard; `aba
+  as on macOS for #102): Setup finishes and says how to allow VexWard; `vexward
   doctor` warns with the fix; the service plants the baits at its next
   health check once `famsvc.exe` is allowed, and doesn't try while CFA
   still blocks it (`baits.FolderAccessBlocks` reads the CFA settings from
@@ -642,7 +642,7 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Today**: config versions 1–5 are handled (AutoUpdate stays off for v1;
   the traps question is asked once for under v5; new baits are offered by
   `Since`). The `Honeypot` task/folder of the first versions is cleaned up
-  (`migrateLegacy`). Old v0.10.x updaters bring only `aba.exe`, and the new
+  (`migrateLegacy`). Old v0.10.x updaters bring only `vexward.exe`, and the new
   service fetches the app 2 minutes later. There is **no automated
   upgrade-from-every-release test**: only the lab snapshot at 0.7.1.
 - **Severity**: Medium (risk grows with each release).
@@ -668,14 +668,14 @@ The account items below (A01–A12) are the edge-case view of it.
   no person ("no config: they stay") and the baits are left for good, still
   carrying their audit rules.
 - **Severity**: Medium.
-- **Fix**: keep config and state until the very last step. Make `aba
+- **Fix**: keep config and state until the very last step. Make `vexward
   uninstall` complete from any half-done state (no service needed). Write
   `leftovers.json` for anything it couldn't remove.
 - **Test**: none.
 
 ### L04: update interrupted
 - **Today**: `update.Apply` keeps a rollback copy of the CLI and app.
-  **Not checked in depth here**: a power cut between replacing `aba.exe` and
+  **Not checked in depth here**: a power cut between replacing `vexward.exe` and
   `famsvc.exe`.
 - **Severity**: Medium until checked.
 - **Fix**: review `internal/update/apply.go` for a mixed-version start; the
@@ -890,6 +890,6 @@ added a moment after the alert; the popup and the phone alert carry
 ### P02: a copy of VexWard's program running something else (process herpaderping, ghosting)
 
 "Is this VexWard's own program?" compares the file on disk (its identity, then its size and SHA-256), not the image the
-process is running. A process created from a file that was then overwritten with a copy of aba.exe would be taken for
+process is running. A process created from a file that was then overwritten with a copy of vexward.exe would be taken for
 VexWard's own tool if it runs as administrator. This only matters for an attacker who already has administrator rights;
 a check of the running image against the file (reading its in-memory headers) is a possible follow-up.

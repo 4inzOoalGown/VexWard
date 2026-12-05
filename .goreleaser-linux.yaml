@@ -2,10 +2,10 @@
 # file (what `vexward update` and install.sh download), a tarball, and .deb and
 # .rpm packages; and the desktop app (cmd/vexward-app, docs/app-unix.md), which
 # needs cgo and WebKitGTK, so it's built beforehand on a Linux machine of
-# each architecture and left in dist-app/aba-app_linux_<arch> (the release
+# each architecture and left in dist-app/vexward-app_linux_<arch> (the release
 # workflow's app-linux job; CI builds its own): a plain file of its own
 # (what `vexward update` downloads), in the tarball, and in the packages at
-# /usr/lib/a-better-antivirus/aba-app (`vexward install` copies it in place).
+# /usr/lib/vexward/vexward-app (`vexward install` copies it in place).
 #
 # They have a checksum list of their own, SHA256SUMS-linux.txt, signed with
 # the same release key: SHA256SUMS.txt is the Windows files' list and
@@ -14,13 +14,13 @@
 # files to the release it made.
 version: 2
 
-project_name: a-better-antivirus
+project_name: vexward
 dist: dist-linux
 
 builds:
-  - id: aba-linux
+  - id: vexward-linux
     main: ./cmd/vexward
-    binary: aba
+    binary: vexward
     env: [CGO_ENABLED=0]
     goos: [linux]
     goarch: [amd64, arm64]
@@ -30,6 +30,11 @@ builds:
 archives:
   - id: bin
     formats: [binary]
+    name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
+  # The same under its name before v0.12.4, which the updates of v0.12.3 and
+  # older look for. Only for v0.12.4: take it out after.
+  - id: bin-legacy
+    formats: [binary]
     name_template: "aba_{{ .Tag }}_linux_{{ .Arch }}"
   - id: tarball
     formats: [tar.gz]
@@ -38,8 +43,8 @@ archives:
       - README.md
       - LICENSE
       - install.sh
-      - src: "dist-app/aba-app_linux_{{ .Arch }}"
-        dst: aba-app
+      - src: "dist-app/vexward-app_linux_{{ .Arch }}"
+        dst: vexward-app
         info:
           mode: 0755
     builds_info:
@@ -47,6 +52,8 @@ archives:
 
 nfpms:
   - id: packages
+    # Not renamed: a package of another name would replace this one, and
+    # removing it takes VexWard off the machine (preremove.sh).
     package_name: a-better-antivirus
     file_name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
     vendor: VexWard
@@ -62,15 +69,15 @@ nfpms:
     formats: [deb, rpm]
     bindir: /usr/bin
     contents:
-      - src: /usr/bin/aba
-        dst: /usr/bin/vexward
+      - src: /usr/bin/vexward
+        dst: /usr/bin/aba
         type: symlink
-      - src: "dist-app/aba-app_linux_{{ .Arch }}"
-        dst: /usr/lib/a-better-antivirus/aba-app
+      - src: "dist-app/vexward-app_linux_{{ .Arch }}"
+        dst: /usr/lib/vexward/vexward-app
         file_info:
           mode: 0755
     # The app's WebKit: wanted, not needed (a server without a desktop
-    # doesn't pull GTK in; ABA works there without the app).
+    # doesn't pull GTK in; VexWard works there without the app).
     recommends: [libwebkit2gtk-4.1-0]
     overrides:
       rpm:
@@ -83,9 +90,13 @@ checksum:
   name_template: "SHA256SUMS-linux.txt"
   algorithm: sha256
   extra_files:
-    - glob: dist-app/aba-app_linux_amd64
+    - glob: dist-app/vexward-app_linux_amd64
+      name_template: "vexward-app_{{ .Tag }}_linux_amd64"
+    - glob: dist-app/vexward-app_linux_arm64
+      name_template: "vexward-app_{{ .Tag }}_linux_arm64"
+    - glob: dist-app/vexward-app_linux_amd64
       name_template: "aba-app_{{ .Tag }}_linux_amd64"
-    - glob: dist-app/aba-app_linux_arm64
+    - glob: dist-app/vexward-app_linux_arm64
       name_template: "aba-app_{{ .Tag }}_linux_arm64"
 
 signs:
@@ -103,9 +114,13 @@ release:
   prerelease: auto
   make_latest: "{{ if .Prerelease }}false{{ else }}true{{ end }}"
   extra_files:
-    - glob: dist-app/aba-app_linux_amd64
+    - glob: dist-app/vexward-app_linux_amd64
+      name_template: "vexward-app_{{ .Tag }}_linux_amd64"
+    - glob: dist-app/vexward-app_linux_arm64
+      name_template: "vexward-app_{{ .Tag }}_linux_arm64"
+    - glob: dist-app/vexward-app_linux_amd64
       name_template: "aba-app_{{ .Tag }}_linux_amd64"
-    - glob: dist-app/aba-app_linux_arm64
+    - glob: dist-app/vexward-app_linux_arm64
       name_template: "aba-app_{{ .Tag }}_linux_arm64"
 
 changelog:

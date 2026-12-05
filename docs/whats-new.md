@@ -48,11 +48,11 @@ hand from v0.10.x runs the old version's code, so the new service also owes it a
 no first-install mark in `whats-new.json`, nothing was said yet and the app is still to come; it refreshes VexWard's
 entries (Installed apps, Start menu, the notifications' name) once per version too. The service shows one
 notification, "VexWard has an app now", once the app can run and someone is signed in (one check at a time), then marks
-it `"sent"`. Running an install by hand, leaving the app out (`aba-app.off`) or two weeks without the app being able
+it `"sent"`. Running an install by hand, leaving the app out (`vexward-app.off`) or two weeks without the app being able
 to run drop it (`"dropped"`). Only updates owe it, never a first install. Each system says where the app is: the
 Start menu, Applications/Launchpad/Spotlight, or the desktop's applications. Clicking it opens nothing: the app runs as administrator, and only a catch
 opens it by itself; the notification says to open it from the Start menu, where Windows asks first.
 
 VexWard's notifications show "VexWard" and its gem as who they're from: the install registers the app ID
-`ABA.ABetterAntivirus` under `HKLM\SOFTWARE\Classes\AppUserModelId` (`DisplayName`, `IconUri` = `aba-icon.png` in the
+`VexWard.VexWard` under `HKLM\SOFTWARE\Classes\AppUserModelId` (`DisplayName`, `IconUri` = `vexward-icon.png` in the
 program folder). Until an install or update has registered it, notifications fall back to PowerShell's app ID.

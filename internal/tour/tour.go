@@ -1,4 +1,4 @@
-// Package tour is what a first install leaves for the ABA app's welcome
+// Package tour is what a first install leaves for the VexWard app's welcome
 // tour to ask.
 //
 // VexWard-Setup.exe asks no questions: it installs with the recommended baits,
@@ -15,7 +15,7 @@
 //
 // The file (paths.TourFile) is there only after a first install that left
 // something to ask, and goes once the tour is finished. An install from
-// before there was such a file has none: nobody who set ABA up with the old
+// before there was such a file has none: nobody who set VexWard up with the old
 // questions is asked again.
 package tour
 

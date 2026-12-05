@@ -247,7 +247,7 @@ func (s *server) resolve(oa *detect.Access) bool { return s.lateAlias(oa) }
 // startWatching starts listening to the Security log for bait accesses and
 // hands them to the service's workers. (The oplock guards are armed by guard.)
 func (s *server) startWatching(ctx context.Context) {
-	// ABA's own name for the firewall, learnt now, not when cutting the
+	// VexWard's own name for the firewall, learnt now, not when cutting the
 	// network (see netguard.PrepareSelf).
 	if err := netguard.PrepareSelf(s.selfExe); err != nil {
 		s.log.Printf("VexWard's own firewall name (for its alerts to get out of an isolated PC): %v (asked again when isolating)", err)
@@ -306,8 +306,8 @@ func (s *server) heard(ctx context.Context, x string) {
 // second after they happen.
 const settle = 1500 * time.Millisecond
 
-// recBudget is how many opens one folder may log in an hour before ABA stops
-// auditing it: the Security log is small by default, and ABA's bait events
+// recBudget is how many opens one folder may log in an hour before VexWard stops
+// auditing it: the Security log is small by default, and VexWard's bait events
 // live there too. A folder a program works in all day isn't worth that.
 const recBudget = 600
 
@@ -325,7 +325,7 @@ func (s *server) recordAudit(oa *evtlog.ObjectAccess) bool {
 		return false // a bait in the same folder has its own rule (none inherited)
 	}
 	if oa.ProcessID == uint32(os.Getpid()) {
-		return true // ABA's own autopsy comparing a copy with the real file
+		return true // VexWard's own autopsy comparing a copy with the real file
 	}
 	now := time.Now()
 	s.mu.Lock()
@@ -506,7 +506,7 @@ func (s *server) indexBaitFiles(st *config.State) {
 			live[strings.ToLower(f.Path)] = true
 			// (Its identity through no link; else through links to other
 			// local folders on the way (a profile moved by a junction), and
-			// then only if the file there is the one ABA wrote, as far as its
+			// then only if the file there is the one VexWard wrote, as far as its
 			// size and backdated time say: a folder linked to one holding a
 			// hard link to something else mustn't make that a bait. Never
 			// through a link in the bait's own place.)
@@ -575,7 +575,7 @@ func (s *server) formerCopies(path string) []formerCopy {
 //
 // Windows logs the name a file was opened by. A hard link is a second name
 // for the same file: anything running as you can make one to a bait, read the
-// bait through it, and the event shows a path ABA has never heard of. The
+// bait through it, and the event shows a path VexWard has never heard of. The
 // audit rule and the file are the same though, so the file's identity gives
 // it away. (Hardly anything else on a PC has audit rules, so this runs rarely.)
 //
@@ -779,7 +779,7 @@ func (s *server) onBlocked(path string, pids []uint32) {
 			}
 		}
 		if frozen {
-			continue // something ABA froze while it had the bait open: expected
+			continue // something VexWard froze while it had the bait open: expected
 		}
 		img, _ := procinfo.ImagePath(pid)
 		who = append(who, fmt.Sprintf("%s (pid %d)", img, pid))
@@ -831,7 +831,7 @@ func detach(cmd *exec.Cmd) {
 // watchHealth: detectionHealth already said whether the baits are watched.
 func (s *server) watchHealth(add func(name string, ok bool, detail string)) {}
 
-// isolate cuts the PC off (netguard.Isolate), saying so when ABA's own
+// isolate cuts the PC off (netguard.Isolate), saying so when VexWard's own
 // alerts couldn't be let out.
 func (s *server) isolate() error {
 	err := netguard.Isolate(s.selfExe)
@@ -842,7 +842,7 @@ func (s *server) isolate() error {
 }
 
 // baitPathID is the identity of the bait at path: through no link, else
-// the one indexBaitFiles recorded for it (checked against what ABA wrote).
+// the one indexBaitFiles recorded for it (checked against what VexWard wrote).
 func (s *server) baitPathID(path string) (string, bool) {
 	if id, ok := safefile.ID(path); ok {
 		return id, true

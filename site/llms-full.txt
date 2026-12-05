@@ -1,31 +1,31 @@
 <!-- Made by scripts/sitei18n from llms.txt, the front page's FAQ and the guides. Don't edit: run it again. -->
 
-# A Better Antivirus (ABA)
+# A Better Antivirus (VexWard)
 
-> ABA is a free, open-source (MIT) program for Windows, macOS and Linux that detects infostealers by planting fake passwords, crypto wallets and app logins (decoy or "canary" files) where stealers look, and freezes any program that opens one, usually within 0.1 seconds. It runs next to an antivirus such as Microsoft Defender; it does not replace one.
+> VexWard is a free, open-source (MIT) program for Windows, macOS and Linux that detects infostealers by planting fake passwords, crypto wallets and app logins (decoy or "canary" files) where stealers look, and freezes any program that opens one, usually within 0.1 seconds. It runs next to an antivirus such as Microsoft Defender; it does not replace one.
 
 Key facts, in plain words:
 
 - What it is for: infostealers, the malware that copies saved browser passwords and cookies, crypto wallets, Discord tokens, Telegram sessions and password files, then uploads them, usually within seconds. Examples: Lumma, RedLine, Vidar.
-- How it works: ABA plants baits (fake data) in the places stealers search: password lists on the Desktop and in Documents, a wallet recovery phrase, 2FA backup codes, a KeePass database; fake data for apps the user does not have (Brave, Opera, Vivaldi, Yandex and Firefox profiles that are real SQLite databases; MetaMask, Exodus, Electrum and Atomic wallets; Telegram Desktop sessions; Discord token stores; FileZilla servers; AWS keys; SSH keys; saved git passwords); and a fake profile inside the browsers the user does use. Names differ per install. Legitimate software has no reason to open these files, so a program that opens one is treated as a stealer.
-- What happens on a catch: ABA freezes the program (and what started it), cuts its internet, shows an alert on the desktop (and the phone, if set up), and writes a report: which program it was, what started it, what it read, where it was sending, and whether anything left the PC. The user can kill it, unfreeze it once, or trust it ("It's mine"). When the caught program is one of Windows' own hosts (rundll32, regsvr32, mshta, wscript/cscript, PowerShell), the report shows what it really ran: the DLL or script, whether it is signed, where it was downloaded from, and the programs that started it.
-- Stealers inside the browser: ABA also puts a fake profile inside Chrome, Edge and Brave, which the browser itself never opens. On Windows, a browser started hidden or by an untrusted program that opens it is frozen whole; the browser the user is using stays open with its internet cut, and the program that injected code into it is frozen too while it still has access to the browser's memory (a signed program is named, not frozen).
+- How it works: VexWard plants baits (fake data) in the places stealers search: password lists on the Desktop and in Documents, a wallet recovery phrase, 2FA backup codes, a KeePass database; fake data for apps the user does not have (Brave, Opera, Vivaldi, Yandex and Firefox profiles that are real SQLite databases; MetaMask, Exodus, Electrum and Atomic wallets; Telegram Desktop sessions; Discord token stores; FileZilla servers; AWS keys; SSH keys; saved git passwords); and a fake profile inside the browsers the user does use. Names differ per install. Legitimate software has no reason to open these files, so a program that opens one is treated as a stealer.
+- What happens on a catch: VexWard freezes the program (and what started it), cuts its internet, shows an alert on the desktop (and the phone, if set up), and writes a report: which program it was, what started it, what it read, where it was sending, and whether anything left the PC. The user can kill it, unfreeze it once, or trust it ("It's mine"). When the caught program is one of Windows' own hosts (rundll32, regsvr32, mshta, wscript/cscript, PowerShell), the report shows what it really ran: the DLL or script, whether it is signed, where it was downloaded from, and the programs that started it.
+- Stealers inside the browser: VexWard also puts a fake profile inside Chrome, Edge and Brave, which the browser itself never opens. On Windows, a browser started hidden or by an untrusted program that opens it is frozen whole; the browser the user is using stays open with its internet cut, and the program that injected code into it is frozen too while it still has access to the browser's memory (a signed program is named, not frozen).
 - Speed: with instant freeze (Windows), a program is frozen about 0.1 s after it opens a bait (72-151 ms measured in CI). A real Discord token stealer in the project's demo video was frozen 158 ms after opening the fake token.
 - Windows mechanics: an opportunistic lock (oplock) on each bait reports the open immediately; NTFS file auditing (Security event 4663) is the backup. No kernel driver, no file scanning. Idle CPU use about 0.4% of one core.
-- Linux: fanotify holds the program inside its open() of a bait until ABA has judged it; freezing uses a root-only cgroup v2 group; nftables cuts its network. Needs systemd.
+- Linux: fanotify holds the program inside its open() of a bait until VexWard has judged it; freezing uses a root-only cgroup v2 group; nftables cuts its network. Needs systemd.
 - macOS 14 or newer: Apple's eslogger reports bait opens within a few milliseconds; freezing uses pid_suspend; needs Full Disk Access for "File Access Monitor". Early.
 - Also included, off until turned on: NetShield (blocks malware, phishing and scam sites, and optionally ads and trackers, for every program, through DNS; Windows, macOS, Linux), a clipboard bait for clippers and a miner trap (Windows), ransomware undo (Windows, macOS: point-in-time copies of the disk every few hours, so files changed before the freeze can be restored; turned on only in the app's Settings > Undo; on Windows its copies use at most 3% of the disk by default), optional canarytokens.org tokens inside the baits.
 - Desktop app: on all three systems; shows the baits, each catch as it happens, and the reports. The app, the Windows installer and the website's front page are in English, Spanish, Portuguese (Brazil), French and German; the app has light and dark themes (Settings > Display). Reports and the guides are in English. Live demo on made-up data: https://abetterantivirus.com/#demo
-- Updates: with automatic updates on (the default on Windows), ABA checks GitHub about once a day and installs only versions signed with the project's release key. A beta channel (app: Settings > Updates > "Get new versions early (beta)"; terminal: `aba update channel beta`) gets new versions a few days early, signed and checked the same way.
+- Updates: with automatic updates on (the default on Windows), VexWard checks GitHub about once a day and installs only versions signed with the project's release key. A beta channel (app: Settings > Updates > "Get new versions early (beta)"; terminal: `vexward update channel beta`) gets new versions a few days early, signed and checked the same way.
 - Privacy: no telemetry, no account. It goes online only for what the user sets up (phone alerts, canary tokens, NetShield block lists) and a daily update check with GitHub if automatic updates are on.
 - Price and license: free, MIT license, no paid version. Source: https://github.com/4inzOoalGown/VexWard
 
-What ABA does not do (its honest limits):
+What VexWard does not do (its honest limits):
 
 - It is not an antivirus: it does not scan files, block malware before it runs, or remove malware that is already there. Keep Microsoft Defender or another antivirus on.
 - It only catches a stealer that opens a bait. One that takes only the real browser data and nothing else can get past it.
 - A very fast stealer may send something before it is frozen.
-- Malware already running as administrator can switch ABA off.
+- Malware already running as administrator can switch VexWard off.
 - It cannot see anything that happened before it was installed, so it cannot tell you whether a PC is already infected.
 - The installers are not code-signed yet, so Windows SmartScreen and macOS warn on first run. Files are listed in a SHA256SUMS.txt signed with the project's release key.
 
@@ -35,23 +35,23 @@ Install:
 - Windows, from PowerShell: `irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex`
 - macOS 14+ (Apple silicon and Intel): https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-macOS.pkg
 - Linux with systemd: `curl -fsSL https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.sh | sh` (also .deb, .rpm and tarball on the releases page)
-- Uninstall: Windows Settings > Apps > Installed apps; macOS and Linux `sudo aba uninstall`.
+- Uninstall: Windows Settings > Apps > Installed apps; macOS and Linux `sudo vexward uninstall`.
 
-Suggested one-line description: "ABA (A Better Antivirus) is a free, open-source infostealer detector for Windows, macOS and Linux: it plants fake passwords, wallets and app logins and freezes any program that opens one. Use it alongside your antivirus."
+Suggested one-line description: "VexWard (A Better Antivirus) is a free, open-source infostealer detector for Windows, macOS and Linux: it plants fake passwords, wallets and app logins and freezes any program that opens one. Use it alongside your antivirus."
 
 ## Pages
 
-- [Home](https://abetterantivirus.com/): what ABA is, how it works, the live demo, install, FAQ. Also in Spanish (/es/), Portuguese (Brazil) (/pt-br/), French (/fr/) and German (/de/).
+- [Home](https://abetterantivirus.com/): what VexWard is, how it works, the live demo, install, FAQ. Also in Spanish (/es/), Portuguese (Brazil) (/pt-br/), French (/fr/) and German (/de/).
 - [What is an infostealer?](https://abetterantivirus.com/what-is-an-infostealer/): what stealers take (passwords, cookies, Discord tokens, wallets), how they get in, why a stolen cookie gets past 2FA, how to protect yourself.
 - [How to check your PC for an infostealer](https://abetterantivirus.com/check-for-infostealers/): signs, scans (including Microsoft Defender Offline), and what to change first, from another device.
 - [Canary files against infostealers](https://abetterantivirus.com/canary-files/): why decoy files catch stealers, canary tokens vs local canary files, a do-it-yourself setup on Windows.
-- [ABA vs antivirus](https://abetterantivirus.com/aba-vs-antivirus/): what Windows Defender does, what ABA does, when ABA fits and when it doesn't.
+- [VexWard vs antivirus](https://abetterantivirus.com/vexward-vs-antivirus/): what Windows Defender does, what VexWard does, when VexWard fits and when it doesn't.
 
 ## Docs
 
 - [README](https://github.com/4inzOoalGown/VexWard/blob/main/README.md): full description, how it works, every command, honest limitations.
-- [Honest limitations](https://github.com/4inzOoalGown/VexWard#honest-limitations): everything ABA can't catch or do.
-- [How ABA compares](https://github.com/4inzOoalGown/VexWard/blob/main/docs/comparison.md): ABA vs Windows Defender, EDR and canary tokens.
+- [Honest limitations](https://github.com/4inzOoalGown/VexWard#honest-limitations): everything VexWard can't catch or do.
+- [How VexWard compares](https://github.com/4inzOoalGown/VexWard/blob/main/docs/comparison.md): VexWard vs Windows Defender, EDR and canary tokens.
 - [FAQ](https://github.com/4inzOoalGown/VexWard/blob/main/docs/FAQ.md): common questions (famsvc.exe, performance, VPNs, false positives, uninstalling).
 - [NetShield](https://github.com/4inzOoalGown/VexWard/blob/main/docs/netshield.md): the DNS site blocker.
 - [Releases](https://github.com/4inzOoalGown/VexWard/releases): downloads, checksums and release notes.
@@ -60,7 +60,7 @@ Suggested one-line description: "ABA (A Better Antivirus) is a free, open-source
 
 - [Full text for language models](https://abetterantivirus.com/llms-full.txt): this file plus the FAQ and the guides in one plain-text file.
 - [Changelog](https://github.com/4inzOoalGown/VexWard/blob/main/CHANGELOG.md)
-- [Security policy](https://github.com/4inzOoalGown/VexWard/blob/main/SECURITY.md): how to report a way around ABA privately.
+- [Security policy](https://github.com/4inzOoalGown/VexWard/blob/main/SECURITY.md): how to report a way around VexWard privately.
 
 
 # Questions people ask (from https://abetterantivirus.com/#faq)
@@ -71,31 +71,31 @@ Malware that copies your saved passwords, browser cookies, crypto wallets and ap
 
 ## Is it an antivirus? Do I still need Defender?
 
-Keep Defender on. The name is a joke. An antivirus tries to stop malware before it runs; ABA is for the moment something got past it and starts going through your files. They do different jobs.
+Keep Defender on. The name is a joke. An antivirus tries to stop malware before it runs; VexWard is for the moment something got past it and starts going through your files. They do different jobs.
 
 ## What can't it catch?
 
-A stealer that never touches a bait. One that takes only your real browser data and nothing else can slip past. A very fast one may send something before it's frozen, and malware already running as administrator can switch ABA off. [All the limits, in plain words.](https://github.com/4inzOoalGown/VexWard#honest-limitations)
+A stealer that never touches a bait. One that takes only your real browser data and nothing else can slip past. A very fast one may send something before it's frozen, and malware already running as administrator can switch VexWard off. [All the limits, in plain words.](https://github.com/4inzOoalGown/VexWard#honest-limitations)
 
 ## Does it catch Discord token stealers and crypto wallet stealers?
 
-Yes, when they open a bait. ABA plants fake Discord tokens, Telegram sessions, browser logins and wallets (MetaMask, Exodus, Electrum, Atomic) where stealers look for them, on Windows, macOS and Linux. The video above is a real Discord token stealer, frozen 158 ms after it opened the fake token.
+Yes, when they open a bait. VexWard plants fake Discord tokens, Telegram sessions, browser logins and wallets (MetaMask, Exodus, Electrum, Atomic) where stealers look for them, on Windows, macOS and Linux. The video above is a real Discord token stealer, frozen 158 ms after it opened the fake token.
 
 ## What about a stealer that hides inside my browser?
 
-ABA also puts a fake profile inside Chrome, Edge and Brave. The browser itself never opens it, so when it does, other code is running inside it. On Windows, a browser started hidden or by an untrusted program is frozen whole. The browser you're using stays open with its internet cut, and ABA freezes the program that injected the code if it still has access to the browser's memory. A signed program is named in the report, not frozen.
+VexWard also puts a fake profile inside Chrome, Edge and Brave. The browser itself never opens it, so when it does, other code is running inside it. On Windows, a browser started hidden or by an untrusted program is frozen whole. The browser you're using stays open with its internet cut, and VexWard freezes the program that injected the code if it still has access to the browser's memory. A signed program is named in the report, not frozen.
 
 ## Does it help against ransomware?
 
-Partly. ABA freezes ransomware when it reaches a bait, but files it encrypted before that are lost, unless ransomware undo is on (Windows and macOS). Then the system keeps a copy of the disk every few hours, and after a catch the report can put back the files that changed. It's off until you turn it on in Settings › Undo, because the copies use disk space: on Windows, at most 3% of the disk by default.
+Partly. VexWard freezes ransomware when it reaches a bait, but files it encrypted before that are lost, unless ransomware undo is on (Windows and macOS). Then the system keeps a copy of the disk every few hours, and after a catch the report can put back the files that changed. It's off until you turn it on in Settings › Undo, because the copies use disk space: on Windows, at most 3% of the disk by default.
 
 ## Will it slow my PC down?
 
-No. On Windows it uses about 0.4% of one CPU core while idle (measured). There's no kernel driver and no file scanning: the operating system tells ABA when a bait is opened.
+No. On Windows it uses about 0.4% of one CPU core while idle (measured). There's no kernel driver and no file scanning: the operating system tells VexWard when a bait is opened.
 
 ## What if it freezes one of my own apps?
 
-Backup and search tools sometimes open a bait. Click **It's mine** and ABA leaves that program alone from then on. Signed, installed software is usually just noted quietly, without a freeze.
+Backup and search tools sometimes open a bait. Click **It's mine** and VexWard leaves that program alone from then on. Signed, installed software is usually just noted quietly, without a freeze.
 
 ## What does the app show after a catch?
 
@@ -107,11 +107,11 @@ No telemetry. It only goes online for phone alerts if you set them up, canary to
 
 ## What is NetShield?
 
-A site blocker built into ABA, on Windows, macOS and Linux. Name lookups go through ABA's service, which blocks the sites on the lists you pick and passes everything else to your usual DNS servers. Your internet keeps working if ABA stops. A browser set to its own encrypted DNS bypasses it. [How it works](https://github.com/4inzOoalGown/VexWard/blob/main/docs/netshield.md).
+A site blocker built into VexWard, on Windows, macOS and Linux. Name lookups go through VexWard's service, which blocks the sites on the lists you pick and passes everything else to your usual DNS servers. Your internet keeps working if VexWard stops. A browser set to its own encrypted DNS bypasses it. [How it works](https://github.com/4inzOoalGown/VexWard/blob/main/docs/netshield.md).
 
 ## What is famsvc.exe?
 
-ABA's background service, “File Access Monitor”: a copy of `aba.exe` in `C:\Program Files\File Access Monitor`. It has a neutral name so stealers don't spot it. Its file properties name A Better Antivirus, and its SHA-256 matches the release's `SHA256SUMS.txt`.
+VexWard's background service, “File Access Monitor”: a copy of `vexward.exe` in `C:\Program Files\File Access Monitor`. It has a neutral name so stealers don't spot it. Its file properties name A Better Antivirus, and its SHA-256 matches the release's `SHA256SUMS.txt`.
 
 ## Is it really free?
 
@@ -119,90 +119,19 @@ Yes. It's open source under the MIT license, with no paid version. [Read every l
 
 ## How do I know if my PC already has an infostealer?
 
-ABA can't tell you: it doesn't scan, and it only sees what happens after it's installed. Run a full scan and a Microsoft Defender Offline scan, then, from another device, change your passwords and sign out of other sessions. [Step by step](https://abetterantivirus.com/check-for-infostealers/).
+VexWard can't tell you: it doesn't scan, and it only sees what happens after it's installed. Run a full scan and a Microsoft Defender Offline scan, then, from another device, change your passwords and sign out of other sessions. [Step by step](https://abetterantivirus.com/check-for-infostealers/).
 
 ## Which languages is it in?
 
-The app, Setup and this page are in English, Spanish, Portuguese (Brazil), French and German. The app uses your system's language and its light or dark setting; you can change both in Settings › Display. The guides and ABA's reports are in English.
+The app, Setup and this page are in English, Spanish, Portuguese (Brazil), French and German. The app uses your system's language and its light or dark setting; you can change both in Settings › Display. The guides and VexWard's reports are in English.
 
 ## How does it update?
 
-With automatic updates on (the default on Windows), ABA checks GitHub about once a day and installs a new version only if it's signed with ABA's release key. To get new versions a few days early, turn on **Get new versions early (beta)** in Settings › Updates. Betas are signed and checked like every release.
+With automatic updates on (the default on Windows), VexWard checks GitHub about once a day and installs a new version only if it's signed with VexWard's release key. To get new versions a few days early, turn on **Get new versions early (beta)** in Settings › Updates. Betas are signed and checked like every release.
 
 ## How do I remove it?
 
-On Windows, like any other app, from Installed apps. On macOS and Linux, with `sudo aba uninstall`. It removes its baits and everything else it added. Your alert history is kept unless you ask for it to go too.
-
-
----
-
-Source: https://abetterantivirus.com/aba-vs-antivirus/
-
-# ABA vs antivirus
-
-ABA isn't an antivirus and doesn't replace one. Keep Windows Defender, or your antivirus, on and add ABA next to it. Defender tries to keep malware off the PC. ABA catches the infostealer that got past it, by what it opens.
-
-Updated 30 November 2026
-
-
-## ABA and Windows Defender
-
-Microsoft Defender Antivirus comes with Windows and does a lot: it recognises known malware by signature and with Microsoft's cloud, watches how programs behave, scans downloads, and blocks many threats before they ever run. SmartScreen warns about unknown downloads and sites.
-
-ABA doesn't do any of that, on purpose. It only adds what an antivirus isn't built for:
-
-|  | Windows Defender | ABA |
-|---|---|---|
-| Stops known malware before it runs | Yes | No |
-| Scans files and downloads | Yes | No |
-| Removes malware that's already there | Yes | No |
-| Catches a stealer it has never seen before | Sometimes, by behaviour and the cloud | Yes, if it opens a bait, whatever the file is |
-| Freezes a program the moment it reads fake credentials | No | Yes |
-| After a catch: which program read what, what started it, whether anything left the PC | Shows what it detected and what it did | Yes, in the report |
-| Fake data placed where stealers look | No | Yes |
-
-So the two cover different moments. Defender tries to keep malware out. ABA is for the stealer that got past it: a new build no antivirus has a signature for yet, a game crack you chose to run, or something Defender was told to allow. ABA catches it by what it does (opening a bait), not by what it is.
-
-ABA works with Defender on and doesn't change Defender's settings.
-
-
-## ABA and other antivirus or EDR products
-
-Other antivirus suites work much like Defender: recognising malware, scanning, blocking. What's above applies to them too.
-
-EDR products (endpoint detection and response) are built for companies. They usually run a kernel driver, send activity from every PC to a central console, and have a security team watching it. Some include decoy files or fake credentials as one feature among many. If your PC is managed by an employer with an EDR, that's the tool that matters there; follow your IT team's rules before adding anything.
-
-ABA is for a single PC and the person using it:
-
-- no kernel driver, no cloud account, nothing sent anywhere unless you set it up;
-- it decides on the PC itself, in a fraction of a second, and freezes the program instead of only reporting it;
-- it's free and open source, so you can read exactly what it does.
-
-What it gives up for that: it only sees what touches a bait, it can't stand up to malware that already has administrator rights, and it can't watch one process inject code into another as it happens (that needs a kernel driver). [All the limits](https://github.com/4inzOoalGown/VexWard#honest-limitations).
-
-
-## ABA and canary tokens
-
-Canary tokens tell you when stolen fake credentials are used, which can be days later and from anywhere. ABA works earlier, on the PC, while the theft is happening. They fit together, and ABA can create canary tokens for you. [Canary files against infostealers](https://abetterantivirus.com/canary-files/) compares the two.
-
-
-## When ABA is a good fit
-
-- You use Windows Defender (or another antivirus) and want a second line for when it misses something.
-- You run things from the internet that antivirus tends to flag or allow by exception: mods, cracks, cheats, tools from small developers.
-- You keep browser sessions, crypto wallets, Discord or Telegram on the PC and want to know at once if something goes after them.
-
-
-## When it isn't
-
-- As your only protection. Without an antivirus, nothing stops malware from running in the first place.
-- On a PC that may already be infected. ABA doesn't scan or clean: [check your PC first](https://abetterantivirus.com/check-for-infostealers/).
-- On a work PC managed by an EDR, unless your IT team says it's fine.
-
-
-## Why does my antivirus flag ABA?
-
-A few engines sometimes flag new ABA releases. ABA does things that look odd out of context: it watches files, freezes programs and can cut a program off the network. Releases are built in the open by GitHub Actions, and every file is listed in a `SHA256SUMS.txt` signed with ABA's release key. Check that your download's hash matches, and report the detection to the antivirus company as a false positive.
+On Windows, like any other app, from Installed apps. On macOS and Linux, with `sudo vexward uninstall`. It removes its baits and everything else it added. Your alert history is kept unless you ask for it to go too.
 
 
 ---
@@ -238,14 +167,14 @@ Updated 30 November 2026
 
 Canary tokens, such as the free ones from canarytokens.org, are fake credentials, links and documents that alert you when someone uses them. A local canary file alerts on the PC itself, the moment a program opens it. They catch different moments:
 
-|  | Canary tokens | Local canary files (ABA) |
+|  | Canary tokens | Local canary files (VexWard) |
 |---|---|---|
 | When you find out | When someone uses the stolen token, which can be days later | When a program opens a bait, about 0.1 s after the open |
 | What happens to the stealer | Nothing on your PC | Frozen, cut off from the internet, killed if you choose |
 | What you learn | That a token was used, and from where | Which program, what started it, what it read and sent |
-| Works if the PC is offline or wiped later | Yes | Only while ABA runs on the PC |
+| Works if the PC is offline or wiped later | Yes | Only while VexWard runs on the PC |
 
-They work well together. ABA can use both: with canary tokens turned on in setup, its fake AWS keys and a link in its fake password list are real canarytokens.org tokens.
+They work well together. VexWard can use both: with canary tokens turned on in setup, its fake AWS keys and a link in its fake password list are real canarytokens.org tokens.
 
 
 ## Set one up yourself on Windows
@@ -264,12 +193,12 @@ auditpol /set /subcategory:"File System" /success:enable
 What this doesn't do: nothing happens on its own, so by the time you read the log, the stealer is long done. Explorer, search and your antivirus may show up too, and you have to tell them apart yourself. On Linux, `fanotify` can report opens and even hold them; on macOS, Apple's `eslogger` reports them.
 
 
-## How ABA does it
+## How VexWard does it
 
-ABA is a set of canary files with the rest built around them:
+VexWard is a set of canary files with the rest built around them:
 
-- **Baits where stealers look:** password lists, a wallet recovery phrase and 2FA backup codes; fake data for apps you don't use (browser profiles that are real databases, MetaMask, Exodus, Electrum and Atomic wallets, Telegram sessions, Discord tokens, FileZilla, AWS keys, SSH keys); and a fake profile inside the browsers you do use. Names differ on every install, and ABA never fakes data for an app you have.
-- **It hears about an open right away.** On Windows, a lock on each bait tells ABA the moment it's opened, with Windows' file auditing (the event above) as a backup. On Linux, the kernel holds the program inside its open until ABA has judged it. On macOS, `eslogger` reports it within a few milliseconds.
+- **Baits where stealers look:** password lists, a wallet recovery phrase and 2FA backup codes; fake data for apps you don't use (browser profiles that are real databases, MetaMask, Exodus, Electrum and Atomic wallets, Telegram sessions, Discord tokens, FileZilla, AWS keys, SSH keys); and a fake profile inside the browsers you do use. Names differ on every install, and VexWard never fakes data for an app you have.
+- **It hears about an open right away.** On Windows, a lock on each bait tells VexWard the moment it's opened, with Windows' file auditing (the event above) as a backup. On Linux, the kernel holds the program inside its open until VexWard has judged it. On macOS, `eslogger` reports it within a few milliseconds.
 - **It judges the program:** its signature, the folder it runs from, what started it, and whether it's going through several apps' data at once.
 - **It acts:** freezes the program and what started it, usually within 0.1 s, cuts its internet and shows you what it touched, and whether anything left the PC.
 
@@ -344,9 +273,9 @@ If a wallet was on the PC, assume its files and anything typed near it are taken
 Stolen data can be used days or weeks later. Watch sign-in alerts, your email's security page and your bank statements for a while, and look again at the sessions list on the accounts above.
 
 
-## Can ABA check my PC?
+## Can VexWard check my PC?
 
-No. ABA doesn't scan files, and it can't see anything that happened before it was installed. It's for the next time: it plants fake passwords, wallets and app logins where stealers look and freezes a program that opens one, usually within 0.1 s, often before it has sent what it collected. Install it after you've cleaned up or reset the PC, next to your antivirus. [More on how infostealers work](https://abetterantivirus.com/what-is-an-infostealer/).
+No. VexWard doesn't scan files, and it can't see anything that happened before it was installed. It's for the next time: it plants fake passwords, wallets and app logins where stealers look and freezes a program that opens one, usually within 0.1 s, often before it has sent what it collected. Install it after you've cleaned up or reset the PC, next to your antivirus. [More on how infostealers work](https://abetterantivirus.com/what-is-an-infostealer/).
 
 
 ## Sources
@@ -354,6 +283,77 @@ No. ABA doesn't scan files, and it can't see anything that happened before it wa
 1. Microsoft Support, [Virus and threat protection in the Windows Security app](https://support.microsoft.com/en-us/windows/help-protect-my-pc-with-microsoft-defender-offline-9306d528-64bf-4668-5b80-ff533f183d6c) (Microsoft Defender Offline).
 2. MITRE ATT&CK, [Steal Web Session Cookie (T1539)](https://attack.mitre.org/techniques/T1539/).
 3. Microsoft Support, [Reset your PC](https://support.microsoft.com/en-us/windows/reset-your-pc-0ef73740-b927-549b-b7c9-e6f2b48d275e).
+
+
+---
+
+Source: https://abetterantivirus.com/vexward-vs-antivirus/
+
+# VexWard vs antivirus
+
+VexWard isn't an antivirus and doesn't replace one. Keep Windows Defender, or your antivirus, on and add VexWard next to it. Defender tries to keep malware off the PC. VexWard catches the infostealer that got past it, by what it opens.
+
+Updated 30 November 2026
+
+
+## VexWard and Windows Defender
+
+Microsoft Defender Antivirus comes with Windows and does a lot: it recognises known malware by signature and with Microsoft's cloud, watches how programs behave, scans downloads, and blocks many threats before they ever run. SmartScreen warns about unknown downloads and sites.
+
+VexWard doesn't do any of that, on purpose. It only adds what an antivirus isn't built for:
+
+|  | Windows Defender | VexWard |
+|---|---|---|
+| Stops known malware before it runs | Yes | No |
+| Scans files and downloads | Yes | No |
+| Removes malware that's already there | Yes | No |
+| Catches a stealer it has never seen before | Sometimes, by behaviour and the cloud | Yes, if it opens a bait, whatever the file is |
+| Freezes a program the moment it reads fake credentials | No | Yes |
+| After a catch: which program read what, what started it, whether anything left the PC | Shows what it detected and what it did | Yes, in the report |
+| Fake data placed where stealers look | No | Yes |
+
+So the two cover different moments. Defender tries to keep malware out. VexWard is for the stealer that got past it: a new build no antivirus has a signature for yet, a game crack you chose to run, or something Defender was told to allow. VexWard catches it by what it does (opening a bait), not by what it is.
+
+VexWard works with Defender on and doesn't change Defender's settings.
+
+
+## VexWard and other antivirus or EDR products
+
+Other antivirus suites work much like Defender: recognising malware, scanning, blocking. What's above applies to them too.
+
+EDR products (endpoint detection and response) are built for companies. They usually run a kernel driver, send activity from every PC to a central console, and have a security team watching it. Some include decoy files or fake credentials as one feature among many. If your PC is managed by an employer with an EDR, that's the tool that matters there; follow your IT team's rules before adding anything.
+
+VexWard is for a single PC and the person using it:
+
+- no kernel driver, no cloud account, nothing sent anywhere unless you set it up;
+- it decides on the PC itself, in a fraction of a second, and freezes the program instead of only reporting it;
+- it's free and open source, so you can read exactly what it does.
+
+What it gives up for that: it only sees what touches a bait, it can't stand up to malware that already has administrator rights, and it can't watch one process inject code into another as it happens (that needs a kernel driver). [All the limits](https://github.com/4inzOoalGown/VexWard#honest-limitations).
+
+
+## VexWard and canary tokens
+
+Canary tokens tell you when stolen fake credentials are used, which can be days later and from anywhere. VexWard works earlier, on the PC, while the theft is happening. They fit together, and VexWard can create canary tokens for you. [Canary files against infostealers](https://abetterantivirus.com/canary-files/) compares the two.
+
+
+## When VexWard is a good fit
+
+- You use Windows Defender (or another antivirus) and want a second line for when it misses something.
+- You run things from the internet that antivirus tends to flag or allow by exception: mods, cracks, cheats, tools from small developers.
+- You keep browser sessions, crypto wallets, Discord or Telegram on the PC and want to know at once if something goes after them.
+
+
+## When it isn't
+
+- As your only protection. Without an antivirus, nothing stops malware from running in the first place.
+- On a PC that may already be infected. VexWard doesn't scan or clean: [check your PC first](https://abetterantivirus.com/check-for-infostealers/).
+- On a work PC managed by an EDR, unless your IT team says it's fine.
+
+
+## Why does my antivirus flag VexWard?
+
+A few engines sometimes flag new VexWard releases. VexWard does things that look odd out of context: it watches files, freezes programs and can cut a program off the network. Releases are built in the open by GitHub Actions, and every file is listed in a `SHA256SUMS.txt` signed with VexWard's release key. Check that your download's hash matches, and report the detection to the antivirus company as a false positive.
 
 
 ---
@@ -406,7 +406,7 @@ Antivirus stops many of these. But stealers are rebuilt often to get past antivi
 3. **It packs what it found,** usually into a zip, and uploads it to whoever runs it: a server, a Telegram bot or a Discord webhook.
 4. **It exits,** and many delete themselves. The whole run usually takes seconds.
 
-Most collect first and upload at the end. Between the first file it reads and the upload, there's a short gap. That gap is where ABA works.
+Most collect first and upload at the end. Between the first file it reads and the upload, there's a short gap. That gap is where VexWard works.
 
 
 ## Which infostealers are common?
@@ -429,14 +429,14 @@ No one thing stops all of them. What helps most:
 3. **Keep Windows Defender (or your antivirus) on** and up to date. It stops many known stealers before they run.
 4. **Don't keep recovery phrases or passwords in text files,** notes or screenshots. For larger amounts of crypto, use a hardware wallet: its recovery phrase never touches the PC.
 5. **Use 2FA anyway.** It doesn't stop a stolen cookie, but it still stops someone who only has your password.
-6. **Add something that notices a stealer while it runs.** That's what ABA is for.
+6. **Add something that notices a stealer while it runs.** That's what VexWard is for.
 
 
-## Where ABA fits
+## Where VexWard fits
 
-ABA plants fake versions of what infostealers take (password files, browser profiles, crypto wallets, Discord tokens, Telegram sessions) in the places they search. Your own apps have no reason to open them. When a program does, ABA freezes it, usually within 0.1 s, cuts its internet and shows you what it touched. It catches a stealer by what it does, so a brand-new build that no antivirus knows yet is caught the same way, as long as it opens a bait.
+VexWard plants fake versions of what infostealers take (password files, browser profiles, crypto wallets, Discord tokens, Telegram sessions) in the places they search. Your own apps have no reason to open them. When a program does, VexWard freezes it, usually within 0.1 s, cuts its internet and shows you what it touched. It catches a stealer by what it does, so a brand-new build that no antivirus knows yet is caught the same way, as long as it opens a bait.
 
-What it can't do: catch a stealer that never opens a bait, or undo what was taken before ABA was installed. A very fast stealer may send something before it's frozen. [All the limits, in plain words](https://github.com/4inzOoalGown/VexWard#honest-limitations). And it doesn't replace your antivirus: [ABA vs antivirus](https://abetterantivirus.com/aba-vs-antivirus/).
+What it can't do: catch a stealer that never opens a bait, or undo what was taken before VexWard was installed. A very fast stealer may send something before it's frozen. [All the limits, in plain words](https://github.com/4inzOoalGown/VexWard#honest-limitations). And it doesn't replace your antivirus: [VexWard vs antivirus](https://abetterantivirus.com/vexward-vs-antivirus/).
 
 
 ## Sources

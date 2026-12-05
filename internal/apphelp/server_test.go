@@ -20,7 +20,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
-const appExe = "/opt/aba/aba-app"
+const appExe = "/opt/vexward/vexward-app"
 
 type rig struct {
 	t        *testing.T
@@ -50,7 +50,7 @@ func newRig(t *testing.T) *rig {
 	ex := appapi.Exists{Alert: func(id string) bool { return id == "20261130-100000-abcd" }}
 	r.s = &Server{
 		Socket: filepath.Join(dir, "s", "helper.sock"), Grants: filepath.Join(dir, "grants.json"),
-		AppExe: func() string { return appExe }, CLI: "/opt/aba/aba", Version: "v1.0.0",
+		AppExe: func() string { return appExe }, CLI: "/opt/vexward/vexward", Version: "v1.0.0",
 		PeerOf:      func(*net.UnixConn) (Peer, error) { r.mu.Lock(); defer r.mu.Unlock(); return r.peer, nil },
 		Alive:       func(pid int, start uint64) bool { r.mu.Lock(); defer r.mu.Unlock(); return r.alive[pid] == start },
 		SameProgram: func(exe, want string) bool { return exe == want },
@@ -125,7 +125,7 @@ func (r *rig) as(p Peer) {
 func (r *rig) client(ticket string) *Client { return &Client{Socket: r.s.Socket, Ticket: ticket} }
 
 var (
-	root  = Peer{UID: 0, PID: 50, Start: 5, Exe: "/opt/aba/aba"}
+	root  = Peer{UID: 0, PID: 50, Start: 5, Exe: "/opt/vexward/vexward"}
 	app   = Peer{UID: 501, PID: 100, Start: 7, Exe: appExe}
 	other = Peer{UID: 501, PID: 101, Start: 8, Exe: "/home/x/evil"}
 )

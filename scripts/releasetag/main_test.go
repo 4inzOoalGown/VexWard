@@ -39,11 +39,11 @@ func TestPrevious(t *testing.T) {
 func TestBefore(t *testing.T) {
 	tags := func() ([]string, error) { return []string{"v0.10.2", "v0.11.0-beta.1"}, nil }
 	out, err := before("v0.11.0-beta.2", tags)
-	if err != nil || out != "ABA_RELEASE_KIND=beta\nGORELEASER_PREVIOUS_TAG=v0.11.0-beta.1\n" {
+	if err != nil || out != "VEXWARD_RELEASE_KIND=beta\nGORELEASER_PREVIOUS_TAG=v0.11.0-beta.1\n" {
 		t.Errorf("beta: %q %v", out, err)
 	}
 	out, err = before("v0.11.0", tags)
-	if err != nil || out != "ABA_RELEASE_KIND=stable\nGORELEASER_PREVIOUS_TAG=v0.10.2\n" {
+	if err != nil || out != "VEXWARD_RELEASE_KIND=stable\nGORELEASER_PREVIOUS_TAG=v0.10.2\n" {
 		t.Errorf("release: %q %v", out, err)
 	}
 	if _, err := before("v0.11.0-rc1", tags); err == nil {

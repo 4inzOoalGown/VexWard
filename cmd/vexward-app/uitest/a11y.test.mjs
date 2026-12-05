@@ -30,9 +30,9 @@ async function open(query, { theme = 'dark', width = 1440, height = 900, csp = t
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(srv.url + '?manual=1&fast=1&theme=' + theme + '&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
-  const settle = (a = 0, b = 9) => page.evaluate(([x, y]) => { for (let t = x; t <= y; t += .25) window.__aba.frame(t); }, [a, b]);
+  const settle = (a = 0, b = 9) => page.evaluate(([x, y]) => { for (let t = x; t <= y; t += .25) window.__vexward.frame(t); }, [a, b]);
   await settle();
   return { page, ctx, errors, settle };
 }
@@ -83,8 +83,8 @@ for (const theme of ['dark', 'light']) {
 
 test('a11y: a catch with the keyboard alone: it announces itself, Kill it is reachable and works, the result is said', async () => {
   const { page, ctx, settle } = await open('home=protected&motion=1');
-  await page.evaluate(() => window.__abaDev.catchNow('frozen-sent'));
-  await page.evaluate(() => window.__aba.present(window.__abaDev.state().snap.waiting[0].id));
+  await page.evaluate(() => window.__vexwardDev.catchNow('frozen-sent'));
+  await page.evaluate(() => window.__vexward.present(window.__vexwardDev.state().snap.waiting[0].id));
   await settle(9, 22);
   await page.waitForFunction(() => document.querySelector('#announce').textContent.length > 0);
   assert.match(await page.locator('#announce').textContent(), /VexWard caught NitroGen-Free\.exe and froze it/);
@@ -106,7 +106,7 @@ test('a11y: the report and Settings by keyboard: links, tabs with arrow keys, th
   await page.keyboard.press('Enter'); await settle(9, 12);
   assert.equal(await page.evaluate(() => document.body.dataset.screen), 'report');
   // Settings: arrow keys move between tabs
-  await page.evaluate(() => window.__aba.go('settings')); await settle(12, 16);
+  await page.evaluate(() => window.__vexward.go('settings')); await settle(12, 16);
   await page.locator('#st-protection').focus();
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'st-traps');
@@ -133,16 +133,16 @@ test('a11y: the report and Settings by keyboard: links, tabs with arrow keys, th
 test('a11y: Ctrl and + makes the text bigger (and remembers it), Ctrl and 0 puts it back; the screens stack instead of overlapping', async () => {
   const { page, ctx, settle } = await open('home=protected');
   await page.keyboard.press('Control+='); await page.keyboard.press('Control+='); await page.keyboard.press('Control+='); await page.keyboard.press('Control+=');
-  await page.waitForFunction(() => window.__abaDev.state().prefs.zoom === 200);
+  await page.waitForFunction(() => window.__vexwardDev.state().prefs.zoom === 200);
   assert.ok(await page.evaluate(() => document.body.classList.contains('narrow')));
   await settle(9, 12);
   for (const s of ['home', 'caught', 'history', 'baits', 'trusted', 'settings', 'catalog']) {
-    await page.evaluate(x => window.__aba.go(x), s); await settle(12, 15);
+    await page.evaluate(x => window.__vexward.go(x), s); await settle(12, 15);
     const over = await page.evaluate(() => { const s = document.querySelector('.screen.on'); return s.scrollWidth - s.clientWidth; });
     assert.ok(over <= 2, `${s} scrolls sideways at 200 % (${over}px)`);
   }
   await page.keyboard.press('Control+0');
-  await page.waitForFunction(() => window.__abaDev.state().prefs.zoom === 100);
+  await page.waitForFunction(() => window.__vexwardDev.state().prefs.zoom === 100);
   assert.ok(await page.evaluate(() => !document.body.classList.contains('narrow')));
   await ctx.close();
 });
@@ -167,8 +167,8 @@ test('a11y: Windows High Contrast: the headings stay visible, buttons and switch
     assert.notEqual(h1.fill, 'rgba(0, 0, 0, 0)', 'the heading is see-through in forced colours');
     assert.equal(h1.bg, 'none');
     if (OUT) await page.screenshot({ path: path.join(OUT, `forced-colors-caught-${theme}.png`) });
-    await page.evaluate(() => window.__aba.go('settings')); await settle(12, 15);
-    await page.evaluate(() => window.__aba.screens.settings.tab('traps')); await settle(15, 18);
+    await page.evaluate(() => window.__vexward.go('settings')); await settle(12, 15);
+    await page.evaluate(() => window.__vexward.screens.settings.tab('traps')); await settle(15, 18);
     const tog = await page.evaluate(() => { const on = document.querySelector('#settings .trap .tog.on'); return on ? getComputedStyle(on).backgroundColor : ''; });
     assert.ok(tog && tog !== 'rgba(0, 0, 0, 0)', 'a switch that is on shows it');
     if (OUT) await page.screenshot({ path: path.join(OUT, `forced-colors-traps-${theme}.png`) });

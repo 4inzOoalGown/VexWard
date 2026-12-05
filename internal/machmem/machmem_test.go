@@ -12,10 +12,10 @@ import (
 // A process may always look into itself, which is enough to check the
 // walk over its regions and the reads.
 func TestReadsOwnMemory(t *testing.T) {
-	marker := bytes.Repeat([]byte("ABA-machmem-marker:"), 1000)
+	marker := bytes.Repeat([]byte("VexWard-machmem-marker:"), 1000)
 	found := false
 	n, err := Read(uint32(os.Getpid()), 1<<34, func(base uint64, b []byte) bool {
-		if bytes.Contains(b, []byte("ABA-machmem-marker:ABA-machmem-marker:")) {
+		if bytes.Contains(b, []byte("VexWard-machmem-marker:VexWard-machmem-marker:")) {
 			found = true
 			return false
 		}

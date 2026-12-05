@@ -20,7 +20,7 @@ func TestHandleHolders(t *testing.T) {
 	pid := uint32(cmd.Process.Pid)
 	self := uint32(os.Getpid())
 
-	// ABA leaves itself out (HandleHolders); here the test is the holder.
+	// VexWard leaves itself out (HandleHolders); here the test is the holder.
 	if hs, err := HandleHolders([]uint32{pid}, InjectAccess); err != nil || hasHolder(hs, self) {
 		t.Fatalf("VexWard's own handles listed: %+v %v", hs, err)
 	}

@@ -27,7 +27,7 @@ func TestUnixPaths(t *testing.T) {
 	for _, p := range []string{"", "x.txt", "home/sam/x.txt", "/x.txt", "/home/x", "/home/sam/", "/home//sam/x.txt", "/home/sam/./x.txt",
 		"/home/sam/../../etc/shadow", `/home/sam\x.txt`, "/home/sam/*.txt", "/home/sam/x\x00.txt", "/home/sam/to\u202etxt.exe",
 		"/etc/passwd2/x", "/usr/local/x/y", "/var/lib/file-access-monitor/config.json", "/System/Library/x", "/Library/Keychains/x",
-		"/library/keychains/x", "/private/etc/x", "/Applications/ABA.app/x", "/tmp/sam/x.txt", "/home/sam/" + strings.Repeat("a", 1100),
+		"/library/keychains/x", "/private/etc/x", "/Applications/VexWard.app/x", "/tmp/sam/x.txt", "/home/sam/" + strings.Repeat("a", 1100),
 		`C:\Users\sam\x.txt`} {
 		if _, err := Prepare(ActBaitAddFile, "", p, parityExists); err == nil {
 			t.Errorf("bait-add-file %q allowed", p)

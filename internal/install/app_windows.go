@@ -1,13 +1,13 @@
 package install
 
-// The desktop app (aba-app.exe, cmd/vexward-app): installed next to aba.exe, in
-// the Start menu as "ABA".
+// The desktop app (vexward-app.exe, cmd/vexward-app): installed next to vexward.exe, in
+// the Start menu as "VexWard".
 //
-// Like everything else, ABA installs and removes it itself, whichever way ABA
+// Like everything else, VexWard installs and removes it itself, whichever way VexWard
 // came onto the PC: VexWard-Setup.exe, install.ps1 and a release's download put
-// aba-app.exe next to the aba.exe that runs `vexward install`, and an update
+// vexward-app.exe next to the vexward.exe that runs `vexward install`, and an update
 // brings the new one along (package update). A PC that has none (updated by
-// a version from before the app, or set up from a bare aba.exe) gets its
+// a version from before the app, or set up from a bare vexward.exe) gets its
 // version's from the release, checked against the signed checksum list
 // (update.KeepApp, run by the service).
 
@@ -39,7 +39,7 @@ const AppShortcutName = "VexWard"
 // AppShortcutArgs is what it passes the app.
 const AppShortcutArgs = "--elevate"
 
-// appMade is set on the Installed apps entry once ABA has made the app's
+// appMade is set on the Installed apps entry once VexWard has made the app's
 // shortcut, so an update doesn't put it back after you deleted it.
 const appMade = "ABAAppShortcut"
 
@@ -61,9 +61,9 @@ func (e appEntry) addAppShortcut() error {
 	return k.SetDWordValue(appMade, 1)
 }
 
-// appShortcutOnce makes the app's shortcut if ABA never made it before, and
+// appShortcutOnce makes the app's shortcut if VexWard never made it before, and
 // takes away the two entries from before the app (an install that had them
-// gets the one "ABA" instead). Not listed in Installed apps yet (a first
+// gets the one "VexWard" instead). Not listed in Installed apps yet (a first
 // install, mid-way): nothing to do, the listing makes it.
 func (e appEntry) appShortcutOnce() error {
 	if !fileExists(e.app) {
@@ -109,7 +109,7 @@ func (e appEntry) forgetAppShortcut() error {
 func AppWanted() bool { return !fileExists(paths.AppOffFile()) }
 
 // InstallApp puts the app at src in place (a copy that's open is moved
-// aside, see CopyFile) and adds its Start menu entry if ABA never made one.
+// aside, see CopyFile) and adds its Start menu entry if VexWard never made one.
 // Whoever calls it has checked src: its hash is in a release's signed
 // checksum list (package update).
 func InstallApp(src string) error {
@@ -131,7 +131,7 @@ func appInPlace() error {
 	return e.appShortcutOnce()
 }
 
-// appSHA256 is the digest (pehash) of each architecture's aba-app.exe from
+// appSHA256 is the digest (pehash) of each architecture's vexward-app.exe from
 // the same release, "amd64:<hex>,arm64:<hex>": set by the release build
 // (.goreleaser.yaml's ldflags, from scripts/apphash). Empty in a build of
 // one's own.
@@ -152,8 +152,8 @@ var releaseTag = regexp.MustCompile(`^v\d+\.\d+\.\d+`)
 // maxApp: the app is about 15 MB.
 const maxApp = 128 << 20
 
-// checkedApp reads the aba-app.exe at src and checks it is this release's
-// own: what's next to aba.exe when it installs is in a folder the person
+// checkedApp reads the vexward-app.exe at src and checks it is this release's
+// own: what's next to vexward.exe when it installs is in a folder the person
 // (and any program running as them) can write to, even while Windows asks
 // for permission, so it's whatever they left there until shown otherwise.
 // Read once, through a handle that lets nobody change it meanwhile; what
@@ -162,7 +162,7 @@ const maxApp = 128 << 20
 func checkedApp(src, version string) ([]byte, error) {
 	want := expectedApp(goruntime.GOARCH)
 	if want == "" && releaseTag.MatchString(version) {
-		return nil, errors.New("this aba.exe doesn't know which app came with it, so it doesn't install the one next to it")
+		return nil, errors.New("this vexward.exe doesn't know which app came with it, so it doesn't install the one next to it")
 	}
 	u, err := windows.UTF16PtrFromString(src)
 	if err != nil {
@@ -189,14 +189,14 @@ func checkedApp(src, version string) ([]byte, error) {
 		return nil, fmt.Errorf("%s isn't the VexWard app: %w", src, err)
 	}
 	if got != want {
-		return nil, fmt.Errorf("%s isn't the app that came with this aba.exe (its hash doesn't match), so it wasn't installed", src)
+		return nil, fmt.Errorf("%s isn't the app that came with this vexward.exe (its hash doesn't match), so it wasn't installed", src)
 	}
 	return data, nil
 }
 
-// installApp installs the app that came with this aba.exe (next to it, and
+// installApp installs the app that came with this vexward.exe (next to it, and
 // matching the digest it carries), or leaves it out when install.ps1 was
-// told to (aba-app.off next to it). With neither, the install keeps what it
+// told to (vexward-app.off next to it). With neither, the install keeps what it
 // has. An app that doesn't match is refused: the service then fetches this
 // version's from the release, checked against its signed checksum list
 // (update.KeepApp).
@@ -230,8 +230,8 @@ func installApp(self, version string) (string, error) {
 	case !AppWanted():
 		return "left out, as asked earlier", nil
 	}
-	// A bare aba.exe: the service fetches its release's app (update.KeepApp).
-	return "not included in this copy of aba.exe", nil
+	// A bare vexward.exe: the service fetches its release's app (update.KeepApp).
+	return "not included in this copy of vexward.exe", nil
 }
 
 // leaveAppOut removes the app and its shortcut and remembers that, so
@@ -294,7 +294,7 @@ func closeApp() {
 	}
 }
 
-// quitTrays asks ABA's icon in the taskbar's corner to go, in every session
+// quitTrays asks VexWard's icon in the taskbar's corner to go, in every session
 // that has the app running (cmd/vexward-app tray_windows.go: its quit event),
 // and gives them a moment: an icon that goes by itself takes itself out of
 // the taskbar, one that's ended stays drawn there until the mouse passes
@@ -388,9 +388,9 @@ func processSID(pid uint32) string {
 	return tu.User.Sid.String()
 }
 
-// removeAppData deletes the app's WebView2 profile (%LocalAppData%\ABA\webview,
+// removeAppData deletes the app's WebView2 profile (%LocalAppData%\VexWard\webview,
 // see appsec.WebViewDir) for every person on this PC who may have opened it.
-// It holds nothing ABA needs: a cache and the page's own storage.
+// It holds nothing VexWard needs: a cache and the page's own storage.
 func removeAppData() (string, error) {
 	closeApp()
 	var errs []error
@@ -424,7 +424,7 @@ func removeAppData() (string, error) {
 	return msg, errors.Join(errs...)
 }
 
-// removeWebViewProfile deletes <u.LocalAppData>\ABA\webview, and ABA's folder
+// removeWebViewProfile deletes <u.LocalAppData>\VexWard\webview, and VexWard's folder
 // there once it's empty. That folder belongs to the person, who can put a
 // junction or link anywhere in it (or on the way to it): an administrator
 // deleting through one would delete whatever it points at. So it goes
@@ -434,8 +434,8 @@ func removeWebViewProfile(u config.UserInfo) (bool, error) {
 	if u.LocalAppData == "" {
 		return false, nil
 	}
-	aba := filepath.Join(u.LocalAppData, paths.ProductName)
-	profile := filepath.Join(aba, "webview")
+	vexward := filepath.Join(u.LocalAppData, paths.ProductName)
+	profile := filepath.Join(vexward, "webview")
 	tries := 10
 	if sparedApp != 0 && strings.EqualFold(u.SID, sparedAppSID) {
 		tries = 2 // (the open app's own stays busy: no use waiting)
@@ -454,7 +454,7 @@ func removeWebViewProfile(u config.UserInfo) (bool, error) {
 		return removed, err
 	}
 	if removed {
-		baits.RemoveDirFor(u, aba) // only if nothing else is in it
+		baits.RemoveDirFor(u, vexward) // only if nothing else is in it
 	}
 	return removed, nil
 }
@@ -505,11 +505,20 @@ func localAppDataUsers() []config.UserInfo {
 }
 
 // isApp: img is the installed app, or a copy an update moved aside while it
-// was open (aba-app.exe.old-<n>, see CopyFile), which is still running.
+// was open (vexward-app.exe.old-<n>, see CopyFile), which is still running;
+// or the app under its name before VexWard.
 func isApp(img string) bool {
 	base := strings.ToLower(filepath.Base(img))
-	return paths.Same(filepath.Dir(img), paths.InstallDir()) &&
-		(base == strings.ToLower(paths.AppExe) || strings.HasPrefix(base, strings.ToLower(paths.AppExe)+".old"))
+	if !paths.Same(filepath.Dir(img), paths.InstallDir()) {
+		return false
+	}
+	for _, name := range []string{paths.AppExe, paths.LegacyAppExe} {
+		name = strings.ToLower(name)
+		if base == name || strings.HasPrefix(base, name+".old") {
+			return true
+		}
+	}
+	return false
 }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }

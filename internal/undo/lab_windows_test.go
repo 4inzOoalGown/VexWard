@@ -13,16 +13,16 @@ import (
 
 // TestLabShadowCopies makes, reads and deletes a real shadow copy, and
 // checks every other copy is left as it was. Only in a throwaway VM or on
-// CI's runner, as an administrator: ABA_UNDO_LAB=1.
+// CI's runner, as an administrator: VEXWARD_UNDO_LAB=1.
 func TestLabShadowCopies(t *testing.T) {
-	if os.Getenv("ABA_UNDO_LAB") != "1" {
-		t.Skip("ABA_UNDO_LAB=1 only (a throwaway VM, as administrator)")
+	if os.Getenv("VEXWARD_UNDO_LAB") != "1" {
+		t.Skip("VEXWARD_UNDO_LAB=1 only (a throwaway VM, as administrator)")
 	}
 	sys := Sys()
 	if err := sys.Supported(); err != nil {
 		t.Fatal(err)
 	}
-	dir := filepath.Join(os.TempDir(), "aba-undo-lab")
+	dir := filepath.Join(os.TempDir(), "vexward-undo-lab")
 	os.MkdirAll(dir, 0o755)
 	defer os.RemoveAll(dir)
 	f := filepath.Join(dir, "x.txt")
@@ -44,7 +44,7 @@ func TestLabShadowCopies(t *testing.T) {
 	}
 	target, change, ch := FitLimit(nil, sp, sp.Total/10)
 	t.Logf("fit: %d %v %+v", target, change, ch)
-	if os.Getenv("ABA_UNDO_LAB_CHANGE") == "1" {
+	if os.Getenv("VEXWARD_UNDO_LAB_CHANGE") == "1" {
 		err := withCOM(func() error {
 			diff, err := diffMgmt()
 			if err != nil {
@@ -150,7 +150,7 @@ func TestLabShadowCopies(t *testing.T) {
 	}
 
 	t.Logf("service problem: %q", ServiceProblem())
-	if os.Getenv("ABA_UNDO_LAB_CLEAN") == "1" {
+	if os.Getenv("VEXWARD_UNDO_LAB_CLEAN") == "1" {
 		for _, o := range others {
 			t.Logf("deleting the lab's own leftover %s: %v", o.ID, sys.Delete(o))
 		}

@@ -14,7 +14,7 @@ import (
 // TestEnvironChild is the process TestEnviron reads: it waits for its input
 // to close.
 func TestEnvironChild(t *testing.T) {
-	if os.Getenv("ABA_ENVIRON_CHILD") == "" {
+	if os.Getenv("VEXWARD_ENVIRON_CHILD") == "" {
 		t.Skip("run by TestEnviron")
 	}
 	io.Copy(io.Discard, os.Stdin)
@@ -28,7 +28,7 @@ func TestEnviron(t *testing.T) {
 		t.Fatal(err)
 	}
 	cmd := exec.Command(self, "-test.run=^TestEnvironChild$")
-	cmd.Env = append(os.Environ(), "ABA_ENVIRON_CHILD=1", "ELECTRON_RUN_AS_NODE=1")
+	cmd.Env = append(os.Environ(), "VEXWARD_ENVIRON_CHILD=1", "ELECTRON_RUN_AS_NODE=1")
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -45,7 +45,7 @@ func TestEnviron(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	if !slices.Contains(env, "ELECTRON_RUN_AS_NODE=1") || !slices.Contains(env, "ABA_ENVIRON_CHILD=1") {
+	if !slices.Contains(env, "ELECTRON_RUN_AS_NODE=1") || !slices.Contains(env, "VEXWARD_ENVIRON_CHILD=1") {
 		t.Fatalf("child's environment not read: %d entries %q", len(env), env)
 	}
 	if Environ(0x7ffffff0) != nil {

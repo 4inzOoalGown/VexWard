@@ -6,19 +6,19 @@ import (
 	"testing"
 )
 
-// Under and Same decide things like "is this update file really in ABA's own
+// Under and Same decide things like "is this update file really in VexWard's own
 // folder" and "is this program in Program Files": they must not be fooled by
 // a sibling folder with a longer name, and must follow the operating system
 // on whether case matters.
 func TestUnderAndSame(t *testing.T) {
 	sep := string(filepath.Separator)
 	root := filepath.Join(sep+"data", "File Access Monitor")
-	in := filepath.Join(root, "updates", "aba.bin")
+	in := filepath.Join(root, "updates", "vexward.bin")
 
 	if !Under(in, root) || !Under(in, root+sep) {
 		t.Errorf("%s should be under %s", in, root)
 	}
-	for _, not := range []string{root, root + " 2", filepath.Join(sep+"data", "other", "aba.bin")} {
+	for _, not := range []string{root, root + " 2", filepath.Join(sep+"data", "other", "vexward.bin")} {
 		if Under(not, root) {
 			t.Errorf("%s is not under %s", not, root)
 		}

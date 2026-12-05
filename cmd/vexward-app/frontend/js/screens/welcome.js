@@ -1,5 +1,5 @@
-// The welcome tour: the first time ABA opens after it's installed (and from
-// Settings › Upkeep any time). Steps over the bait web: what ABA does,
+// The welcome tour: the first time VexWard opens after it's installed (and from
+// Settings › Upkeep any time). Steps over the bait web: what VexWard does,
 // phone alerts (a quick ntfy setup, optional), the clipboard and miner
 // traps, NetShield's lists (where it works), automatic updates, then the
 // safe test with its live freeze. Ransomware undo isn't in it: it uses disk
@@ -30,7 +30,7 @@ let STEPS = ALL_STEPS.filter(x => x !== 'shield');
 // A topic nobody will guess (the ntfy topic works like a password).
 function newTopic() {
   const A = 'abcdefghijkmnpqrstuvwxyz23456789'; const r = new Uint8Array(14); crypto.getRandomValues(r);
-  return 'aba-' + [...r].map(x => A[x % A.length]).join('');
+  return 'vexward-' + [...r].map(x => A[x % A.length]).join('');
 }
 
 export function createWelcome(app) {

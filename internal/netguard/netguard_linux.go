@@ -18,13 +18,13 @@ package netguard
 //
 // Isolating the machine adds rules to the same table that drop every new
 // connection, in or out, and forwarded traffic (containers, VMs), except:
-// loopback; connections made by ABA's service (its control group,
+// loopback; connections made by VexWard's service (its control group,
 // system.slice/file-access-monitor.service), so the phone alert still gets
 // out; the DHCP and IPv6 neighbour traffic that keeps the machine's address,
 // so that the service still can. Like Windows' filters, it leaves connections
 // that were open before alone: an administrator's SSH session to a server
 // survives isolating it, so they can still run `vexward release` on it. DNS goes
-// through the system's resolver, which is cut off too; ABA reaches the alert
+// through the system's resolver, which is cut off too; VexWard reaches the alert
 // server by the addresses it remembered (see notify.Dialer).
 //
 // The exceptions are kept narrow, or they'd be a way out: DHCP only from the
@@ -40,7 +40,7 @@ package netguard
 // user namespace of its own doesn't have over this machine's firewall).
 //
 // No nftables (an old or stripped-down kernel, or a container that isn't
-// allowed to touch the firewall): ABA says so, in the alert and in `aba
+// allowed to touch the firewall): VexWard says so, in the alert and in `vexward
 // doctor`, and doesn't fall back to iptables. The legacy iptables interface
 // can only be driven by its own program and matches control groups only on
 // some kernels; on such a machine, a frozen program still can't send
@@ -49,7 +49,7 @@ package netguard
 // A program the system vouches for (a package owns it, in a folder only root
 // can write to) is never cut off as a whole: bash, python3 or cat is every
 // program's, and cutting the file off would cut off the system's own
-// services. What ABA froze of it stays frozen, and isolation still applies.
+// services. What VexWard froze of it stays frozen, and isolation still applies.
 
 import (
 	"encoding/binary"
@@ -75,7 +75,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
-// TableName is the nftables table ABA keeps its rules in (family inet).
+// TableName is the nftables table VexWard keeps its rules in (family inet).
 const TableName = "file_access_monitor"
 
 const (
@@ -226,7 +226,7 @@ func conn() (*nftables.Conn, bool, error) {
 	return c, false, nil
 }
 
-// Available says whether ABA can cut network access on this machine, and if
+// Available says whether VexWard can cut network access on this machine, and if
 // not, why.
 func Available() error {
 	_, _, err := conn()
@@ -418,7 +418,7 @@ func dhcpClients() []uint32 {
 
 // ---- the functions every system has ----
 
-// Isolate blocks all new connections in and out except loopback and ABA's
+// Isolate blocks all new connections in and out except loopback and VexWard's
 // service (selfExe's control group, so phone alerts still get out).
 func Isolate(selfExe string) error {
 	_, err := update(true, func(r *record) {
@@ -547,7 +547,7 @@ func GetStatus() (Status, error) {
 	return st, nil
 }
 
-// RemoveAll removes everything ABA ever put in place (uninstall): the table,
+// RemoveAll removes everything VexWard ever put in place (uninstall): the table,
 // the cut-off group (its processes go back where they came from), the record.
 func RemoveAll() error {
 	procMu.Lock()

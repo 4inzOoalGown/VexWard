@@ -59,7 +59,7 @@ const (
 
 // lineage is Lineage from what has reached the record; whole is false when
 // the list ended before it reached a process that started from nothing
-// ABA can see (PID 0) or depth.
+// VexWard can see (PID 0) or depth.
 func (r *Record) lineage(pid uint32, start time.Time, depth int) (out []Forebear, whole bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()

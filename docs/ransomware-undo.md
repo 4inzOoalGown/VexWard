@@ -295,4 +295,4 @@ On a Mac, macOS deleting snapshots after a day or under low space is normal, so 
   behaviours: encrypt in place and rename, write an encrypted copy and delete the original, encrypt in place,
   encrypt in place and put the modified time back; drops a note; refuses to run without a lab marker file):
   Windows 11 Arm (VMware linked clone of VexWard-Edge-Lab `base`, also the x64 build under emulation) and macOS 26
-  (private Tart clone). Evidence: `~/aba-vm-lab/ransomware-undo/README.md`.
+  (private Tart clone). Evidence: `~/vexward-vm-lab/ransomware-undo/README.md`.

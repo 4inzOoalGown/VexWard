@@ -14,9 +14,9 @@ import (
 // Tamper Protection on), after Add-MpPreference, Set-MpPreference and
 // reg.exe on the policies.
 const (
-	ev5007Add     = `<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Windows Defender' Guid='{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}'/><EventID>5007</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime='2026-12-03T05:30:45.7533565Z'/><EventRecordID>355</EventRecordID><Correlation/><Execution ProcessID='6620' ThreadID='3960'/><Channel>Microsoft-Windows-Windows Defender/Operational</Channel><Computer>ABA-EDGE-LAB</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='Product Name'>Microsoft Defender Antivirus</Data><Data Name='Product Version'>4.18.26100.4</Data><Data Name='Old Value'></Data><Data Name='New Value'>HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths\C:\evil1 = 0x0</Data></EventData></Event>`
+	ev5007Add     = `<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Windows Defender' Guid='{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}'/><EventID>5007</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime='2026-12-03T05:30:45.7533565Z'/><EventRecordID>355</EventRecordID><Correlation/><Execution ProcessID='6620' ThreadID='3960'/><Channel>Microsoft-Windows-Windows Defender/Operational</Channel><Computer>VexWard-EDGE-LAB</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='Product Name'>Microsoft Defender Antivirus</Data><Data Name='Product Version'>4.18.26100.4</Data><Data Name='Old Value'></Data><Data Name='New Value'>HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths\C:\evil1 = 0x0</Data></EventData></Event>`
 	ev5013Blocked = `<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Windows Defender' Guid='{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}'/><EventID>5013</EventID><Version>0</Version><Level>4</Level><TimeCreated SystemTime='2026-12-03T05:30:47.0090000Z'/><EventRecordID>357</EventRecordID><Channel>Microsoft-Windows-Windows Defender/Operational</Channel></System><EventData><Data Name='Product Name'>Microsoft Defender Antivirus</Data><Data Name='Product Version'>4.18.26100.4</Data><Data Name='Changed Type'>Blocked</Data><Data Name='Value'>HKLM\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection\DisableRealtimeMonitoring = (Current)</Data></EventData></Event>`
-	ev5013Ignored = `<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Windows Defender' Guid='{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}'/><EventID>5013</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime='2026-12-03T05:30:49.1678414Z'/><EventRecordID>359</EventRecordID><Correlation/><Execution ProcessID='6620' ThreadID='1872'/><Channel>Microsoft-Windows-Windows Defender/Operational</Channel><Computer>ABA-EDGE-LAB</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='Product Name'>Microsoft Defender Antivirus</Data><Data Name='Product Version'>4.18.26100.4</Data><Data Name='Changed Type'>Ignored</Data><Data Name='Value'>HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection\DisableRealtimeMonitoring = 0x1(Not Applicable)</Data></EventData></Event>`
+	ev5013Ignored = `<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'><System><Provider Name='Microsoft-Windows-Windows Defender' Guid='{11cd958a-c507-4ef3-b3f2-5fd9dfbd2c78}'/><EventID>5013</EventID><Version>0</Version><Level>4</Level><Task>0</Task><Opcode>0</Opcode><Keywords>0x8000000000000000</Keywords><TimeCreated SystemTime='2026-12-03T05:30:49.1678414Z'/><EventRecordID>359</EventRecordID><Correlation/><Execution ProcessID='6620' ThreadID='1872'/><Channel>Microsoft-Windows-Windows Defender/Operational</Channel><Computer>VexWard-EDGE-LAB</Computer><Security UserID='S-1-5-18'/></System><EventData><Data Name='Product Name'>Microsoft Defender Antivirus</Data><Data Name='Product Version'>4.18.26100.4</Data><Data Name='Changed Type'>Ignored</Data><Data Name='Value'>HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection\DisableRealtimeMonitoring = 0x1(Not Applicable)</Data></EventData></Event>`
 )
 
 func ev5007(old, new string) string {
@@ -52,7 +52,7 @@ func TestDefenderEvents(t *testing.T) {
 		}
 	}
 
-	// Taken off again, a setting ABA doesn't watch, protection back on,
+	// Taken off again, a setting VexWard doesn't watch, protection back on,
 	// Defender's own temporary exclusions: nothing.
 	for _, x := range []string{
 		ev5007(`HKLM\SOFTWARE\Microsoft\Windows Defender\Exclusions\Paths\C:\evil1 = 0x0`, ``),
@@ -108,9 +108,9 @@ func payload(op string, pid uint32, created uint64) []byte {
 	b = binary.LittleEndian.AppendUint32(b, 2183)
 	b = binary.LittleEndian.AppendUint32(b, 2184)
 	str(op)
-	str("ABA-EDGE-LAB")
-	str("ABA-EDGE-LAB")
-	str(`ABA-EDGE-LAB\labuser`)
+	str("VexWard-EDGE-LAB")
+	str("VexWard-EDGE-LAB")
+	str(`VexWard-EDGE-LAB\labuser`)
 	b = binary.LittleEndian.AppendUint32(b, pid)
 	b = binary.LittleEndian.AppendUint64(b, created)
 	str(`\\.\root\Microsoft\Windows\Defender`)
@@ -187,7 +187,7 @@ func TestWriters(t *testing.T) {
 func TestRegistryWrite(t *testing.T) {
 	// The 4657 the lab's reg.exe made.
 	data := map[string]string{
-		"SubjectUserSid": "S-1-5-21-2612431431-32341096-3707241039-1000", "SubjectUserName": "labuser", "SubjectDomainName": "ABA-EDGE-LAB",
+		"SubjectUserSid": "S-1-5-21-2612431431-32341096-3707241039-1000", "SubjectUserName": "labuser", "SubjectDomainName": "VexWard-EDGE-LAB",
 		"ObjectName":      `\REGISTRY\MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection`,
 		"ObjectValueName": "DisableRealtimeMonitoring", "OperationType": "%%1904", "NewValue": "1",
 		"ProcessId": "0x2174", "ProcessName": `C:\Windows\System32\reg.exe`,

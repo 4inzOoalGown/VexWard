@@ -10,9 +10,9 @@ package minertrap
 //
 // Where: the local rule store, under the DNS Client service's parameters
 // (what Add-DnsClientNrptRule writes). Not the Group Policy store: when that
-// has any rule, Windows ignores the local store altogether, so a rule ABA
+// has any rule, Windows ignores the local store altogether, so a rule VexWard
 // put there would switch off the split-DNS rules of a VPN or of Tailscale.
-// Only when Group Policy rules are already there (a company PC) does ABA
+// Only when Group Policy rules are already there (a company PC) does VexWard
 // add its rules there too, or they'd be ignored.
 
 import (
@@ -31,11 +31,11 @@ const (
 	nrptPolicy = `SOFTWARE\Policies\Microsoft\Windows NT\DNSClient\DnsPolicyConfig`
 
 	// The trap's rules are named {ABA0A0A0-4D49-4E45-5254-5241500000NN}
-	// ("MINERTRAP" in hex): anything else under those keys isn't ABA's.
+	// ("MINERTRAP" in hex): anything else under those keys isn't VexWard's.
 	rulePrefix = "{ABA0A0A0-4D49-4E45-5254-524150"
 
 	// Namespaces per rule: Windows takes many, but VPN software that writes
-	// NRPT rules keeps each one short, and so does ABA.
+	// NRPT rules keeps each one short, and so does VexWard.
 	perRule = 50
 
 	ruleComment = "VexWard: miner trap. Sends the names of crypto-mining pools to VexWard's fake pool on this PC. Removed by `vexward miners off` and `vexward uninstall`."
@@ -80,7 +80,7 @@ func Apply() (changed bool, err error) {
 		}
 		changed, gp = changed || c, c
 	} else if n, _ := removeAt(registry.LOCAL_MACHINE, nrptPolicy); n > 0 {
-		changed = true // the policy rules that made ABA's needed there are gone
+		changed = true // the policy rules that made VexWard's needed there are gone
 	}
 	if changed {
 		refresh(gp)
@@ -111,7 +111,7 @@ func Installed() (int, error) {
 // InstalledPools is the pool names the rules in place send to the trap,
 // read back from them. While the list file is missing (an update from a
 // version that had the list built in, before the service has fetched the
-// file), these are what the trap answers for: the rules an earlier ABA wrote,
+// file), these are what the trap answers for: the rules an earlier VexWard wrote,
 // in a part of the registry only administrators can change.
 func InstalledPools() []string { return installedAt(registry.LOCAL_MACHINE, nrptLocal) }
 

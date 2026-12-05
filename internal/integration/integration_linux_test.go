@@ -1,7 +1,7 @@
 // Package integration holds tests that need root and a real kernel: fanotify
 // permission events, the cgroup freezer, the package database. They run in CI
-// (GitHub's Linux runners have sudo) when ABA_INTEGRATION=1, as root, with
-// ABA_TEST_USER naming an ordinary account to play the stealer.
+// (GitHub's Linux runners have sudo) when VEXWARD_INTEGRATION=1, as root, with
+// VEXWARD_TEST_USER naming an ordinary account to play the stealer.
 package integration
 
 import (
@@ -23,42 +23,42 @@ import (
 )
 
 // The test binary doubles as the harmless "stealer": started again with
-// ABA_HELPER set, it opens a file or just keeps counting.
+// VEXWARD_HELPER set, it opens a file or just keeps counting.
 func TestMain(m *testing.M) {
-	switch os.Getenv("ABA_HELPER") {
+	switch os.Getenv("VEXWARD_HELPER") {
 	case "open":
-		ms, _ := strconv.Atoi(os.Getenv("ABA_DELAY_MS"))
+		ms, _ := strconv.Atoi(os.Getenv("VEXWARD_DELAY_MS"))
 		time.Sleep(time.Duration(ms) * time.Millisecond)
 		out := "READ"
-		if b, err := os.ReadFile(os.Getenv("ABA_PATH")); err != nil {
+		if b, err := os.ReadFile(os.Getenv("VEXWARD_PATH")); err != nil {
 			out = "ERR " + err.Error()
 		} else {
 			out = fmt.Sprintf("READ %d", len(b))
 		}
-		os.WriteFile(os.Getenv("ABA_MARKER"), []byte(out), 0o666)
+		os.WriteFile(os.Getenv("VEXWARD_MARKER"), []byte(out), 0o666)
 		time.Sleep(30 * time.Second)
 		os.Exit(0)
 	case "delete":
-		os.Remove(os.Getenv("ABA_PATH"))
-		os.WriteFile(os.Getenv("ABA_MARKER"), []byte("DELETED"), 0o666)
+		os.Remove(os.Getenv("VEXWARD_PATH"))
+		os.WriteFile(os.Getenv("VEXWARD_MARKER"), []byte("DELETED"), 0o666)
 		time.Sleep(30 * time.Second)
 		os.Exit(0)
 	case "connect":
-		// Try to reach ABA_ADDR every 100 ms; the marker says how the last try went.
+		// Try to reach VEXWARD_ADDR every 100 ms; the marker says how the last try went.
 		for i := 0; ; i++ {
 			out := "OK"
-			c, err := net.DialTimeout("tcp", os.Getenv("ABA_ADDR"), 300*time.Millisecond)
+			c, err := net.DialTimeout("tcp", os.Getenv("VEXWARD_ADDR"), 300*time.Millisecond)
 			if err != nil {
 				out = "FAIL " + err.Error()
 			} else {
 				c.Close()
 			}
-			writeMarker(os.Getenv("ABA_MARKER"), fmt.Sprintf("%s %d", out, i))
+			writeMarker(os.Getenv("VEXWARD_MARKER"), fmt.Sprintf("%s %d", out, i))
 			time.Sleep(100 * time.Millisecond)
 		}
 	case "tick":
 		for i := 0; ; i++ {
-			writeMarker(os.Getenv("ABA_MARKER"), strconv.Itoa(i))
+			writeMarker(os.Getenv("VEXWARD_MARKER"), strconv.Itoa(i))
 			time.Sleep(10 * time.Millisecond)
 		}
 	}
@@ -67,8 +67,8 @@ func TestMain(m *testing.M) {
 
 func requireRoot(t *testing.T) {
 	t.Helper()
-	if os.Getenv("ABA_INTEGRATION") != "1" {
-		t.Skip("set ABA_INTEGRATION=1 (as root) to run")
+	if os.Getenv("VEXWARD_INTEGRATION") != "1" {
+		t.Skip("set VEXWARD_INTEGRATION=1 (as root) to run")
 	}
 	if os.Geteuid() != 0 {
 		t.Fatal("integration tests need root")
@@ -78,9 +78,9 @@ func requireRoot(t *testing.T) {
 // player is the ordinary account the fake stealer runs as.
 func player(t *testing.T) *syscall.Credential {
 	t.Helper()
-	name := os.Getenv("ABA_TEST_USER")
+	name := os.Getenv("VEXWARD_TEST_USER")
 	if name == "" {
-		t.Skip("set ABA_TEST_USER to an ordinary account")
+		t.Skip("set VEXWARD_TEST_USER to an ordinary account")
 	}
 	u, err := user.Lookup(name)
 	if err != nil {
@@ -94,7 +94,7 @@ func player(t *testing.T) *syscall.Credential {
 // sandbox is a folder everyone can use (the stealer isn't root).
 func sandbox(t *testing.T) string {
 	t.Helper()
-	dir, err := os.MkdirTemp("", "aba-it-")
+	dir, err := os.MkdirTemp("", "vexward-it-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func helper(t *testing.T, cred *syscall.Credential, mode, path, marker string, d
 		t.Fatal(err)
 	}
 	cmd := exec.Command(exe)
-	cmd.Env = []string{"ABA_HELPER=" + mode, "ABA_PATH=" + path, "ABA_MARKER=" + marker, "ABA_DELAY_MS=" + strconv.Itoa(int(delay.Milliseconds()))}
+	cmd.Env = []string{"VEXWARD_HELPER=" + mode, "VEXWARD_PATH=" + path, "VEXWARD_MARKER=" + marker, "VEXWARD_DELAY_MS=" + strconv.Itoa(int(delay.Milliseconds()))}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Credential: cred, Setsid: true}
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
@@ -172,7 +172,7 @@ func watcher(t *testing.T) *fanwatch.Watcher {
 }
 
 // The kernel stops the opener inside its open, names it, and lets it go on
-// only when ABA says so.
+// only when VexWard says so.
 func TestOpenerIsHeldAndNamed(t *testing.T) {
 	requireRoot(t)
 	cred := player(t)
@@ -190,7 +190,7 @@ func TestOpenerIsHeldAndNamed(t *testing.T) {
 	}
 	go w.Run()
 
-	// ABA's own opens are never held (it repairs baits itself).
+	// VexWard's own opens are never held (it repairs baits itself).
 	if read(b) != "hunter2\n" {
 		t.Fatal("the watcher's own process couldn't read the bait")
 	}
@@ -225,7 +225,7 @@ func TestOpenerIsHeldAndNamed(t *testing.T) {
 		t.Fatalf("after being let through the opener should have read the bait: %q", read(marker))
 	}
 
-	// And refused when ABA says no.
+	// And refused when VexWard says no.
 	marker2 := filepath.Join(dir, "out2")
 	helper(t, cred, "open", b, marker2, 0)
 	select {
@@ -446,7 +446,7 @@ func cgroupPath(pid uint32) string {
 	return "/sys/fs/cgroup" + readCgroup(pid)
 }
 
-// The order ABA relies on: freeze the opener while the kernel holds it, then
+// The order VexWard relies on: freeze the opener while the kernel holds it, then
 // allow the open. The process never runs again until it's resumed, so it
 // never reads what it opened.
 func TestFrozenInsideTheOpenNeverReads(t *testing.T) {
@@ -526,7 +526,7 @@ func TestFrozenProcessCannotBeMovedOutThroughSystemd(t *testing.T) {
 
 	// Into a group of the user's that exists (its manager's own), into the
 	// unit itself, and into one that doesn't exist.
-	for _, sub := range []string{"/init.scope", "", "/aba-escape"} {
+	for _, sub := range []string{"/init.scope", "", "/vexward-escape"} {
 		c := exec.Command(busctl, "--system", "call", "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
 			"org.freedesktop.systemd1.Manager", "AttachProcessesToUnit", "ssau", unit, sub, "1", strconv.Itoa(int(pid)))
 		c.SysProcAttr = &syscall.SysProcAttr{Credential: cred}

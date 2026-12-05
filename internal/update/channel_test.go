@@ -159,7 +159,7 @@ func TestFindReadsABigList(t *testing.T) {
 			r = withFiles(Release{Tag: "v0.30.0-beta.1", Prerelease: true})
 		}
 		for j := 0; j < 120; j++ {
-			r.Assets = append(r.Assets, Asset{Name: fmt.Sprintf("aba-app_%s_other_%03d", r.Tag, j),
+			r.Assets = append(r.Assets, Asset{Name: fmt.Sprintf("vexward-app_%s_other_%03d", r.Tag, j),
 				URL: "https://github.com/vulnix0x4/a-better-antivirus/releases/download/" + r.Tag + "/" + strings.Repeat("x", 400), Size: 15 << 20})
 		}
 		list = append(list, r)

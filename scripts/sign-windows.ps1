@@ -3,23 +3,23 @@
   Code-signs Windows programs (Authenticode) in place, then checks the signature.
 
 .DESCRIPTION
-  installer/build runs this on each aba.exe GoReleaser has just built, before
+  installer/build runs this on each vexward.exe GoReleaser has just built, before
   the file is copied into VexWard-Setup.exe, zipped or listed in SHA256SUMS.txt,
   and then on VexWard-Setup.exe itself. So every Windows program a release
   publishes is signed, and the checksums are of the signed files.
 
   It does nothing unless scripts/setup-windows-signing.ps1 has set things up
-  (installer/build only calls it when ABA_WINDOWS_SIGNING is set). How:
+  (installer/build only calls it when VEXWARD_WINDOWS_SIGNING is set). How:
 
-    ABA_WINDOWS_SIGNING=artifact-signing   Microsoft's Artifact Signing service,
+    VEXWARD_WINDOWS_SIGNING=artifact-signing   Microsoft's Artifact Signing service,
                                            the real release signature. Needs
-                                           ABA_SIGN_DLIB and ABA_SIGN_METADATA.
-    ABA_WINDOWS_SIGNING=test               a throwaway certificate in the
+                                           VEXWARD_SIGN_DLIB and VEXWARD_SIGN_METADATA.
+    VEXWARD_WINDOWS_SIGNING=test               a throwaway certificate in the
                                            current user's store (CI only), its
-                                           thumbprint in ABA_SIGN_TEST_CERT.
+                                           thumbprint in VEXWARD_SIGN_TEST_CERT.
 
-  Both need ABA_SIGNTOOL (the path of signtool.exe). Every signature is
-  timestamped (ABA_SIGN_TIMESTAMP, Microsoft's timestamp server by default),
+  Both need VEXWARD_SIGNTOOL (the path of signtool.exe). Every signature is
+  timestamped (VEXWARD_SIGN_TIMESTAMP, Microsoft's timestamp server by default),
   so it stays valid after the certificate behind it expires: Artifact Signing
   certificates only last three days.
 
@@ -32,18 +32,18 @@ $ErrorActionPreference = 'Stop'
 
 function Need([string]$name) {
     $v = [Environment]::GetEnvironmentVariable($name)
-    if (-not $v) { throw "ABA_WINDOWS_SIGNING is '$env:ABA_WINDOWS_SIGNING' but $name is not set: run scripts/setup-windows-signing.ps1 first." }
+    if (-not $v) { throw "VEXWARD_WINDOWS_SIGNING is '$env:VEXWARD_WINDOWS_SIGNING' but $name is not set: run scripts/setup-windows-signing.ps1 first." }
     return $v
 }
 
-$signtool = Need 'ABA_SIGNTOOL'
-if (-not (Test-Path $signtool)) { throw "ABA_SIGNTOOL is $signtool, which doesn't exist." }
-$timestamp = if ($env:ABA_SIGN_TIMESTAMP) { $env:ABA_SIGN_TIMESTAMP } else { 'http://timestamp.acs.microsoft.com' }
+$signtool = Need 'VEXWARD_SIGNTOOL'
+if (-not (Test-Path $signtool)) { throw "VEXWARD_SIGNTOOL is $signtool, which doesn't exist." }
+$timestamp = if ($env:VEXWARD_SIGN_TIMESTAMP) { $env:VEXWARD_SIGN_TIMESTAMP } else { 'http://timestamp.acs.microsoft.com' }
 
-switch ($env:ABA_WINDOWS_SIGNING) {
-    'artifact-signing' { $how = @('/dlib', (Need 'ABA_SIGN_DLIB'), '/dmdf', (Need 'ABA_SIGN_METADATA')) }
-    'test' { $how = @('/sha1', (Need 'ABA_SIGN_TEST_CERT'), '/s', 'My') }
-    default { throw "ABA_WINDOWS_SIGNING is '$env:ABA_WINDOWS_SIGNING'; expected artifact-signing or test." }
+switch ($env:VEXWARD_WINDOWS_SIGNING) {
+    'artifact-signing' { $how = @('/dlib', (Need 'VEXWARD_SIGN_DLIB'), '/dmdf', (Need 'VEXWARD_SIGN_METADATA')) }
+    'test' { $how = @('/sha1', (Need 'VEXWARD_SIGN_TEST_CERT'), '/s', 'My') }
+    default { throw "VEXWARD_WINDOWS_SIGNING is '$env:VEXWARD_WINDOWS_SIGNING'; expected artifact-signing or test." }
 }
 
 foreach ($p in $Path) {

@@ -5,10 +5,10 @@
 // those names (and only those) lead to a fake pool on this PC:
 //
 //   - On Windows, a Name Resolution Policy Table rule (nrpt_windows.go) sends
-//     lookups of the pool names to a small DNS responder (dns.go) that ABA's
+//     lookups of the pool names to a small DNS responder (dns.go) that VexWard's
 //     service runs on Addr, a loopback address nothing else uses. It answers
 //     with Addr itself, and only for the names in Pools. The names are data,
-//     not code: the list ABA installs next to itself (PoolsFileName).
+//     not code: the list VexWard installs next to itself (PoolsFileName).
 //   - The fake pool (server.go) listens on Addr, on the ports pools use, with
 //     and without TLS. A program that connects and logs in to mine (the
 //     Stratum protocol, stratum.go) has given itself away: the service finds
@@ -35,7 +35,7 @@ import (
 
 // Addr is the loopback address the trap's DNS responder and fake pool listen
 // on. Not 127.0.0.1, where other software runs DNS proxies of its own; the
-// last three numbers spell "aba".
+// last three numbers spell "vexward".
 const Addr = "127.97.98.97"
 
 // AddrIP is Addr, parsed.
@@ -43,16 +43,16 @@ var AddrIP = netip.MustParseAddr(Addr)
 
 // PoolsFileName is the list of pools whose names lead to the trap: each name,
 // and every name under it. It's plain data, one name per line, installed
-// next to aba.exe (PoolsFile) and published with every release, in the signed
+// next to vexward.exe (PoolsFile) and published with every release, in the signed
 // checksum list. The copy in this folder, miner-pools.txt, is the one place
 // to change it.
 //
 // It isn't compiled into the program on purpose, and must never be, nor
 // embedded in it: the pools' names inside an exe are what antivirus engines
-// look for in a crypto miner, and they took ABA for one (v0.10.0).
+// look for in a crypto miner, and they took VexWard for one (v0.10.0).
 const PoolsFileName = "miner-pools.txt"
 
-// PoolsFile is the installed list: in ABA's program folder, which only
+// PoolsFile is the installed list: in VexWard's program folder, which only
 // administrators can change.
 func PoolsFile() string { return filepath.Join(paths.InstallDir(), PoolsFileName) }
 

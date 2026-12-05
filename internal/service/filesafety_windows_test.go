@@ -59,13 +59,13 @@ func padded(t *testing.T, dir string, size int64) string {
 	return p
 }
 
-// A copy of ABA's program is ABA's; a file of another size is never read;
-// one that's held or can't be reached safely isn't ABA's.
+// A copy of VexWard's program is VexWard's; a file of another size is never read;
+// one that's held or can't be reached safely isn't VexWard's.
 func TestIsSelf(t *testing.T) {
 	exe, _ := os.Executable()
 	s := &server{selfExe: exe, cliExe: exe}
 	dir := t.TempDir()
-	cp := filepath.Join(dir, "aba-test-1.exe")
+	cp := filepath.Join(dir, "vexward-test-1.exe")
 	b, _ := os.ReadFile(exe)
 	os.WriteFile(cp, b, 0o755)
 	if !s.IsSelf(exe) || !s.IsSelf(cp) {
@@ -82,8 +82,8 @@ func TestIsSelf(t *testing.T) {
 	h := holdOplock(t, cp)
 	defer windows.CloseHandle(h)
 	// (Recognised before by its fingerprint, cached; a new copy held from
-	// the start can't be read, so it isn't ABA's.)
-	cp2 := filepath.Join(dir, "aba-test-2.exe")
+	// the start can't be read, so it isn't VexWard's.)
+	cp2 := filepath.Join(dir, "vexward-test-2.exe")
 	os.WriteFile(cp2, b, 0o755)
 	h2 := holdOplock(t, cp2)
 	defer windows.CloseHandle(h2)
@@ -172,7 +172,7 @@ func TestSideLoaded(t *testing.T) {
 		t.Fatalf("+O: found %q (%q), want %q", dll, why, unsigned)
 	}
 	windows.FreeLibrary(hu)
-	// Held under an oplock by the program: it kept ABA from checking it,
+	// Held under an oplock by the program: it kept VexWard from checking it,
 	// so that's held against it.
 	held := filepath.Join(dir, "abaside-held.dll")
 	os.WriteFile(held, b2, 0o644)
@@ -314,13 +314,13 @@ func TestVerifyBusy(t *testing.T) {
 	}
 }
 
-// A stream of ABA's own program shares its identity: never taken for it.
-// And a first try at learning ABA's own files that fails is tried again.
+// A stream of VexWard's own program shares its identity: never taken for it.
+// And a first try at learning VexWard's own files that fails is tried again.
 func TestIsSelfStreamsAndRetry(t *testing.T) {
 	dir := t.TempDir()
 	exe, _ := os.Executable()
 	b, _ := os.ReadFile(exe)
-	own := filepath.Join(dir, "aba.exe")
+	own := filepath.Join(dir, "vexward.exe")
 	s := &server{selfExe: own, cliExe: own} // not there yet
 	if s.IsSelf(exe) {
 		t.Fatal("VexWard's files unknown, yet something was taken for one")
@@ -431,22 +431,22 @@ func TestEmbeddedSignatureHeaders(t *testing.T) {
 	}
 }
 
-// ABA's own program is known through a junction in its install path
+// VexWard's own program is known through a junction in its install path
 // (Program Files moved to another drive): the running file's own path is
-// ABA's.
+// VexWard's.
 func TestOwnFilesThroughAJunction(t *testing.T) {
 	dir := t.TempDir()
 	real := filepath.Join(dir, "real")
 	os.Mkdir(real, 0o755)
 	exe, _ := os.Executable()
 	b, _ := os.ReadFile(exe)
-	own := filepath.Join(real, "aba.exe")
+	own := filepath.Join(real, "vexward.exe")
 	os.WriteFile(own, b, 0o755)
 	link := filepath.Join(dir, "link")
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", link, real).CombinedOutput(); err != nil {
 		t.Skipf("mklink /J: %v %s", err, out)
 	}
-	s := &server{selfExe: filepath.Join(link, "aba.exe"), cliExe: filepath.Join(link, "aba.exe")}
+	s := &server{selfExe: filepath.Join(link, "vexward.exe"), cliExe: filepath.Join(link, "vexward.exe")}
 	if !s.IsSelf(own) {
 		t.Fatal("VexWard's own program, installed through a junction, wasn't recognised")
 	}

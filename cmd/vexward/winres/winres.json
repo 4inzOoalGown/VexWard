@@ -10,11 +10,11 @@
           "0409": {
             "CompanyName": "4inzOoalGown",
             "ProductName": "VexWard",
-            "FileDescription": "VexWard: the aba command and the File Access Monitor service",
-            "InternalName": "aba",
-            "OriginalFilename": "aba.exe",
+            "FileDescription": "VexWard: the vexward command and the File Access Monitor service",
+            "InternalName": "vexward",
+            "OriginalFilename": "vexward.exe",
             "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors, 2026 4inzOoalGown. MIT License.",
-            "Comments": "Free, open-source tripwire for infostealers. famsvc.exe is an identical copy of aba.exe that runs as the File Access Monitor service. Source code and release checksums: https://github.com/4inzOoalGown/VexWard",
+            "Comments": "Free, open-source tripwire for infostealers. famsvc.exe is an identical copy of vexward.exe that runs as the File Access Monitor service. Source code and release checksums: https://github.com/4inzOoalGown/VexWard",
             "ProductVersion": "0.0.0",
             "FileVersion": "0.0.0"
           }

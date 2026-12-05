@@ -24,7 +24,7 @@ import (
 // older task gets this one. 2: no //B (batch mode hides the message).
 const taskVersion = 2
 
-// ScriptName is the check's script, next to ABA's programs (Program Files:
+// ScriptName is the check's script, next to VexWard's programs (Program Files:
 // only administrators can change it; anyone can read it).
 const ScriptName = "famcheck.js"
 
@@ -198,10 +198,10 @@ func install() (string, error) {
 }
 
 // writeTaskFile writes b to a new file, under a name nobody could guess,
-// next to ABA's programs (only administrators can change that folder) and
+// next to VexWard's programs (only administrators can change that folder) and
 // administrators' alone from the start: nobody else can swap or change it
 // before schtasks reads it. Not in the data folder: a person may have made
-// that one before ABA did.
+// that one before VexWard did.
 func writeTaskFile(b []byte) (string, error) {
 	var r [8]byte
 	if _, err := rand.Read(r[:]); err != nil {

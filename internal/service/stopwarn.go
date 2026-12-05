@@ -9,18 +9,18 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
-// The phone warning when ABA is switched off: malware often switches
+// The phone warning when VexWard is switched off: malware often switches
 // protection off before it does anything else, and a stopped service sends
-// no alerts. (The "ABA isn't running" check, package watchdog, says so on
+// no alerts. (The "VexWard isn't running" check, package watchdog, says so on
 // the computer; it can't reach the phone, whose settings only the service
 // can read.)
 //
-//   - Stopped some other way than ABA's own (an update, a reinstall, an
+//   - Stopped some other way than VexWard's own (an update, a reinstall, an
 //     uninstall, a repair: see svcctl.PlannedStop), while the computer isn't
-//     shutting down: the phone hears it at once. When ABA runs again, that
+//     shutting down: the phone hears it at once. When VexWard runs again, that
 //     it's back, and how long it was off.
 //   - Ended without stopping (killed, or a crash) while the computer kept
-//     running: the phone hears it when ABA has started again.
+//     running: the phone hears it when VexWard has started again.
 //
 // Only where phone alerts are set up; never for a shutdown or a restart of
 // the computer.
@@ -30,17 +30,17 @@ type offKind int
 
 const (
 	offNone   offKind = iota
-	offBack           // ABA runs again after a stop the phone was warned about (or might have been)
-	offKilled         // ABA ended without stopping, and started again
+	offBack           // VexWard runs again after a stop the phone was warned about (or might have been)
+	offKilled         // VexWard ended without stopping, and started again
 )
 
 // offAtStart decides what the phone hears as the service starts: from the
 // last run's record (prev), the service's last check-in (beat), when the
-// computer started (boot: zero if unknown) and whether ABA announced a stop
+// computer started (boot: zero if unknown) and whether VexWard announced a stop
 // itself (planned).
 func offAtStart(prev config.RunRecord, beat, boot time.Time, planned bool) (offKind, time.Time) {
 	if prev.Started.IsZero() || planned {
-		return offNone, time.Time{} // the first run that keeps a record, or ABA's own stop
+		return offNone, time.Time{} // the first run that keeps a record, or VexWard's own stop
 	}
 	switch prev.End {
 	case config.EndStopped:
@@ -60,7 +60,7 @@ func offAtStart(prev config.RunRecord, beat, boot time.Time, planned bool) (offK
 		}
 		return offKilled, last
 	}
-	return offNone, time.Time{} // a shutdown, or ABA's own stop
+	return offNone, time.Time{} // a shutdown, or VexWard's own stop
 }
 
 // startRun keeps the record of this run, and tells the phone about the end

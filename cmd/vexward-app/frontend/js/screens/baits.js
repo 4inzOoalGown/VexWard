@@ -78,7 +78,7 @@ export function createBaits(app) {
   }
   const removeBtn = it => button(t('bait.remove'), { icon: 'trash', cls: 'sm ghost', title: t('bait.removeTitle'), onClick: () => remove(it) });
   // "Replant": the same bait again, with fresh fake content (Act bait-replant).
-  // Only one whose files are all ABA's, as ABA left them (it.replantWhy says why not).
+  // Only one whose files are all VexWard's, as VexWard left them (it.replantWhy says why not).
   function replantBtn(it) {
     const b = button(t('bait.replant'), { icon: 'refresh', cls: 'sm', title: it.replant ? t('bait.replantTitle') : it.replantWhy ? goT(it.replantWhy) : t('bait.cantReplant'), onClick: () => { replant(it); } }); // (the question shows it working)
     if (!it.replant) b.disabled = true;

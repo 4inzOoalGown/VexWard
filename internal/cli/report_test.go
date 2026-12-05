@@ -14,13 +14,13 @@ func TestReportCommandsAreThere(t *testing.T) {
 	for _, name := range []string{"report", "reports"} {
 		c, _, err := root.Find([]string{name})
 		if err != nil || c.Name() != name {
-			t.Fatalf("no `aba %s`: %v", name, err)
+			t.Fatalf("no `vexward %s`: %v", name, err)
 		}
 		if c.Flags().Lookup("no-browser") == nil {
-			t.Errorf("`aba %s` has no --no-browser", name)
+			t.Errorf("`vexward %s` has no --no-browser", name)
 		}
 		if c.Hidden || c.GroupID != "respond" {
-			t.Errorf("`aba %s` should be listed with the commands for when something trips", name)
+			t.Errorf("`vexward %s` should be listed with the commands for when something trips", name)
 		}
 	}
 }

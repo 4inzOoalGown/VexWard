@@ -21,9 +21,9 @@ import (
 // update backs up every "Profile N" folder into User Data\Snapshots\<old
 // version>, the fake profile too (chrome/browser/downgrade/snapshot_manager.cc).
 
-var baitWritten = time.Date(2026, 6, 30, 16, 19, 34, 0, time.UTC) // ABA backdates its baits
+var baitWritten = time.Date(2026, 6, 30, 16, 19, 34, 0, time.UTC) // VexWard backdates its baits
 
-// plantBait writes the fake profile's file at path as ABA left it.
+// plantBait writes the fake profile's file at path as VexWard left it.
 func plantBait(t *testing.T, path string) {
 	t.Helper()
 	os.MkdirAll(filepath.Dir(path), 0o755)
@@ -261,8 +261,8 @@ func TestNotASnapshotStillAlerts(t *testing.T) {
 }
 
 // The copy may only be made a moment after word of the read comes (macOS
-// tells ABA of the open itself): while a snapshot is being taken (its folder
-// is there, new), ABA waits for it a little.
+// tells VexWard of the open itself): while a snapshot is being taken (its folder
+// is there, new), VexWard waits for it a little.
 func TestSnapshotCopyMadeJustAfter(t *testing.T) {
 	e, f, bait := updatedChrome(t)
 	e.snapWait = snapshotWait
@@ -278,7 +278,7 @@ func TestSnapshotCopyMadeJustAfter(t *testing.T) {
 }
 
 // A fresh snapshot folder whose copy never comes (made by whoever, to slow
-// ABA down): ABA waits snapshotWait at most, then alerts.
+// VexWard down): VexWard waits snapshotWait at most, then alerts.
 func TestSnapshotThatNeverComes(t *testing.T) {
 	e, f, bait := updatedChrome(t)
 	e.snapWait = snapshotWait
@@ -340,7 +340,7 @@ func TestNoSnapshotNoWait(t *testing.T) {
 }
 
 // M3: a Snapshots folder filled with fresh "version" folders (a few thousand
-// here; past baits.MaxSnapshotFolders ABA doesn't look at all) costs no time,
+// here; past baits.MaxSnapshotFolders VexWard doesn't look at all) costs no time,
 // and the read is an alert.
 func TestSnapshotsFolderFilledUp(t *testing.T) {
 	e, f, bait := updatedChrome(t)

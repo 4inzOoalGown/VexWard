@@ -91,7 +91,7 @@ func TestDeleteAndWriteOpensAreReported(t *testing.T) {
 	}
 }
 
-// ABA reading its own bait (the health check does) must not be blamed on
+// VexWard reading its own bait (the health check does) must not be blamed on
 // whatever other program happens to wake at that moment.
 func TestOwnReadIsNotBlamedOnOthers(t *testing.T) {
 	for i := 0; i < 5; i++ {
@@ -178,7 +178,7 @@ func TestSuspectDecidedBeforeTheRead(t *testing.T) {
 
 // The CI hang taught us an innocent thread can start a long wait at the same
 // moment as the opener (e.g. a runner reading a pipe). Only the opener wakes
-// when ABA lets go, so only it may be reported.
+// when VexWard lets go, so only it may be reported.
 func TestPinpointsOpenerNotBystander(t *testing.T) {
 	const runs = 10
 	exact := 0

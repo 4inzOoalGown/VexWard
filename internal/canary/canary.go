@@ -40,7 +40,7 @@ func Create(ctx context.Context, kind, email, memo, baitID string) (config.Canar
 		return config.CanaryToken{}, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "a-better-antivirus")
+	req.Header.Set("User-Agent", "vexward")
 	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
 	if err != nil {
 		return config.CanaryToken{}, err

@@ -59,7 +59,7 @@ func get(env []string, name string) (string, int) {
 }
 
 // What a person put in HKCU\Environment never reaches an administrator's
-// process for the locations ABA trusts, nor for what loads code.
+// process for the locations VexWard trusts, nor for what loads code.
 func TestCleanReplacesPlantedLocations(t *testing.T) {
 	m := Values{
 		SystemRoot: `C:\Windows`, ProgramData: `C:\ProgramData`, ProgramFiles: `C:\Program Files`,
@@ -134,12 +134,12 @@ func TestCleanWithoutProfileKeepsPersonFolders(t *testing.T) {
 	}
 }
 
-// Whom ABA protects isn't a person's own environment's to say (Windows: an
+// Whom VexWard protects isn't a person's own environment's to say (Windows: an
 // elevated Setup keeps it).
-func TestCleanDropsABAUser(t *testing.T) {
-	out := Clean([]string{"ABA_USER=someone", "aba_user=x", "HOME=h"}, Values{}.Defaults(), "")
+func TestCleanDropsVexWardUser(t *testing.T) {
+	out := Clean([]string{"VEXWARD_USER=someone", "vexward_user=x", "HOME=h"}, Values{}.Defaults(), "")
 	for _, e := range out {
-		if strings.HasPrefix(strings.ToUpper(e), "ABA_USER=") {
+		if strings.HasPrefix(strings.ToUpper(e), "VEXWARD_USER=") {
 			t.Fatalf("kept %s", e)
 		}
 	}

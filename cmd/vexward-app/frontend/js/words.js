@@ -1,4 +1,4 @@
-// Sentences about ABA's data, in the app's language. The data comes from Go
+// Sentences about VexWard's data, in the app's language. The data comes from Go
 // in English (internal/appapi); where it has what a sentence is made of (a
 // category, an outcome, an ID), the sentence is the catalog's; where it
 // only has English words, goT() looks them up ("go:" keys) and leaves them

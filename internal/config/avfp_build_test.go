@@ -11,7 +11,7 @@ import (
 // The built programs, not only the source: Go folds constant strings into
 // one ("https://" + host + "/api/" with host a constant is one literal in
 // the program), so a source that never spells a webhook's address out can
-// still ship one. Builds aba.exe and aba-app.exe for Windows the way a
+// still ship one. Builds vexward.exe and vexward-app.exe for Windows the way a
 // release does and looks for Discord's API address in them, with or without
 // a version (/api/v10/webhooks/). See TestNoWholeWebhookAddressShips.
 func TestNoWebhookAddressInTheBuild(t *testing.T) {
@@ -31,8 +31,8 @@ func TestNoWebhookAddressInTheBuild(t *testing.T) {
 		name, dir, pkg string
 		tags           []string
 	}{
-		{"aba.exe", root, "./cmd/vexward", nil},
-		{"aba-app.exe", filepath.Join(root, "cmd", "vexward-app"), ".", []string{"-tags", "desktop,production"}},
+		{"vexward.exe", root, "./cmd/vexward", nil},
+		{"vexward-app.exe", filepath.Join(root, "cmd", "vexward-app"), ".", []string{"-tags", "desktop,production"}},
 	} {
 		out := filepath.Join(dir, b.name)
 		args := append([]string{"build", "-trimpath", "-ldflags", "-s -w"}, b.tags...)

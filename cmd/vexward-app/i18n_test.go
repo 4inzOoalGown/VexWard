@@ -223,7 +223,7 @@ func TestCatalogKeysAreUsedAndThere(t *testing.T) {
 	}
 }
 
-// A "go:" message translates words ABA's Go code writes (a bait's name, a
+// A "go:" message translates words VexWard's Go code writes (a bait's name, a
 // health check's, a sentence of the service's): its English must still be
 // in the Go code, or the translation is never seen.
 func TestGoWordsStillExist(t *testing.T) {
@@ -255,7 +255,7 @@ func TestGoWordsStillExist(t *testing.T) {
 
 // The glossary (docs/translations.md) holds across a language: a place in
 // Settings is named as its tab is ("Settings › Phone alerts" when the tab
-// says "Phone alerts"), the words ABA chose aren't swapped for synonyms,
+// says "Phone alerts"), the words VexWard chose aren't swapped for synonyms,
 // the reader is addressed one way (tú, você, vous, Sie), and French puts
 // a no-break space before : ; ? and !.
 func TestCatalogsKeepTheGlossary(t *testing.T) {
@@ -307,7 +307,7 @@ func TestCatalogsKeepTheGlossary(t *testing.T) {
 
 // Home's learning-mode line must say what learning mode does: only
 // suspicious programs are let off with a note, likely stealers are still
-// frozen (the engine; README). It said ABA "only notes what touches the baits"
+// frozen (the engine; README). It said VexWard "only notes what touches the baits"
 // (0.11 release test), as if nothing were stopped. It now ends with the very
 // sentence Settings › Protection uses, in every language.
 func TestHomeLearningLineSaysStealersAreStillStopped(t *testing.T) {

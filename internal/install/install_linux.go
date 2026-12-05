@@ -77,7 +77,7 @@ func theirs(home, p, uid string) bool {
 	return rest == "" && unix.Stat(real, &st) == nil && st.Mode&unix.S_IFMT == unix.S_IFDIR && strconv.FormatUint(uint64(st.Uid), 10) == uid
 }
 
-// cleanupSteps: no earlier generations of ABA on Linux to clear away.
+// cleanupSteps: no earlier generations of VexWard on Linux to clear away.
 func cleanupSteps() []Step { return nil }
 
 // detectionSteps check what Linux needs to notice a bait being opened and to
@@ -106,7 +106,7 @@ func detectionSteps() []Step {
 
 // restoreSteps undo what's left in the system on uninstall: the frozen
 // control group (whatever is still in it was released a step earlier) and
-// ABA's folder under /run.
+// VexWard's folder under /run.
 func restoreSteps() []Step {
 	steps := []Step{{Name: "Removing the frozen group", Soft: true, Run: func() (string, error) {
 		err := procinfo.RemoveFreezer()
@@ -138,7 +138,7 @@ func labelSteps() []Step {
 
 // LabelProgramFiles runs after an update put new program files in place:
 // anything there without the program's SELinux label (an install from
-// before ABA labelled it, or a full relabel of the system) gets it, before
+// before VexWard labelled it, or a full relabel of the system) gets it, before
 // the service is started from them.
 func LabelProgramFiles() (string, error) {
 	if len(selinux.Mislabelled(paths.InstallDir())) == 0 {
@@ -151,15 +151,20 @@ func LabelProgramFiles() (string, error) {
 // everyone's PATH, to the installed program.
 const pathLink = "/usr/local/bin/" + paths.CLIExe
 
+// ours: the link goes to VexWard's program (or to it under its name before
+// v0.12.4, aba).
 func ours(dir string) bool {
 	target, err := os.Readlink(pathLink)
-	return err == nil && target == filepath.Join(dir, paths.CLIExe)
+	return err == nil && (target == filepath.Join(dir, paths.CLIExe) || target == filepath.Join(dir, paths.LegacyCLIExe))
 }
 
-// addCommandLink makes `aba` in dir something people can type in a terminal.
+// addCommandLink makes `vexward` in dir something people can type in a terminal.
 func addCommandLink(dir string) error {
-	if ours(dir) {
+	if target, err := os.Readlink(pathLink); err == nil && target == filepath.Join(dir, paths.CLIExe) {
 		return nil
+	}
+	if ours(dir) {
+		os.Remove(pathLink)
 	}
 	if _, err := os.Lstat(pathLink); err == nil {
 		return fmt.Errorf("%s already exists and isn't VexWard's: run %s directly, or remove it", pathLink, filepath.Join(dir, paths.CLIExe))
@@ -216,5 +221,5 @@ func permissionSteps() []Step {
 	}}}
 }
 
-// tidyAfterData: the data folder has nothing around it of ABA's to remove.
+// tidyAfterData: the data folder has nothing around it of VexWard's to remove.
 func tidyAfterData() {}

@@ -1,4 +1,4 @@
-// Package svcctl manages ABA's background service: registering it with the
+// Package svcctl manages VexWard's background service: registering it with the
 // operating system so it starts at boot, starting and stopping it, and
 // telling the running one something.
 //

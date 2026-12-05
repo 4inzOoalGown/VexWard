@@ -5,21 +5,21 @@
 # Downloads the latest release for this PC, checks that the release's
 # SHA256SUMS.txt carries a valid signature from VexWard's release key (the same
 # key the automatic updates check, its public half written out below), checks
-# the download against that list, and runs `aba install --yes --keep-settings`
+# the download against that list, and runs `vexward install --yes --keep-settings`
 # (Windows asks for permission, and it continues in its own window). It asks
 # nothing, like VexWard-Setup.exe: the recommended baits, the Balanced response
 # and automatic updates; then the VexWard app opens, and its welcome tour offers
 # phone alerts, two more traps and NetShield. An install that's there already
 # is updated or repaired, its settings kept. Afterwards `vexward` (and `aba`) works in this
 # window too.
-# Pass other arguments with $env:ABA_ARGS, e.g. for a test VM (the app isn't
+# Pass other arguments with $env:VEXWARD_ARGS, e.g. for a test VM (the app isn't
 # opened then):
-#   $env:ABA_ARGS = 'install --yes --preset strict --learning 0'
-# NetShield's block lists for an unattended install (with --yes in ABA_ARGS):
-#   $env:ABA_NETSHIELD = 'malware,ads'   (or default, all, off)
-# The VexWard app (aba-app.exe, VexWard's window) comes along, checked the same way.
+#   $env:VEXWARD_ARGS = 'install --yes --preset strict --learning 0'
+# NetShield's block lists for an unattended install (with --yes in VEXWARD_ARGS):
+#   $env:VEXWARD_NETSHIELD = 'malware,ads'   (or default, all, off)
+# The VexWard app (vexward-app.exe, VexWard's window) comes along, checked the same way.
 # To leave it out, and have updates leave it out too:
-#   $env:ABA_NO_APP = '1'
+#   $env:VEXWARD_NO_APP = '1'
 
 & {
     $ErrorActionPreference = 'Stop'
@@ -42,7 +42,7 @@
         Say $no $why 'Red'
         if ($hint) { Write-Host "   $hint" -ForegroundColor $dim }
         Write-Host ''
-        throw 'aba-install-stopped'
+        throw 'vexward-install-stopped'
     }
 
     # VexWard's release key (ed25519, base64): the same one the automatic updates
@@ -179,7 +179,7 @@
         $repo = '4inzOoalGown/VexWard'
         $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'arm64' } else { 'amd64' }
         try {
-            $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'aba-installer' } -TimeoutSec 30
+            $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{ 'User-Agent' = 'vexward-installer' } -TimeoutSec 30
         } catch {
             $status = $null
             if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
@@ -189,24 +189,35 @@
             Stop-Install "Couldn't reach GitHub to find the latest release." 'Check your internet connection and run the command again.'
         }
         $tag = $rel.tag_name
-        $name = "aba_${tag}_windows_$arch.exe"
+        $name = "vexward_${tag}_windows_$arch.exe"
         $asset = $rel.assets | Where-Object name -eq $name
+        if (-not $asset) {
+            # A release from before v0.12.4 names it aba_….
+            $name = "aba_${tag}_windows_$arch.exe"
+            $asset = $rel.assets | Where-Object name -eq $name
+        }
         $sums = $rel.assets | Where-Object name -eq 'SHA256SUMS.txt'
         $sig = $rel.assets | Where-Object name -eq 'SHA256SUMS.txt.sig'
         if (-not $asset -or -not $sums) { Stop-Install "Release $tag has no build for this PC ($arch)." }
         # The app, unless asked to leave it out (releases from before it have none).
-        $noApp = "$env:ABA_NO_APP" -match '^(1|true|yes)$'
-        $appName = "aba-app_${tag}_windows_$arch.exe"
+        $noApp = "$env:VEXWARD_NO_APP" -match '^(1|true|yes)$'
+        $appName = "vexward-app_${tag}_windows_$arch.exe"
         $appAsset = $null
-        if (-not $noApp) { $appAsset = $rel.assets | Where-Object name -eq $appName }
+        if (-not $noApp) {
+            $appAsset = $rel.assets | Where-Object name -eq $appName
+            if (-not $appAsset) {
+                $appName = "aba-app_${tag}_windows_$arch.exe"
+                $appAsset = $rel.assets | Where-Object name -eq $appName
+            }
+        }
         if (-not $sig) { Stop-Install "Release $tag has no signature, so nothing was downloaded." 'Please open an issue on GitHub.' }
 
         # A fresh folder each time, so a half-finished earlier download is never reused.
-        $dir = Join-Path $env:TEMP ('aba-install-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+        $dir = Join-Path $env:TEMP ('vexward-install-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
         New-Item -ItemType Directory -Force $dir | Out-Null
-        $exe = Join-Path $dir 'aba.exe'
-        # aba install picks the app up from next to aba.exe, under this name.
-        $appExe = Join-Path $dir 'aba-app.exe'
+        $exe = Join-Path $dir 'vexward.exe'
+        # vexward install picks the app up from next to vexward.exe, under this name.
+        $appExe = Join-Path $dir 'vexward-app.exe'
         $sumFile = Join-Path $dir 'SHA256SUMS.txt'
         $sigFile = Join-Path $dir 'SHA256SUMS.txt.sig'
         try {
@@ -260,13 +271,13 @@
             Stop-Install "The download doesn't match the release's signed checksum, so it was not run." 'Run the command again. If it keeps happening, please open an issue on GitHub.'
         }
         Say $ok 'Checksum matches the signed list' 'Green' 'SHA-256'
-        # Left out on purpose: aba install sees this next to aba.exe and
+        # Left out on purpose: vexward install sees this next to vexward.exe and
         # remembers it, so updates don't bring the app back either. Held open
         # like the programs (nobody may delete or change it until setup has
-        # finished). Whatever aba-app.exe turns up next to aba.exe is never
-        # trusted anyway: aba.exe installs only its own release's app.
+        # finished). Whatever vexward-app.exe turns up next to vexward.exe is never
+        # trusted anyway: vexward.exe installs only its own release's app.
         if ($noApp) {
-            $off = [IO.File]::Open((Join-Path $dir 'aba-app.off'), [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::Read)
+            $off = [IO.File]::Open((Join-Path $dir 'vexward-app.off'), [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite, [IO.FileShare]::Read)
             $offText = [Text.Encoding]::ASCII.GetBytes("leave the app out`r`n")
             $off.Write($offText, 0, $offText.Length)
             $off.Flush()
@@ -274,9 +285,9 @@
         }
 
         $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-        $installedExe = Join-Path $env:ProgramFiles 'File Access Monitor\aba.exe'
+        $installedExe = Join-Path $env:ProgramFiles 'File Access Monitor\vexward.exe'
         $wasThere = Test-Path $installedExe
-        if (-not $admin -and -not $env:ABA_ARGS) {
+        if (-not $admin -and -not $env:VEXWARD_ARGS) {
             Say $arrow 'Starting setup' 'Green' 'Windows asks for permission, then setup runs in its own window'
             if (-not $wasThere -and -not $noApp) {
                 # The setup window waits for Enter at the end (so it can be read): the app opens after that.
@@ -284,15 +295,15 @@
             }
         }
         # No questions (the app's welcome tour asks); an install that's there keeps its settings.
-        $argv = if ($env:ABA_ARGS) { $env:ABA_ARGS -split '\s+' } else { @('install', '--yes', '--keep-settings') }
-        if ($env:ABA_NETSHIELD) {
-            if ($env:ABA_NETSHIELD -notmatch '^[a-z,]{1,200}$') { Stop-Install 'ABA_NETSHIELD must be lists separated by commas, like malware,ads (or default, all, off).' '' }
-            $argv += "--netshield=$($env:ABA_NETSHIELD)"
+        $argv = if ($env:VEXWARD_ARGS) { $env:VEXWARD_ARGS -split '\s+' } else { @('install', '--yes', '--keep-settings') }
+        if ($env:VEXWARD_NETSHIELD) {
+            if ($env:VEXWARD_NETSHIELD -notmatch '^[a-z,]{1,200}$') { Stop-Install 'VEXWARD_NETSHIELD must be lists separated by commas, like malware,ads (or default, all, off).' '' }
+            $argv += "--netshield=$($env:VEXWARD_NETSHIELD)"
         }
         try {
-            if (-not $admin -and -not $env:ABA_ARGS) {
+            if (-not $admin -and -not $env:VEXWARD_ARGS) {
                 # --yes doesn't ask for administrator rights by itself: ask
-                # here, the way aba does (its own window, kept open at the end).
+                # here, the way vexward does (its own window, kept open at the end).
                 $p = Start-Process -FilePath $exe -ArgumentList ($argv + '--elevated-pause') -Verb RunAs -PassThru -Wait
                 $code = $p.ExitCode
             } else {
@@ -317,11 +328,11 @@
         # Pick up the PATH change, so `vexward` works in this window right away.
         $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
         $installed = Test-Path $installedExe
-        $app = Join-Path $env:ProgramFiles 'File Access Monitor\aba-app.exe'
+        $app = Join-Path $env:ProgramFiles 'File Access Monitor\vexward-app.exe'
         Write-Host ''
         if ($code -eq 0 -and $installed) {
             Say $ok 'VexWard is installed.'
-            if (-not $wasThere -and -not $env:ABA_ARGS -and (Test-Path $app)) {
+            if (-not $wasThere -and -not $env:VEXWARD_ARGS -and (Test-Path $app)) {
                 # A first install: the app shows VexWard, offers the extras and ends with the safe test.
                 Say $arrow 'Opening VexWard' 'Green' 'Windows asks for permission; VexWard then shows you around'
                 try { Start-Process -FilePath $app -ArgumentList '--elevate' } catch { Write-Host '   Open it from the Start menu: VexWard' -ForegroundColor $dim }
@@ -340,14 +351,14 @@
         }
         Write-Host ''
     } catch {
-        if ("$_" -ne 'aba-install-stopped') {
+        if ("$_" -ne 'vexward-install-stopped') {
             Write-Host ''
             Say $no "Something went wrong: $_" 'Red'
             Write-Host ''
         }
     } finally {
         foreach ($h in $held) { if ($h) { $h.Dispose() } }
-        # aba.exe copied itself into Program Files; the download isn't needed any more.
+        # vexward.exe copied itself into Program Files; the download isn't needed any more.
         if ($dir) { Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue }
     }
 }

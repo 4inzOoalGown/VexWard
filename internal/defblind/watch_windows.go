@@ -63,7 +63,7 @@ const settleFor = 2 * time.Second
 
 // uncheckedTries is how many times a file that couldn't be checked (a busy
 // disk, too much else under way) is looked at again, each a little later,
-// before ABA gives up on it: about eight minutes in all.
+// before VexWard gives up on it: about eight minutes in all.
 const uncheckedTries = 10
 
 // NoteWMI takes one of WMI-Activity's event 11 payloads (see ParseWMICall).
@@ -245,7 +245,7 @@ func (w *Watcher) policyLoop(ctx context.Context) {
 	old, had := loadBaseline()
 	now := ReadPolicies()
 	if had {
-		// Made while ABA wasn't running (the service stopped, a restart).
+		// Made while VexWard wasn't running (the service stopped, a restart).
 		for _, c := range Diff(old, now, time.Now()) {
 			go w.resolve(c)
 		}
@@ -601,11 +601,11 @@ func deletePolicyValue(setting string) error {
 	return nil
 }
 
-// QuarantineDir is where ABA moves a file it took out of a browser's
+// QuarantineDir is where VexWard moves a file it took out of a browser's
 // install folder.
 func QuarantineDir() string { return filepath.Join(paths.EvidenceDir(), "moved") }
 
-// quarantine moves file out of the browser's folder into ABA's (where only
+// quarantine moves file out of the browser's folder into VexWard's (where only
 // administrators can get at it), renamed so it can't be run by its name.
 func quarantine(file string) (string, error) {
 	dir := QuarantineDir()
@@ -639,7 +639,7 @@ func sleep(ctx context.Context, d time.Duration) {
 // ---- Audit rules ----
 
 // EnsureAudit switches on what names the writers: the Registry audit
-// subcategory (its setting before kept for uninstall), and ABA's audit
+// subcategory (its setting before kept for uninstall), and VexWard's audit
 // rules on the policies key and every browser install folder there is.
 // It reports what's missing ("" for nothing), and whether it had to put
 // anything back that had been there before (taken away since).

@@ -1,19 +1,19 @@
 // Command build compiles VexWard-Setup.exe from installer/vexward.iss with Inno Setup.
 //
-// In a release, GoReleaser runs it once for each aba.exe and each aba-app.exe
+// In a release, GoReleaser runs it once for each vexward.exe and each vexward-app.exe
 // (the desktop app, -app) it has just built:
 //
-//	go run ./installer/build -arch amd64 -bin dist/.../aba.exe -version v1.2.3
-//	go run ./installer/build -app -arch amd64 -bin dist/.../aba-app.exe -version v1.2.3
+//	go run ./installer/build -arch amd64 -bin dist/.../vexward.exe -version v1.2.3
+//	go run ./installer/build -app -arch amd64 -bin dist/.../vexward-app.exe -version v1.2.3
 //
 // Each call sets its binary aside in dist/installer/bin. The call that brings
 // the last of the four compiles the installer from them. That way the files
 // inside VexWard-Setup.exe are the very files GoReleaser publishes as
-// aba_<version>_windows_<arch>.exe and aba-app_<version>_windows_<arch>.exe,
+// vexward_<version>_windows_<arch>.exe and vexward-app_<version>_windows_<arch>.exe,
 // not a second build of the same source.
 //
-// When the release job has set up code signing (ABA_WINDOWS_SIGNING, see
-// scripts/setup-windows-signing.ps1), each aba.exe is signed in place first,
+// When the release job has set up code signing (VEXWARD_WINDOWS_SIGNING, see
+// scripts/setup-windows-signing.ps1), each vexward.exe is signed in place first,
 // and VexWard-Setup.exe once it is compiled. That is before GoReleaser zips them
 // or lists their hashes in SHA256SUMS.txt, so everything published is signed
 // and the checksums are of the signed files. Without it, nothing is signed.
@@ -49,13 +49,13 @@ var machines = map[string]uint16{"amd64": pe.IMAGE_FILE_MACHINE_AMD64, "arm64": 
 
 func main() {
 	arch := flag.String("arch", "", "architecture of -bin: amd64 or arm64")
-	bin := flag.String("bin", "", "an aba.exe (or with -app, an aba-app.exe) that was just built")
-	app := flag.Bool("app", false, "-bin is the desktop app, aba-app.exe")
-	version := flag.String("version", "", "version of the aba.exe files, like v1.2.3")
+	bin := flag.String("bin", "", "an vexward.exe (or with -app, an vexward-app.exe) that was just built")
+	app := flag.Bool("app", false, "-bin is the desktop app, vexward-app.exe")
+	version := flag.String("version", "", "version of the vexward.exe files, like v1.2.3")
 	out := flag.String("out", filepath.Join("dist", "installer"), "folder for VexWard-Setup.exe (the binaries are kept in its bin subfolder)")
 	script := flag.String("script", filepath.Join("installer", "vexward.iss"), "the Inno Setup script")
-	preview := flag.Bool("preview", false, "build VexWard-Setup-preview.exe: the wizard only, with no aba.exe inside")
-	signScript := flag.String("sign-script", filepath.Join("scripts", "sign-windows.ps1"), "signs a file in place, when ABA_WINDOWS_SIGNING is set")
+	preview := flag.Bool("preview", false, "build VexWard-Setup-preview.exe: the wizard only, with no vexward.exe inside")
+	signScript := flag.String("sign-script", filepath.Join("scripts", "sign-windows.ps1"), "signs a file in place, when VEXWARD_WINDOWS_SIGNING is set")
 	flag.Parse()
 
 	signer = *signScript
@@ -80,7 +80,7 @@ func run(arch, bin, version, out, script string, preview, app bool) error {
 		return compile(script, out, "", version, true)
 	}
 	if _, ok := machines[arch]; !ok || bin == "" || version == "" {
-		return errors.New("need -arch amd64|arm64, -bin <aba.exe or, with -app, aba-app.exe> and -version <vX.Y.Z> (or -preview)")
+		return errors.New("need -arch amd64|arm64, -bin <vexward.exe or, with -app, vexward-app.exe> and -version <vX.Y.Z> (or -preview)")
 	}
 
 	// GoReleaser builds both architectures at the same time, so two of these
@@ -99,9 +99,9 @@ func run(arch, bin, version, out, script string, preview, app bool) error {
 	if err := sign(bin); err != nil {
 		return err
 	}
-	what := "aba"
+	what := "vexward"
 	if app {
-		what = "aba-app"
+		what = "vexward-app"
 		if err := checkAppDigest(bin, arch); err != nil {
 			return err
 		}
@@ -109,7 +109,7 @@ func run(arch, bin, version, out, script string, preview, app bool) error {
 	if err := stage(bin, staged(binDir, what, arch), arch, app); err != nil {
 		return err
 	}
-	for _, w := range []string{"aba", "aba-app"} {
+	for _, w := range []string{"vexward", "vexward-app"} {
 		for a := range machines {
 			if _, err := os.Stat(staged(binDir, w, a)); err != nil {
 				fmt.Printf("installer: kept the %s %s.exe; waiting for the %s %s.exe\n", arch, what, a, w)
@@ -124,7 +124,7 @@ func run(arch, bin, version, out, script string, preview, app bool) error {
 		return err
 	}
 	// For the build log: what went in, and what came out.
-	for _, f := range []string{staged(binDir, "aba", "amd64"), staged(binDir, "aba", "arm64"), staged(binDir, "aba-app", "amd64"), staged(binDir, "aba-app", "arm64"), filepath.Join(out, "VexWard-Setup.exe")} {
+	for _, f := range []string{staged(binDir, "vexward", "amd64"), staged(binDir, "vexward", "arm64"), staged(binDir, "vexward-app", "amd64"), staged(binDir, "vexward-app", "arm64"), filepath.Join(out, "VexWard-Setup.exe")} {
 		sum, err := sha256File(f)
 		if err != nil {
 			return err
@@ -135,11 +135,11 @@ func run(arch, bin, version, out, script string, preview, app bool) error {
 }
 
 // checkAppDigest: the app GoReleaser just built is the one whose digest
-// scripts/apphash worked out beforehand and the release's aba.exe carries
-// (ABA_APP_SHA256_<ARCH>). Otherwise every aba.exe of this release would
+// scripts/apphash worked out beforehand and the release's vexward.exe carries
+// (VEXWARD_APP_SHA256_<ARCH>). Otherwise every vexward.exe of this release would
 // refuse its own app, so the release stops here.
 func checkAppDigest(bin, arch string) error {
-	want := os.Getenv("ABA_APP_SHA256_" + strings.ToUpper(arch))
+	want := os.Getenv("VEXWARD_APP_SHA256_" + strings.ToUpper(arch))
 	if want == "" {
 		return nil // (a build by hand)
 	}
@@ -152,19 +152,19 @@ func checkAppDigest(bin, arch string) error {
 		return err
 	}
 	if got != want {
-		return fmt.Errorf("the %s app built by GoReleaser (%s) isn't the one scripts/apphash built (%s): the build isn't reproducible, and aba.exe would refuse it", arch, got, want)
+		return fmt.Errorf("the %s app built by GoReleaser (%s) isn't the one scripts/apphash built (%s): the build isn't reproducible, and vexward.exe would refuse it", arch, got, want)
 	}
-	fmt.Printf("installer: the %s app matches the digest aba.exe carries\n", arch)
+	fmt.Printf("installer: the %s app matches the digest vexward.exe carries\n", arch)
 	return nil
 }
 
-// staged is where a binary waits for the others: aba-amd64.exe,
-// aba-app-arm64.exe...
+// staged is where a binary waits for the others: vexward-amd64.exe,
+// vexward-app-arm64.exe...
 func staged(binDir, what, arch string) string { return filepath.Join(binDir, what+"-"+arch+".exe") }
 
 // stage copies a finished program next to the others, after checking it
 // really is a Windows program for the processor it claims, and the right one
-// of the two (the app is a windowed program, aba.exe a console one): a
+// of the two (the app is a windowed program, vexward.exe a console one): a
 // mix-up here would install a program that can't start.
 func stage(src, dst, arch string, app bool) error {
 	f, err := pe.Open(src)
@@ -185,7 +185,7 @@ func stage(src, dst, arch string, app bool) error {
 		want = pe.IMAGE_SUBSYSTEM_WINDOWS_GUI
 	}
 	if subsystem != want {
-		return fmt.Errorf("%s has Windows subsystem %d, want %d (the app is built with -H=windowsgui, aba.exe isn't)", src, subsystem, want)
+		return fmt.Errorf("%s has Windows subsystem %d, want %d (the app is built with -H=windowsgui, vexward.exe isn't)", src, subsystem, want)
 	}
 	in, err := os.Open(src)
 	if err != nil {
@@ -231,8 +231,8 @@ func compile(script, out, binDir, version string, preview bool) error {
 	} else {
 		args = append(args, "/DBinDir="+binDir)
 		// The SHA-256 of each file Setup carries: it checks its copies against
-		// them before it runs anything (see RunAba in vexward.iss).
-		for _, w := range []string{"aba", "aba-app"} {
+		// them before it runs anything (see RunVexWard in vexward.iss).
+		for _, w := range []string{"vexward", "vexward-app"} {
 			for _, a := range []string{"amd64", "arm64"} {
 				sum, err := sha256File(staged(binDir, w, a))
 				if err != nil {
@@ -269,13 +269,13 @@ var signer string
 // sign code-signs a Windows program in place with scripts/sign-windows.ps1,
 // if the release job set signing up, and does nothing otherwise.
 func sign(file string) error {
-	mode := os.Getenv("ABA_WINDOWS_SIGNING")
+	mode := os.Getenv("VEXWARD_WINDOWS_SIGNING")
 	if mode == "" {
 		return nil
 	}
 	shell, err := exec.LookPath("pwsh")
 	if err != nil {
-		return fmt.Errorf("ABA_WINDOWS_SIGNING is %q but PowerShell 7 (pwsh) wasn't found to sign with", mode)
+		return fmt.Errorf("VEXWARD_WINDOWS_SIGNING is %q but PowerShell 7 (pwsh) wasn't found to sign with", mode)
 	}
 	cmd := exec.Command(shell, "-NoProfile", "-NonInteractive", "-File", signer, file)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr

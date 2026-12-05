@@ -21,8 +21,8 @@ import (
 //go:embed appicon.png
 var appIcon []byte
 
-// appSources: an app program next to this aba (a test machine). The .pkg
-// puts the whole of ABA.app in /Applications itself.
+// appSources: an app program next to this vexward (a test machine). The .pkg
+// puts the whole of VexWard.app in /Applications itself.
 func appSources(self string) []string {
 	return []string{filepath.Join(filepath.Dir(self), paths.AppExe)}
 }
@@ -56,7 +56,7 @@ func InfoPlist(version string) string {
 	<key>CFBundleExecutable</key>
 	<string>` + paths.AppExe + `</string>
 	<key>CFBundleIconFile</key>
-	<string>aba</string>
+	<string>vexward</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -101,7 +101,7 @@ func Icns() []byte {
 	return b.Bytes()
 }
 
-// InstallApp puts the app program at src in place: a whole new ABA.app
+// InstallApp puts the app program at src in place: a whole new VexWard.app
 // made beside the old one, then swapped in (a copy that's open keeps
 // running from the old one, now gone). Whoever calls it has checked src.
 func InstallApp(src string) error {
@@ -124,7 +124,7 @@ func InstallApp(src string) error {
 		return err
 	}
 	stamp := fmt.Sprint(time.Now().UnixNano())
-	tmp := filepath.Join(stage, "ABA.app.new-"+stamp)
+	tmp := filepath.Join(stage, "VexWard.app.new-"+stamp)
 	os.RemoveAll(tmp)
 	files := []struct {
 		rel  string
@@ -132,7 +132,7 @@ func InstallApp(src string) error {
 		mode os.FileMode
 	}{
 		{"Contents/Info.plist", []byte(InfoPlist(InstalledVersion)), 0o644},
-		{"Contents/Resources/aba.icns", Icns(), 0o644},
+		{"Contents/Resources/vexward.icns", Icns(), 0o644},
 		{"Contents/MacOS/" + paths.AppExe, data, 0o755},
 	}
 	for _, f := range files {
@@ -147,7 +147,7 @@ func InstallApp(src string) error {
 		}
 	}
 	signBundle(tmp)
-	// Made in ABA's own folder (root's alone), then swapped in whole: the
+	// Made in VexWard's own folder (root's alone), then swapped in whole: the
 	// admin group may rename what's in /Applications, but nothing of the
 	// new bundle was ever there half-made, and the old one goes back to
 	// root's folder (in the new one's place) before it's deleted.
@@ -161,7 +161,7 @@ func InstallApp(src string) error {
 	}
 	if err := unix.RenamexNp(tmp, bundle, flag); err != nil {
 		os.RemoveAll(tmp)
-		return fmt.Errorf("putting ABA.app in place: %w", err)
+		return fmt.Errorf("putting VexWard.app in place: %w", err)
 	}
 	os.RemoveAll(tmp) // the old one, now in root's folder (nothing if there was none)
 	return appInPlace()
@@ -198,7 +198,7 @@ func signBundle(bundle string) {
 	exec.Command("/usr/bin/codesign", "--force", "--sign", "-", bundle).Run()
 }
 
-// mineOrNone: nothing at the bundle's place, or ABA's own app.
+// mineOrNone: nothing at the bundle's place, or VexWard's own app.
 func mineOrNone(bundle string) error {
 	fi, err := os.Lstat(bundle)
 	if errors.Is(err, os.ErrNotExist) {
@@ -230,45 +230,53 @@ func appInPlace() error {
 	return nil
 }
 
-// removeApp takes ABA.app away (only ABA's own), and what WebKit kept for
+// removeApp takes VexWard.app away (only VexWard's own), and what WebKit kept for
 // it in the protected person's Library.
 func removeApp() error {
 	closeApps()
-	bundle := paths.AppBundlePath()
 	var errs []error
-	if fi, err := os.Lstat(bundle); err == nil && fi.IsDir() {
-		if err := mineOrNone(bundle); err != nil {
-			errs = append(errs, err)
-		} else if err := takeAway(bundle); err != nil {
-			errs = append(errs, err)
-		}
+	for _, bundle := range []string{paths.AppBundlePath(), paths.LegacyAppBundlePath()} {
+		errs = append(errs, removeBundle(bundle))
 	}
 	if stage, err := stagingDir(); err == nil {
 		os.Remove(stage) // only when empty
 	}
 	if cfg, err := config.LoadConfig(); err == nil {
-		id := paths.AppBundleID
-		errs = append(errs, removeAppData(cfg.User.Profile, "Library/WebKit/"+id, "Library/Caches/"+id, "Library/HTTPStorages/"+id,
-			"Library/Saved Application State/"+id+".savedState"))
+		for _, id := range []string{paths.AppBundleID, paths.LegacyAppBundleID} {
+			errs = append(errs, removeAppData(cfg.User.Profile, "Library/WebKit/"+id, "Library/Caches/"+id, "Library/HTTPStorages/"+id,
+				"Library/Saved Application State/"+id+".savedState"))
+		}
 	}
 	return errors.Join(errs...)
 }
 
+// removeBundle takes away an app bundle of VexWard's, if there is one.
+func removeBundle(bundle string) error {
+	fi, err := os.Lstat(bundle)
+	if err != nil || !fi.IsDir() {
+		return nil
+	}
+	if err := mineOrNone(bundle); err != nil {
+		return err
+	}
+	return takeAway(bundle)
+}
+
 // takeAway moves bundle into root's folder first (in /Applications the
 // admin group could swap what's under it while it's being deleted), checks
-// it's ABA's there, and deletes it there.
+// it's VexWard's there, and deletes it there.
 func takeAway(bundle string) error {
 	stage, err := stagingDir()
 	if err != nil {
 		return err
 	}
 	exec.Command("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister", "-u", bundle).Run()
-	gone := filepath.Join(stage, fmt.Sprintf("ABA.app.old-%d", time.Now().UnixNano()))
+	gone := filepath.Join(stage, fmt.Sprintf("VexWard.app.old-%d", time.Now().UnixNano()))
 	if err := unix.RenamexNp(bundle, gone, unix.RENAME_EXCL); err != nil {
 		return err
 	}
 	if fi, err := os.Lstat(gone); err != nil || !fi.IsDir() || mineOrNone(gone) != nil {
-		// Not ABA's after all (swapped meanwhile): put it back.
+		// Not VexWard's after all (swapped meanwhile): put it back.
 		unix.RenamexNp(gone, bundle, unix.RENAME_EXCL)
 		return fmt.Errorf("%s changed while it was being removed", bundle)
 	}

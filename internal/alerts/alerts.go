@@ -32,9 +32,9 @@ const (
 	KindAuditRemoved  = "audit-removed"  // a bait's audit rule was stripped
 	KindAuditDisabled = "audit-disabled" // file auditing was switched off system-wide
 	KindDecoyRetired  = "decoy-retired"  // the real app got installed; decoy removed
-	KindTamper        = "tamper"         // something tried to switch part of ABA off
+	KindTamper        = "tamper"         // something tried to switch part of VexWard off
 	KindTest          = "test"
-	KindClipper       = "clipper" // a program swapped the wallet address ABA put on the clipboard
+	KindClipper       = "clipper" // a program swapped the wallet address VexWard put on the clipboard
 	KindMiner         = "miner"   // a program logged in to mine at the miner trap's fake pool
 	// KindPassword: a window asking for your password that isn't the
 	// system's, or a stealer checking or using the password (macOS).
@@ -45,7 +45,7 @@ const (
 	KindDefender = "defender"
 )
 
-// StatusNoted is the status of an alert ABA noted quietly: a read by a program
+// StatusNoted is the status of an alert VexWard noted quietly: a read by a program
 // that looks legitimate, about which nothing was done. It's in the history,
 // but no popup or phone alert went out and nothing waits for an answer.
 // ("open" waits for one; "resolved" got one.)
@@ -111,7 +111,7 @@ type Process struct {
 	// ModulesMore counts the ones left out.
 	Modules     []Module `json:"modules,omitempty"`
 	ModulesMore int      `json:"modulesMore,omitempty"`
-	// ModulesIncomplete: ABA couldn't finish listing what it had loaded
+	// ModulesIncomplete: VexWard couldn't finish listing what it had loaded
 	// (it ran out of time, or there was too much): the list isn't all.
 	ModulesIncomplete bool `json:"modulesIncomplete,omitempty"`
 }
@@ -127,23 +127,23 @@ type Hosted struct {
 	Via   string `json:"via,omitempty"`   // the Windows DLL that ran or opened it ("shell32.dll,Control_RunDLL")
 	Code  string `json:"code,omitempty"`  // code written into its command line (kind code), shortened
 	CLSID string `json:"clsid,omitempty"` // the COM object (kind com)
-	// Remote: on another computer, or not a plain path on a drive: ABA
+	// Remote: on another computer, or not a plain path on a drive: VexWard
 	// didn't look at it. Missing: not where Windows would look.
 	Remote  bool `json:"remote,omitempty"`
 	Missing bool `json:"missing,omitempty"`
-	// Bait: it's one of ABA's baits (its ID, matched by file, not by name):
+	// Bait: it's one of VexWard's baits (its ID, matched by file, not by name):
 	// not read or checked.
 	Bait string `json:"bait,omitempty"`
-	// Skip says, in words, why ABA didn't look at the file though it's on
+	// Skip says, in words, why VexWard didn't look at the file though it's on
 	// this computer ("it's reached through a link", "another program is
 	// holding it"); "" when it did, or hasn't yet.
 	Skip string `json:"skip,omitempty"`
 	// LinkedBefore is a folder Windows searches before the one the file
-	// was found in, that's a link ABA didn't follow: the file Windows ran
+	// was found in, that's a link VexWard didn't follow: the file Windows ran
 	// may be one there instead (LinkedBeforeWord).
 	LinkedBefore string `json:"linkedBefore,omitempty"`
 	// Unchecked: worked out from the command line only (the alert went out
-	// before ABA looked for the file; it fills the rest in afterwards).
+	// before VexWard looked for the file; it fills the rest in afterwards).
 	Unchecked bool               `json:"unchecked,omitempty"`
 	SHA256    string             `json:"sha256,omitempty"`
 	Signature *provenance.Result `json:"signature,omitempty"` // nil: not checked
@@ -154,7 +154,7 @@ type Hosted struct {
 	UserSID string `json:"-"`
 }
 
-// File reports whether h names a file on this computer that ABA looked at.
+// File reports whether h names a file on this computer that VexWard looked at.
 func (h *Hosted) File() bool {
 	return h != nil && h.Path != "" && !h.Remote && !h.Missing && !h.Unchecked && h.Skip == "" && h.Bait == "" && h.Kind != "url" && h.Kind != "code"
 }
@@ -163,7 +163,7 @@ func (h *Hosted) File() bool {
 // itself (the file mapped into its memory, not the program's own list).
 type Module struct {
 	Path      string            `json:"path"`
-	Skip      string            `json:"skip,omitempty"` // why ABA didn't look at it (see Hosted.Skip)
+	Skip      string            `json:"skip,omitempty"` // why VexWard didn't look at it (see Hosted.Skip)
 	SHA256    string            `json:"sha256,omitempty"`
 	Signature provenance.Result `json:"signature"`
 }
@@ -192,11 +192,11 @@ type Alert struct {
 	Verdict    classify.Verdict `json:"verdict"`
 	Actions    []ActionResult   `json:"actions,omitempty"`
 	LatencyMS  int64            `json:"latencyMs,omitempty"`  // event logged -> first response
-	DeliveryMS int64            `json:"deliveryMs,omitempty"` // event logged -> ABA received it
+	DeliveryMS int64            `json:"deliveryMs,omitempty"` // event logged -> VexWard received it
 	Instant    bool             `json:"instant,omitempty"`    // caught the moment it opened the bait (instant freeze), not via the event log
 	Status     string           `json:"status"`               // open | resolved
 	Note       string           `json:"note,omitempty"`
-	// Autopsy is what ABA found out about the caught program while it was
+	// Autopsy is what VexWard found out about the caught program while it was
 	// frozen: what real things it had opened, what it staged, where it was
 	// sending. Filled in a moment after the alert went out (see package autopsy).
 	Autopsy *Autopsy `json:"autopsy,omitempty"`
@@ -310,20 +310,20 @@ func (a *Alert) SetTick(k string, on bool) {
 // The three answers an autopsy gives to "did it take my real data?".
 const (
 	AnswerRead    = "read"        // it opened real things: here they are, act now
-	AnswerNoSign  = "no-sign"     // no sign it did, over everything ABA was watching
-	AnswerUnknown = "cannot-tell" // ABA can't tell, and says why
+	AnswerNoSign  = "no-sign"     // no sign it did, over everything VexWard was watching
+	AnswerUnknown = "cannot-tell" // VexWard can't tell, and says why
 )
 
 // The three answers to "did anything leave this PC before it was frozen?",
-// from ABA's network record.
+// from VexWard's network record.
 const (
 	SentNothing = "nothing"     // the record proves nothing it ran sent anything once it had your data
 	SentSome    = "sent"        // it (or something it started) connected out after opening your data
-	SentUnknown = "cannot-tell" // ABA can't tell, and says why
+	SentUnknown = "cannot-tell" // VexWard can't tell, and says why
 )
 
-// Autopsy is what ABA found out about a caught program while it was frozen.
-// Everything in it is something ABA saw; where it couldn't see, it says so.
+// Autopsy is what VexWard found out about a caught program while it was frozen.
+// Everything in it is something VexWard saw; where it couldn't see, it says so.
 type Autopsy struct {
 	Started  time.Time `json:"started"`
 	Finished time.Time `json:"finished,omitempty"`
@@ -332,10 +332,10 @@ type Autopsy struct {
 	Headline string   `json:"headline"`
 	Summary  []string `json:"summary,omitempty"` // a few lines that explain the answer
 	Steps    []string `json:"steps,omitempty"`   // what to do about what it read (or may have)
-	Unsure   []string `json:"unsure,omitempty"`  // why ABA can't tell, when it can't
+	Unsure   []string `json:"unsure,omitempty"`  // why VexWard can't tell, when it can't
 	Leads    []string `json:"leads,omitempty"`   // things that point to a theft without proving it
 	// Sent answers whether anything left this PC before the freeze (one of
-	// the Sent* constants; "" when it wasn't looked at), SentWhy why ABA
+	// the Sent* constants; "" when it wasn't looked at), SentWhy why VexWard
 	// can't tell when it can't, and Sends what the network record saw it
 	// send.
 	Sent    string    `json:"sent,omitempty"`
@@ -375,7 +375,7 @@ type StoreRead struct {
 	Count int       `json:"count,omitempty"`
 	PID   uint32    `json:"pid,omitempty"`
 	Image string    `json:"image,omitempty"`
-	How   string    `json:"how"` // how ABA knows: "the flight recorder saw it open it", "it has it open"
+	How   string    `json:"how"` // how VexWard knows: "the flight recorder saw it open it", "it has it open"
 }
 
 // NetSend is what one of the program's processes sent to one address.
@@ -383,7 +383,7 @@ type NetSend struct {
 	PID   uint32    `json:"pid"`
 	Image string    `json:"image,omitempty"`
 	Via   string    `json:"via,omitempty"` // "started by pid 812": a program it started
-	To    string    `json:"to"`            // address:port; "" for more addresses than ABA keeps apart
+	To    string    `json:"to"`            // address:port; "" for more addresses than VexWard keeps apart
 	Name  string    `json:"name,omitempty"`
 	LAN   bool      `json:"lan,omitempty"` // on the local network
 	UDP   bool      `json:"udp,omitempty"`
@@ -391,7 +391,7 @@ type NetSend struct {
 	Last  time.Time `json:"last"`
 	Bytes int64     `json:"bytes"`
 	Conns int       `json:"conns,omitempty"`
-	// After: some of it was sent after it opened your data (or, when ABA
+	// After: some of it was sent after it opened your data (or, when VexWard
 	// doesn't know when that was, while it ran), roughly BytesAfter bytes.
 	After      bool  `json:"after"`
 	BytesAfter int64 `json:"bytesAfter,omitempty"`
@@ -481,7 +481,7 @@ func (a *Alert) AddAction(act config.Action, err error, detail string) {
 }
 
 // ExeName is the reader's file name, or a placeholder. An alert without a
-// process is one ABA raises itself (a decoy retired, a bait put back).
+// process is one VexWard raises itself (a decoy retired, a bait put back).
 func (a *Alert) ExeName() string {
 	if a.Process == nil {
 		return "VexWard"
@@ -753,7 +753,7 @@ func CountsOf(list []*Alert, st *config.State) (open, waiting, cutOff int) {
 }
 
 // Latest is the newest alert in list (newest first, as List gives them)
-// that wasn't only noted: a catch, a warning or ABA's safe test, what the
+// that wasn't only noted: a catch, a warning or VexWard's safe test, what the
 // person was told about. nil: none.
 func Latest(list []*Alert) *Alert {
 	for _, a := range list {
@@ -955,7 +955,7 @@ func NextSteps(a *Alert) [][2]string {
 	return rows
 }
 
-// InjectorNames are the programs ABA froze for having their hands in the
+// InjectorNames are the programs VexWard froze for having their hands in the
 // browser you're using (a KeepRunning alert): "ghost.exe (pid 900)".
 func InjectorNames(a *Alert) []string {
 	for _, x := range a.Actions {
@@ -985,7 +985,7 @@ func OtherAccess(a *Alert) []string {
 	return out
 }
 
-// InjectorStarters are the programs ABA froze with a copy of the browser for
+// InjectorStarters are the programs VexWard froze with a copy of the browser for
 // starting it, in a browser-you're-using alert ("hijacktest.exe (pid 900)").
 func InjectorStarters(a *Alert) []string {
 	for _, x := range a.Actions {

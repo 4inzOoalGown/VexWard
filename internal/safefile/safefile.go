@@ -1,5 +1,5 @@
 // Package safefile looks at a file a caught program named (the DLL it ran,
-// a module it loaded) without letting that program steer ABA's service:
+// a module it loaded) without letting that program steer VexWard's service:
 //
 //   - only a plain path on a local drive: never another computer (a UNC or
 //     WebDAV path would make Windows sign in there as this computer), a
@@ -11,7 +11,7 @@
 //     (a frozen stealer would never let go) is left alone;
 //   - one handle, opened once: what is fingerprinted and checked for a
 //     signature is the file that was opened, whatever happens to the name;
-//   - ABA's own baits are recognised by the file itself (its ID), not its
+//   - VexWard's own baits are recognised by the file itself (its ID), not its
 //     name, before anything is read: a hard link or another path to a bait
 //     is still a bait.
 //
@@ -38,7 +38,7 @@ type Facts struct {
 	Bait      string
 	SHA256    string             // "" when not read (too big, too slow, or Skip)
 	Signature *provenance.Result // nil when not checked
-	// Skip says in words why ABA didn't look at it ("" when it did).
+	// Skip says in words why VexWard didn't look at it ("" when it did).
 	Skip string
 	// Missing: there's no such file.
 	Missing bool
@@ -114,7 +114,7 @@ const (
 // for skip's reason. What a program can cause itself (holding the file, a
 // link, a stream, another computer, a file it deleted or made unreadable)
 // is taken as no signature: a stealer could otherwise choose to be
-// "unknown". What it can't (a slow disk, ABA too busy, contents in the
+// "unknown". What it can't (a slow disk, VexWard too busy, contents in the
 // cloud) is provenance's Unknown.
 func Unchecked(skip string) provenance.Result {
 	why := ""

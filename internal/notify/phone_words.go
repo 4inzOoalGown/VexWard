@@ -24,7 +24,7 @@ var langMu sync.Mutex
 
 // FromAlertIn is the phone message about a in lang: FromAlert's, in English
 // or in a language with no catalog; otherwise what happened, which program
-// and what ABA did, in that language. Like FromAlert it names a bait's file,
+// and what VexWard did, in that language. Like FromAlert it names a bait's file,
 // never its folder.
 func FromAlertIn(lang string, a *alerts.Alert) (m Message) {
 	inLang(lang, func() { m = fromAlertLocalized(a) })
@@ -56,11 +56,13 @@ func fromAlertLocalized(a *alerts.Alert) Message {
 		return FromAlert(a)
 	}
 
-	// The app on the phone already says it's ABA: "ABA: " (French "ABA : ")
+	// The app on the phone already says it's VexWard: "VexWard: " (French "VexWard : ")
 	// would only take room on the lock screen.
 	title := popupTitle(a)
-	if rest, ok := strings.CutPrefix(title, "VexWard"); ok {
-		title = strings.TrimLeft(rest, ": \u00a0\u202f")
+	for _, name := range []string{"VexWard", "ABA"} {
+		if rest, ok := strings.CutPrefix(title, name); ok {
+			title = strings.TrimLeft(rest, ": \u00a0\u202f")
+		}
 	}
 	m := Message{Title: titled(title), Priority: 3}
 	var b strings.Builder

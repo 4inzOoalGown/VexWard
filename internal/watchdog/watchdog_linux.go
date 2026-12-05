@@ -12,7 +12,7 @@ import (
 
 // The check is a systemd user timer for everyone (in /etc/systemd/user, as
 // `systemctl --global enable` makes it: only root can change it), running a
-// script next to ABA's program folder.
+// script next to VexWard's program folder.
 const (
 	unitName  = "file-access-monitor-check"
 	userUnits = "/etc/systemd/user"

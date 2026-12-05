@@ -1,4 +1,4 @@
-// Trusted: the programs ABA leaves alone (each rule with what it covers,
+// Trusted: the programs VexWard leaves alone (each rule with what it covers,
 // and "Take back"), the programs that touched a bait and could be trusted
 // (tick several, trust them: `vexward learn`), learning mode at a glance, and a
 // rule of your own (`vexward ignore add`).
@@ -8,7 +8,7 @@ import { enter, button, toast, dialog, confirmDialog, field, tick, toggle, said,
 import { t, tx, goT, goN, language } from '../i18n.js';
 import { ex, unix } from '../os.js';
 
-// The page's own check of a pattern (ABA checks it again, properly).
+// The page's own check of a pattern (VexWard checks it again, properly).
 export function patternProblem(v) {
   if (!v) return t('pat.type');
   if (unix()) return unixPatternProblem(v);

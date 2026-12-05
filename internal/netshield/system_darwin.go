@@ -1,13 +1,13 @@
 package netshield
 
 // macOS: configd. A resolver for every name (a supplemental resolver whose
-// match domain is empty, the same kind VPNs make) pointing at ABA's
+// match domain is empty, the same kind VPNs make) pointing at VexWard's
 // resolver; configd puts it first, before the network's own. Names under a
 // VPN's or a network's own domains (split DNS, /etc/resolver files) are a
 // longer match and still go straight to their servers.
 //
 // Failing open: the setting is a temporary key in configd's dynamic store,
-// held by a small guard process (`service netshield-guard`, ABA's own
+// held by a small guard process (`service netshield-guard`, VexWard's own
 // program) through a session of the system's scutil. configd removes a
 // temporary key the moment the session that made it ends, however it ended,
 // and it's never written to disk (gone at every restart). The guard ends
@@ -15,14 +15,14 @@ package netshield
 //
 //   - when the service is gone: its pipe from the service closes (killed,
 //     crashed, stopped by launchd, updated, uninstalled);
-//   - when ABA's resolver stops answering (a service that hangs, or is
+//   - when VexWard's resolver stops answering (a service that hangs, or is
 //     stopped with SIGSTOP): three missed questions, one a second;
 //   - when it's asked to (`vexward netshield off`, the service stopping).
 //
 // And the service kills a guard that stops telling it it's alive, and
 // starts a fresh one. Killing the guard ends its scutil's session too.
 //
-// The listener needs ABA's address on the loopback interface, which macOS
+// The listener needs VexWard's address on the loopback interface, which macOS
 // doesn't have by itself (only 127.0.0.1): PrepareAddr adds it as an alias
 // before the listener starts, ReleaseAddr takes it off after.
 
@@ -344,7 +344,7 @@ func Engaged() (bool, string) {
 	return true, Addr
 }
 
-// FailOpenGuard says what keeps lookups working if ABA's service dies.
+// FailOpenGuard says what keeps lookups working if VexWard's service dies.
 func FailOpenGuard() string {
 	return "its DNS setting is a temporary one that macOS removes the moment VexWard's guard process ends, and the guard ends when the service stops or dies or its resolver stops answering for about 5 seconds (never written to disk: gone at every restart)"
 }
@@ -441,7 +441,7 @@ func (l *lastLine) String() string {
 	return l.last
 }
 
-// PrepareAddr puts a (ABA's address) on the loopback interface, for the
+// PrepareAddr puts a (VexWard's address) on the loopback interface, for the
 // listener. 127.0.0.1 is there already.
 func PrepareAddr(a netip.Addr) error {
 	if !a.Is4() || !a.IsLoopback() || a == netip.AddrFrom4([4]byte{127, 0, 0, 1}) || onLoopback(a) {

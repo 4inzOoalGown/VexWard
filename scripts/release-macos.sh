@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 # The macOS files of a release, built on a Mac:
 #
-#   aba_<tag>_darwin_arm64, aba_<tag>_darwin_amd64
-#       the program, what `aba update` downloads and what install.sh fetches
-#   aba-app_<tag>_darwin_arm64, aba-app_<tag>_darwin_amd64
+#   vexward_<tag>_darwin_arm64, vexward_<tag>_darwin_amd64
+#       the program, what `vexward update` downloads and what install.sh fetches
+#   vexward-app_<tag>_darwin_arm64, vexward-app_<tag>_darwin_amd64
 #       the desktop app's program (cmd/vexward-app, docs/app-unix.md), what
-#       `aba update` downloads with the program
+#       `vexward update` downloads with the program
 #   VexWard-<tag>.pkg
-#       an installer package: the program's bundle and /Applications/ABA.app
-#       put in place, then `aba install --yes`
+#       an installer package: the program's bundle and /Applications/VexWard.app
+#       put in place, then `vexward install --yes`
 #   SHA256SUMS-macos.txt (+ .sig)
-#       their checksums, signed with the release key (ABA_SIGNING_KEY), the
+#       their checksums, signed with the release key (VEXWARD_SIGNING_KEY), the
 #       same way as the Windows list (SHA256SUMS.txt, which holds only the
 #       Windows files)
 #
 #   scripts/release-macos.sh <tag> <out dir> [--upload]
 #
-# With ABA's Developer ID certificates (in the environment, see below) the
+# With VexWard's Developer ID certificates (in the environment, see below) the
 # programs and the app are signed with "Developer ID Application" and the
 # hardened runtime, the package with "Developer ID Installer", and all of it
 # is notarized by Apple (the package's ticket stapled to it). Without them
 # everything is built unsigned and published the same way: downloaded with a
 # browser, the package then opens only after "Open Anyway" in System
 # Settings > Privacy & Security (README, macOS). The release workflow passes
-# the certificates only when ABA_CODE_SIGNING is "on".
+# the certificates only when VEXWARD_CODE_SIGNING is "on".
 #
 # Environment (all optional; secrets of the release workflow's "release"
 # environment):
@@ -34,7 +34,7 @@
 #   NOTARY_KEY, NOTARY_KEY_ID, NOTARY_ISSUER_ID
 #       App Store Connect API key for notarization: the .p8 in base64, its
 #       key ID, and the issuer ID
-#   ABA_SIGNING_KEY   the release key, to sign the checksum list
+#   VEXWARD_SIGNING_KEY   the release key, to sign the checksum list
 #   GITHUB_TOKEN      for --upload
 
 set -euo pipefail
@@ -112,20 +112,20 @@ say "Building $TAG"
 export MACOSX_DEPLOYMENT_TARGET=14.0
 for arch in arm64 amd64; do
   CGO_ENABLED=1 CGO_CFLAGS="-O2 -mmacosx-version-min=14.0" CGO_LDFLAGS="-mmacosx-version-min=14.0" \
-    GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$TAG" -o "$OUT/aba_${TAG}_darwin_$arch" ./cmd/vexward
-  otool -l "$OUT/aba_${TAG}_darwin_$arch" | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0' || { echo "aba_${TAG}_darwin_$arch doesn't say macOS 14"; exit 1; }
-  sign "$OUT/aba_${TAG}_darwin_$arch"
+    GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.version=$TAG" -o "$OUT/vexward_${TAG}_darwin_$arch" ./cmd/vexward
+  otool -l "$OUT/vexward_${TAG}_darwin_$arch" | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0' || { echo "vexward_${TAG}_darwin_$arch doesn't say macOS 14"; exit 1; }
+  sign "$OUT/vexward_${TAG}_darwin_$arch"
 done
-"$OUT/aba_${TAG}_darwin_$(uname -m | sed 's/x86_64/amd64/')" --version
+"$OUT/vexward_${TAG}_darwin_$(uname -m | sed 's/x86_64/amd64/')" --version
 
 # ---- the desktop app (cgo: WKWebView, through Wails) ----
 say "The desktop app"
 for arch in arm64 amd64; do
   (cd cmd/vexward-app && CGO_ENABLED=1 CGO_CFLAGS="-O2 -mmacosx-version-min=14.0" CGO_LDFLAGS="-mmacosx-version-min=14.0" \
-    GOOS=darwin GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -X main.version=$TAG" -o "$OUT/aba-app_${TAG}_darwin_$arch" .)
-  otool -l "$OUT/aba-app_${TAG}_darwin_$arch" | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0' || { echo "aba-app_${TAG}_darwin_$arch doesn't say macOS 14"; exit 1; }
+    GOOS=darwin GOARCH=$arch go build -trimpath -tags desktop,production -ldflags "-s -w -X main.version=$TAG" -o "$OUT/vexward-app_${TAG}_darwin_$arch" .)
+  otool -l "$OUT/vexward-app_${TAG}_darwin_$arch" | grep -A3 LC_BUILD_VERSION | grep -q 'minos 14.0' || { echo "vexward-app_${TAG}_darwin_$arch doesn't say macOS 14"; exit 1; }
   if [ -n "$SIGNED" ]; then # its own identifier, and no exceptions to the hardened runtime
-    codesign --force --options runtime --timestamp --sign "$APP_ID" --identifier com.fileaccessmonitor.aba "$OUT/aba-app_${TAG}_darwin_$arch"
+    codesign --force --options runtime --timestamp --sign "$APP_ID" --identifier com.fileaccessmonitor.vexward "$OUT/vexward-app_${TAG}_darwin_$arch"
   fi
 done
 
@@ -134,7 +134,7 @@ say "The app and the package"
 ROOT="$WORK/root"
 APP="$ROOT/$SUPPORT/$APP_NAME.app"
 mkdir -p "$APP/Contents/MacOS"
-lipo -create "$OUT/aba_${TAG}_darwin_arm64" "$OUT/aba_${TAG}_darwin_amd64" -output "$APP/Contents/MacOS/famsvc"
+lipo -create "$OUT/vexward_${TAG}_darwin_arm64" "$OUT/vexward_${TAG}_darwin_amd64" -output "$APP/Contents/MacOS/famsvc"
 VERSION=${TAG#v}
 VERSION=${VERSION%%-beta.*} # a beta (v1.2.3-beta.4) says 1.2.3: macOS wants plain numbers (docs/beta.md)
 cat > "$APP/Contents/Info.plist" <<EOF
@@ -171,24 +171,24 @@ if [ -n "$SIGNED" ]; then
   codesign --force --options runtime --timestamp --entitlements "$WORK/entitlements.plist" --sign "$APP_ID" --identifier "$BUNDLE_ID" "$APP"
   codesign --verify --strict --verbose=2 "$APP"
 fi
-# The desktop app: ABA.app in /Applications, made the way `aba install`
+# The desktop app: VexWard.app in /Applications, made the way `vexward install`
 # makes it (scripts/appbundle), around both programs in one.
-lipo -create "$OUT/aba-app_${TAG}_darwin_arm64" "$OUT/aba-app_${TAG}_darwin_amd64" -output "$WORK/aba-app"
+lipo -create "$OUT/vexward-app_${TAG}_darwin_arm64" "$OUT/vexward-app_${TAG}_darwin_amd64" -output "$WORK/vexward-app"
 mkdir -p "$ROOT/Applications"
-go run ./scripts/appbundle -version "$TAG" -exe "$WORK/aba-app" -out "$ROOT/Applications/ABA.app"
+go run ./scripts/appbundle -version "$TAG" -exe "$WORK/vexward-app" -out "$ROOT/Applications/VexWard.app"
 if [ -n "$SIGNED" ]; then
-  codesign --force --options runtime --timestamp --sign "$APP_ID" --identifier com.fileaccessmonitor.aba "$ROOT/Applications/ABA.app"
-  codesign --verify --strict --verbose=2 "$ROOT/Applications/ABA.app"
+  codesign --force --options runtime --timestamp --sign "$APP_ID" --identifier com.fileaccessmonitor.vexward "$ROOT/Applications/VexWard.app"
+  codesign --verify --strict --verbose=2 "$ROOT/Applications/VexWard.app"
 else
-  codesign --force --sign - "$ROOT/Applications/ABA.app"
+  codesign --force --sign - "$ROOT/Applications/VexWard.app"
 fi
 
 mkdir -p "$WORK/scripts"
 cat > "$WORK/scripts/postinstall" <<'EOF'
 #!/bin/sh
-# Runs as root once the app is in place: sets ABA up (or repairs and
+# Runs as root once the app is in place: sets VexWard up (or repairs and
 # upgrades it, keeping your settings) for the person at the screen, with the
-# recommended choices. `aba configure` changes them afterwards.
+# recommended choices. `vexward configure` changes them afterwards.
 PROG="/Library/Application Support/File Access Monitor/File Access Monitor.app/Contents/MacOS/famsvc"
 LOG="/Library/Application Support/File Access Monitor/install.log"
 if [ -e "/Library/Application Support/File Access Monitor/Data/config.json" ]; then
@@ -196,12 +196,12 @@ if [ -e "/Library/Application Support/File Access Monitor/Data/config.json" ]; t
 else
   set -- install --yes
 fi
-ABA_NO_WAIT=1 NO_COLOR=1 "$PROG" "$@" > "$LOG" 2>&1
+VEXWARD_NO_WAIT=1 NO_COLOR=1 "$PROG" "$@" > "$LOG" 2>&1
 EOF
 chmod 755 "$WORK/scripts/postinstall"
 # No extended attributes (they'd travel as ._ files and break the app's
 # signature), and the app is never "relocated" to wherever macOS last saw an
-# app with the same identifier: it goes where ABA expects it.
+# app with the same identifier: it goes where VexWard expects it.
 xattr -cr "$ROOT" "$WORK/scripts"
 pkgbuild --analyze --root "$ROOT" "$WORK/components.plist" >/dev/null
 # (Two bundles: the program's and the desktop app's.)
@@ -242,7 +242,7 @@ if [ -n "$SIGNED" ] && [ -n "${NOTARY_KEY:-}" ]; then
   xcrun stapler validate "$PKG"
   # The plain programs can't carry a ticket, but Apple's servers know them.
   mkdir -p "$WORK/programs"
-  cp "$OUT"/aba_${TAG}_darwin_* "$OUT"/aba-app_${TAG}_darwin_* "$WORK/programs/"
+  cp "$OUT"/vexward_${TAG}_darwin_* "$OUT"/vexward-app_${TAG}_darwin_* "$WORK/programs/"
   ditto -c -k --keepParent "$WORK/programs" "$WORK/programs.zip"
   notarize "$WORK/programs.zip"
   rm -f "$WORK/notary.p8"
@@ -255,23 +255,31 @@ fi
 # VexWard-Setup.exe on Windows. Copied after stapling, so it carries the ticket.
 cp "$PKG" "$OUT/VexWard-macOS.pkg"
 
+# The programs again under their names before v0.12.4, which the updates of
+# v0.12.3 and older look for. Only for v0.12.4: take this out after.
+for arch in arm64 amd64; do
+  cp "$OUT/vexward_${TAG}_darwin_$arch" "$OUT/aba_${TAG}_darwin_$arch"
+  cp "$OUT/vexward-app_${TAG}_darwin_$arch" "$OUT/aba-app_${TAG}_darwin_$arch"
+done
+
 # ---- the checksum list ----
 say "Checksums"
 (
   cd "$OUT"
-  files=(aba_${TAG}_darwin_arm64 aba_${TAG}_darwin_amd64 aba-app_${TAG}_darwin_arm64 aba-app_${TAG}_darwin_amd64 "VexWard-$TAG.pkg" "VexWard-macOS.pkg")
+  files=(vexward_${TAG}_darwin_arm64 vexward_${TAG}_darwin_amd64 vexward-app_${TAG}_darwin_arm64 vexward-app_${TAG}_darwin_amd64 "VexWard-$TAG.pkg" "VexWard-macOS.pkg")
+  files+=(aba_${TAG}_darwin_arm64 aba_${TAG}_darwin_amd64 aba-app_${TAG}_darwin_arm64 aba-app_${TAG}_darwin_amd64)
   shasum -a 256 "${files[@]}" > SHA256SUMS-macos.txt
   cat SHA256SUMS-macos.txt
 )
-if [ -n "${ABA_SIGNING_KEY:-}" ]; then
+if [ -n "${VEXWARD_SIGNING_KEY:-}" ]; then
   go run ./scripts/sign "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig"
 else
-  echo "no ABA_SIGNING_KEY: the checksum list isn't signed"
+  echo "no VEXWARD_SIGNING_KEY: the checksum list isn't signed"
 fi
 
 if [ "$UPLOAD" = --upload ]; then
   say "Uploading to the release $TAG"
-  [ -n "${ABA_SIGNING_KEY:-}" ] || { echo "refusing to publish an unsigned checksum list"; exit 1; }
-  files=("$OUT"/aba_${TAG}_darwin_* "$OUT"/aba-app_${TAG}_darwin_* "$PKG" "$OUT/VexWard-macOS.pkg" "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig")
+  [ -n "${VEXWARD_SIGNING_KEY:-}" ] || { echo "refusing to publish an unsigned checksum list"; exit 1; }
+  files=("$OUT"/vexward_${TAG}_darwin_* "$OUT"/vexward-app_${TAG}_darwin_* "$OUT"/aba_${TAG}_darwin_* "$OUT"/aba-app_${TAG}_darwin_* "$PKG" "$OUT/VexWard-macOS.pkg" "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig")
   gh release upload "$TAG" "${files[@]}" --clobber
 fi

@@ -2,10 +2,10 @@ package undo
 
 // macOS: APFS local snapshots of the data volume, made with tmutil (Time
 // Machine's local snapshots: Apple keeps APFS snapshots of a program's own
-// behind a restricted entitlement). ABA records the dates it made and only
+// behind a restricted entitlement). VexWard records the dates it made and only
 // ever deletes those. macOS deletes local snapshots after a day, and sooner
 // when space runs low, whoever made them. A snapshot is read by mounting it
-// read-only in a private folder of ABA's.
+// read-only in a private folder of VexWard's.
 
 import (
 	"strconv"

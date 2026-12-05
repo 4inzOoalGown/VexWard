@@ -139,7 +139,7 @@ func TestEarlyWarningNamesDifferPerInstall(t *testing.T) {
 	}
 }
 
-// A configuration from before ABA knew where Pictures is: the bait waits,
+// A configuration from before VexWard knew where Pictures is: the bait waits,
 // and is never planted somewhere else instead.
 func TestEarlyWarningWaitsForItsFolder(t *testing.T) {
 	u := earlyHome(t, "a1b2c3")
@@ -309,11 +309,11 @@ func TestEarlyWarningPlantsAndRemoves(t *testing.T) {
 	}
 	u := earlyHome(t, "a1b2c3")
 	if os.Geteuid() == 0 {
-		// As root, ABA only plants with the folder's owner's rights (see
+		// As root, VexWard only plants with the folder's owner's rights (see
 		// asPerson): the home has to be someone's. As TestPlantingAsTheOwner.
-		name := os.Getenv("ABA_TEST_USER")
-		if os.Getenv("ABA_INTEGRATION") != "1" || name == "" {
-			t.Skip("as root: set ABA_INTEGRATION=1 and ABA_TEST_USER to run")
+		name := os.Getenv("VEXWARD_TEST_USER")
+		if os.Getenv("VEXWARD_INTEGRATION") != "1" || name == "" {
+			t.Skip("as root: set VEXWARD_INTEGRATION=1 and VEXWARD_TEST_USER to run")
 		}
 		usr, err := user.Lookup(name)
 		if err != nil {

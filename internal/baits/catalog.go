@@ -1,4 +1,4 @@
-// Package baits defines every bait ABA can plant (plain files and fake
+// Package baits defines every bait VexWard can plant (plain files and fake
 // application data that stealers target), decides which ones fit this PC, and
 // creates, checks, retires and removes them.
 //
@@ -107,7 +107,7 @@ func j(parts ...string) string { return filepath.Join(parts...) }
 
 // ---- per-install variation ----
 //
-// ABA is open source, so a stealer can know this catalog by heart. If every
+// VexWard is open source, so a stealer can know this catalog by heart. If every
 // install used the same file names, skipping "wallet recovery phrase.txt" by
 // name would be a one-line bypass. So each install picks its own names from
 // pools of what file grabbers look for (pass, seed, wallet, backup, 2fa…):
@@ -158,12 +158,12 @@ func passwordsName(u config.UserInfo, where string) (string, *Alt) {
 }
 
 // Settle keeps a catalog bait off files that are already there. A
-// Passwords.kdbx of your own is not a bait, and ABA must never take it for
+// Passwords.kdbx of your own is not a bait, and VexWard must never take it for
 // one: it would watch your file, alert on your own programs opening it, and
 // put it back if you deleted it.
 //
 // Where this install's name for one of s's files is taken, the next free name
-// of its pool is used instead and kept in u.Names. ours are the files ABA
+// of its pool is used instead and kept in u.Names. ours are the files VexWard
 // planted itself (paths.Key of each): those aren't in the way. Settle returns
 // the files that still are (no pool to pick from, or every name of it taken):
 // s can't be planted while they're there.
@@ -207,7 +207,7 @@ func Settle(s Spec, u *config.UserInfo, ours map[string]bool) (inTheWay []string
 	return inTheWay
 }
 
-// taken reports whether something that isn't ABA's is at path already.
+// taken reports whether something that isn't VexWard's is at path already.
 //
 // It only looks at whether something is there, never inside: the file could
 // be a bait (one you added yourself, or one of another install's names), and
@@ -219,7 +219,7 @@ func taken(path string, ours map[string]bool) bool {
 		return false
 	}
 	_, err := os.Lstat(path)
-	// Not there: free. Anything else (a folder ABA can't look into) counts as
+	// Not there: free. Anything else (a folder VexWard can't look into) counts as
 	// taken: better one bait fewer than a bait on top of something.
 	return !errors.Is(err, os.ErrNotExist)
 }
@@ -264,17 +264,17 @@ func chromiumFiles(userData string, passwords string) []FileSpec {
 
 // ---- baits inside real browsers ----
 //
-// A decoy is fake data for an app you don't have. A stealer that knows ABA
+// A decoy is fake data for an app you don't have. A stealer that knows VexWard
 // can turn that around: check that the app is really installed before
 // touching its data, and no decoy is ever opened. So for the browsers you do
-// have, ABA plants a fake extra *profile* inside the real one's data: a
+// have, VexWard plants a fake extra *profile* inside the real one's data: a
 // "Profile 23" folder next to "Default". Stealers take every profile folder
 // they find (that's how they get people's work and second accounts), and here
 // "is the browser installed?" says yes.
 //
 // The browser itself only opens the profiles listed in its "Local State"
 // file, so it never touches this one. If it ever does (you created profiles
-// until it reached that number, and it adopted the folder), ABA retires the
+// until it reached that number, and it adopted the folder), VexWard retires the
 // bait like a decoy whose app got installed.
 
 type localState struct {
@@ -431,9 +431,9 @@ type SnapshotCopy struct {
 }
 
 // MaxSnapshotFolders is how many entries a browser's Snapshots folder may
-// hold before ABA stops looking in it: the browser keeps 3 snapshots (pref
+// hold before VexWard stops looking in it: the browser keeps 3 snapshots (pref
 // UserDataSnapshotRetentionLimit) and a few being deleted. More is someone
-// filling it to slow ABA down.
+// filling it to slow VexWard down.
 const MaxSnapshotFolders = 64
 
 // SnapshotCopies lists where a Chromium browser's update snapshot puts its
@@ -515,7 +515,7 @@ func versionName(name string) bool {
 
 // ProfilesIndex is the file in which the real browser lists its profiles,
 // the one Adopted and Crowded read for an embedded bait; "" for a bait that
-// isn't embedded. Where that browser isn't installed, ABA may have put a fake
+// isn't embedded. Where that browser isn't installed, VexWard may have put a fake
 // one there (a decoy), and then this file is itself a bait.
 func ProfilesIndex(s Spec, u config.UserInfo) string {
 	if s.Inside == nil {
@@ -625,7 +625,7 @@ type Availability struct {
 }
 
 // Plan reports which catalog baits fit this user. alreadyOurs lists bait IDs
-// ABA already created (their Root existing is expected, not a real app).
+// VexWard already created (their Root existing is expected, not a real app).
 func Plan(u config.UserInfo, alreadyOurs map[string]bool) []Availability {
 	var out []Availability
 	avail := map[string]bool{}
@@ -651,7 +651,7 @@ func Plan(u config.UserInfo, alreadyOurs map[string]bool) []Availability {
 			}
 		}
 		if a.Available && s.Kind == KindFile && s.Files != nil && len(s.Files(u)) == 0 {
-			// Its folder isn't known (a configuration from before ABA knew
+			// Its folder isn't known (a configuration from before VexWard knew
 			// it): planting it would mean planting it nowhere.
 			a.Available, a.Reason = false, "VexWard doesn't know where that folder is yet: run `vexward configure` once"
 		}
@@ -704,7 +704,7 @@ var Genuine = func(path, signer string) bool {
 // Most of these apps install into your own profile, where no admin rights are
 // needed, so anything running as you can create "Discord\Update.exe" too.
 // An empty or unsigned file there isn't the app: it's what a stealer would
-// plant to make ABA retire its Discord decoy by itself. Only a file signed by
+// plant to make VexWard retire its Discord decoy by itself. Only a file signed by
 // the app's publisher counts, or one in Program Files (which takes admin
 // rights to write to: adminOnly, per operating system).
 func Installed(s Spec, u config.UserInfo) (marker string, genuine bool) {

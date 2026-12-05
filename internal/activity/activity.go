@@ -1,11 +1,11 @@
-// Package activity keeps ABA's day-by-day counts for the last five weeks:
-// how often baits were touched (quietly, by programs ABA trusts or that look
+// Package activity keeps VexWard's day-by-day counts for the last five weeks:
+// how often baits were touched (quietly, by programs VexWard trusts or that look
 // legitimate, and in ways that made an alert) and how many lookups NetShield
 // blocked. The app's "Bait touches, last 30 days" and the weekly phone
 // summary are drawn from it.
 //
 // Counts only: no program, no file, no site, nothing a bait holds. The file
-// is in ABA's data folder (administrators only), a few kilobytes at most:
+// is in VexWard's data folder (administrators only), a few kilobytes at most:
 // days older than Keep go, and a file that has grown past maxFile is
 // refused when read (and started again).
 package activity
@@ -32,7 +32,7 @@ const Version = 1
 // for a clock that moved and for the weekly summary's week).
 const Keep = 35
 
-// maxFile: a file bigger than this isn't ABA's (Keep days of counts are a
+// maxFile: a file bigger than this isn't VexWard's (Keep days of counts are a
 // few kilobytes).
 const maxFile = 64 << 10
 
@@ -42,7 +42,7 @@ const maxCount = 10_000_000
 // Day is one day's counts (local time).
 type Day struct {
 	Date string `json:"date"` // 2006-01-02
-	// Quiet: touches by programs ABA trusts (your rules, the system's own
+	// Quiet: touches by programs VexWard trusts (your rules, the system's own
 	// scanners) or that looked legitimate: noted, nothing done.
 	Quiet int `json:"quiet,omitempty"`
 	// Alerts: touches that made an alert, or added to one.
@@ -129,7 +129,7 @@ func Seed(list []*alerts.Alert, now time.Time) *Log {
 		}
 		n := len(a.Baits)
 		if n == 0 {
-			continue // about ABA itself, not a bait
+			continue // about VexWard itself, not a bait
 		}
 		if a.Status == alerts.StatusNoted {
 			l.Add(a.Time.In(now.Location()), n, 0)
@@ -254,7 +254,7 @@ type Recorder struct {
 }
 
 // Open loads the log at path for the service, or makes it: from the alert
-// history (list) when there's none yet, and new when the file isn't ABA's.
+// history (list) when there's none yet, and new when the file isn't VexWard's.
 // errf is told what went wrong reading or writing it (nil: nothing).
 func Open(path string, list func() []*alerts.Alert, now time.Time, errf func(format string, args ...any)) *Recorder {
 	r := &Recorder{path: path, Errf: errf}

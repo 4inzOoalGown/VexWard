@@ -7,12 +7,12 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/install"
 )
 
-// Windows' "Installed apps" list runs a command line that ABA wrote into the
-// registry at install time. It has to stay a real aba command: if `uninstall`
+// Windows' "Installed apps" list runs a command line that VexWard wrote into the
+// registry at install time. It has to stay a real vexward command: if `uninstall`
 // or one of its flags is renamed, the Uninstall button stops working on every
 // PC that installed earlier.
 func TestInstalledAppsUninstallIsARealCommand(t *testing.T) {
-	const exe = `C:\Program Files\File Access Monitor\aba.exe`
+	const exe = `C:\Program Files\File Access Monitor\vexward.exe`
 	for _, quiet := range []bool{false, true} {
 		line := install.UninstallCommand(exe, quiet)
 		rest, ok := strings.CutPrefix(line, `"`+exe+`"`)
@@ -35,7 +35,7 @@ func TestInstalledAppsUninstallIsARealCommand(t *testing.T) {
 // The setup program always passes these; they must keep existing.
 func TestInstallFlagsTheSetupProgramUses(t *testing.T) {
 	c := installCmd()
-	args := []string{"--yes", "--keep-settings", "--preset", "balanced", "--learning", "0", "--auto-update=false", "--ntfy-topic", "aba-abc123",
+	args := []string{"--yes", "--keep-settings", "--preset", "balanced", "--learning", "0", "--auto-update=false", "--ntfy-topic", "vexward-abc123",
 		"--canary-email", "me@example.com", "--baits", "desktop-passwords,discord"}
 	if err := c.ParseFlags(args); err != nil {
 		t.Fatal(err)

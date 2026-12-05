@@ -1,13 +1,13 @@
-// Renders the icons of ABA's icon in the taskbar's corner (docs/tray.md) from
+// Renders the icons of VexWard's icon in the taskbar's corner (docs/tray.md) from
 // logo.mjs: cmd/vexward-app/winres/tray-<state>.ico, each size drawn for itself.
 //   node tray.mjs
 // Needs Google Chrome and ImageMagick (`magick`), like icons.mjs. Then run
 // `go run ./scripts/winres`.
 //
-//   protected  ABA's own icon: all is well
+//   protected  VexWard's own icon: all is well
 //   caught     a red mark with "!": something was caught, is frozen or waits
 //   look       an amber mark with "!": something needs a look
-//   off        grey: ABA isn't running
+//   off        grey: VexWard isn't running
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -41,7 +41,7 @@ async function png(svg, px, out) {
 }
 // The taskbar's sizes from 100% to 250% scaling (and 48 for the big ones).
 const sizes = [16, 20, 24, 32, 40, 48];
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aba-tray-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vexward-tray-'));
 for (const [name, svg] of Object.entries(icons)) {
   const parts = [];
   for (const s of sizes) { const f = path.join(tmp, `${name}-${s}.png`); await png(svg(), s, f); parts.push(f); }

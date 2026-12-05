@@ -9,7 +9,7 @@ import (
 )
 
 // The task is well-formed XML that runs the script with Windows' script
-// host, for Users, and the script names ABA's own service and program.
+// host, for Users, and the script names VexWard's own service and program.
 func TestTaskAndScript(t *testing.T) {
 	x := strings.Replace(taskXML(), `encoding="UTF-16"`, `encoding="UTF-8"`, 1)
 	var task struct {

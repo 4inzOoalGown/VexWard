@@ -11,7 +11,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
-// Each test here is a way around ABA that used to work.
+// Each test here is a way around VexWard that used to work.
 
 func signed(f *fakeOps, image, signer string) {
 	f.sigs[image] = provenance.Result{Signed: true, Valid: true, Signer: signer}
@@ -58,11 +58,11 @@ func TestUnsignedInWindowsFolderIsCritical(t *testing.T) {
 	}
 }
 
-// A copy of ABA's own program was ignored whatever it did (recognised by its
+// A copy of VexWard's own program was ignored whatever it did (recognised by its
 // hash): start one, inject into it, read everything unseen.
-func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
+func TestVexWardsOwnProgramIsNoDisguise(t *testing.T) {
 	e, f := setup("balanced")
-	img := `C:\Users\bob\AppData\Local\Temp\aba.exe`
+	img := `C:\Users\bob\AppData\Local\Temp\vexward.exe`
 	e.HandleAccess(ev(100, img, desktopBait, 1))
 	a := only(f)
 	if a == nil || a.Tier != config.TierCritical || !a.Did(config.ActionFreeze) || !strings.Contains(a.Summary, "disguise") {
@@ -72,14 +72,14 @@ func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 		t.Fatalf("that must never be trusted permanently: %+v", rule)
 	}
 	e.cfg.InstantFreeze = true
-	f.images[101] = `C:\Program Files\File Access Monitor\aba.exe`
+	f.images[101] = `C:\Program Files\File Access Monitor\vexward.exe`
 	if !e.DecideInstant(101, discordBait) {
-		t.Fatal("even the installed aba.exe, when it isn't running as administrator")
+		t.Fatal("even the installed vexward.exe, when it isn't running as administrator")
 	}
-	// Running as administrator it's ABA's own tooling: nothing running as you can get inside that.
+	// Running as administrator it's VexWard's own tooling: nothing running as you can get inside that.
 	e2, f2 := setup("balanced")
 	f2.elevated[200] = true
-	e2.HandleAccess(ev(200, `C:\Program Files\File Access Monitor\aba.exe`, desktopBait, 1))
+	e2.HandleAccess(ev(200, `C:\Program Files\File Access Monitor\vexward.exe`, desktopBait, 1))
 	if len(f2.saved) != 0 || len(f2.suspended) != 0 {
 		t.Fatalf("VexWard's elevated tooling alerted: %+v", only(f2))
 	}
@@ -134,7 +134,7 @@ func TestEvasionMarkMakesAnyReaderCritical(t *testing.T) {
 }
 
 // A hard link gives a bait a second name; reading it by that name used to
-// produce an event ABA didn't recognise. The service now resolves it, and the
+// produce an event VexWard didn't recognise. The service now resolves it, and the
 // engine treats the trick as what it is.
 func TestReadThroughAHardLinkIsCritical(t *testing.T) {
 	e, f := setup("balanced")
@@ -204,7 +204,7 @@ func TestSideloadedSignedProgramIsCritical(t *testing.T) {
 
 // "The real app read its own decoy" retires the decoy. The real app's name
 // and signature used to be enough: copy the genuine Discord.exe anywhere, or
-// put a DLL next to it, and ABA removed its own bait.
+// put a DLL next to it, and VexWard removed its own bait.
 func TestOnlyTheInstalledAppRetiresItsDecoy(t *testing.T) {
 	e, f := setup("balanced")
 	elsewhere := `C:\Users\bob\Downloads\d\Discord.exe`
@@ -379,7 +379,7 @@ func TestEvasionSurvivesIntoTheEventLogPath(t *testing.T) {
 // A backup or security tool that really opens files without waiting, or keeps
 // hard-linked snapshots, would otherwise be critical on every run with no way
 // to allow it. An administrator can: a rule made with --allow-tricks covers
-// it. Nothing else does, and no rule covers a copy of ABA.
+// it. Nothing else does, and no rule covers a copy of VexWard.
 func TestAnAdminRuleCanAllowTricks(t *testing.T) {
 	e, f := setup("balanced")
 	e.cfg.InstantFreeze = true

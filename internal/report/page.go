@@ -1,13 +1,13 @@
 // Package report shows an autopsy's full report as a page in the web
 // browser: one caught program's (`vexward report <id>`, the popup's "Show full
 // report" button), or all of them, newest first (`vexward reports`, the Start
-// menu's "ABA reports").
+// menu's "VexWard reports").
 //
 // What the page says is autopsy.Render, section for section, the same as
 // `vexward autopsy` in a terminal: this package only lays it out.
 //
-// The reports themselves stay where ABA keeps its alerts, which only
-// administrators can read. They name ABA's bait files, so a copy that lasts
+// The reports themselves stay where VexWard keeps its alerts, which only
+// administrators can read. They name VexWard's bait files, so a copy that lasts
 // and that you can read would tell a stealer running as you which files to
 // leave alone. So the page is never written to disk: it's handed to the
 // browser once, from this computer only, at an address with a random
@@ -85,7 +85,7 @@ type Words struct {
 	// Date and DateSeconds are how a date and a time are written (layouts
 	// for time.Format).
 	Date, DateSeconds string
-	ReportTitle       string // "ABA report: %s", the program
+	ReportTitle       string // "VexWard report: %s", the program
 	ReportsTitle      string
 	Reports           string
 	ReportsIntro      string

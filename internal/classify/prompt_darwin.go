@@ -29,7 +29,7 @@ package classify
 //     script in a place downloads land: Downloads, a disk image, /tmp), or a
 //     shell handed its code on the command line from a terminal (the
 //     ClickFix way: `/bin/bash -c "$(curl …)"` pasted from a web page)
-//     checks a password. The stealer: frozen before you type, if ABA is
+//     checks a password. The stealer: frozen before you type, if VexWard is
 //     quick enough, and cut off.
 //   - PromptWarn: a window from a command typed in a terminal, from a
 //     script of your own, from a coding agent, or from a signed app running
@@ -286,7 +286,7 @@ func keychainUse(args []string) (string, bool) {
 	return "", false
 }
 
-// How sure ABA is that a password window or check is a stealer's.
+// How sure VexWard is that a password window or check is a stealer's.
 const (
 	PromptQuiet = iota // yours or an installed app's: nothing to say
 	PromptWarn         // fine if it's yours: said, never frozen

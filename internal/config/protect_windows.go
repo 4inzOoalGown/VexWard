@@ -1,6 +1,6 @@
 package config
 
-// How Windows keeps ABA's data to itself: DPAPI for the secrets, access
+// How Windows keeps VexWard's data to itself: DPAPI for the secrets, access
 // control lists on the data folder, and a named mutex for the state lock.
 
 import (
@@ -73,7 +73,7 @@ const (
 
 // lockDir makes dir (and everything already in it) private, except for its
 // public subfolder. Both are Administrators' afterwards: a person can create
-// the folder in ProgramData before ABA does, and whoever owns it may always
+// the folder in ProgramData before VexWard does, and whoever owns it may always
 // rewrite its access list.
 func lockDir(dir, public string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -171,7 +171,7 @@ func setLocked(h windows.Handle, admin bool, path, sddl string) error {
 	}
 	err = windows.SetSecurityInfo(h, windows.SE_FILE_OBJECT, info, owner, nil, dacl, nil)
 	if err != nil && errors.Is(err, windows.ERROR_ACCESS_DENIED) {
-		// By name instead, as ABA always did. Still the same folder: h, held
+		// By name instead, as VexWard always did. Still the same folder: h, held
 		// open without delete sharing, keeps it from being renamed or
 		// replaced meanwhile.
 		if windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, info, owner, nil, dacl, nil) == nil {

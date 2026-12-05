@@ -2,12 +2,12 @@
 
 package install
 
-// The desktop app on macOS and Linux (docs/app-unix.md): installed by ABA
-// itself, like on Windows, whichever way ABA came. The .deb and .rpm put it
-// in /usr/lib/a-better-antivirus and `vexward install` copies it into the
-// program folder with a launcher entry; the macOS .pkg puts ABA.app in
+// The desktop app on macOS and Linux (docs/app-unix.md): installed by VexWard
+// itself, like on Windows, whichever way VexWard came. The .deb and .rpm put it
+// in /usr/lib/vexward and `vexward install` copies it into the
+// program folder with a launcher entry; the macOS .pkg puts VexWard.app in
 // /Applications. A copy is only taken from a place root alone could have
-// put it (every folder on the way root's): anything else next to aba (a
+// put it (every folder on the way root's): anything else next to vexward (a
 // download folder) is left alone, and the service fetches this version's
 // app from the release instead, checked against the signed checksum list
 // (update.KeepApp).
@@ -25,7 +25,7 @@ import (
 )
 
 // AppWanted reports whether the app belongs here: it wasn't left out on
-// purpose (ABA_NO_APP=1 at install).
+// purpose (VEXWARD_NO_APP=1 at install).
 func AppWanted() bool { return !fileExists(paths.AppOffFile()) }
 
 func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
@@ -64,11 +64,11 @@ func RefreshApp(version string) error {
 	return appInPlace()
 }
 
-// installApp installs the app that came with this aba, or leaves it out
-// when asked (ABA_NO_APP=1). With neither, the install keeps what it has,
+// installApp installs the app that came with this vexward, or leaves it out
+// when asked (VEXWARD_NO_APP=1). With neither, the install keeps what it has,
 // and without any, the service fetches its release's (update.KeepApp).
 func installApp(self string) (string, error) {
-	if os.Getenv("ABA_NO_APP") == "1" {
+	if os.Getenv("VEXWARD_NO_APP") == "1" {
 		return "left out, as asked", leaveAppOut()
 	}
 	if !AppWanted() {
@@ -92,7 +92,7 @@ func installApp(self string) (string, error) {
 	if fileExists(paths.InstalledApp()) {
 		return appWhere(), appInPlace()
 	}
-	return "not included in this copy of aba: VexWard fetches it from the release in a few minutes", nil
+	return "not included in this copy of vexward: VexWard fetches it from the release in a few minutes", nil
 }
 
 // leaveAppOut removes the app and remembers that, so updates don't bring

@@ -2,7 +2,7 @@
 #
 # macOS builds read these lists from storelist.bin, the same text scrambled
 # (storelist.go): a plain list of browser, keychain and wallet files in a
-# program is what password stealers carry, and Kaspersky called ABA for macOS
+# program is what password stealers carry, and Kaspersky called VexWard for macOS
 # a stealer for it. Windows and Linux builds keep them written out in Go
 # (stores_plain.go, stores_windows.go, stores_linux.go): change them there
 # too. After editing this file, run:

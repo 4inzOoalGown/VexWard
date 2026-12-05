@@ -32,23 +32,23 @@ an error.
 
 | method | returns | notes |
 |---|---|---|
-| `Info()` | `{mode, elevated, version, alert, runtime, guard, selftest, probe, welcome, tour, whatsNew, os?, service?, softwareGL?, gl?}` | `mode` "full" or "locked"; `alert` is the alert the app was opened for (`--alert`), or ""; `tour` is what a first install left for the welcome tour to ask (`internal/tour` items), `welcome` whether the tour comes up by itself now; `whatsNew` is the "What's new" card's items (`internal/whatsnew`, fixture `whatsnew.json`): what an update brought that this PC wasn't shown, never with the tour; an item has an `action` (Act kind and argument: its "Turn on") or an `open` {screen, tab?, label} (its button only goes there: ransomware undo's opens Settings › Undo, nothing is turned on from the card). Ransomware undo is never a `tour` item (an old install's "undo" is dropped). macOS and Linux only (docs/app-unix.md): `os` (`darwin`, `linux`; absent: Windows) for the page's words and paths ("Mac", "computer", `/…`), `service` why ABA's service didn't answer, `softwareGL` the machine draws without a GPU (WebKit hides the renderer's name: the page draws its light scene), `gl` the renderer |
+| `Info()` | `{mode, elevated, version, alert, runtime, guard, selftest, probe, welcome, tour, whatsNew, os?, service?, softwareGL?, gl?}` | `mode` "full" or "locked"; `alert` is the alert the app was opened for (`--alert`), or ""; `tour` is what a first install left for the welcome tour to ask (`internal/tour` items), `welcome` whether the tour comes up by itself now; `whatsNew` is the "What's new" card's items (`internal/whatsnew`, fixture `whatsnew.json`): what an update brought that this PC wasn't shown, never with the tour; an item has an `action` (Act kind and argument: its "Turn on") or an `open` {screen, tab?, label} (its button only goes there: ransomware undo's opens Settings › Undo, nothing is turned on from the card). Ransomware undo is never a `tour` item (an old install's "undo" is dropped). macOS and Linux only (docs/app-unix.md): `os` (`darwin`, `linux`; absent: Windows) for the page's words and paths ("Mac", "computer", `/…`), `service` why VexWard's service didn't answer, `softwareGL` the machine draws without a GPU (WebKit hides the renderer's name: the page draws its light scene), `gl` the renderer |
 | `Snapshot()` | Snapshot | Home + the frame (title bar state, version) |
 | `Alert(id)` | Alert | Caught screen + Full report |
 | `History()` | History | |
 | `Baits()` | Baits | |
 | `Settings()` | Settings | |
-| `Catalog()` | Catalog | every bait ABA knows, for "Add a bait" (looks at the disk: call it when that screen opens, not on a timer) |
+| `Catalog()` | Catalog | every bait VexWard knows, for "Add a bait" (looks at the disk: call it when that screen opens, not on a timer) |
 | `Trusted()` | Trusted | trusted programs, suggestions, learning mode |
 | `Locked()` | Locked | the only data method that works in locked mode |
 | `Act(kind, id, arg)` | Result `{ok, message, details?}` | see Actions |
 | `Progress()` | `{running, kind, events: [Event]}` | events of the running `test` / `update` (poll every ~300 ms while Act is pending) |
-| `OpenElevated()` | string | locked view's "Open ABA": "" or why it didn't happen |
+| `OpenElevated()` | string | locked view's "Open VexWard": "" or why it didn't happen |
 | `Copy(text)` | bool | puts text (max 256 KB) on the clipboard (the page can't) |
 | `WelcomeDone()` | bool | the welcome tour was seen (or skipped): it doesn't come up by itself again |
 | `WhatsNewSeen(ids)` | bool | the "What's new" card showed these items (turned on or not): they don't come up again; only known IDs count |
 | `SetupLeft(left)` | bool | the tour was gone through to its end; `left` is what it still owes (a "Turn on" that failed), only items the install left count; nothing left: no more "Finish setting up" |
-| `Pending()` | string | an alert ID to show now ("" if none): set when ABA catches something while the app is open (poll every ~2 s) |
+| `Pending()` | string | an alert ID to show now ("" if none): set when VexWard catches something while the app is open (poll every ~2 s) |
 
 On macOS and Linux the same methods are answered by the service over its
 socket (package apphelp), which checks each request exactly as here; the
@@ -87,9 +87,9 @@ report fills in as `report.pending` turns false).
 - `touches` (absent: `touchChart`): "Bait touches, last 30 days" (package
   activity: counts only, kept by the service, administrators only).
   `days[]` {date `2006-01-02`, quiet, alerts} the last 30 days, oldest
-  first, today last (`quiet`: harmless, noted quietly or by a program ABA
+  first, today last (`quiet`: harmless, noted quietly or by a program VexWard
   trusts; `alerts`: touches that made or added to an alert); `from` the
-  install day when it's within them (days before it are before ABA: draw
+  install day when it's within them (days before it are before VexWard: draw
   nothing there); `catches[]` {alertId, date, time, label ("Hidden miner
   killed"), icon} the catches on those days, oldest first (the diamonds:
   open the alert); `total`, `quiet`. Safe tests aren't counted.
@@ -101,14 +101,14 @@ build), `lastCheck`, `lastResult` (words), `updatedAt`.
 
 ## AlertRow (in History.items, Snapshot.waiting/recentQuiet)
 
-`id`, `shortId` (the last part: what `aba kill` takes), `time`,
+`id`, `shortId` (the last part: what `vexward kill` takes), `time`,
 `category` (`stealer|miner|clipper|tamper|bait|test`), `tier`
 (`info|warn|critical`), `outcome` (below), `program` (file name, "" for an
-alert about ABA itself), `title` (ABA's full title), `line` (one short
+alert about VexWard itself), `title` (VexWard's full title), `line` (one short
 sentence: "Stealer. Opened the Discord login bait."), `bait` (first bait's
 label), `access` (what was done to it: `read|delete|write|swap|mine`; the
 page writes `line` in the app's language from it), `icon` (`stealer|miner|clipper|trusted|quiet|test|system`), `test`.
-`notice` (true, else absent): no program was caught; ABA tells you
+`notice` (true, else absent): no program was caught; VexWard tells you
 something about itself (ransomware undo or file auditing switched off, a
 bait put back or retired, restore copies gone). The page calls it a notice
 ("Heads up."), never a catch; it's no ice cube in History. A miner or
@@ -135,7 +135,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   `cutOff` (its internet is cut now), `isolated` (the PC is offline for this
   alert), `instant` (caught the moment it opened the bait), `latencyMs`
   ("froze it 0.12 s later"; 0 = unknown).
-- `program` (absent for alerts about ABA itself): `name`, `path`, `pid`,
+- `program` (absent for alerts about VexWard itself): `name`, `path`, `pid`,
   `signed`, `signer`, `signature` (a sentence: "None. Nobody vouches for this
   file."), `sha256`, `folder` ("your Downloads folder", or ""), `startedBy`,
   `commandLine`, `user`, `exited`, `origin` {url, referrer, via, line}
@@ -149,9 +149,9 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   PowerShell; `alert-host-program.json`) {kind (`dll|cpl|script|file|code|url|com`),
   label ("Ran this DLL"), line (all of it in words), path, entry (the
   function rundll32 called), code (kind `code`: code written into its command
-  line), clsid (kind `com`: the COM object), note (why ABA didn't look at it: on another computer, reached
+  line), clsid (kind `com`: the COM object), note (why VexWard didn't look at it: on another computer, reached
   through a link, held by another program, too big; or that it's one of
-  ABA's baits), unchecked (from the command line only so far: ABA looks for
+  VexWard's baits), unchecked (from the command line only so far: VexWard looks for
   the file a moment after the alert, then the alert changes),
   signed, signer, signature ("not signed", "signed by …"; "" not checked),
   sha256, origin {url, referrer, via, line}}, `modules[]` (the add-ons (DLLs)
@@ -159,7 +159,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   at most 20; filled in a moment after the alert, while it's frozen; named
   by Windows from what's mapped into it, not the program's own list) {path,
   signed, signer, signature ("not looked at: …" when skip), sha256, skip}, `modulesMore` (the ones left out), `modulesIncomplete` (a sentence
-  when ABA couldn't finish the list: show it with the list),
+  when VexWard couldn't finish the list: show it with the list),
   `security[]` (sentences: a security company signed it, what it ran, or what
   started it; for the person to judge, nothing is trusted for it),
   `securityNotes[]` (the same as facts, for the page's language: {of
@@ -169,7 +169,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   string in `payload` and `modules` is the attacker's choice: text only
   (hidden characters already shown as ‹U+…› by Go, and again by the bridge).
 - `baits[]`: {id, label, icon, name, path, access (`read|delete|write|swap|mine`), time}.
-- `reasons[]`: why ABA rated it so.
+- `reasons[]`: why VexWard rated it so.
 - `browser` ("Chrome"), for an alert about a genuine browser going through
   its fake profile. `keptRunning`: it's the browser you're using, left
   running (its internet cut): `frozenNow` and "kill" are then about
@@ -186,7 +186,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
 - `undo` (`alert-ransomware.json`; absent unless it's a critical catch of a
   program that went at files): {ransomware (it went to overwrite or delete
   baits: "Undo the damage"; else it read one: "Did it change your files?"),
-  supported (hide the section when false), on, copies (ABA's from before the
+  supported (hide the section when false), on, copies (VexWard's from before the
   catch), restored? (when a restore was done)}. The plan comes from the
   `undo-preview` action, the restore from `undo-restore`.
 - `did[]`: {action, ok, words ("Froze it", "Cut its internet", "Couldn't
@@ -197,7 +197,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
 - `trustForGood`: "It's mine" trusts it from now on (for the baits it
   read); false: it lets it run this once and trusts nothing (say so, and
   act `trust` with the argument `once`, so it does exactly that). An
-  unsigned program whose fingerprint ABA reads a moment after the alert
+  unsigned program whose fingerprint VexWard reads a moment after the alert
   counts as trusted for good from the start (`alert-test.json` changed to
   true for that).
 - `checklist[]`: what to do after a critical catch (sentences; no ticks).
@@ -205,21 +205,21 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   with the ticks: `urgent` ("Do these now", else "To be safe"), `steps[]`
   {id, text, done}, `done` ("1 of 3 done"). The finished report's steps,
   else a critical catch's checklist. A tick is Act `step-done` / `step-undo`
-  with the step's `id` (it stays with the step's words); ABA keeps the
-  ticks in the alert (`aba alerts done`, `aba alerts show` shows them).
+  with the step's `id` (it stays with the step's words); VexWard keeps the
+  ticks in the alert (`vexward alerts done`, `vexward alerts show` shows them).
 - `mine` {pool, wallet, agent} for a miner; `clipper` {wallet, note} for a
   clipper.
 - `scan` {scanner, time, folder, found, threats, error}: Microsoft Defender's (or ClamAV's) scan of the
   program's file, and its folder when `folder`, right after a critical catch; absent when not scanned.
-- `report`: the full report, absent when ABA didn't look into the program.
+- `report`: the full report, absent when VexWard didn't look into the program.
 
 ### report
 
 - `pending` (still looking: show a spinner, poll), `started`, `finished`.
 - `answer` to "did it take my real data?": `read` | `no-sign` | `cannot-tell`;
-  `tone` `bad|warn|good`; `headline`; `headlines` (optional: `headline` in the language ABA's popups speak, keyed by its code, e.g. `{"de": "…"}`; absent in English or when it can't be said again in that language: the app shows it when that's its language too); `summary[]`.
+  `tone` `bad|warn|good`; `headline`; `headlines` (optional: `headline` in the language VexWard's popups speak, keyed by its code, e.g. `{"de": "…"}`; absent in English or when it can't be said again in that language: the app shows it when that's its language too); `summary[]`.
 - `steps[]` "Do these now" (urgent when `stepsUrgent`, else "To be safe").
-- `unsure[]` why ABA can't be sure; `leads[]` hints without proof.
+- `unsure[]` why VexWard can't be sure; `leads[]` hints without proof.
 - `dataLeft`: `sent` (assume taken) | `nothing` (proved nothing left once it
   had your data) | `cannot-tell` (with `dataLeftWhy[]`) | "" (not looked at).
 - `baitAt` (the timeline's zero), `processStart`, `frozenAt`.
@@ -228,7 +228,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
   "Sent 4.1 KB to discord.com", "Opened the Discord login bait", "Frozen"),
   detail, bad}. "Ran free for 1.9 s" = frozen.offsetMs − start.offsetMs.
 - `reads[]`: {store, name ("your Chrome"), kind, path, at, offsetMs, count,
-  pid, image, how (how ABA knows)}.
+  pid, image, how (how VexWard knows)}.
 - `sends[]`: {to (address:port), host (name it looked up), bytes,
   bytesAfter, after (sent after it had your data), first, last, offsetMs,
   conns, lan, udp, pid, image, via}. "What left your PC" draws these.
@@ -253,7 +253,7 @@ killed, trusted, quiet, tests}; `items[]` every alert newest first. The
 - `attackerWallet`, `walletNote`.
 - `evidence`: {saved, folder (admin-only), memoryImage, memoryScanned}.
 - `notes[]` what couldn't be looked at.
-- `sections[]` {key, title, lines[]}: the whole report as text (what `aba
+- `sections[]` {key, title, lines[]}: the whole report as text (what `vexward
   autopsy` prints; keys: answer, steps, unsure, leads, sent, reads, watched,
   open, staged, left, addresses, program, did, evidence, notes). "Copy" /
   "Save a shareable summary" copy these; show any section the layout
@@ -298,13 +298,13 @@ when not: hide the tab), `on`, `everyHours`, `keepDays`, `capPercent`
 the default first: 3 % of the disk since 2026-12-01; a cap chosen before
 that, 10/15/20, is kept and shown though no longer a choice; on a Mac "keep"
 is a day whatever it says: macOS's limit, and there's no cap),
-`copies` (ABA's), `held` (kept longer for a catch), `newest`, `oldest`,
+`copies` (VexWard's), `held` (kept longer for a catch), `newest`, `oldest`,
 `disks[]` {volume, total, free, known, used, max (-1 unlimited, 0 none),
 at} (`known`: Windows' shadow storage figures), `lastTry`, `lastError`,
-`lastSkip`, `vanished[]` (ABA's copies deleted by something else), `problem`
+`lastSkip`, `vanished[]` (VexWard's copies deleted by something else), `problem`
 and `warn` (sentences, or absent).
 
-The rest of `aba configure` (PARITY.md has every step):
+The rest of `vexward configure` (PARITY.md has every step):
 
 - `learningUntil` (absent when off), `learningMatters` (learning mode
   changes anything only when suspicious readers get more than an alert:
@@ -315,7 +315,7 @@ The rest of `aba configure` (PARITY.md has every step):
   lets you choose `warn` ("suspicious") and `critical`.
 - `cleanRecent`: baits are kept out of Windows' Recent files.
 - `hideBaits` {on (Act `hide-baits`), supported}: the bait documents are hidden in Explorer (Windows).
-- `tray` {supported, on, openAtStartup}: ABA's icon in the taskbar's corner
+- `tray` {supported, on, openAtStartup}: VexWard's icon in the taskbar's corner
   (on unless switched off: Act `tray`) and its window as someone signs in
   (off unless switched on: Act `open-at-startup`). Only where `supported`
   (Windows; docs/tray.md).
@@ -324,12 +324,12 @@ The rest of `aba configure` (PARITY.md has every step):
   `off` (Act `alert-sound`), and whether the screen flashes (Act
   `alert-flash`) and whether the popup waits for a game or film in full
   screen (`gameMode`, Act `game-mode`); these two only where `flashSupported`, Windows.
-- `checks` {fullScan, selfTest}: the checks ABA does by itself, both on unless
+- `checks` {fullScan, selfTest}: the checks VexWard does by itself, both on unless
   switched off. `fullScan` {on (Act `full-scan`), scanner (the system's own
   scanner's name, "Microsoft Defender" | "ClamAV", "" when there's none),
   noScanner (`mac` | `linux`, when `scanner` is ""), last? {started, outcome
   `running|clean|found|failed`, found}}; `selfTest` {on (Act `self-test`),
-  last? {time, ok, missed, latencyMs}} (`missed`: it ran and ABA didn't react;
+  last? {time, ok, missed, latencyMs}} (`missed`: it ran and VexWard didn't react;
   neither `ok` nor `missed`: it couldn't run).
 - `canary` {on, email, tokens[] {kind `aws_keys|web`, bait, label}}.
 - `phone`: {on, via `ntfy|discord|pushover|telegram|email`, describe ("ntfy
@@ -358,7 +358,7 @@ available, reason (why it doesn't fit this PC), health (planted only:
 - `rules[]`: {id (for `ignore-remove`), path, signer, sha256, commandLine,
   dir, baits[] {id, label} (empty = every bait), tricks, note, says}.
 - `suggestions[]`: programs that touched baits and could be trusted (what
-  `aba learn` lists): {id (for `learn-trust`), program, path, signer (""
+  `vexward learn` lists): {id (for `learn-trust`), program, path, signer (""
   = unsigned: say so, plainly), tier, count, last, baits[], says,
   recommended (tick it to start with), alerts[]}. Most frequent first.
 - `learning` {on, until, matters}; `builtin`: what's trusted without a rule.
@@ -372,7 +372,7 @@ alerts waiting for an answer, as Home's `waiting`: a safe test's open alert
 waits for nothing; the same rules as Home decide `state` and
 `somethingFrozen`, from the status file the service keeps),
 `heartbeat`, `health[]`, `alert` (the ID the app was opened for, nothing
-else about it). One button: "Open ABA" → `OpenElevated()`.
+else about it). One button: "Open VexWard" → `OpenElevated()`.
 
 ## Actions: `Act(kind, id, arg)` → `{ok, message, details}`
 
@@ -390,7 +390,7 @@ before anything runs.
 | `auto-update` | | `on`/`off` | updates install themselves | |
 | `update-channel` | | `stable`/`beta` | "Get new versions early (beta)" (docs/beta.md) | `{"channel"}` |
 | `preset` | | `alert`/`balanced`/`strict` | protection level | |
-| `bait-show` | bait | | "See what's inside" (never opens the bait: the text ABA kept) | `{"files":[{"path","size","text","binary"}]}` |
+| `bait-show` | bait | | "See what's inside" (never opens the bait: the text VexWard kept) | `{"files":[{"path","size","text","binary"}]}` |
 | `test` | | | the safe test; progress via `Progress()` | `{"alertId": "…"}` |
 | `update-check` | | | check for a new version | `{"current","latest","available","url","channel"}` |
 | `update` | | | install it; progress via `Progress()` | |
@@ -424,31 +424,31 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `clipboard-test` | | | the clipper test (don't touch mouse or keyboard for a few seconds) | |
 | `clipboard-key` | a bait wallet address | | the app shows its private key in its own window | |
 | `miners-test` | | | the miner test | |
-| `uninstall` | | `""` or `purge` (also delete alert history) | remove ABA (`aba uninstall --from-app`: the CLI leaves the calling app open, if it really is the installed app, so it can show the canary tokens' links in its own window); the app closes 8 s after, deleting its own WebView2 profile | |
+| `uninstall` | | `""` or `purge` (also delete alert history) | remove VexWard (`vexward uninstall --from-app`: the CLI leaves the calling app open, if it really is the installed app, so it can show the canary tokens' links in its own window); the app closes 8 s after, deleting its own WebView2 profile | |
 | `netshield` | | `on`/`off` | NetShield on or off | |
 | `netshield-list` | a list's ID | `on`/`off` | block that list or not | |
 | `netshield-allow` `netshield-unallow` | | a site (`example.com`, or an address with one) | unblock it (and everything under it), or let the lists block it again | |
 | `netshield-pause` | | `1`–`1440` (minutes) or `off` | block nothing until then | |
 | `netshield-update` | | | fetch the lists now (up to ~10 min) | |
 | `netshield-forget` | | | clear the recent blocks | |
-| `undo` | | `on`/`off` | ransomware undo on (takes the first copy, a few seconds) or off (no new copies; ABA's age out). Only from Settings › Undo: the tour and the What's new card never turn it on | |
+| `undo` | | `on`/`off` | ransomware undo on (takes the first copy, a few seconds) or off (no new copies; VexWard's age out). Only from Settings › Undo: the tour and the What's new card never turn it on | |
 | `undo-now` | | | take a copy now | |
-| `undo-every` `undo-keep` `undo-cap` | | hours `2`/`4`/`8`/`24`; days `1`/`3`/`7`; percent `2`/`3`/`5` | how often, how long, how much of the disk (ABA's own copies, Windows) | |
+| `undo-every` `undo-keep` `undo-cap` | | hours `2`/`4`/`8`/`24`; days `1`/`3`/`7`; percent `2`/`3`/`5` | how often, how long, how much of the disk (VexWard's own copies, Windows) | |
 | `undo-preview` | alert | | the dry run: what a restore would put back (up to a minute or two) | the plan: `{alert, program, from, to, stopped, manual?, copies: [{id, volume, created, ours, kind}], roots: [{path, id, moved?}], digest, restore, unsure, kept, new, skipped: [{path, kind, size?, was?, now?, nowSize?, copy, why}], counts: {restore, bytes, unsure, kept, new, skipped}, notes: [sentences], truncated?, incomplete?, scanned}` (each list at most 2000; counts complete) |
 | `undo-restore` | alert | the preview's `digest`, then `,unsure` to also restore the files that changed without looking encrypted | restore, only if a fresh look finds exactly what the preview did (else it says to look again); progress via `Progress()` | `{alert, at, restored: [{path, as?, kept?}], failed: [{path, error}], bytes, record}` |
-| `webhook-delete` | alert | the address's number (`n`, 1–999) | delete that Discord webhook (`aba ioc webhook-delete`): one DELETE to the webhook's own address, nothing of yours in it; refused while the PC is cut off; what came of it is kept in the alert (`takedown`). `ok` false when it wasn't deleted (the message says why) | `{"n", "takedown"}` |
-| `bot-report` | alert | the address's number | write the report for Telegram's abuse desk about that bot (`aba ioc bot-report`); ABA sends nothing and never uses the bot's token | `{"n", "report": {to, subject, body, botId, notes[]}}` |
-| `step-done` `step-undo` | alert | a step's `id` (12 hex) | tick a step of "Do these now" off, or not (`aba alerts done [--undo]`) | `{"step", "done", "doneCount", "total"}` |
-| `bait-replant` | bait | | plant it again with fresh fake content, under the same name (`aba bait replant`); only a bait whose files are all ABA's, as ABA left them | |
-| `weekly-summary` | | `on`/`off` | the weekly phone summary (`aba phone weekly`): only with phone alerts set up | |
-| `tray` | | `on`/`off` | ABA's icon in the taskbar's corner (`aba tray`, Windows): the service starts or ends it in each session | |
-| `open-at-startup` | | `on`/`off` | ABA's window opens as someone signs in (`aba open-at-startup`, Windows), with Windows' administrator prompt | |
-| `alert-sound` | | `alarm`/`chime`/`off` | the notification's sound at a catch (`aba alert-sound`) | |
-| `alert-flash` | | `on`/`off` | the screen flashes three times at a catch (`aba alert-flash`, Windows) | |
-| `game-mode` | | `on`/`off` | the popup at a catch waits while a game or film is in full screen (`aba game-mode`, Windows) | |
-| `full-scan` | | `on`/`off` | the monthly full scan with the system's own scanner (`aba full-scan`) | |
-| `self-test` | | `on`/`off` | the weekly self-test (`aba self-test`) | |
-| `hide-baits` | | `on`/`off` | the bait documents hidden in Explorer (`aba hide-baits`, Windows) | |
+| `webhook-delete` | alert | the address's number (`n`, 1–999) | delete that Discord webhook (`vexward ioc webhook-delete`): one DELETE to the webhook's own address, nothing of yours in it; refused while the PC is cut off; what came of it is kept in the alert (`takedown`). `ok` false when it wasn't deleted (the message says why) | `{"n", "takedown"}` |
+| `bot-report` | alert | the address's number | write the report for Telegram's abuse desk about that bot (`vexward ioc bot-report`); VexWard sends nothing and never uses the bot's token | `{"n", "report": {to, subject, body, botId, notes[]}}` |
+| `step-done` `step-undo` | alert | a step's `id` (12 hex) | tick a step of "Do these now" off, or not (`vexward alerts done [--undo]`) | `{"step", "done", "doneCount", "total"}` |
+| `bait-replant` | bait | | plant it again with fresh fake content, under the same name (`vexward bait replant`); only a bait whose files are all VexWard's, as VexWard left them | |
+| `weekly-summary` | | `on`/`off` | the weekly phone summary (`vexward phone weekly`): only with phone alerts set up | |
+| `tray` | | `on`/`off` | VexWard's icon in the taskbar's corner (`vexward tray`, Windows): the service starts or ends it in each session | |
+| `open-at-startup` | | `on`/`off` | VexWard's window opens as someone signs in (`vexward open-at-startup`, Windows), with Windows' administrator prompt | |
+| `alert-sound` | | `alarm`/`chime`/`off` | the notification's sound at a catch (`vexward alert-sound`) | |
+| `alert-flash` | | `on`/`off` | the screen flashes three times at a catch (`vexward alert-flash`, Windows) | |
+| `game-mode` | | `on`/`off` | the popup at a catch waits while a game or film is in full screen (`vexward game-mode`, Windows) | |
+| `full-scan` | | `on`/`off` | the monthly full scan with the system's own scanner (`vexward full-scan`) | |
+| `self-test` | | `on`/`off` | the weekly self-test (`vexward self-test`) | |
+| `hide-baits` | | `on`/`off` | the bait documents hidden in Explorer (`vexward hide-baits`, Windows) | |
 
 `phone-set` takes `{"kind": "ntfy"|"discord"|"pushover"|"telegram"|"email", "minTier"?:
 "info"|"warn"|"critical", "slot"?: ""|"extra"}` plus the channel's own object
@@ -456,7 +456,7 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 gets; it needs yours set up first):
 `"ntfy": {"server": "https://ntfy.sh", "topic", "token"?}`,
 `"discord": {"webhookUrl"}`, `"pushover": {"appToken", "userKey"}`,
-`"telegram": {"botToken", "chatId"?}` (with no chat ABA finds it: the newest private chat that wrote to the bot),
+`"telegram": {"botToken", "chatId"?}` (with no chat VexWard finds it: the newest private chat that wrote to the bot),
 `"email": {"host", "port", "implicitTls", "username"?, "password"?, "from"?, "to"}`.
 A secret left out or "" (ntfy token, webhook, Pushover keys, bot token, password)
 keeps the stored one when phone alerts already go the same way.

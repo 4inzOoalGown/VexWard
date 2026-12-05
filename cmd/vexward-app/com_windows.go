@@ -205,7 +205,7 @@ type uiRunner struct {
 }
 
 func newUIRunner(hwnd uintptr) (*uiRunner, error) {
-	name, _ := windows.UTF16PtrFromString("ABA.app.run-on-ui-thread")
+	name, _ := windows.UTF16PtrFromString("VexWard.app.run-on-ui-thread")
 	msg, _, err := procRegisterWinMsg.Call(uintptr(unsafe.Pointer(name)))
 	if msg == 0 {
 		return nil, err

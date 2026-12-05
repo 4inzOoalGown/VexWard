@@ -12,16 +12,16 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// Baits Windows doesn't let ABA plant yet (issue #116).
+// Baits Windows doesn't let VexWard plant yet (issue #116).
 //
 // Setup stopped on a PC where Windows answered "The system cannot find the
 // file specified" to the four baits that go in Documents. Making a file there
 // is refused by:
 //
 //   - Controlled folder access (Windows Security > Ransomware protection):
-//     a program it doesn't know (ABA's aren't signed) may not make files in
+//     a program it doesn't know (VexWard's aren't signed) may not make files in
 //     Documents, Pictures, Desktop and the like, and is told the file isn't
-//     found. ABA plants them once the person allows its service.
+//     found. VexWard plants them once the person allows its service.
 //   - a Documents that isn't there: moved to OneDrive that isn't set up on
 //     this PC, or to a drive that's gone (ErrNoUserFolder). It's never made
 //     in its place; the baits wait until it's back.
@@ -31,9 +31,9 @@ import (
 // None of that is the install failing: the bait waits (Wait), everything
 // else is set up, and the service tries again (PlantWaiting).
 
-// Refused reports whether err is Windows not letting ABA make a bait's file
+// Refused reports whether err is Windows not letting VexWard make a bait's file
 // or folder in a folder of the person's (see above), as opposed to an error
-// of ABA's own or the disk's (full, a junction in the way, a file of the
+// of VexWard's own or the disk's (full, a junction in the way, a file of the
 // person's already there), which still stops setup.
 func Refused(err error) bool {
 	var r refusal
@@ -83,11 +83,11 @@ func FolderAccessBlocks(exe string) bool {
 	return true
 }
 
-// ServiceExe is ABA's service program: the one that plants the waiting
+// ServiceExe is VexWard's service program: the one that plants the waiting
 // baits, so the one to allow through Controlled folder access.
 func ServiceExe() string { return filepath.Join(paths.InstallDir(), paths.ServiceExe) }
 
-// allowCFA is how to let ABA's service through Controlled folder access.
+// allowCFA is how to let VexWard's service through Controlled folder access.
 func allowCFA() string {
 	return "Windows Security > Virus & threat protection > Manage ransomware protection > Allow an app through Controlled folder access: add " + ServiceExe()
 }
@@ -111,7 +111,7 @@ func WaitingWhy(st *config.State, u config.UserInfo) (why, fix string) {
 }
 
 // LeftBehindHint is said after the baits uninstalling couldn't delete
-// ("Access is denied"): Controlled folder access doesn't let ABA delete
+// ("Access is denied"): Controlled folder access doesn't let VexWard delete
 // files in Documents either. File Explorer is one it trusts.
 func LeftBehindHint() string {
 	if exe, err := os.Executable(); err == nil && FolderAccessBlocks(exe) {

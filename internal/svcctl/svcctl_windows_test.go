@@ -78,7 +78,7 @@ func TestHardenARealService(t *testing.T) {
 	}
 	defer m.Disconnect()
 	exe, _ := os.Executable()
-	name := fmt.Sprintf("ABAHardenTest%d", time.Now().UnixNano()%1e9)
+	name := fmt.Sprintf("VexWardHardenTest%d", time.Now().UnixNano()%1e9)
 	s, err := m.CreateService(name, exe, mgr.Config{StartType: mgr.StartManual, DisplayName: name, Description: "before"})
 	if err != nil {
 		t.Fatal(err)

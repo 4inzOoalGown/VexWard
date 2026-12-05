@@ -119,7 +119,7 @@ func startTestReader(self []byte, target string) (*testReader, error) {
 	var errs []string
 	// The temp folder first, then the shared folder every Mac has.
 	for _, dir := range []string{os.TempDir(), "/private/tmp", "/Users/Shared"} {
-		path := filepath.Join(dir, "aba-test-"+hex.EncodeToString(name))
+		path := filepath.Join(dir, "vexward-test-"+hex.EncodeToString(name))
 		fd, err := unix.Open(path, unix.O_WRONLY|unix.O_CREAT|unix.O_EXCL|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0o755)
 		if err != nil {
 			errs = append(errs, fmt.Sprintf("create %s: %v", path, err))

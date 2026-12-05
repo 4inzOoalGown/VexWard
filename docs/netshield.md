@@ -88,10 +88,10 @@ keeps `discord.com` open even with Social media on, an SMTP server, an ntfy
 server of your own).
 
 **Storage.** Lists are kept as sorted 64-bit FNV-1a hashes of the names, not
-as text (`ABANS1` files with a SHA-256 trailer, in
+as text (`VexWardNS1` files with a SHA-256 trailer, in
 `<data dir>/netshield/lists/`), next to `lists.json` (per list: count,
 version, when, from where, the last error). The data folder is
-administrators-only. Nothing of the lists is ever inside `aba.exe` (the miner
+administrators-only. Nothing of the lists is ever inside `vexward.exe` (the miner
 trap's lesson: malware names inside an exe are what antivirus engines look
 for), and the hash form keeps any scanner from reading a file of malware
 names on disk.
@@ -109,7 +109,7 @@ names on disk.
 - `use-application-dns.net`: NXDOMAIN while NetShield is on. That is
   Firefox's canary: a network that answers so asks Firefox not to turn on its
   own encrypted DNS by itself.
-- `netshield-check.aba.example`: the resolver's own address. The service
+- `netshield-check.vexward.example`: the resolver's own address. The service
   looks it up through the system after switching NetShield in, and every
   five minutes; three misses and NetShield steps out of the way (see below).
 - Everything else is forwarded byte for byte with a new random ID; the answer
@@ -138,7 +138,7 @@ refuses everything and closes.
 
 The service switches NetShield in only once the listener answers, the PC's
 own DNS servers are known and the lists are loaded; then it checks a lookup
-of `netshield-check.aba.example` through the system. It switches NetShield
+of `netshield-check.vexward.example` through the system. It switches NetShield
 out before the listener closes (`vexward netshield off`, stopping, an update,
 uninstall), whenever it can't do its job (no DNS server known, another
 program in charge of DNS), and after three failed checks.
@@ -375,7 +375,7 @@ instead: an **encrypted DNS setting** (a configuration profile with a DNS
 Settings payload, or a DNS app using NetworkExtension's DNS settings) and
 **iCloud Private Relay** send lookups elsewhere, over DoH/ODoH, without
 showing in `scutil --dns`. The check (a lookup of
-`netshield-check.aba.example` through the system, right after switching in
+`netshield-check.vexward.example` through the system, right after switching in
 and every five minutes) then doesn't reach NetShield; after three misses it
 steps out of the way, and the reason it gives names these. Neither could be
 tested in the VM (no Apple account in it, and profiles need a person to
@@ -489,8 +489,8 @@ blocked (it shows there, under "DNS bypass").
   NetShield (recommended)", and "Choose what to block ▼", an expander with the
   eight lists (malware and ads ticked). Silent: `/NETSHIELD=malware,ads`
   (also `default`, `all`, `off`, `1`, `0`); not given = left as it is (off on
-  a first install). `install.ps1` / `install.sh`: `ABA_NETSHIELD=malware,ads`
-  with `ABA_ARGS='install --yes …'`.
+  a first install). `install.ps1` / `install.sh`: `VEXWARD_NETSHIELD=malware,ads`
+  with `VEXWARD_ARGS='install --yes …'`.
 - **Terminal setup**: a multi-select, "Block harmful sites with NetShield?"
   (config version 6: asked once of installs from before).
 
@@ -513,7 +513,7 @@ checked) 0.12 µs. A question through the resolver vs straight to the same
 server, median of 2,000: +10–15 µs. The two defaults alone: 1.02 M names,
 9.2 MB.
 
-Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
+Real installs (scripts and logs: `~/vexward-vm-lab/netshield/`):
 
 - **Windows 11 Arm (VMware, linked clone of the lab's clean snapshot)**,
   installed with the real `VexWard-Setup.exe` (NetShield page, Adult ticked):
@@ -570,4 +570,4 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   questions: 9.70 vs 9.18 ms a question (+0.5 ms, most of it `dig` itself).
   Idle CPU over 120 s: the service 0.43 % with NetShield off, 0.74 % on;
   the guard 0.07 % (`scutil --dns` every 5 s costs ~0.4 ms of CPU).
-  Scripts and logs: `~/aba-vm-lab/netshield-macos/`.
+  Scripts and logs: `~/vexward-vm-lab/netshield-macos/`.

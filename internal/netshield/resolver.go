@@ -18,7 +18,7 @@ import (
 // lookup of it through the system tells whether the system's lookups reach
 // NetShield (the service's check, the tests). Under .example, which no real
 // name is, and which no system resolver answers by itself (as some do .invalid).
-const CheckName = "netshield-check.aba.example"
+const CheckName = "netshield-check.vexward.example"
 
 // DoHCanary is Firefox's signal: a network whose DNS says this name doesn't
 // exist asks Firefox not to switch on its own encrypted DNS by itself

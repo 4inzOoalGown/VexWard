@@ -1,8 +1,8 @@
 package install
 
-// ABA's entry in Windows' "Installed apps" list and its Start menu shortcut.
+// VexWard's entry in Windows' "Installed apps" list and its Start menu shortcut.
 //
-// ABA writes and removes both itself, so they exist whichever way it was
+// VexWard writes and removes both itself, so they exist whichever way it was
 // installed (the setup program, the PowerShell command, `vexward install`) and
 // `vexward uninstall` always takes them away again. Uninstalling from Windows'
 // list simply runs `vexward uninstall`.
@@ -24,10 +24,10 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// AppName is what ABA is called in Windows' "Installed apps" list and in the
+// AppName is what VexWard is called in Windows' "Installed apps" list and in the
 // Start menu. The service, the program folder and the data folder keep their
 // low-profile names (see package paths); this is the one place a person goes
-// looking for ABA by name.
+// looking for VexWard by name.
 const AppName = "VexWard"
 
 // TerminalName is the Start menu entry for the terminal dashboard, when the
@@ -47,8 +47,8 @@ type appEntry struct {
 	root    registry.Key
 	keyPath string
 	menuDir string // the Start menu's Programs folder
-	exe     string // the installed aba.exe
-	app     string // the installed desktop app (aba-app.exe)
+	exe     string // the installed vexward.exe
+	app     string // the installed desktop app (vexward-app.exe)
 	dir     string // the program folder
 	// toastKey is the notifications' app ID key under root (registerToast;
 	// "" in tests: nothing is registered).
@@ -74,7 +74,7 @@ func systemAppEntry() (appEntry, error) {
 	}, nil
 }
 
-// appSteps put ABA where people look for an installed program: Windows'
+// appSteps put VexWard where people look for an installed program: Windows'
 // "Installed apps" list and the Start menu. removeAppSteps undo it on uninstall.
 func appSteps(version string) []Step {
 	self, _ := os.Executable()
@@ -98,9 +98,9 @@ func removeAppSteps() []Step {
 	}
 }
 
-// RegisterApp lists ABA under Installed apps and adds the Start menu
-// shortcuts: "ABA" (the app) when the app is installed, otherwise "A Better
-// Antivirus" (the terminal dashboard) and "ABA reports". Safe to repeat.
+// RegisterApp lists VexWard under Installed apps and adds the Start menu
+// shortcuts: "VexWard" (the app) when the app is installed, otherwise "A Better
+// Antivirus" (the terminal dashboard) and "VexWard reports". Safe to repeat.
 func RegisterApp(version string) error {
 	e, err := systemAppEntry()
 	if err != nil {
@@ -110,7 +110,7 @@ func RegisterApp(version string) error {
 }
 
 // RefreshApp runs after an update: it puts the new version number in the
-// Installed apps entry. An install from before ABA had such an entry gets the
+// Installed apps entry. An install from before VexWard had such an entry gets the
 // entry and the shortcut now. A shortcut you deleted yourself stays deleted.
 func RefreshApp(version string) error {
 	e, err := systemAppEntry()
@@ -131,13 +131,13 @@ func UnregisterApp() error {
 
 func (e appEntry) shortcut() string { return filepath.Join(e.menuDir, TerminalName+".lnk") }
 
-// ReportsName is the Start menu entry that opens every report ABA wrote
+// ReportsName is the Start menu entry that opens every report VexWard wrote
 // about a program it caught (`vexward reports`).
 const ReportsName = "VexWard reports"
 
 func (e appEntry) reportsShortcut() string { return filepath.Join(e.menuDir, ReportsName+".lnk") }
 
-// reportsMade is set on the Installed apps entry once ABA has made the
+// reportsMade is set on the Installed apps entry once VexWard has made the
 // reports shortcut, so an update doesn't put it back after you deleted it.
 const reportsMade = "ABAReportsShortcut"
 
@@ -170,7 +170,7 @@ func (e appEntry) registerEntries(version string) error {
 		return err
 	}
 	if fileExists(e.app) {
-		// With the app, the Start menu has one ABA entry: the app, which
+		// With the app, the Start menu has one VexWard entry: the app, which
 		// shows the reports too.
 		if err := e.addAppShortcut(); err != nil {
 			return err
@@ -192,8 +192,8 @@ func (e appEntry) registerEntries(version string) error {
 }
 
 // removeTerminalShortcuts takes away the two entries from before the app
-// ("A Better Antivirus", the terminal dashboard, and "ABA reports"): the
-// app's "ABA" does what both did.
+// ("A Better Antivirus", the terminal dashboard, and "VexWard reports"): the
+// app's "VexWard" does what both did.
 func (e appEntry) removeTerminalShortcuts() error {
 	var errs []error
 	for _, lnk := range []string{e.shortcut(), e.reportsShortcut()} {
@@ -253,7 +253,7 @@ func (e appEntry) refreshEntries(version string) error {
 
 // UninstallCommand is what Windows runs when you pick Uninstall in its list.
 // It asks before removing anything and keeps its window open at the end, so
-// you can read what happened (--elevated-pause, the same flag ABA gives itself
+// you can read what happened (--elevated-pause, the same flag VexWard gives itself
 // when it reopens as administrator). The quiet form is for scripts.
 func UninstallCommand(exe string, quiet bool) string {
 	if quiet {
@@ -294,7 +294,7 @@ func (e appEntry) writeKey(version string) error {
 			return err
 		}
 	}
-	// The day ABA was first listed; an update or a repair doesn't move it.
+	// The day VexWard was first listed; an update or a repair doesn't move it.
 	if _, _, err := k.GetStringValue("InstallDate"); err != nil {
 		if err := k.SetStringValue("InstallDate", time.Now().Format("20060102")); err != nil {
 			return err
@@ -321,7 +321,7 @@ func (e appEntry) unregister() error {
 }
 
 // dirSizeKB adds up the files directly in dir (the program folder holds the
-// two copies of ABA and the app; downloaded updates in its subfolder don't
+// two copies of VexWard and the app; downloaded updates in its subfolder don't
 // count).
 func dirSizeKB(dir string) uint32 {
 	entries, err := os.ReadDir(dir)
@@ -436,7 +436,7 @@ func createShortcut(lnk, target, args, workDir, description string) error {
 	return nil
 }
 
-// register and refresh also name ABA's notifications (registerToast). That
+// register and refresh also name VexWard's notifications (registerToast). That
 // failing doesn't undo the rest (the notifications fall back to PowerShell's
 // name), but it's said.
 func (e appEntry) register(version string) error {

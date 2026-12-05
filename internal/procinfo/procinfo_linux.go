@@ -22,7 +22,7 @@ import (
 
 // ---- /proc/<pid>/stat ----
 
-// Stat is what ABA reads from a process's stat file.
+// Stat is what VexWard reads from a process's stat file.
 type Stat struct {
 	Comm      string // the kernel's short name for it
 	State     byte   // R, S, Z (exited, not yet collected)…
@@ -126,7 +126,7 @@ func CreateTime(pid uint32) (int64, error) {
 // A process in a container or sandbox names its program by a path that means
 // something else outside (its /usr/bin/python3 isn't this system's). So the
 // path only counts if the file there is the very file that's running; if
-// not, ABA looks for where that file is on this system (a flatpak's /app is a
+// not, VexWard looks for where that file is on this system (a flatpak's /app is a
 // folder under /var/lib/flatpak), and failing that names it through the
 // process's own view, /proc/<pid>/root/…, which no package ever vouches for.
 func ImagePath(pid uint32) (string, error) {
@@ -159,7 +159,7 @@ func ImagePath(pid uint32) (string, error) {
 
 // replacedByRoot says whether a file a process still runs, deleted since (old,
 // as stat'ed through the process), may go by the name it had: either nothing
-// ABA would vouch for is at that name now, or the old file was root's own, as
+// VexWard would vouch for is at that name now, or the old file was root's own, as
 // a package upgrade leaves it. Otherwise the name is a lie: a program that
 // laid a file system of its own over /usr/bin in a mount namespace of its
 // own, ran its file from there and deleted it would be taken for the system
@@ -378,7 +378,7 @@ func BaseName(p string) string {
 	return filepath.Base(p)
 }
 
-// systemPID reports whether pid is one ABA must never touch whatever it is:
+// systemPID reports whether pid is one VexWard must never touch whatever it is:
 // init, and the kernel's own threads.
 func systemPID(pid uint32) bool {
 	if pid <= 2 {
@@ -427,7 +427,7 @@ func creds(pid uint32) (cred, error) {
 func SelfElevated() bool { return os.Geteuid() == 0 }
 
 // Elevated reports whether pid runs with root's rights: as root, or with
-// capabilities that count on this system. When it can't tell it says yes: ABA
+// capabilities that count on this system. When it can't tell it says yes: VexWard
 // is careful with those.
 //
 // "Root" inside a user namespace of its own making (unshare -r) doesn't

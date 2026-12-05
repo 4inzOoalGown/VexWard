@@ -2,9 +2,9 @@
 
 // Package machmem reads another process's memory on macOS, through the Mach
 // calls that need cgo (task_for_pid, mach_vm_region, mach_vm_read). It's the
-// only package of ABA that uses cgo, and only on macOS.
+// only package of VexWard that uses cgo, and only on macOS.
 //
-// It works for a process ABA's service (root) may inspect: an ordinary
+// It works for a process VexWard's service (root) may inspect: an ordinary
 // program, not one of Apple's and not one built with the hardened runtime
 // that forbids it (most stealers are neither). It reads only memory that's
 // both readable and writable (the heap, stacks, what the program made),
@@ -16,11 +16,11 @@ package machmem
 #include <mach/mach.h>
 #include <mach/mach_vm.h>
 
-static kern_return_t aba_task(int pid, mach_port_t *task) {
+static kern_return_t vexward_task(int pid, mach_port_t *task) {
 	return task_for_pid(mach_task_self(), pid, task);
 }
 
-static kern_return_t aba_region(mach_port_t task, mach_vm_address_t *addr, mach_vm_size_t *size, int *prot, int *shared) {
+static kern_return_t vexward_region(mach_port_t task, mach_vm_address_t *addr, mach_vm_size_t *size, int *prot, int *shared) {
 	vm_region_extended_info_data_t info;
 	mach_msg_type_number_t count = VM_REGION_EXTENDED_INFO_COUNT;
 	mach_port_t object = MACH_PORT_NULL;
@@ -35,11 +35,11 @@ static kern_return_t aba_region(mach_port_t task, mach_vm_address_t *addr, mach_
 	return kr;
 }
 
-static kern_return_t aba_read(mach_port_t task, mach_vm_address_t addr, mach_vm_size_t size, void *buf, mach_vm_size_t *got) {
+static kern_return_t vexward_read(mach_port_t task, mach_vm_address_t addr, mach_vm_size_t size, void *buf, mach_vm_size_t *got) {
 	return mach_vm_read_overwrite(task, addr, size, (mach_vm_address_t)buf, got);
 }
 
-static void aba_done(mach_port_t task) {
+static void vexward_done(mach_port_t task) {
 	if (task != mach_task_self()) {
 		mach_port_deallocate(mach_task_self(), task);
 	}
@@ -58,10 +58,10 @@ const chunk = 1 << 20
 // bytes were read.
 func Read(pid uint32, limit int64, fn func(base uint64, b []byte) bool) (int64, error) {
 	var task C.mach_port_t
-	if kr := C.aba_task(C.int(pid), &task); kr != C.KERN_SUCCESS {
+	if kr := C.vexward_task(C.int(pid), &task); kr != C.KERN_SUCCESS {
 		return 0, fmt.Errorf("macOS won't let VexWard look into process %d (task_for_pid: %d): it may be one of Apple's, or built with the hardened runtime", pid, int(kr))
 	}
-	defer C.aba_done(task)
+	defer C.vexward_done(task)
 	buf := C.malloc(chunk)
 	defer C.free(buf)
 	var total int64
@@ -69,7 +69,7 @@ func Read(pid uint32, limit int64, fn func(base uint64, b []byte) bool) (int64, 
 	for {
 		var size C.mach_vm_size_t
 		var prot, shared C.int
-		if C.aba_region(task, &addr, &size, &prot, &shared) != C.KERN_SUCCESS {
+		if C.vexward_region(task, &addr, &size, &prot, &shared) != C.KERN_SUCCESS {
 			break
 		}
 		const want = C.VM_PROT_READ | C.VM_PROT_WRITE
@@ -83,7 +83,7 @@ func Read(pid uint32, limit int64, fn func(base uint64, b []byte) bool) (int64, 
 					return total, nil
 				}
 				var got C.mach_vm_size_t
-				if C.aba_read(task, addr+C.mach_vm_address_t(off), n, buf, &got) != C.KERN_SUCCESS || got == 0 {
+				if C.vexward_read(task, addr+C.mach_vm_address_t(off), n, buf, &got) != C.KERN_SUCCESS || got == 0 {
 					break
 				}
 				total += int64(got)

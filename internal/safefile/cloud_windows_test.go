@@ -65,7 +65,7 @@ func TestCloudFolders(t *testing.T) {
 	rootW, _ := windows.UTF16PtrFromString(root)
 	name, _ := windows.UTF16PtrFromString("VexWard test")
 	ver, _ := windows.UTF16PtrFromString("1")
-	ident := []byte("aba")
+	ident := []byte("vexward")
 	reg := cfSyncRegistration{StructSize: uint32(unsafe.Sizeof(cfSyncRegistration{})), ProviderName: name, ProviderVersion: ver,
 		SyncRootIdentity: unsafe.Pointer(&ident[0]), SyncRootIdentityLength: 3,
 		ProviderID: windows.GUID{Data1: 0xab4ab4ab, Data2: 1, Data3: 2, Data4: [8]byte{1, 2, 3, 4, 5, 6, 7, 8}}}

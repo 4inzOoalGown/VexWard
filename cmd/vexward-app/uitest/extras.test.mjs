@@ -28,21 +28,21 @@ async function open(query, { width = 1440, height = 900 } = {}) {
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   page.on('popup', () => problems.push('popup'));
   await page.goto(srv.url + '?manual=1&fast=1&tier=light&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   let t = 0;
   const settle = async (secs = 9) => {
-    await page.evaluate(([a, b]) => { for (let x = a; x <= b; x += .25) window.__aba.frame(x); }, [t, t + secs]); t += secs;
+    await page.evaluate(([a, b]) => { for (let x = a; x <= b; x += .25) window.__vexward.frame(x); }, [t, t + secs]); t += secs;
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   await settle();
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
-  const acts = () => page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
+  const acts = () => page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
   const dlg = () => page.locator('#overlay .dlg');
   return { page, settle, done, acts, dlg };
 }
@@ -73,7 +73,7 @@ test('chart: 30 days, a diamond per catch, a tooltip per day; a diamond opens it
   await m.focus();
   assert.match(await tip.textContent(), /Hidden miner killed/);
   await m.click(); await o.settle(4);
-  assert.ok(await page.evaluate(() => window.__abaDev.calls.some(c => c[0] === 'Alert' && c[1] === '20261119-031244-0b9d')), 'opened the miner');
+  assert.ok(await page.evaluate(() => window.__vexwardDev.calls.some(c => c[0] === 'Alert' && c[1] === '20261119-031244-0b9d')), 'opened the miner');
   await o.done();
 });
 

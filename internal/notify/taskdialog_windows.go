@@ -5,7 +5,7 @@ package notify
 // Yes/No/Cancel can't.
 //
 // Task dialogs are in version 6 of Windows' common controls, which a
-// program only gets when its manifest asks for it. aba.exe has no manifest,
+// program only gets when its manifest asks for it. vexward.exe has no manifest,
 // so the popup borrows Windows' own for the length of the dialog (an
 // "activation context": the one Explorer uses, which asks for exactly
 // that). Where that doesn't work, the popup is a message box with Yes = Show
@@ -103,7 +103,7 @@ const (
 
 	// TASKDIALOGCONFIG and TASKDIALOG_BUTTON are packed to 1 byte
 	// (pshpack1.h); these are their sizes and offsets on 64-bit Windows,
-	// the only Windows ABA runs on.
+	// the only Windows VexWard runs on.
 	tdcSize          = 160
 	tdcHwndParent    = 4
 	tdcFlags         = 20

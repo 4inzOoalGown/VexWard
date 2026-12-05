@@ -11,7 +11,7 @@
 //     @BotFather. The bot API's logOut and close only keep a bot off
 //     Telegram's servers for ten minutes, and calling them (or anything
 //     else) with the thief's token is using their key to change their
-//     bot: so ABA never calls the bot API at all. It writes a report for
+//     bot: so VexWard never calls the bot API at all. It writes a report for
 //     Telegram's abuse desk instead (Report), which the person sends.
 //
 // Antivirus engines take a whole Discord webhook address written in a
@@ -157,7 +157,7 @@ func (c *Client) DeleteWebhook(ctx context.Context, addr string) Result {
 	case resp.StatusCode == http.StatusNotFound:
 		return Result{State: Gone, Words: "It was already gone: Discord says this webhook doesn't exist any more (someone deleted it, maybe Discord itself)."}
 	case resp.StatusCode == http.StatusUnauthorized:
-		// 50027 "Invalid Webhook Token": the key ABA has isn't the webhook's.
+		// 50027 "Invalid Webhook Token": the key VexWard has isn't the webhook's.
 		// It may have been read wrong from the program's memory (cut short,
 		// or with text run on): the webhook itself may well still work.
 		return Result{State: Failed, Words: "Discord refused the key VexWard found for it. VexWard may have read it wrong from the program's memory: the webhook may still work. Copy the address and report it to Discord if you can."}
@@ -232,7 +232,7 @@ func BotID(token string) string {
 const AbuseAddress = "abuse@telegram.org"
 
 // Report is a report for Telegram about a bot a caught stealer was sending
-// to, for the person to send: ABA sends nothing.
+// to, for the person to send: VexWard sends nothing.
 type Report struct {
 	To      string   `json:"to"`
 	Subject string   `json:"subject"`

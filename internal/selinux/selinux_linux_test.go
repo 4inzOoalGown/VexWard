@@ -41,7 +41,7 @@ func TestOff(t *testing.T) {
 	root = t.TempDir()
 	defer func() { root = old }()
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "aba"), []byte("x"), 0o755)
+	os.WriteFile(filepath.Join(dir, "vexward"), []byte("x"), 0o755)
 	if Enabled() {
 		t.Fatal("Enabled with no enforce file")
 	}
@@ -62,7 +62,7 @@ func TestLabelReal(t *testing.T) {
 	if !Enabled() || os.Geteuid() != 0 {
 		t.Skip("needs SELinux on, and root")
 	}
-	dir, err := os.MkdirTemp("/usr/local/lib", "aba-selinux-test")
+	dir, err := os.MkdirTemp("/usr/local/lib", "vexward-selinux-test")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -81,7 +81,7 @@ func recentFolder(u config.UserInfo) string {
 
 // checkAppControl says when Windows refuses programs it doesn't know: Smart
 // App Control blocks programs that aren't signed or known to Microsoft
-// (ABA's aren't signed yet), S mode runs Store apps only.
+// (VexWard's aren't signed yet), S mode runs Store apps only.
 func checkAppControl(running bool, add func(l Level, name, detail, fix string)) {
 	const off = "VexWard can only run with it off (Windows Security > App & browser control). Turning it off is your choice: it can't be turned back on without resetting Windows"
 	switch sac := sysenv.SmartAppControl(); {
@@ -98,7 +98,7 @@ func checkAppControl(running bool, add func(l Level, name, detail, fix string)) 
 
 // waitingWhy says why the baits in the "Baits waiting" check aren't planted
 // yet (Controlled folder access, a Documents that isn't there: issue #116),
-// and what lets ABA plant them.
+// and what lets VexWard plant them.
 func waitingWhy(cfg *config.Config, st *config.State) (why, fix string) {
 	return baits.WaitingWhy(st, cfg.User)
 }
