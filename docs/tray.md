@@ -2,8 +2,8 @@
 
 A small VexWard icon in the taskbar's corner (the "notification area", by the clock) shows at a glance whether you're
 protected, and opens the app. It is on for everyone, new installs and upgrades alike; Settings › Display (or
-`aba tray off`) hides it, and its own menu has **Hide this icon**. A second setting, **Open VexWard as you sign in**
-(`aba open-at-startup on`), opens the app itself each time someone signs in; it's off unless you turn it on.
+`vexward tray off`) hides it, and its own menu has **Hide this icon**. A second setting, **Open VexWard as you sign in**
+(`vexward open-at-startup on`), opens the app itself each time someone signs in; it's off unless you turn it on.
 
 Windows 11 puts a new program's icon under the `^` arrow at first. Drag it out next to the clock to keep it in
 sight (Windows doesn't let a program do that for you).
@@ -21,7 +21,7 @@ sight (Windows doesn't let a program do that for you).
   already open, it's brought to the front instead.
 - **Right-click** shows the state, then **Open VexWard**, the latest alert (**Show what VexWard caught** / **Show the latest
   alert**, which opens the app on it; **No alerts yet**, greyed, when there are none), and **Hide this icon**.
-- **Hide this icon** asks Windows to run `aba tray off` as administrator, so it's off for everyone on this PC. If you
+- **Hide this icon** asks Windows to run `vexward tray off` as administrator, so it's off for everyone on this PC. If you
   say no, the icon still goes, until you next sign in (or VexWard's service restarts).
 - Its words follow the app's language (Settings › Display), from the app's own word lists: nothing new to translate
   apart from the app's catalogs.
@@ -37,7 +37,7 @@ sight (Windows doesn't let a program do that for you).
   The public status gained the newest alert's time and whether it was a test or still open (no id, no program,
   nothing about baits), and whether the icon is switched off.
 - It can't do anything the app's locked view can't: everything it does is open the app (which asks for
-  administrator rights) or ask Windows to run `aba tray off` (which also asks). No new admin action is reachable
+  administrator rights) or ask Windows to run `vexward tray off` (which also asks). No new admin action is reachable
   through it.
 - One icon per session (`Local\ABA.Tray` mutex). It goes away by itself when the setting is turned off, when VexWard
   is uninstalled, or when its program file is gone; when an update replaces the app, it starts the new one and goes.
@@ -52,7 +52,7 @@ sign-in less than 3 minutes old, which asks Windows for administrator rights lik
 
 Why this way:
 
-- **Nothing to set up or clean up.** Setup, `install.ps1`, upgrades and `aba uninstall` don't write or remove any
+- **Nothing to set up or clean up.** Setup, `install.ps1`, upgrades and `vexward uninstall` don't write or remove any
   autostart entry: the settings are two fields in VexWard's config, and the uninstall asks every running icon to go
   (its quit event) before it removes the app. An upgrade from before the icon existed shows it at once, without
   signing out.
@@ -71,7 +71,7 @@ If starting fails (no desktop yet), the service tries again on its next look, up
 - `cmd/aba-app/tray_windows.go`: the icon (Win32), `tray_words.go`: its words from the page's catalogs.
 - `internal/tray`: what the icon shows, from the public status (all platforms, tested on all).
 - `internal/service/tray*.go`: starting it at sign-in; `internal/session/signin_windows.go`: who signed in when.
-- `internal/cli/tray.go`: `aba tray` and `aba open-at-startup`; the app's `Act` kinds `tray` and
+- `internal/cli/tray.go`: `vexward tray` and `vexward open-at-startup`; the app's `Act` kinds `tray` and
   `open-at-startup` (Settings › Display).
 - `cmd/aba-app/winres/tray-*.ico`: the four icons, drawn by `installer/art/src/tray.mjs` from the logo.
 

@@ -25,7 +25,7 @@ import (
 //
 // The elevated CLI can't reach a hold either (it was tried: Windows refuses
 // an administrator's program a job made by a service in another session). It
-// doesn't need to: `aba resume` takes the process off the record and tells
+// doesn't need to: `vexward resume` takes the process off the record and tells
 // the service, which lets go of every hold that's no longer on record.
 
 var (

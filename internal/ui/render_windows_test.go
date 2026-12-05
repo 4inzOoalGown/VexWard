@@ -56,7 +56,7 @@ func TestRenderDashboardAndAlert(t *testing.T) {
 		}
 	}
 	det := AlertDetail(sampleAlert())
-	for _, want := range []string{"CRITICAL", "185.234.72.11", "aba kill 9f3a", "aba trust 9f3a", "4 ms", "virustotal.com", "explorer.exe (pid 4410)"} {
+	for _, want := range []string{"CRITICAL", "185.234.72.11", "vexward kill 9f3a", "vexward trust 9f3a", "4 ms", "virustotal.com", "explorer.exe (pid 4410)"} {
 		if !strings.Contains(det, want) {
 			t.Errorf("alert detail missing %q", want)
 		}

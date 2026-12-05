@@ -149,6 +149,7 @@ Check ($code -eq 0) 'the installer reported success (exit code 0)'
 Step 'ABA is installed and healthy'
 Check (Test-Path $aba) "aba.exe is in $installDir"
 Check ((Sha $aba) -eq $expected) "it is the $Arch build, byte for byte the aba_<tag>_windows_$Arch.exe of this release"
+Check ((Sha (Join-Path $installDir 'vexward.exe')) -eq $expected) 'and so is vexward.exe, the second name for the command'
 Check ((Sha (Join-Path $installDir 'famsvc.exe')) -eq $expected) 'and so is the copy the service runs'
 $svc = Get-Service FileAccessMonitor -ErrorAction SilentlyContinue
 Check ($svc -and $svc.Status -eq 'Running') 'the service is running'

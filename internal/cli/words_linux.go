@@ -20,7 +20,7 @@ var words = struct {
 	unsigned:          "  NO PACKAGE",
 	learnWarning:      "Only ignore software you recognise. Programs no package owns are almost never safe to ignore.",
 	noRules:           "No ignore rules (desktop search and antivirus scanners are always ignored).",
-	ignoreExample:     `  sudo aba ignore add "/usr/bin/restic" --signer restic`,
+	ignoreExample:     `  sudo vexward ignore add "/usr/bin/restic" --signer restic`,
 	tricks:            "--allow-tricks needs --signer for a program in a folder you can write to: anything could be put at that path later",
 	catalogShort:      "Every bait VexWard knows and whether it fits this machine",
 	renameShort:       "Give the baits new file names, this machine's own",

@@ -88,7 +88,7 @@ func RenderStatus(d StatusData) string {
 	var b strings.Builder
 	b.WriteString(Banner(Tagline) + "\n\n")
 	if d.Err != nil {
-		b.WriteString(Bad.Render(IconBad+" ") + d.Err.Error() + "\n\n" + Hint("Set it up with", "aba install") + "\n")
+		b.WriteString(Bad.Render(IconBad+" ") + d.Err.Error() + "\n\n" + Hint("Set it up with", "vexward install") + "\n")
 		return b.String()
 	}
 	cfg, st := d.Cfg, d.State
@@ -107,11 +107,11 @@ func RenderStatus(d StatusData) string {
 		if len(st.Blocked) > 0 {
 			lines = append(lines, plural(len(st.Blocked), "program", "programs")+" cut off from the internet.")
 		}
-		look := Hint("Look at it:", "aba alerts show <id>")
+		look := Hint("Look at it:", "vexward alerts show <id>")
 		if d.Limited {
-			look = Hint("Look at it:", "aba alerts")
+			look = Hint("Look at it:", "vexward alerts")
 		}
-		lines = append(lines, "", look+"     "+Hint("Undo everything when safe:", "aba release"))
+		lines = append(lines, "", look+"     "+Hint("Undo everything when safe:", "vexward release"))
 		box := lipgloss.NewStyle().Border(lipgloss.ThickBorder()).BorderForeground(Jaw).Padding(0, 2).Width(w - 2).
 			Render(Bad.Bold(true).Render("● RESPONSE ACTIVE") + "\n" + strings.Join(lines, "\n"))
 		b.WriteString(box + "\n\n")
@@ -207,9 +207,9 @@ func RenderStatus(d StatusData) string {
 	case incident:
 		status = Bad.Bold(true).Render("● Responding to a threat") + Dim.Render("  ·  see below")
 	case !svcOK:
-		status = Bad.Bold(true).Render("● Not protected") + Dim.Render("  ·  the service isn't running: ") + Code.Render("aba doctor --fix")
+		status = Bad.Bold(true).Render("● Not protected") + Dim.Render("  ·  the service isn't running: ") + Code.Render("vexward doctor --fix")
 	case !baitsOK:
-		status = Warn.Bold(true).Render("● Needs attention") + Dim.Render("  ·  some baits are missing or changed: ") + Code.Render("aba doctor --fix")
+		status = Warn.Bold(true).Render("● Needs attention") + Dim.Render("  ·  some baits are missing or changed: ") + Code.Render("vexward doctor --fix")
 	}
 	if !incident {
 		b.WriteString(" " + status + "\n\n")
@@ -240,20 +240,20 @@ func RenderStatus(d StatusData) string {
 		// What touched which bait is for administrators' eyes only.
 		switch {
 		case d.AlertCount == 0:
-			b.WriteString(Dim.Render("  Nothing has touched your baits yet. ") + Hint("See what a catch looks like:", "aba test") + "\n")
+			b.WriteString(Dim.Render("  Nothing has touched your baits yet. ") + Hint("See what a catch looks like:", "vexward test") + "\n")
 		case d.OpenCount > 0:
 			b.WriteString("  " + Warn.Render(plural(d.OpenCount, "alert is", "alerts are")+" waiting for your answer") +
-				Dim.Render(fmt.Sprintf(" (%d in total).  ", d.AlertCount)) + Hint("See them:", "aba alerts") + "\n")
+				Dim.Render(fmt.Sprintf(" (%d in total).  ", d.AlertCount)) + Hint("See them:", "vexward alerts") + "\n")
 		default:
-			b.WriteString(Dim.Render("  "+plural(d.AlertCount, "alert", "alerts")+" in the history, all answered.  ") + Hint("See them:", "aba alerts") + "\n")
+			b.WriteString(Dim.Render("  "+plural(d.AlertCount, "alert", "alerts")+" in the history, all answered.  ") + Hint("See them:", "vexward alerts") + "\n")
 		}
 		b.WriteString(Fainter.Render("  Alerts and baits are only shown to administrators (the commands ask for it).") + "\n")
-		b.WriteString("  " + Hint("Full reports, in your web browser:", "aba reports") + Fainter.Render("  ("+report.Where()+")") + "\n")
+		b.WriteString("  " + Hint("Full reports, in your web browser:", "vexward reports") + Fainter.Render("  ("+report.Where()+")") + "\n")
 	} else if len(d.Alerts) == 0 {
-		b.WriteString(Dim.Render("  Nothing has touched your baits yet. ") + Hint("See what a catch looks like:", "aba test") + "\n")
+		b.WriteString(Dim.Render("  Nothing has touched your baits yet. ") + Hint("See what a catch looks like:", "vexward test") + "\n")
 	} else {
 		b.WriteString(AlertTable(d.Alerts, w) + "\n")
-		b.WriteString("  " + Hint("Full reports, in your web browser:", "aba reports") + Fainter.Render("  ("+report.Where()+")") + "\n")
+		b.WriteString("  " + Hint("Full reports, in your web browser:", "vexward reports") + Fainter.Render("  ("+report.Where()+")") + "\n")
 	}
 	return b.String()
 }
@@ -347,10 +347,10 @@ func AlertDetail(a *alerts.Alert) string {
 		b.WriteString("\n" + wrap(Plain.Render(a.Summary), 0) + "\n")
 	}
 	if a.Test {
-		b.WriteString(Info.Render("This was a test run by `aba test`.") + "\n")
+		b.WriteString(Info.Render("This was a test run by `vexward test`.") + "\n")
 	}
 	if a.Learning {
-		b.WriteString(Warn.Render("Learning mode: no action was taken. ") + Hint("Review with", "aba learn") + "\n")
+		b.WriteString(Warn.Render("Learning mode: no action was taken. ") + Hint("Review with", "vexward learn") + "\n")
 	}
 	if len(a.Baits) > 0 {
 		b.WriteString(Heading("Baits touched") + "\n")
@@ -375,7 +375,7 @@ func AlertDetail(a *alerts.Alert) string {
 			}
 			b.WriteString(wrap(fmt.Sprintf("%d. %s", i+1, st), 4) + "\n")
 		}
-		b.WriteString("  " + Hint("The full report, in your browser:", "aba report "+shortID(a.ID)) + "\n")
+		b.WriteString("  " + Hint("The full report, in your browser:", "vexward report "+shortID(a.ID)) + "\n")
 	}
 	if p := a.Process; p != nil {
 		b.WriteString(Heading("Reader") + "\n")
@@ -550,7 +550,7 @@ func AlertDetail(a *alerts.Alert) string {
 		b.WriteString(Heading("What now") + "\n" + indent(Cmd(rows), 2) + "\n")
 	}
 	// "Do these now": the autopsy's steps, or a critical catch's checklist,
-	// with the ones ticked off (`aba alerts done`, the app's ticks).
+	// with the ones ticked off (`vexward alerts done`, the app's ticks).
 	if steps, _ := alerts.Todo(a); len(steps) > 0 && (a.Status != "resolved" || len(a.Ticks) > 0 || (a.Autopsy != nil && len(a.Autopsy.Steps) > 0)) {
 		title := "If you didn't cause this"
 		if a.Autopsy != nil && len(a.Autopsy.Steps) > 0 && !a.Autopsy.Finished.IsZero() {
@@ -565,7 +565,7 @@ func AlertDetail(a *alerts.Alert) string {
 			}
 			b.WriteString(lipgloss.NewStyle().PaddingLeft(5).Width(Width() - 2).Render(fmt.Sprintf("%d. %s%s", i+1, mark, s))[3:] + "\n")
 		}
-		b.WriteString("  " + Dim.Render(fmt.Sprintf("%d of %d done. ", done, len(steps))) + Hint("Tick one off:", "aba alerts done "+shortID(a.ID)+" <number>") + "\n")
+		b.WriteString("  " + Dim.Render(fmt.Sprintf("%d of %d done. ", done, len(steps))) + Hint("Tick one off:", "vexward alerts done "+shortID(a.ID)+" <number>") + "\n")
 	}
 	return b.String()
 }

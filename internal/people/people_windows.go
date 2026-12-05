@@ -19,7 +19,7 @@ import (
 func current() (config.UserInfo, error) {
 	// (No ABA_USER here: a person's environment is theirs, and so any
 	// program's running as them, and an elevated Setup keeps it. Naming
-	// someone is `aba install --user`, an administrator's.)
+	// someone is `vexward install --user`, an administrator's.)
 	runner, _, err := winsec.CurrentUserSID()
 	if err != nil {
 		return config.UserInfo{}, err

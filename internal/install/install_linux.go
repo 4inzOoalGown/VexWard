@@ -2,7 +2,7 @@ package install
 
 // What installing takes on Linux beyond the shared plan: finding out who is
 // being protected (the person who ran sudo, not root), checking that this
-// kernel can watch files, and the `aba` link on the PATH.
+// kernel can watch files, and the `vexward` link on the PATH.
 
 import (
 	"errors"
@@ -130,7 +130,7 @@ func labelSteps() []Step {
 		return nil
 	}
 	// Soft: a label that can't be set is said, and the service tries again
-	// itself when it starts (and `aba doctor` shows it), so setup goes on.
+	// itself when it starts (and `vexward doctor` shows it), so setup goes on.
 	return []Step{{Name: "Labelling the program for SELinux", Soft: true, Run: func() (string, error) {
 		return selinux.LabelProgramDir(paths.InstallDir())
 	}}}
@@ -156,8 +156,8 @@ func ours(dir string) bool {
 	return err == nil && target == filepath.Join(dir, paths.CLIExe)
 }
 
-// AddToPath makes `aba` in dir something people can type in a terminal.
-func AddToPath(dir string) error {
+// addCommandLink makes `aba` in dir something people can type in a terminal.
+func addCommandLink(dir string) error {
 	if ours(dir) {
 		return nil
 	}
@@ -170,8 +170,8 @@ func AddToPath(dir string) error {
 	return os.Symlink(filepath.Join(dir, paths.CLIExe), pathLink)
 }
 
-// RemoveFromPath undoes AddToPath.
-func RemoveFromPath(dir string) error {
+// removeCommandLink undoes addCommandLink.
+func removeCommandLink(dir string) error {
 	if !ours(dir) {
 		return nil
 	}
@@ -212,7 +212,7 @@ func permissionSteps() []Step {
 				}
 			}
 		}
-		return "the service hasn't finished its first check yet: `sudo aba doctor` shows it in a minute", nil
+		return "the service hasn't finished its first check yet: `sudo vexward doctor` shows it in a minute", nil
 	}}}
 }
 

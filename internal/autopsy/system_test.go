@@ -11,7 +11,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 )
 
-// Only the CLI rebuilds a case (`aba autopsy --now`, `aba kill`): it never
+// Only the CLI rebuilds a case (`vexward autopsy --now`, `vexward kill`): it never
 // opens a bait. For the browser you're using, the case is about the program
 // frozen for putting its code in, never the browser.
 func TestCaseFromIsTheCLIs(t *testing.T) {

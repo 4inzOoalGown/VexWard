@@ -147,7 +147,7 @@ func Protected(name string) (bool, string) {
 	return false, ""
 }
 
-// ProtectedNames is the fixed list, for the docs and `aba netshield lists`.
+// ProtectedNames is the fixed list, for the docs and `vexward netshield lists`.
 func ProtectedNames() []string { return slices.Clone(protectedNames) }
 
 // ParseSite reads a site someone typed or pasted for the allowlist: a name,

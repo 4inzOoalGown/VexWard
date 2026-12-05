@@ -25,11 +25,11 @@ from Portugal gets the Brazilian words.
 - **VexWard's reports** (the autopsy after a catch: its headline, the steps,
   the whole text, "Copy the whole report", the shareable file): the
   service writes them at the moment of the catch, for whoever helps you,
-  and they're the same in the terminal (`aba alerts show`). In another
+  and they're the same in the terminal (`vexward alerts show`). In another
   language the app shows its own short summary first (from what the
   report found: "nothing left this PC", "can't tell"), then the report's
   words, marked as English for screen readers. The autopsy popup, its
-  notification, its phone message and the full report page (`aba report`,
+  notification, its phone message and the full report page (`vexward report`,
   "Show full report") say the headline, the lines under it and the steps
   in the person's language, composed again from what the autopsy found
   (`internal/notify/autopsy_words.go`; a step or a reason it can't put in
@@ -39,7 +39,7 @@ from Portugal gets the Brazilian words.
 - **Messages from VexWard's command-line tool** that the app relays (the
   reason an action failed, the health check's details): the app says what
   happened in its language and adds the tool's reason in English.
-- **The terminal** (`aba` itself): its text stays English. It is the
+- **The terminal** (`vexward` itself): its text stays English. It is the
   tool administrators and helpers use, and its messages are written
   across hundreds of places in the code; translating it isn't worth the
   risk of a wrong word in a command people copy.

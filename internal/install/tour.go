@@ -12,7 +12,7 @@ import (
 // leaveTour leaves what a first install didn't decide for the app's welcome
 // tour (package tour), and makes sure the tour comes up when the app first
 // opens. Without the app there is nothing to ask it: the file is removed,
-// and the extras stay off until `aba configure` turns them on.
+// and the extras stay off until `vexward configure` turns them on.
 func leaveTour(left []string) (string, error) {
 	left = tour.Clean(left)
 	if !tour.Asks(left) || !appAsks() {
@@ -39,9 +39,9 @@ func stayOff(left []string) string {
 	off := slices.DeleteFunc(slices.Clone(left), func(it string) bool { return it == tour.Updates })
 	w := tourWords(off)
 	if len(off) == 1 && !strings.HasSuffix(w, "s") {
-		return w + " stays off (turn it on with `aba configure`)"
+		return w + " stays off (turn it on with `vexward configure`)"
 	}
-	return w + " stay off (turn them on with `aba configure`)"
+	return w + " stay off (turn them on with `vexward configure`)"
 }
 
 // tourWords names what the tour asks, for the install's step line.

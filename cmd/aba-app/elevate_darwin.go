@@ -16,7 +16,7 @@ import (
 )
 
 // askTicket asks macOS for an administrator's password and, with it, a
-// ticket from the service (`aba app grant` run as root). The script takes
+// ticket from the service (`vexward app grant` run as root). The script takes
 // its words as arguments, never pasted into it; the ticket comes back on
 // osascript's output, a pipe only this app holds.
 func askTicket() (string, error) {

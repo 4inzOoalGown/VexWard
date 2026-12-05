@@ -3,9 +3,9 @@ package install
 // ABA's entry in Windows' "Installed apps" list and its Start menu shortcut.
 //
 // ABA writes and removes both itself, so they exist whichever way it was
-// installed (the setup program, the PowerShell command, `aba install`) and
-// `aba uninstall` always takes them away again. Uninstalling from Windows'
-// list simply runs `aba uninstall`.
+// installed (the setup program, the PowerShell command, `vexward install`) and
+// `vexward uninstall` always takes them away again. Uninstalling from Windows'
+// list simply runs `vexward uninstall`.
 
 import (
 	"errors"
@@ -132,7 +132,7 @@ func UnregisterApp() error {
 func (e appEntry) shortcut() string { return filepath.Join(e.menuDir, TerminalName+".lnk") }
 
 // ReportsName is the Start menu entry that opens every report ABA wrote
-// about a program it caught (`aba reports`).
+// about a program it caught (`vexward reports`).
 const ReportsName = "VexWard reports"
 
 func (e appEntry) reportsShortcut() string { return filepath.Join(e.menuDir, ReportsName+".lnk") }
@@ -282,7 +282,7 @@ func (e appEntry) writeKey(version string) error {
 			return err
 		}
 	}
-	// Changing settings and repairing are `aba configure` and `aba doctor --fix`:
+	// Changing settings and repairing are `vexward configure` and `vexward doctor --fix`:
 	// there's nothing for Windows' Modify and Repair buttons to run.
 	for _, name := range []string{"NoModify", "NoRepair"} {
 		if err := k.SetDWordValue(name, 1); err != nil {

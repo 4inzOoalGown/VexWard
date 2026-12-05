@@ -29,13 +29,13 @@ func (s *server) SuspendTreeSparing(root uint32, spare func(pid uint32, image st
 	})
 }
 
-// windowCheckTimeout is how long the service waits for `aba window-check`
+// windowCheckTimeout is how long the service waits for `vexward window-check`
 // before it takes the answer as unknown (which never counts as "hidden").
 const windowCheckTimeout = 1500 * time.Millisecond
 
 // VisibleWindow asks, in the session pids run in, whether any of them has a
 // window the person can see: a service in session 0 can't see the windows
-// of another session, so `aba window-check` runs there, as SYSTEM, and says.
+// of another session, so `vexward window-check` runs there, as SYSTEM, and says.
 func (s *server) VisibleWindow(pids []uint32) (visible, known bool) {
 	if len(pids) == 0 {
 		return false, false

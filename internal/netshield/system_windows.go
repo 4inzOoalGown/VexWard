@@ -45,7 +45,7 @@ const (
 	ruleName = "{ABA0A0A0-4E45-5453-4849-454C44000001}"
 	// Every NRPT rule ABA makes starts with this (the miner trap's too).
 	abaPrefix   = "{ABA0A0A0-"
-	ruleComment = "VexWard: NetShield. Sends DNS lookups to VexWard's filter on this PC, then to this PC's own DNS servers. Removed by `aba netshield off` and `aba uninstall`, and by every restart of Windows."
+	ruleComment = "VexWard: NetShield. Sends DNS lookups to VexWard's filter on this PC, then to this PC's own DNS servers. Removed by `vexward netshield off` and `vexward uninstall`, and by every restart of Windows."
 
 	// maxFallback: how many of the PC's own servers the rule lists after ABA's.
 	maxFallback = 4

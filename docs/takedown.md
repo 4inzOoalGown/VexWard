@@ -15,7 +15,7 @@ stealer runs on.
 
 - **Only on your click**, after a question that says what happens. The app
   sends the address's number in the alert (`Act webhook-delete <alert> <n>`),
-  never the address; `aba ioc webhook-delete` reads it from the alert's own
+  never the address; `vexward ioc webhook-delete` reads it from the alert's own
   file and checks it is exactly a Discord webhook's (`https`, one of
   Discord's own host names, no port, no query, `/api[/vN]/webhooks/<id>/<token>`).
 - **One request**: `DELETE` to Discord's API for that webhook, nothing in
@@ -57,7 +57,7 @@ the bot API lets a token holder do doesn't help:
   stolen data, which isn't VexWard's to read;
 - anything else changes the thief's bot with the thief's key.
 
-So VexWard never calls the bot API. **Report this bot** (`aba ioc bot-report
+So VexWard never calls the bot API. **Report this bot** (`vexward ioc bot-report
 <alert> <n>`) writes the email for Telegram's abuse desk (abuse@telegram.org):
 the bot's ID (the number before the colon), its token as found in the
 program, the program's SHA-256 and when it was seen, and nothing of yours.

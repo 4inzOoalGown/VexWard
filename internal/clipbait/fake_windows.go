@@ -8,7 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// RunFakeClipper is the harmless clipper `aba clipboard test` catches: it
+// RunFakeClipper is the harmless clipper `vexward clipboard test` catches: it
 // does what a real one does (a hidden window Windows tells about every
 // clipboard change; any wallet address on it is swapped) except that what it
 // swaps in is a lookalike of its own, an invalid address. It gives up

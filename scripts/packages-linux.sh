@@ -80,6 +80,7 @@ for arch in amd64 arm64; do
   mkdir -p "$WORK/deb-$arch" "$WORK/tar-$arch"
   dpkg-deb -x "$DIST/vexward_${TAG}_linux_$arch.deb" "$WORK/deb-$arch" || fail "can't unpack the $arch .deb"
   [ "$(sha256sum "$WORK/deb-$arch/usr/bin/aba" | cut -d' ' -f1)" = "$want" ] || fail "/usr/bin/aba in the $arch .deb isn't aba_${TAG}_linux_$arch"
+  [ "$(readlink "$WORK/deb-$arch/usr/bin/vexward")" = /usr/bin/aba ] || fail "/usr/bin/vexward in the $arch .deb isn't a link to aba"
   tar -xzf "$DIST/vexward_${TAG}_linux_$arch.tar.gz" -C "$WORK/tar-$arch" || fail "can't unpack the $arch tarball"
   [ "$(sha256sum "$WORK/tar-$arch/aba" | cut -d' ' -f1)" = "$want" ] || fail "aba in the $arch tarball isn't aba_${TAG}_linux_$arch"
   [ -x "$WORK/tar-$arch/aba" ] && [ -f "$WORK/tar-$arch/install.sh" ] || fail "the $arch tarball's aba isn't executable, or install.sh is missing"

@@ -65,9 +65,9 @@ func TestInstallFlagsDecide(t *testing.T) {
 	}
 }
 
-// Every flag VexWard-Setup.exe passes to `aba install` (installer/aba.iss,
+// Every flag VexWard-Setup.exe passes to `vexward install` (installer/aba.iss,
 // AbaArguments: literal " --flag" and OnOffArgument('flag', ...)) is one
-// `aba install` has: a renamed flag would fail every Setup.
+// `vexward install` has: a renamed flag would fail every Setup.
 func TestSetupFlagsExist(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", "installer", "aba.iss"))
 	if err != nil {
@@ -92,7 +92,7 @@ func TestSetupFlagsExist(t *testing.T) {
 	cmd := newInstallCmd(func(installFlags) error { return nil })
 	for _, f := range flags {
 		if cmd.Flags().Lookup(f) == nil {
-			t.Errorf("Setup passes --%s, which aba install doesn't have", f)
+			t.Errorf("Setup passes --%s, which vexward install doesn't have", f)
 		}
 	}
 }

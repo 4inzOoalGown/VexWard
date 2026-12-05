@@ -265,7 +265,7 @@ func (s *server) ownFiles() (selfID, cliID string, selfSize, cliSize int64, self
 }
 
 // isSelf: the very file of the service or the installed CLI (by identity),
-// or a copy of either (the same size, then the same SHA-256: `aba test`'s
+// or a copy of either (the same size, then the same SHA-256: `vexward test`'s
 // reader is a copy in Temp). A file of another size is never read, so a
 // huge padded program costs nothing here; one that can't be looked at
 // safely in time isn't ABA's. Never kept: a copy could be rewritten in

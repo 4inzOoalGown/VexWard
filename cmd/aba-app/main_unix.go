@@ -7,7 +7,7 @@
 // action) it asks of the service over its socket (package apphelp), which
 // checks each request. The full view needs a grant: a ticket the service
 // hands the app it opens on a catch (on its standard input, --from-service),
-// or that `aba app grant` gets for it after an administrator's password
+// or that `vexward app grant` gets for it after an administrator's password
 // (--elevate, what the launcher passes; the locked view's "Open ABA").
 //
 //	aba-app [--elevate] [--alert <id> [--from-service]] [--selftest [--selftest-out <file>]] [--debug-log <file>]

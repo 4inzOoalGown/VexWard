@@ -107,7 +107,7 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 	if !paths.Same(paths.Long(target), paths.Long(e.exe)) {
 		t.Errorf("the shortcut opens %s, want %s", target, e.exe)
 	}
-	// And "ABA reports" next to it, which runs `aba reports`.
+	// And "ABA reports" next to it, which runs `vexward reports`.
 	target, err = shortcutTarget(filepath.Join(e.menuDir, "VexWard reports.lnk"))
 	if err != nil {
 		t.Fatalf("the reports shortcut can't be read: %v", err)

@@ -36,7 +36,7 @@ func TestAutopsyPopupOpensTheFullReport(t *testing.T) {
 				t.Errorf("popup text lacks %q:\n%s", want, text)
 			}
 		}
-		if strings.Contains(text, "aba autopsy") {
+		if strings.Contains(text, "vexward autopsy") {
 			t.Errorf("the popup still sends people to a terminal command:\n%s", text)
 		}
 		if click && shown != a {

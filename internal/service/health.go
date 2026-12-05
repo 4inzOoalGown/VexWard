@@ -68,7 +68,7 @@ func (s *server) healthCheck(startup bool) {
 	ok, total := 0, 0
 	// Work on a snapshot: checking and repairing ~40 files is slow (each open
 	// also passes through instant freeze), and holding the state lock that long
-	// once made `aba release` time out. Results are saved briefly at the end.
+	// once made `vexward release` time out. Results are saved briefly at the end.
 	st, err := config.LoadState()
 	if err != nil {
 		st = config.NewState()
@@ -120,7 +120,7 @@ func (s *server) healthCheck(startup bool) {
 						if s.once("fake|"+strings.ToLower(m), 24*time.Hour) {
 							raised = append(raised, func() {
 								s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Something tried to get a decoy retired: "+name,
-									m+" appeared, but it isn't the genuine app (it isn't signed by its publisher). A file like that is what you'd plant to make VexWard remove its fake "+name+" data by itself, so VexWard kept the decoy. If it's a build of the app you installed yourself, remove the decoy with `aba configure`.", nil)
+									m+" appeared, but it isn't the genuine app (it isn't signed by its publisher). A file like that is what you'd plant to make VexWard remove its fake "+name+" data by itself, so VexWard kept the decoy. If it's a build of the app you installed yourself, remove the decoy with `vexward configure`.", nil)
 							})
 						}
 					case appRunning(spec):
@@ -157,7 +157,7 @@ func (s *server) healthCheck(startup bool) {
 				// as it was when this check took its snapshot. A bait removed (or
 				// planted anew) since isn't this check's to put back: doing that
 				// left a decoy on disk that nothing knew about. Decided under the
-				// state lock, which `aba bait remove` holds while it deletes.
+				// state lock, which `vexward bait remove` holds while it deletes.
 				var rerr error
 				stale := false
 				err := config.UpdateState(func(cur *config.State) error {
@@ -317,7 +317,7 @@ func (s *server) healthCheck(startup bool) {
 	if ns, err := netguard.GetStatus(); err != nil {
 		add("Network guard", false, err.Error())
 	} else if ns.Isolated {
-		add("Network guard", true, platform.Capital(platform.PC)+" is ISOLATED (when it's safe, reconnect it "+hint("Settings > Upkeep, Let go of everything", "aba release")+")")
+		add("Network guard", true, platform.Capital(platform.PC)+" is ISOLATED (when it's safe, reconnect it "+hint("Settings > Upkeep, Let go of everything", "vexward release")+")")
 	} else {
 		add("Network guard", true, fmt.Sprintf("ready (%d active rules)", ns.Rules))
 	}

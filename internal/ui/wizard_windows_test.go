@@ -169,7 +169,7 @@ func TestSetupGoBackAndChangeYourMind(t *testing.T) {
 	}
 }
 
-// `aba install --yes --keep-settings` (what the setup program runs on a PC
+// `vexward install --yes --keep-settings` (what the setup program runs on a PC
 // that already has ABA): the same result as choosing "Keep my settings", with
 // no form shown.
 func TestKeepOptionsChangesNothing(t *testing.T) {
@@ -324,7 +324,7 @@ func TestKeepOptionsLeavesNetShieldAlone(t *testing.T) {
 	}
 }
 
-// The setup program on a PC that has ABA (and `aba install --yes
+// The setup program on a PC that has ABA (and `vexward install --yes
 // --keep-settings`): never switches a trap on, asked or not.
 func TestKeepOptionsLeavesTrapsAlone(t *testing.T) {
 	in := wizardInput()
@@ -342,11 +342,11 @@ func TestReviewMentionsTraps(t *testing.T) {
 	if !strings.Contains(on, "Clippers") || !strings.Contains(on, "Miners") || !strings.Contains(on, "fake mining pool") {
 		t.Errorf("on: %s", on)
 	}
-	if !strings.Contains(off, "aba clipboard on") || !strings.Contains(off, "aba miners on") {
+	if !strings.Contains(off, "vexward clipboard on") || !strings.Contains(off, "vexward miners on") {
 		t.Errorf("off: %s", off)
 	}
 	keep := reviewSummary(modeKeep, 17, "balanced", "", "", false, true, "0", false, trapAnswers{asked: true, clipOK: true, minerOK: true, miners: true})
-	if !strings.Contains(keep, "And from now on") || !strings.Contains(keep, "aba clipboard on") {
+	if !strings.Contains(keep, "And from now on") || !strings.Contains(keep, "vexward clipboard on") {
 		t.Errorf("keep: %s", keep)
 	}
 	if k := reviewSummary(modeKeep, 17, "balanced", "", "", false, true, "0", false, trapAnswers{clipOK: true, minerOK: true}); strings.Contains(k, "Miners") {
@@ -360,13 +360,13 @@ func TestReviewMentionsNetShield(t *testing.T) {
 		t.Errorf("on: %s", on)
 	}
 	off := reviewSummary(modeRecommended, 17, "balanced", "", "", false, true, "0", false, trapAnswers{asked: true, shieldAsked: true, shieldOK: true})
-	if !strings.Contains(off, "aba netshield on") {
+	if !strings.Contains(off, "vexward netshield on") {
 		t.Errorf("off: %s", off)
 	}
 }
 
 // Ransomware undo is never asked (it's turned on in Settings › Undo or with
-// `aba undo on`): the screens are the same where it works, and setup leaves
+// `vexward undo on`): the screens are the same where it works, and setup leaves
 // it as it is (nil); the review says how it is.
 func TestSetupNeverAsksUndo(t *testing.T) {
 	UndoAvailable = func() bool { return true }
@@ -388,11 +388,11 @@ func TestSetupNeverAsksUndo(t *testing.T) {
 		t.Fatalf("keep: %v", k.Undo)
 	}
 	off := reviewSummary(modeRecommended, 17, "balanced", "", "", false, true, "0", false, trapAnswers{undoOK: true})
-	if !strings.Contains(off, "aba undo on") || strings.Contains(off, "Recommended") {
+	if !strings.Contains(off, "vexward undo on") || strings.Contains(off, "Recommended") {
 		t.Errorf("review, off: %s", off)
 	}
 	on := reviewSummary(modeRecommended, 17, "balanced", "", "", false, true, "0", false, trapAnswers{undoOK: true, undo: true})
-	if !strings.Contains(on, "Ransomware undo") || strings.Contains(on, "aba undo on") {
+	if !strings.Contains(on, "Ransomware undo") || strings.Contains(on, "vexward undo on") {
 		t.Errorf("review, on: %s", on)
 	}
 }

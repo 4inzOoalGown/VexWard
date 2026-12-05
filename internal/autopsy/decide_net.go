@@ -312,7 +312,7 @@ func amount(n int64) string {
 }
 
 func frozenLine(f facts) string {
-	end := "End it (aba kill " + f.alertID + ") and delete anything it left behind; there's nothing else to do."
+	end := "End it (vexward kill " + f.alertID + ") and delete anything it left behind; there's nothing else to do."
 	switch {
 	case f.frozen && f.blocked:
 		return "It's frozen and cut off from the network now, so nothing more can leave. " + end

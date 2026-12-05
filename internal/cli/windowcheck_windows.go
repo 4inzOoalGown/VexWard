@@ -10,7 +10,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/session"
 )
 
-// windowCheckCmds: `aba window-check <pid>...`, which the service runs in
+// windowCheckCmds: `vexward window-check <pid>...`, which the service runs in
 // the person's session (as SYSTEM, see session.StartSystem) to find out
 // whether a browser that went through a fake profile has a window they can
 // see: a service can't see the windows of another session. It prints one

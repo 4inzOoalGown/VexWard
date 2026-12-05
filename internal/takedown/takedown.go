@@ -1,6 +1,6 @@
 // Package takedown shuts down where a caught stealer was sending what it
 // took, when that can be done by whoever holds the address, and only when
-// the person asks (`aba ioc`, the app's "Shut down this webhook").
+// the person asks (`vexward ioc`, the app's "Shut down this webhook").
 //
 //   - A Discord webhook is deleted with one request to its own address:
 //     Discord lets anyone who holds a webhook's address (its ID and token)

@@ -69,8 +69,8 @@ func argsText() string {
 // shouldPause: a terminal doesn't vanish with the result.
 func shouldPause() bool { return false }
 
-// The fake stealer for `aba test` runs from the temp folder, where real ones
-// do, and as the user being protected, the way a real one runs. `aba test`
+// The fake stealer for `vexward test` runs from the temp folder, where real ones
+// do, and as the user being protected, the way a real one runs. `vexward test`
 // itself is root, and the temp folder is everyone's: so the file gets a name
 // nobody can guess, is created new (never over something that's there), and
 // belongs to root, in a folder where only a file's owner may replace it. A

@@ -1,5 +1,5 @@
 // Package weekly is the weekly phone summary: off unless switched on
-// (`aba phone weekly on`, the app's Settings), one short message a week
+// (`vexward phone weekly on`, the app's Settings), one short message a week
 // through the phone alerts already set up, never without them.
 //
 // When: Sunday at 18:00, local time. A computer that's off or asleep then
@@ -141,7 +141,7 @@ func Message(w Week, pc string) (title, body string) {
 	case "ok":
 		body += " The weekly self-test was caught, as it should be."
 	case "missed":
-		body += " VexWard didn't react to its weekly self-test: run `aba doctor` on the " + pc + "."
+		body += " VexWard didn't react to its weekly self-test: run `vexward doctor` on the " + pc + "."
 	}
 	switch w.Scan {
 	case "clean":

@@ -26,10 +26,10 @@ func iocCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "ioc",
 		Short: "Where a caught program was sending, and shutting its webhook down",
-		Long: "The addresses the autopsy found a caught program sending to, numbered (aba ioc list <alert-id>).\n\n" +
-			"A Discord webhook can be deleted by whoever has its address: aba ioc webhook-delete <alert-id> <n> does that,\n" +
+		Long: "The addresses the autopsy found a caught program sending to, numbered (vexward ioc list <alert-id>).\n\n" +
+			"A Discord webhook can be deleted by whoever has its address: vexward ioc webhook-delete <alert-id> <n> does that,\n" +
 			"with one request to Discord and nothing of yours in it, and the thief's program can't send there any more.\n" +
-			"A Telegram bot can only be shut down by Telegram: aba ioc bot-report <alert-id> <n> writes the report for you\n" +
+			"A Telegram bot can only be shut down by Telegram: vexward ioc bot-report <alert-id> <n> writes the report for you\n" +
 			"to send. VexWard never uses the bot's key itself.",
 	}
 	c.AddCommand(iocListCmd(), webhookDeleteCmd(), botReportCmd())
@@ -43,7 +43,7 @@ func addressAt(a *alerts.Alert, arg string) (int, alerts.Address, error) {
 	}
 	n, err := strconv.Atoi(arg)
 	if err != nil || n < 1 || n > len(a.Autopsy.Addresses) || len(arg) > 4 {
-		return 0, alerts.Address{}, exitf("no address %q: the numbers are 1 to %d (aba ioc list %s)", arg, len(a.Autopsy.Addresses), alerts.ShortID(a.ID))
+		return 0, alerts.Address{}, exitf("no address %q: the numbers are 1 to %d (vexward ioc list %s)", arg, len(a.Autopsy.Addresses), alerts.ShortID(a.ID))
 	}
 	return n, a.Autopsy.Addresses[n-1], nil
 }
@@ -83,12 +83,12 @@ func iocListCmd() *cobra.Command {
 				case t != nil:
 					fmt.Println("     " + ui.Dim.Render(t.Words+" ("+t.Time.Local().Format("Jan 2 15:04")+")"))
 					if !t.Done() {
-						fmt.Println("     " + ui.Hint("Try again:", fmt.Sprintf("aba ioc webhook-delete %s %d", id, i+1)))
+						fmt.Println("     " + ui.Hint("Try again:", fmt.Sprintf("vexward ioc webhook-delete %s %d", id, i+1)))
 					}
 				case ad.Kind == autopsy.KindDiscord:
-					fmt.Println("     " + ui.Hint("Shut it down:", fmt.Sprintf("aba ioc webhook-delete %s %d", id, i+1)))
+					fmt.Println("     " + ui.Hint("Shut it down:", fmt.Sprintf("vexward ioc webhook-delete %s %d", id, i+1)))
 				case ad.Kind == autopsy.KindTelegram:
-					fmt.Println("     " + ui.Hint("Report it to Telegram:", fmt.Sprintf("aba ioc bot-report %s %d", id, i+1)))
+					fmt.Println("     " + ui.Hint("Report it to Telegram:", fmt.Sprintf("vexward ioc bot-report %s %d", id, i+1)))
 				}
 			}
 			setDetails(map[string]any{"addresses": rows})
@@ -101,7 +101,7 @@ func webhookDeleteCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "webhook-delete <alert-id> <n>",
 		Short: "Delete the Discord webhook a caught program was sending to",
-		Long: "Deletes the n-th address of `aba ioc list <alert-id>`, which must be a Discord webhook: one DELETE request to\n" +
+		Long: "Deletes the n-th address of `vexward ioc list <alert-id>`, which must be a Discord webhook: one DELETE request to\n" +
 			"the webhook's own address, which Discord allows anyone holding it to make. Nothing of yours is sent. What\n" +
 			"happened is kept in the alert (deleted, already gone, failed, or Discord asked to wait).",
 		Args: cobra.ExactArgs(2),
@@ -145,7 +145,7 @@ func deleteWebhook(ctx context.Context, a *alerts.Alert, arg string, isolated bo
 	}
 	if ad.Kind != autopsy.KindDiscord {
 		if ad.Kind == autopsy.KindTelegram {
-			return n, alerts.Takedown{}, exitf("address %d is a Telegram bot: nobody but Telegram can shut one down. aba ioc bot-report %s %d writes the report", n, alerts.ShortID(a.ID), n)
+			return n, alerts.Takedown{}, exitf("address %d is a Telegram bot: nobody but Telegram can shut one down. vexward ioc bot-report %s %d writes the report", n, alerts.ShortID(a.ID), n)
 		}
 		return n, alerts.Takedown{}, exitf("address %d isn't a Discord webhook: VexWard only deletes those", n)
 	}
@@ -158,7 +158,7 @@ func deleteWebhook(ctx context.Context, a *alerts.Alert, arg string, isolated bo
 		}
 	}
 	if isolated {
-		return n, alerts.Takedown{}, exitf("this %s is offline: VexWard cut it off from the internet after a catch, so it can't reach Discord. Reconnect it first (once the caught program is killed: aba release), then try again", platform.PC)
+		return n, alerts.Takedown{}, exitf("this %s is offline: VexWard cut it off from the internet after a catch, so it can't reach Discord. Reconnect it first (once the caught program is killed: vexward release), then try again", platform.PC)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
@@ -178,7 +178,7 @@ func botReportCmd() *cobra.Command {
 		Use:   "bot-report <alert-id> <n>",
 		Short: "Write a report for Telegram about the bot a caught program was sending to",
 		Long: "Only Telegram can shut a bot down. This writes the email for its abuse desk (" + takedown.AbuseAddress + ") about the\n" +
-			"n-th address of `aba ioc list <alert-id>`: the bot's ID and token and the program's fingerprint, nothing of\n" +
+			"n-th address of `vexward ioc list <alert-id>`: the bot's ID and token and the program's fingerprint, nothing of\n" +
 			"yours. VexWard sends nothing: you send it, from any device. (VexWard never uses the bot's token: an outsider can't\n" +
 			"delete a bot, and logging it out only keeps it off Telegram for ten minutes.)",
 		Args: cobra.ExactArgs(2),
@@ -249,7 +249,7 @@ func alertsDoneCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "done <alert-id> <step>",
 		Short: "Tick off a step of what to do after a catch",
-		Long: "Ticks off step <step> of the alert's \"Do these now\" (its number, as aba alerts show and aba autopsy print\n" +
+		Long: "Ticks off step <step> of the alert's \"Do these now\" (its number, as vexward alerts show and vexward autopsy print\n" +
 			"them, or the step's ID from the app). --undo takes the tick away. The ticks are kept in the alert.",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {

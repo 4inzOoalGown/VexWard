@@ -1,7 +1,7 @@
 // Trusted: the programs ABA leaves alone (each rule with what it covers,
 // and "Take back"), the programs that touched a bait and could be trusted
-// (tick several, trust them: `aba learn`), learning mode at a glance, and a
-// rule of your own (`aba ignore add`).
+// (tick several, trust them: `vexward learn`), learning mode at a glance, and a
+// rule of your own (`vexward ignore add`).
 import { h, $, fill, ago, day, dayKind, baseName } from '../dom.js';
 import { tile, line, COLORS } from '../icons.js';
 import { enter, button, toast, dialog, confirmDialog, field, tick, toggle, said, words } from '../ui.js';

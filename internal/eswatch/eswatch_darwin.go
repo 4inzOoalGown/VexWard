@@ -241,7 +241,7 @@ func (w *Watcher) bait(path string) (bait, alias string, ok bool) {
 
 // before reports whether ev happened before its file became a bait: eslogger
 // reports a moment late, and a file made a bait just after its own program
-// wrote it (`aba bait add --file`) would otherwise have that write judged as
+// wrote it (`vexward bait add --file`) would otherwise have that write judged as
 // a write to a bait. Only just before, and only heard of just after: what
 // the kernel's clock says (ev.At) can't be trusted far, since the clock can
 // be set back, so the window is a few seconds, and the time since the file

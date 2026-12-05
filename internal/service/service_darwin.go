@@ -74,7 +74,7 @@ func Run(console bool) error {
 	ctl := make(chan svcctl.Signal, 4)
 	done := make(chan error, 1)
 	go func() { done <- s.run(ctx, ctl) }()
-	// Say "started" (for svcctl.Start, and so `aba install`) once baits are
+	// Say "started" (for svcctl.Start, and so `vexward install`) once baits are
 	// being watched, or once it's clear they can't be yet (no Full Disk
 	// Access: the install then asks for it).
 	go func() {
@@ -231,7 +231,7 @@ func (s *server) startWatching(ctx context.Context) {
 					told = true
 					go s.safe("access alert", func() {
 						s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierCritical, "VexWard can't see the baits: Full Disk Access is off",
-							"macOS isn't letting VexWard watch files, so nothing that opens a bait is noticed. It happens after an update while VexWard isn't signed by a registered developer yet (macOS takes the new version for another program), or when the switch was turned off. Open System Settings > Privacy & Security > Full Disk Access and switch on \""+paths.ServiceDisplayName+"\" (if it's on already, switch it off and on again). `sudo aba doctor --fix` opens the page.", nil)
+							"macOS isn't letting VexWard watch files, so nothing that opens a bait is noticed. It happens after an update while VexWard isn't signed by a registered developer yet (macOS takes the new version for another program), or when the switch was turned off. Open System Settings > Privacy & Security > Full Disk Access and switch on \""+paths.ServiceDisplayName+"\" (if it's on already, switch it off and on again). `sudo vexward doctor --fix` opens the page.", nil)
 					})
 				}
 			} else if now {

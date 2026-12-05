@@ -2,11 +2,11 @@ package autopsy
 
 // The evidence folder: what the autopsy found, a copy of the program, what it
 // staged, and (optionally) a copy of its memory, saved where only
-// administrators can read before `aba kill` ends the program for good.
+// administrators can read before `vexward kill` ends the program for good.
 //
 // The program's memory and what it staged hold whatever it collected, which
 // may be your own passwords and cookies. They stay in that folder: nothing
-// is ever uploaded, and `aba export-ioc` leaves them out.
+// is ever uploaded, and `vexward export-ioc` leaves them out.
 
 import (
 	"bufio"
@@ -29,7 +29,7 @@ This folder was saved by VexWard while the program it caught was
 frozen, before anything could end it. Only administrators can read it.
 
   autopsy.json     what VexWard found: real data it opened, files it staged,
-                   addresses it was sending to (also: aba report %s)
+                   addresses it was sending to (also: vexward report %s)
   program/         a copy of the program itself (renamed so it can't be run
                    by a double-click). It is MALWARE: don't run it.
   staged/          copies of files it had collected, when there were any.
@@ -40,7 +40,7 @@ frozen, before anything could end it. Only administrators can read it.
                    anyone you wouldn't give those to.
 
 To share what's safe to share (the program's fingerprint, where it was
-sending, the attacker's wallet), use:  aba export-ioc %s
+sending, the attacker's wallet), use:  vexward export-ioc %s
 That never includes anything from staged/ or memory/.
 
 Delete this folder when you no longer need it.

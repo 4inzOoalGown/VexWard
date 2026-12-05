@@ -30,7 +30,7 @@ type Public struct {
 	BaitsHealthy int          `json:"baitsHealthy"` // of those, healthy
 	AutoUpdate   bool         `json:"autoUpdate"`
 	// UpdateChannel is "stable" or "beta" (Config.UpdateChannel), so that
-	// `aba update --check` without admin rights checks the right one.
+	// `vexward update --check` without admin rights checks the right one.
 	// Absent in files from services before the beta channel.
 	UpdateChannel string        `json:"updateChannel,omitempty"`
 	Update        *UpdateStatus `json:"update,omitempty"`

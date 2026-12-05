@@ -129,7 +129,7 @@ func (s *server) syncRecorder(st *config.State) {
 		if cfg.NoRecorder {
 			s.rec.SetStores(nil, nil)
 			s.watchStores(nil)
-			s.netOff("it's switched off (turn it on " + hint("Settings > Traps", "aba recorder on") + ")")
+			s.netOff("it's switched off (turn it on " + hint("Settings > Traps", "vexward recorder on") + ")")
 			return
 		}
 		s.netOn()
@@ -166,7 +166,7 @@ func (s *server) syncRecorder(st *config.State) {
 	})
 }
 
-// recorderHealth says how the recorder is doing, for `aba doctor`.
+// recorderHealth says how the recorder is doing, for `vexward doctor`.
 func (s *server) recorderHealth(add func(name string, ok bool, detail string)) {
 	s.mu.Lock()
 	cfg := s.cfg
@@ -174,7 +174,7 @@ func (s *server) recorderHealth(add func(name string, ok bool, detail string)) {
 	switch {
 	case cfg == nil:
 	case cfg.NoRecorder:
-		add("Flight recorder", true, "off (turn it on "+hint("Settings > Traps", "aba recorder on")+"): after a catch, VexWard can't say whether the program had been at your real data")
+		add("Flight recorder", true, "off (turn it on "+hint("Settings > Traps", "vexward recorder on")+"): after a catch, VexWard can't say whether the program had been at your real data")
 	case s.recWhy != "":
 		add("Flight recorder", false, s.recWhy)
 	default:
@@ -234,7 +234,7 @@ func (s *server) Autopsy(c autopsy.Case) *alerts.Autopsy {
 		res := s.rec.Query(q)
 		switch {
 		case cfg.NoRecorder:
-			return res, "it's switched off (turn it on " + hint("Settings > Traps", "aba recorder on") + ")"
+			return res, "it's switched off (turn it on " + hint("Settings > Traps", "vexward recorder on") + ")"
 		case s.recWhy != "":
 			return res, s.recWhy
 		}
@@ -243,7 +243,7 @@ func (s *server) Autopsy(c autopsy.Case) *alerts.Autopsy {
 	h.Network = func(q netrec.Query) (netrec.Result, string) {
 		res := s.netRec.Query(q)
 		if cfg.NoRecorder {
-			return res, "it's switched off (turn it on " + hint("Settings > Traps", "aba recorder on") + ")"
+			return res, "it's switched off (turn it on " + hint("Settings > Traps", "vexward recorder on") + ")"
 		}
 		return res, ""
 	}

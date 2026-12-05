@@ -1,8 +1,8 @@
 package cli
 
 // A caught program's full report as a page in the web browser (`aba
-// report`), and every report, newest first (`aba reports`, the Start
-// menu's "ABA reports"). What the page says is `aba autopsy`'s report (its
+// report`), and every report, newest first (`vexward reports`, the Start
+// menu's "ABA reports"). What the page says is `vexward autopsy`'s report (its
 // headings and its answer in the language picked in the app, or the
 // system's: see notify.ReportWords); how it gets to the browser without a
 // copy being left anywhere is package report.
@@ -27,10 +27,10 @@ func reportCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "report <alert-id>",
 		Short: "A caught program's full report, as a page in your web browser",
-		Long: "Opens everything VexWard found about a program it caught (the same as `aba autopsy`) as a page in your\n" +
+		Long: "Opens everything VexWard found about a program it caught (the same as `vexward autopsy`) as a page in your\n" +
 			"web browser: what it opened of yours, where it sent it, what it left behind, and what to do.\n\n" +
 			"The page isn't saved anywhere: your browser gets it once, from this computer only. To see it again,\n" +
-			"open it again (or `aba reports` for all of them).",
+			"open it again (or `vexward reports` for all of them).",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdminQuietly(whyAdmin); err != nil {
@@ -41,7 +41,7 @@ func reportCmd() *cobra.Command {
 				return err
 			}
 			if a.Autopsy == nil {
-				return exitf("alert %s has no report: VexWard writes one when it catches a program and looks into what it did (see `aba alerts show %s`)", args[0], args[0])
+				return exitf("alert %s has no report: VexWard writes one when it catches a program and looks into what it did (see `vexward alerts show %s`)", args[0], args[0])
 			}
 			notify.UseLanguage("")
 			return showPage(report.PageIn(a, notify.ReportWords()), noBrowser)

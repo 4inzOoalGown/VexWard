@@ -92,7 +92,7 @@ func fromAlertLocalized(a *alerts.Alert) Message {
 		}
 	}
 	if a.Learning {
-		b.WriteString(tr("Learning mode: nothing was blocked. Review with `aba learn`.") + "\n")
+		b.WriteString(tr("Learning mode: nothing was blocked. Review with `vexward learn`.") + "\n")
 	}
 	b.WriteString(tr("Alert %s", a.ID))
 	m.Body = b.String()

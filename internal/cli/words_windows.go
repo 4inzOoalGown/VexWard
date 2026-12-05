@@ -20,7 +20,7 @@ var words = struct {
 	unsigned:          "  UNSIGNED",
 	learnWarning:      "Only ignore software you recognise. Unsigned programs are almost never safe to ignore.",
 	noRules:           "No ignore rules (Defender and Windows Search are always ignored).",
-	ignoreExample:     `  aba ignore add "C:\Program Files\Backblaze\bztransmit64.exe" --signer Backblaze`,
+	ignoreExample:     `  vexward ignore add "C:\Program Files\Backblaze\bztransmit64.exe" --signer Backblaze`,
 	tricks:            "--allow-tricks needs --signer for a program outside Program Files and Windows: anything could be put at that path later",
 	catalogShort:      "Every bait VexWard knows and whether it fits this PC",
 	renameShort:       "Give the baits new file names, this PC's own",

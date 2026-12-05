@@ -14,7 +14,7 @@ asked for it explicitly; it is the one VexWard feature that isn't a trap.)
 
 Code: `internal/netshield` (lists, matcher, resolver, per-system switch),
 `internal/service/netshield.go` (the service's side), `internal/cli/netshield.go`
-(`aba netshield`), `internal/appapi/netshield.go` (the app's read model),
+(`vexward netshield`), `internal/appapi/netshield.go` (the app's read model),
 `cmd/aba-app/frontend/js/screens/netshield.js` (Settings › NetShield).
 
 ## The lists
@@ -51,7 +51,7 @@ has the same list). jsDelivr serves GitHub files up to 20 MB only: the
 biggest list (Threat Intelligence Feeds) is 16 MB today, so if it ever
 passes 20 MB its fallback stops working and only GitHub serves it. Once a
 day per list (and at once when a list's copy on disk is missing or damaged) (a list without a copy is tried every 10 minutes; a failed try waits an
-hour). The service does it; `aba netshield update` does it now.
+hour). The service does it; `vexward netshield update` does it now.
 
 **Checks before a copy is used** (`ParseList`, `Sane`); a copy that fails any
 is refused whole and the **last good copy stays in use**:
@@ -139,7 +139,7 @@ refuses everything and closes.
 The service switches NetShield in only once the listener answers, the PC's
 own DNS servers are known and the lists are loaded; then it checks a lookup
 of `netshield-check.aba.example` through the system. It switches NetShield
-out before the listener closes (`aba netshield off`, stopping, an update,
+out before the listener closes (`vexward netshield off`, stopping, an update,
 uninstall), whenever it can't do its job (no DNS server known, another
 program in charge of DNS), and after three failed checks.
 
@@ -193,8 +193,8 @@ old network's: lookups may fail until a restart (the rule is gone then) or
 until VexWard is back. That needs VexWard dead and a network change in the same
 session.
 
-NetShield stands back (and says why, in the app, `aba netshield status` and
-`aba doctor`) when another program already sends every name to its own
+NetShield stands back (and says why, in the app, `vexward netshield status` and
+`vexward doctor`) when another program already sends every name to its own
 server (a "." rule of a VPN, Tailscale's "Override local DNS": the two can't
 both be the one), on PCs whose NRPT rules come from Group Policy (a company
 or school manages its DNS), and while a question to its own address doesn't
@@ -286,7 +286,7 @@ be its stub (127.0.0.53; nss-resolve alone isn't enough: Go and static
 programs read `/etc/resolv.conf` and ask what it names). Otherwise NetShield
 says so and stays off: VexWard never rewrites `/etc/resolv.conf`.
 
-It also stands back, and says why (in the app and `aba doctor`), where
+It also stands back, and says why (in the app and `vexward doctor`), where
 resolved encrypts DNS (`DNSOverTLS=yes` or `opportunistic`, globally or on a
 network that's a default route: it would try TLS to VexWard's resolver and every
 lookup would fail, or silently fall back to plain DNS) or checks DNSSEC
@@ -342,7 +342,7 @@ Failing open on macOS:
    - VexWard's resolver stops answering: it asks it the check name once a
      second, and three misses in a row end it (a service that hangs, or is
      stopped with SIGSTOP; the resolver lives in the service);
-   - the key is taken out by someone else (`aba netshield off` from a
+   - the key is taken out by someone else (`vexward netshield off` from a
      terminal removes the key itself, whatever the service is doing);
    - it's asked to (the service switching NetShield out, stopping).
    It switches in only once the resolver answers.
@@ -366,7 +366,7 @@ runs again or the Mac restarts. That takes a deliberate act by root (which
 could equally change the DNS settings itself); a crash, a kill, a hang of
 the service alone or of the guard alone all fail open.
 
-NetShield stands back (and says why, in `aba doctor`) when another program
+NetShield stands back (and says why, in `vexward doctor`) when another program
 already has a resolver for every name (a VPN or DNS app that set a
 supplemental resolver with an empty match domain: two can't both be first).
 
@@ -408,8 +408,8 @@ under a network's own DNS suffix, a router's `.lan`, go to that network's
 server during a full tunnel too, since only it knows them.)
 Where it can't filter without fighting the VPN (another program in charge of
 all of DNS, or a Windows kill switch that lets DNS reach only the VPN's
-server), it stands back, says why (app, `aba netshield status`,
-`aba doctor`), and is back within 5 seconds of the VPN disconnecting.
+server), it stands back, says why (app, `vexward netshield status`,
+`vexward doctor`), and is back within 5 seconds of the VPN disconnecting.
 
 Tested 30 Nov 2026 with real VPN software against a VPN server of our own in
 the lab (Ubuntu VM: WireGuard, OpenVPN 2.6 full and split with pushed DNS,
@@ -458,7 +458,7 @@ it steps out of the way (see "fail open").
 **The DNS bypass list and VPN apps.** That list (off by default) blocks VPN
 providers' and proxies' sites, so a VPN app can't sign in, pick a server or
 connect while it's on; the app (NetShield tab and welcome tour),
-`aba netshield lists` and the terminal setup say so next to its switch. NetShield doesn't unblock the
+`vexward netshield lists` and the terminal setup say so next to its switch. NetShield doesn't unblock the
 domains of a VPN that's connected: the lookups that break a VPN app happen
 before its tunnel exists (signing in, finding a server), nothing in a
 lookup says which app asked (on Windows every lookup comes from the DNS
@@ -476,10 +476,10 @@ blocked (it shows there, under "DNS bypass").
   unblocked (add, remove), and the DoH note. Home: a capsule next to "N baits
   armed" (blocked today, by kind; hidden while something waits for an answer).
   Welcome tour: step 4, "Block bad sites", with every list's switch.
-- **CLI**: `aba netshield [on|off|status]` (`on --lists malware,ads`),
-  `aba netshield lists [<list> on|off]`, `allow <site>`, `unallow <site>`,
+- **CLI**: `vexward netshield [on|off|status]` (`on --lists malware,ads`),
+  `vexward netshield lists [<list> on|off]`, `allow <site>`, `unallow <site>`,
   `pause [minutes|off]`, `update`, `forget` (clear the recent blocks). All take
-  `--json --yes`. `aba install --netshield=<lists>|default|all|off`.
+  `--json --yes`. `vexward install --netshield=<lists>|default|all|off`.
 - **App actions** (`internal/appapi`, PARITY.md): `netshield` (on/off),
   `netshield-list` (id: a list, arg on/off), `netshield-allow` /
   `netshield-unallow` (arg: a site, parsed and checked in Go:
@@ -500,7 +500,7 @@ Per category, today (local time): blocked lookups; plus the lookups passed on
 and how long the PC's servers took on average; and the last 50 blocked names
 (time, name, the listed name it was under, category; repeats within a minute
 counted on one line). In `<data dir>/netshield/stats.json`, administrators
-only, written once a minute. Nothing leaves the PC. `aba netshield forget` or
+only, written once a minute. Nothing leaves the PC. `vexward netshield forget` or
 "Clear" empties the recent list; uninstalling deletes the folder.
 
 ## Measurements
@@ -530,7 +530,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   `VexWard-Setup.exe /VERYSILENT /NETSHIELD=malware,gambling` works; a malformed
   `/NETSHIELD=` stops Setup (exit 1).
 - **Linux (Ubuntu 24.04, systemd 255 + systemd-resolved, in a privileged
-  container)**, installed with `aba install --yes --netshield=malware,ads`:
+  container)**, installed with `vexward install --yes --netshield=malware,ads`:
   ad hosts `0.0.0.0`, normal sites and HTTPS fine, a split-DNS link
   (`~corp.test` on its own server) still answered by its server. `kill -9`
   of the service: the drop-in was gone within 250 ms and lookups kept working;
@@ -539,7 +539,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   DNS server set for the whole system in `resolved.conf`. Latency through
   resolved: 114.7 ms vs 113.7 ms straight to the upstream (20 lookups each).
 - **macOS 26.6 (Apple silicon, Tart VM with SIP off, a fresh clone each
-  run)**, installed with `aba install --yes --netshield=malware,ads`
+  run)**, installed with `vexward install --yes --netshield=malware,ads`
   (1,191,933 names, 11.8 MB): ad hosts (`adnxs.com`, `taboola.com`,
   `googleads.g.doubleclick.net`, `pagead2.googlesyndication.com`) `0.0.0.0`
   / `::` through mDNSResponder and through `dig` (which reads
@@ -555,7 +555,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   waited until then, every later one was immediate; after SIGCONT,
   filtering again in 1 s. **`kill -9` of the guard**: setting gone in
   0.14–0.22 s, a new guard 0.03 s later. **SIGSTOP of the guard** (the
-  resolver still answering): replaced after ~5 s. `aba netshield off`:
+  resolver still answering): replaced after ~5 s. `vexward netshield off`:
   setting gone in 0.09 s, the lo0 alias released, ad hosts resolve at once
   (cache flushed); still off 8 s later. **Service and guard both stopped,
   then a restart** (with the service disabled): no setting and no alias

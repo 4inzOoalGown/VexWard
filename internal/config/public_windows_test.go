@@ -40,6 +40,6 @@ func TestLockedFolderIsUnreadableWithoutAdmin(t *testing.T) {
 		t.Errorf("the public corner should be readable: %v", err)
 	}
 	if _, err := os.ReadFile(filepath.Join(dir, "does-not-exist.json")); !os.IsNotExist(err) {
-		t.Errorf("a missing file should read as missing, so `aba` can tell \"not installed\": %v", err)
+		t.Errorf("a missing file should read as missing, so `vexward` can tell \"not installed\": %v", err)
 	}
 }

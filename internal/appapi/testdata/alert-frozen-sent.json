@@ -402,7 +402,7 @@
           "Discord webhook  https://discord.com/api/webhooks/1180000000000000000/EXAMPLE-not-a-real-webhook-token  (seen in its memory)",
           "web address      http://ip-api.com/json  (seen in its memory), may be from your own data it collected",
           "(48.0 MB of its memory looked through.)",
-          "The Discord webhook is the stealer's own mailbox, not yours. Shut it down (Discord lets whoever has its address delete it; nothing of yours is sent): aba ioc webhook-delete 7f3a 1. Or report it to Discord's Trust \u0026 Safety (dis.gd/request)."
+          "The Discord webhook is the stealer's own mailbox, not yours. Shut it down (Discord lets whoever has its address delete it; nothing of yours is sent): vexward ioc webhook-delete 7f3a 1. Or report it to Discord's Trust \u0026 Safety (dis.gd/request)."
         ]
       },
       {
@@ -427,9 +427,9 @@
           "Done: Froze it and 1 process(es) it started",
           "Done: Cut its internet",
           "To answer it, type one of these in a command window opened as administrator (or answer VexWard's first popup about it):",
-          "aba kill 7f3a  it's malware: end it (it stays cut off)",
-          "aba trust 7f3a  it's yours: undo everything and stop alerting about it",
-          "aba resume 7f3a  not sure: let it run again, without trusting it"
+          "vexward kill 7f3a  it's malware: end it (it stays cut off)",
+          "vexward trust 7f3a  it's yours: undo everything and stop alerting about it",
+          "vexward resume 7f3a  not sure: let it run again, without trusting it"
         ]
       },
       {
@@ -438,7 +438,7 @@
         "lines": [
           "Saved to C:\\ProgramData\\FileAccessMonitor\\evidence\\20261127-140207-7f3a (administrators only).",
           "It includes a copy of the program's memory, which holds whatever it collected: maybe your own passwords and cookies. Keep it to yourself.",
-          "To share what's safe to share: aba export-ioc 20261127-140207-7f3a"
+          "To share what's safe to share: vexward export-ioc 20261127-140207-7f3a"
         ]
       }
     ]

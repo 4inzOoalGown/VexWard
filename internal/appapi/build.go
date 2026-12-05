@@ -380,7 +380,7 @@ func presetView(cfg *config.Config) PresetView {
 	case "strict":
 		return PresetView{ID: "strict", Name: "Strict", Says: onThisMachine("On a catch: freeze it, take the PC offline")}
 	}
-	return PresetView{ID: "custom", Name: "Custom", Says: "Your own responses (set with aba configure)"}
+	return PresetView{ID: "custom", Name: "Custom", Says: "Your own responses (set with vexward configure)"}
 }
 
 func (s *Source) updateView() UpdateView {

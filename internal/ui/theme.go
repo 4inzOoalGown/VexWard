@@ -269,7 +269,7 @@ func Hint(text, cmd string) string {
 	return Dim.Render(text+" ") + Code.Render(cmd)
 }
 
-// Cmd lists commands with what they do, aligned:  aba test   watch it…
+// Cmd lists commands with what they do, aligned:  vexward test   watch it…
 func Cmd(rows [][2]string) string {
 	w := 0
 	for _, r := range rows {

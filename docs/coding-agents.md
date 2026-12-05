@@ -12,7 +12,7 @@ trusted, and what still isn't.
 
 | Who read the bait | What VexWard does |
 |---|---|
-| A known agent, checked by its publisher's signature, or a shell or tool it started (see below) | Noted quietly in `aba alerts` (no popup), never frozen or cut off at any protection level, and it may go through several apps' data without being taken for a stealer |
+| A known agent, checked by its publisher's signature, or a shell or tool it started (see below) | Noted quietly in `vexward alerts` (no popup), never frozen or cut off at any protection level, and it may go through several apps' data without being taken for a stealer |
 | A known agent installed with npm (`npm install -g @openai/codex`, `@anthropic-ai/claude-code`, `@google/gemini-cli`), started from a terminal you typed into | A warning, so you hear about it, but never frozen or cut off at any level, and it may go through several apps' data |
 | Anything else, including all of the cases under [What isn't trusted](#what-isnt-trusted) | Judged exactly as before |
 

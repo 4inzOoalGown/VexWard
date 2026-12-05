@@ -211,10 +211,10 @@ type Alert struct {
 
 	// Ticks are the steps of "Do these now" (the autopsy's steps, or the
 	// checklist) the person ticked off, by StepKey. Only the CLI writes them
-	// (`aba alerts done`), never the service (see Merge).
+	// (`vexward alerts done`), never the service (see Merge).
 	Ticks []string `json:"ticks,omitempty"`
 	// Takedowns are what happened when the person shut down an address it
-	// was sending to (`aba ioc webhook-delete`), the latest try per address.
+	// was sending to (`vexward ioc webhook-delete`), the latest try per address.
 	// Only the CLI writes them.
 	Takedowns []Takedown `json:"takedowns,omitempty"`
 }
@@ -521,7 +521,7 @@ func file(id string) string { return filepath.Join(paths.AlertsDir(), id+".json"
 
 // ValidID: what an alert's ID may be made of. An ID reaches the file name,
 // and IDs come from outside (a popup's answer, the CLI's argument, an
-// envelope anyone can hand `aba notify`): "..\\..\\x" would have root read
+// envelope anyone can hand `vexward notify`): "..\\..\\x" would have root read
 // or write an alert anywhere.
 func ValidID(id string) bool {
 	if id == "" || len(id) > 64 {
@@ -538,7 +538,7 @@ func ValidID(id string) bool {
 // SaveFromService is how the service saves an alert, every time, including
 // again later (an autopsy finished, more of what the program did): it keeps
 // what was written to the alert's file meanwhile by you, through the CLI
-// (`aba resume`, `kill`, `release`, `trust`, a popup's answer). See Merge.
+// (`vexward resume`, `kill`, `release`, `trust`, a popup's answer). See Merge.
 func SaveFromService(a *Alert) error {
 	// Read, merge and write under the alerts lock: the CLI's Update can't
 	// land in between and be written over. (Saved even without the lock:
@@ -840,7 +840,7 @@ func Checklist(a *Alert) []string {
 		// It hid from Defender or opened the browser's passwords to other
 		// programs: what it came for is usually a stealer's job.
 		steps = []string{
-			"Kill it unless you know exactly what it is (Yes in the alert, or `aba kill` with the alert's number).",
+			"Kill it unless you know exactly what it is (Yes in the alert, or `vexward kill` with the alert's number).",
 			"Open Windows Security > Virus & threat protection > Manage settings: check that real-time protection is on and that Exclusions lists nothing you don't recognise. VexWard put back what it saw changed; look anyway.",
 			"Run a full Microsoft Defender scan, and an offline scan (Windows Security > Scan options > Microsoft Defender Offline scan): what the program hid may still be on this " + platform.PC + ".",
 			"From another device (your phone), change your passwords: email first, then banking and anything saved in this " + platform.PC + "'s browsers. Then use 'Sign out of all devices' where you can.",
@@ -851,7 +851,7 @@ func Checklist(a *Alert) []string {
 		// brought it often brought a stealer too, and it comes back by
 		// itself if what starts it stays.
 		steps = []string{
-			"If you didn't start a miner yourself: kill it (Yes in the alert, or `aba kill` with the alert's number).",
+			"If you didn't start a miner yourself: kill it (Yes in the alert, or `vexward kill` with the alert's number).",
 			"Miners come back by themselves. Look in Task Scheduler and in Settings > Apps > Startup for anything you don't recognise, and in the alert for where the program came from.",
 			"What brings a miner (a cracked game, a cheat, a \"free\" tool) often brings a stealer too. From another device, change your important passwords, email first.",
 			"You can report the wallet in the alert to the mining pool it wanted: pools block wallets that malware mines for.",
@@ -861,7 +861,7 @@ func Checklist(a *Alert) []string {
 		// What it was after is the login password, and with it the
 		// keychain: the passwords saved on this Mac.
 		steps = []string{
-			"If a window asking for your password is still on the screen, don't type in it: it's the stealer's. Kill the program (Yes in the alert, or `aba kill` with the alert's number) and the window goes with it.",
+			"If a window asking for your password is still on the screen, don't type in it: it's the stealer's. Kill the program (Yes in the alert, or `vexward kill` with the alert's number) and the window goes with it.",
 			"If you typed your password into a window like that before VexWard caught it: from another device, change your Mac's login password first, then your Apple Account and email passwords. Your keychain and your browsers' saved passwords may have been read: change those that matter, and log out everywhere.",
 			"Crypto: if a wallet app is on this Mac, move funds to a NEW wallet created on a clean device.",
 			"Think back to what you ran just before (a download, a disk image, a command you pasted into Terminal from a web page): that's where it came from. Delete it.",
@@ -911,7 +911,7 @@ func ShortID(id string) string {
 
 // NextSteps are the commands that answer an alert that's still open, each
 // with what it does, in the order they're offered: the same list the
-// terminal (`aba alerts show`) and the full report page show. None for an
+// terminal (`vexward alerts show`) and the full report page show. None for an
 // alert that's answered, a test, or one that isn't about a program reading.
 func NextSteps(a *Alert) [][2]string {
 	if a.Status == "resolved" || a.Process == nil || a.Test || a.Kind != KindRead {
@@ -927,30 +927,30 @@ func NextSteps(a *Alert) [][2]string {
 		b := BrowserName(a.ExeName())
 		inj := InjectorNames(a)
 		if len(inj) > 0 && !a.Did(config.ActionKill) {
-			rows = append(rows, [2]string{"aba kill " + id, "end " + strings.Join(inj, ", ") + ", the program that put its code into " + b + " (" + b + " keeps running, still cut off)"})
+			rows = append(rows, [2]string{"vexward kill " + id, "end " + strings.Join(inj, ", ") + ", the program that put its code into " + b + " (" + b + " keeps running, still cut off)"})
 		}
 		switch {
 		case len(inj) > 0 && !a.Did(config.ActionKill):
-			rows = append(rows, [2]string{"aba resume " + id, "not sure: let " + strings.Join(inj, ", ") + " run again and give " + b + " its internet back (nothing gets trusted)"})
+			rows = append(rows, [2]string{"vexward resume " + id, "not sure: let " + strings.Join(inj, ", ") + " run again and give " + b + " its internet back (nothing gets trusted)"})
 		case a.Did(config.ActionBlockProgram):
-			rows = append(rows, [2]string{"aba resume " + id, "give " + b + " its internet back (nothing gets trusted)"})
+			rows = append(rows, [2]string{"vexward resume " + id, "give " + b + " its internet back (nothing gets trusted)"})
 		}
 	case a.Verdict.Host:
 		if held {
-			rows = append(rows, [2]string{"aba kill " + id, "end that browser and what started it"},
-				[2]string{"aba resume " + id, "not sure: let them run again, without trusting them"})
+			rows = append(rows, [2]string{"vexward kill " + id, "end that browser and what started it"},
+				[2]string{"vexward resume " + id, "not sure: let them run again, without trusting them"})
 		}
 	default:
 		if held {
-			rows = append(rows, [2]string{"aba kill " + id, "it's malware: end it (it stays cut off)"})
+			rows = append(rows, [2]string{"vexward kill " + id, "it's malware: end it (it stays cut off)"})
 		}
-		rows = append(rows, [2]string{"aba trust " + id, "it's yours: undo everything and stop alerting about it"})
+		rows = append(rows, [2]string{"vexward trust " + id, "it's yours: undo everything and stop alerting about it"})
 		if held {
-			rows = append(rows, [2]string{"aba resume " + id, "not sure: let it run again, without trusting it"})
+			rows = append(rows, [2]string{"vexward resume " + id, "not sure: let it run again, without trusting it"})
 		}
 	}
 	if a.Did(config.ActionIsolate) {
-		rows = append(rows, [2]string{"aba release", "reconnect the " + platform.PC + " when it's safe"})
+		rows = append(rows, [2]string{"vexward release", "reconnect the " + platform.PC + " when it's safe"})
 	}
 	return rows
 }

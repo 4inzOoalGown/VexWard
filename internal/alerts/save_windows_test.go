@@ -7,7 +7,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 )
 
-// What happened in the VM: an instant freeze, `aba resume` 1.5 s later,
+// What happened in the VM: an instant freeze, `vexward resume` 1.5 s later,
 // then the autopsy finished and the service saved the alert again. The
 // resolution must survive that save, and the autopsy be added. (The data
 // folder is a temporary one: see paths.DataDir.)
@@ -20,7 +20,7 @@ func TestLateServiceSaveKeepsTheResolution(t *testing.T) {
 	if err := SaveFromService(a); err != nil {
 		t.Fatal(err)
 	}
-	// `aba resume <id>`, through the CLI.
+	// `vexward resume <id>`, through the CLI.
 	if _, err := Update(a.ID, func(x *Alert) { x.Status, x.Note = "resolved", "let run again by you (nothing trusted)" }); err != nil {
 		t.Fatal(err)
 	}

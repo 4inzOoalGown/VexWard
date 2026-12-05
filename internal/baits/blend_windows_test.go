@@ -33,7 +33,7 @@ func TestFakeAppMarkerIsNotAnInstall(t *testing.T) {
 		t.Fatalf("Installed = %q, %v; want the marker, not genuine", m, genuine)
 	}
 	// A decoy that's already planted stays available (it isn't taken away at
-	// the next `aba configure`)...
+	// the next `vexward configure`)...
 	for _, a := range Plan(u, map[string]bool{"discord": true}) {
 		if a.Spec.ID == "discord" && !a.Available {
 			t.Fatalf("a fake marker made the planted decoy unavailable: %s", a.Reason)

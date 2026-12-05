@@ -31,7 +31,7 @@ func TestDashboardWithoutAdminRights(t *testing.T) {
 
 	c2, s2 := pub.View()
 	out := RenderStatus(StatusData{Cfg: c2, State: s2, Service: svcctl.Running, Limited: true, AlertCount: pub.Alerts, OpenCount: pub.OpenAlerts})
-	for _, want := range []string{"RESPONSE ACTIVE", "1 process frozen", "2 of 2 baits healthy", "1 alert is waiting", "aba alerts", "v1.2.3", "File auditing"} {
+	for _, want := range []string{"RESPONSE ACTIVE", "1 process frozen", "2 of 2 baits healthy", "1 alert is waiting", "vexward alerts", "v1.2.3", "File auditing"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("dashboard missing %q:\n%s", want, out)
 		}
