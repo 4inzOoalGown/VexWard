@@ -88,7 +88,7 @@ With the settings above, signing needs an approved run, but the key still sits o
 
 1. CI builds and publishes the release **as a draft**, with the unsigned checksum lists and their attestations.
 2. The maintainer downloads the lists, checks their attestations
-   (`gh attestation verify SHA256SUMS.txt --repo vulnix0x4/a-better-antivirus`), signs them on their own machine
+   (`gh attestation verify SHA256SUMS.txt --repo 4inzOoalGown/VexWard`), signs them on their own machine
    with `ABA_SIGNING_KEY_FILE` (ideally from a hardware token), uploads the `.sig` files and publishes the draft.
 
 `scripts/sign` already reads the key from a file. What's left is splitting `release.yml` into "build a draft" and
@@ -98,9 +98,9 @@ changes how every release is made, so it's left to the maintainer.
 ## Checking a release yourself
 
 ```sh
-gh release download vX.Y.Z --repo vulnix0x4/a-better-antivirus -p 'VexWard-Setup.exe' -p 'SHA256SUMS.txt*'
+gh release download vX.Y.Z --repo 4inzOoalGown/VexWard -p 'VexWard-Setup.exe' -p 'SHA256SUMS.txt*'
 sha256sum -c --ignore-missing SHA256SUMS.txt
-gh attestation verify VexWard-Setup.exe --repo vulnix0x4/a-better-antivirus
+gh attestation verify VexWard-Setup.exe --repo 4inzOoalGown/VexWard
 ```
 
 The attestation says which workflow, commit and tag built the file. It doesn't replace the signature check (that

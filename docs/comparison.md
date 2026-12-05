@@ -41,7 +41,7 @@ tool that matters there, and you should follow your IT team's rules before addin
 
 VexWard is for a single PC and the person using it:
 
-- no kernel driver, no cloud account, nothing sent anywhere unless you set it up (see the [FAQ](FAQ.md#what-does-aba-send-over-the-internet));
+- no kernel driver, no cloud account, nothing sent anywhere unless you set it up (see the [FAQ](FAQ.md#what-does-vexward-send-over-the-internet));
 - it decides on the PC itself, in a fraction of a second, and freezes the program instead of only reporting it;
 - it's free and open source, so you can read exactly what it does.
 

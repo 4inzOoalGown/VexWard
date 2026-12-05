@@ -1,38 +1,38 @@
 {
  "aba-vs-antivirus/index.html": {
-  "sha256": "220ac0e9e6761201043bda379a8aa1cf020e75ae80a55784dc8c2bf1c3edd11e",
+  "sha256": "eb6b05df2f79afa3a4d5efde63edfa92461b725bd4938697150e2abe5fe01d10",
   "date": "2026-12-05"
  },
  "canary-files/index.html": {
-  "sha256": "10959ae7f8216386b110b83e352616f766ba820e5c95a54a49a4d19a519b9126",
+  "sha256": "2720a3d8ef2442aa26589ec060988373aee615a43a8cddf2c9fc1a202185f470",
   "date": "2026-12-05"
  },
  "check-for-infostealers/index.html": {
-  "sha256": "7574bf5e06cee7302b2f15496de53ad6bcfb48b35dd1a0d0422f88a9f84b802c",
+  "sha256": "ff63e691173dadb099958f1d1b31194e9d9c8951743508c4ef227594e3ba40b7",
   "date": "2026-12-05"
  },
  "de/index.html": {
-  "sha256": "7b3efd2c3011b9f66be63d1f58574c1cc6449c92d5c9450583b6fb8faf8db6f1",
+  "sha256": "f081ac99c23175f78317641fbcfe78b642273f542fd482ee2d17d31e0b2f417d",
   "date": "2026-12-05"
  },
  "es/index.html": {
-  "sha256": "5488c021df2eac0bb87ec67b899b5f86433c18867acc142c22396919995babf9",
+  "sha256": "a0ce955793e2c89bb0835e5807dd5384faf2726cf6cb1b5a60a9441e74ea9960",
   "date": "2026-12-05"
  },
  "fr/index.html": {
-  "sha256": "128d298c062c229537efd4924422373c535e2b657b7c2482d99fa1f657ee0316",
+  "sha256": "67e1a9bf0060d0291300983d5e7c924ecc3537a8dc6906c6dbad085ed6aba0f0",
   "date": "2026-12-05"
  },
  "index.html": {
-  "sha256": "761595afa332ff4fad5eb268d5e5e5191e6f15c3d41d66976785f68957b65c8d",
+  "sha256": "6aa377b0cac1935f8415af3a7311451386f6942fdff775737a5ece4565122cab",
   "date": "2026-12-05"
  },
  "pt-br/index.html": {
-  "sha256": "8c05dfa0769d3bf5729764c5ffeb4bb56f7cb08444233f352d87da9f905b0f3c",
+  "sha256": "c9bbcbf61d28cc8a1c0f5fc36be198426c482e18bd3a0bfbc358d5ab333f9e87",
   "date": "2026-12-05"
  },
  "what-is-an-infostealer/index.html": {
-  "sha256": "b025402af2dc055adee1cc107a876ade72082441de3fb1b55d8fefd53ea5dfc3",
+  "sha256": "cda3347cde870998ef94678933b129af3fa3e6f353443f0d005fe72ea3366fe4",
   "date": "2026-12-05"
  }
 }

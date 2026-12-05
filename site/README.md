@@ -136,7 +136,7 @@ file server. Leave Cloudflare's Web Analytics switched off for the project.
   "Unsigned installer" in `css/site.css`.
 - **Code signing policy page:** the footer of `index.html` has a commented-out link for it.
 - **The download links** never change between releases: `releases/latest/download/VexWard-Setup.exe` (Windows),
-  `releases/latest/download/ABA-macOS.pkg` (macOS) and `install.sh` on `main` (Linux).
+  `releases/latest/download/VexWard-macOS.pkg` (macOS) and `install.sh` on `main` (Linux).
 - **A desktop app for macOS:** the macOS card says there isn't one yet.
 - **The address** is `https://abetterantivirus.com/` (in `index.html`: `canonical`, `og:url`, `og:image`).
 - **New app pictures:** they come from the demo itself, at 1440 x 900 @2x, as WebP at 1200 and 2400 wide
