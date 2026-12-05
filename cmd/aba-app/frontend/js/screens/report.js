@@ -278,10 +278,14 @@ export function createReport(app) {
       row(t('prog.ranAs'), p.user), p.origin && p.origin.line ? h('div', h('dt', t('prog.cameFrom')), h('dd.sel', originWords(p.origin), h('small', t('prog.lead')))) : null,
       row(t('prog.process'), p.exited ? t('prog.ended', { pid: String(p.pid) }) : String(p.pid)),
       sha ? h('div', h('dt', t('prog.fingerprint')), h('dd.mono.sel', sha, copyButton(app.bridge, () => p.sha256, t('ui.copy'), 'sm ghost'))) : null,
+      a.scan ? row(t('prog.scan'), scanWords(a.scan), a.scan.found ? 'redt' : '') : null,
       a.baits.length ? row(t('prog.baits', { n: a.baits.length }), a.baits.map(b => goT(b.label)).join(', ')) : null));
   }
 
   // Where the browser said a file came from ("Downloaded from …").
+  const scanWords = sc => sc.found ? t('cscan.found', { scanner: sc.scanner, n: sc.found, what: sc.threats.slice(0, 3).join(', ') || '' }) + (sc.scanner === 'Microsoft Defender' ? ' ' + t('cscan.dealt') : '')
+    : sc.error ? t('cscan.failed', { scanner: sc.scanner, why: sc.error })
+      : t(sc.folder ? 'cscan.cleanFolder' : 'cscan.clean', { scanner: sc.scanner });
   const originWords = o => language() !== 'en' && o.line.startsWith('Downloaded from ') ? t('prog.downloadedFrom', { url: o.line.slice(16) }) : goN(o.line);
   // What started it, oldest first: "explorer.exe → ecmds.exe (pid 4410) → rundll32.exe".
   const chain = steps => steps.map(st => st.ended ? t('prog.chainEnded', { pid: String(st.pid) }) : st.pid ? t('prog.chainPid', { name: st.name, pid: String(st.pid) }) : st.name).join(' → ');

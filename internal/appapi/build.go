@@ -642,6 +642,11 @@ func (s *Source) Alert(a *alerts.Alert) *Alert {
 		}
 		out.Clipper = &Clipper{Wallet: a.Autopsy.AttackerWallet, Note: n}
 	}
+	if sc := a.Scan; sc != nil {
+		v := &ScanView{Scanner: sc.Scanner, Time: sc.Time, Found: sc.Found, Threats: append([]string{}, sc.Threats...), Error: sc.Error}
+		v.Folder = a.Process != nil && len(sc.Paths) > 0 && sc.Paths[0] != a.Process.Image
+		out.Scan = v
+	}
 	if a.Autopsy != nil {
 		out.Report = report(a, st)
 	}

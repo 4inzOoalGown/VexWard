@@ -7,3 +7,7 @@ import "context"
 func scanner() string { return "" }
 
 func run(ctx context.Context, home string) (int, []string, error) { return 0, nil, ErrNoScanner }
+
+func scanPaths(ctx context.Context, paths []string) (int, []string, error) {
+	return 0, nil, ErrNoScanner
+}

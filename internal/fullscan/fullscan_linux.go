@@ -54,6 +54,19 @@ func run(ctx context.Context, home string) (int, []string, error) {
 			}
 		}
 	}
+	return clamScan(ctx, exe, daemon, dirs)
+}
+
+// scanPaths has ClamAV look at just these files and folders.
+func scanPaths(ctx context.Context, paths []string) (int, []string, error) {
+	exe, daemon := clam()
+	if exe == "" {
+		return 0, nil, ErrNoScanner
+	}
+	return clamScan(ctx, exe, daemon, paths)
+}
+
+func clamScan(ctx context.Context, exe string, daemon bool, dirs []string) (int, []string, error) {
 	args := []string{"--infected", "--no-summary"}
 	if daemon {
 		args = append(args, "--fdpass", "--multiscan")

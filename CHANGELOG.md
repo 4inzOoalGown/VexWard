@@ -18,6 +18,9 @@
 - OneDrive uploading the documents in your folders (ABA's among them, the ransomware early-warning photo in
   Pictures too) is noted, never frozen, whatever the protection level. Only Microsoft's own OneDrive, where it
   installs itself, and it's still checked for a DLL riding in it.
+- Right after a critical catch (not a program that's only suspicious) Microsoft Defender scans the program's
+  file and the folder it came from (ClamAV on Linux where it's installed). The report says what it found, and
+  your phone hears at once when it found something.
 - New switch, off unless you turn it on: hide the bait documents in Explorer (password lists, seed phrase, backup
   codes, the KeePass file, the ransomware early-warning files), so you don't open one by mistake. Programs that list
   the folder still see them, but a stealer that skips hidden files skips them too, which the switch says.

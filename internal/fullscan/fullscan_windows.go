@@ -49,11 +49,31 @@ var threatRe = regexp.MustCompile(`(?m)^\s*Threat\s*:\s*(.+?)\s*$`)
 // finds itself (quarantine, as it's set up), and lists it in Windows
 // Security's protection history. Exit code 2: it found something.
 func run(ctx context.Context, home string) (int, []string, error) {
+	return mpScan(ctx, "-Scan", "-ScanType", "2")
+}
+
+// scanPaths asks Defender for a custom scan (-ScanType 3) of each path.
+func scanPaths(ctx context.Context, paths []string) (int, []string, error) {
+	total, all := 0, []string(nil)
+	for _, p := range paths {
+		n, items, err := mpScan(ctx, "-Scan", "-ScanType", "3", "-File", p)
+		total += n
+		for _, it := range items {
+			all = addItem(all, it)
+		}
+		if err != nil {
+			return total, all, err
+		}
+	}
+	return total, all, nil
+}
+
+func mpScan(ctx context.Context, args ...string) (int, []string, error) {
 	exe := mpCmdRun()
 	if exe == "" {
 		return 0, nil, ErrNoScanner
 	}
-	cmd := exec.CommandContext(ctx, exe, "-Scan", "-ScanType", "2")
+	cmd := exec.CommandContext(ctx, exe, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
 	out, err := cmd.CombinedOutput()
 	text := strings.ReplaceAll(string(out), "\r", "")
