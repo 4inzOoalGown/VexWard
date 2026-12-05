@@ -41,6 +41,9 @@ func main() {
 	os.MkdirAll(*out, 0o755)
 
 	edge := `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
+	if e := os.Getenv("BROWSER"); e != "" {
+		edge = e
+	}
 	bg, fg := "#0C0C0C", "#CCCCCC"
 	if *light {
 		bg, fg = "#F7F7F7", "#1F2328"

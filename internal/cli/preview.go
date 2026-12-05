@@ -28,6 +28,7 @@ func Previews() []Screen {
 	add := func(name, s string) { out = append(out, Screen{name, s}) }
 	// The Windows screens, from whatever system renders them.
 	ui.TrapsAvailable = func() (bool, bool) { return true, true }
+	words.watchedBy = "%d planted, watched by Windows' own file auditing"
 
 	add("01-welcome", renderWelcome())
 	add("02-help", rootHelp(newRoot()))
