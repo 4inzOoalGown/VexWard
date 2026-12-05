@@ -6,7 +6,7 @@ VexWard is a free, open-source infostealer detector for Windows, macOS and Linux
 
 </div>
 
-> **Where it comes from:** VexWard is based on [A Better Antivirus](https://github.com/vulnix0x4/a-better-antivirus) by vulnix0x4 (MIT License). ZockstubeTV took it and extended it for their own use: popups, phone alerts and reports in German and other languages, a monthly full scan, a Defender scan right after a catch, a weekly self-test, and more (see [CHANGELOG.md](CHANGELOG.md)). Anyone may use it, under the same MIT License.
+> **Where it comes from:** VexWard is based on [A Better Antivirus](https://github.com/vulnix0x4/a-better-antivirus) by vulnix0x4 (MIT License). 4inzOoalGown took it and extended it for their own use: popups, phone alerts and reports in German and other languages, a monthly full scan, a Defender scan right after a catch, a weekly self-test, and more (see [CHANGELOG.md](CHANGELOG.md)). Anyone may use it, under the same MIT License.
 
 <div align="center">
 
@@ -466,4 +466,4 @@ Found a way to bypass or abuse VexWard? Please report it privately: see [SECURIT
 
 ## License
 
-[MIT](LICENSE): the original A Better Antivirus is by its contributors, the changes in VexWard are by ZockstubeTV.
+[MIT](LICENSE): the original A Better Antivirus is by its contributors, the changes in VexWard are by 4inzOoalGown.

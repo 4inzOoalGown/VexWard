@@ -35,7 +35,7 @@ const AppName = "VexWard"
 const TerminalName = "VexWard dashboard"
 
 const (
-	appPublisher = "ZockstubeTV (based on A Better Antivirus)"
+	appPublisher = "4inzOoalGown (based on A Better Antivirus)"
 	appURL       = "https://github.com/4inzOoalGown/VexWard"
 
 	// Windows lists whatever has a key under here. The key's own name is never shown.
