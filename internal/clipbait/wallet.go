@@ -7,7 +7,7 @@ package clipbait
 // private key, derived from a seed ABA keeps with its other secrets, so that
 // if anything were ever sent to one (nobody should: a bait is only on the
 // clipboard for seconds, while nobody is at the PC), it isn't lost:
-// `vexward clipboard key <address>` gives its key.
+// `aba clipboard key <address>` gives its key.
 //
 // The cryptography is the standard one (secp256k1 keys, SHA-256 and
 // RIPEMD-160 for Bitcoin, Keccak-256 for Ethereum and Tron), written out here
@@ -30,7 +30,7 @@ import (
 type Keys struct {
 	Seed []byte
 	// Record (if set) is told about every address handed out, with the index
-	// it was made from: what `vexward clipboard key` needs to find its key again.
+	// it was made from: what `aba clipboard key` needs to find its key again.
 	// An address it couldn't record isn't handed out.
 	Record func(c Coin, index uint64, address string) error
 }
@@ -60,7 +60,7 @@ func (k *Keys) Bait(c Coin) string {
 func (k *Keys) Private(c Coin, i uint64) *big.Int {
 	for try := uint32(0); ; try++ {
 		m := hmac.New(sha256.New, k.Seed)
-		fmt.Fprintf(m, "vexward clipboard bait|%s|%d|%d", c, i, try)
+		fmt.Fprintf(m, "aba clipboard bait|%s|%d|%d", c, i, try)
 		d := new(big.Int).SetBytes(m.Sum(nil))
 		if d.Sign() > 0 && d.Cmp(curveN) < 0 {
 			return d
