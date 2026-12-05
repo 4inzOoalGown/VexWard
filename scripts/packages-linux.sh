@@ -146,7 +146,7 @@ sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1 ||
   { sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1; } ||
   { echo "      (WebKitGTK couldn't be fetched: installing without the Recommends)"; sudo apt-get install -y -qq --no-install-recommends "$deb" > "$WORK/apt.txt" 2>&1; } ||
   { cat "$WORK/apt.txt"; fail "the .deb didn't install"; }
-grep -q "sudo aba install" "$WORK/apt.txt" || { cat "$WORK/apt.txt"; fail "the package didn't say how to set VexWard up"; }
+grep -q "sudo vexward install" "$WORK/apt.txt" || { cat "$WORK/apt.txt"; fail "the package didn't say how to set VexWard up"; }
 [ "$(dpkg-query -W -f '${Status}' a-better-antivirus)" = "install ok installed" ] || fail "dpkg doesn't list the package as installed"
 [ "$(readlink -f "$(command -v aba)")" = /usr/bin/aba ] || fail "aba on the PATH isn't the package's: $(command -v aba)"
 ok "installed: $(dpkg-query -W -f '${Package} ${Version}' a-better-antivirus), /usr/bin/aba"
