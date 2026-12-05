@@ -49,7 +49,7 @@ func empty(t *testing.T, dir string) {
 		t.Fatalf("%s: %v (it must still be there)", dir, err)
 	}
 	if len(ents) != 0 {
-		t.Fatalf("ABA wrote into %s through a junction: %v", dir, ents)
+		t.Fatalf("VexWard wrote into %s through a junction: %v", dir, ents)
 	}
 }
 
@@ -228,7 +228,7 @@ func TestCustomPathShapes(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(u.Documents, "Taxes")); !os.IsNotExist(err) {
-		t.Errorf("the folder ABA made is still there (%v)", err)
+		t.Errorf("the folder VexWard made is still there (%v)", err)
 	}
 }
 

@@ -22,7 +22,7 @@ func leaveTour(left []string) (string, error) {
 		if !tour.Asks(left) {
 			return "nothing left to ask", nil
 		}
-		return "no ABA app: " + stayOff(left), nil
+		return "no VexWard app: " + stayOff(left), nil
 	}
 	if err := tour.Write(left); err != nil {
 		return "", err

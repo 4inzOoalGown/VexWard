@@ -4,7 +4,7 @@
 const api = () => window.go && window.go.main && window.go.main.API;
 const call = (name, ...args) => {
   const a = api();
-  if (!a || typeof a[name] !== 'function') return Promise.reject(new Error('ABA is not connected (' + name + ')'));
+  if (!a || typeof a[name] !== 'function') return Promise.reject(new Error('VexWard is not connected (' + name + ')'));
   try { return Promise.resolve(a[name](...args)); } catch (e) { return Promise.reject(e); }
 };
 
@@ -43,7 +43,7 @@ export const bridge = {
   whatsNewSeen: ids => call('WhatsNewSeen', Array.isArray(ids) ? ids.map(String) : []).then(Boolean).catch(() => false),
   // -> {ok, message, details}; never rejects (a failed call is a failed action).
   act: (kind, id = '', arg = '') => data('Act', kind, id, arg)
-    .then(r => r && typeof r === 'object' ? { ok: !!r.ok, message: String(r.message || ''), details: r.details } : { ok: false, message: 'ABA gave no answer.' })
+    .then(r => r && typeof r === 'object' ? { ok: !!r.ok, message: String(r.message || ''), details: r.details } : { ok: false, message: 'VexWard gave no answer.' })
     .catch(e => ({ ok: false, message: String(e && e.message || e) })),
   progress: () => data('Progress').catch(() => ({ running: false, events: [] })),
   openElevated: () => data('OpenElevated').catch(e => String(e && e.message || e)),

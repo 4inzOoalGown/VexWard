@@ -109,7 +109,7 @@ func CustomPath(p string, u config.UserInfo) (string, error) {
 	p = filepath.Clean(p)
 	home := filepath.Clean(u.Profile)
 	if u.Profile == "" || home == "/" {
-		return "", errors.New("ABA doesn't know your home folder")
+		return "", errors.New("VexWard doesn't know your home folder")
 	}
 	rel, err := filepath.Rel(home, p)
 	if err != nil || rel == "." || rel == ".." || strings.HasPrefix(rel, "../") {
@@ -147,7 +147,7 @@ func CustomPath(p string, u config.UserInfo) (string, error) {
 				return "", fmt.Errorf("%s isn't yours (it belongs to user %d)", cur, st.Uid)
 			}
 			if uint64(st.Nlink) > 1 {
-				return "", fmt.Errorf("%s %w (it has another name: a hard link): ABA won't use it", cur, ErrRedirect)
+				return "", fmt.Errorf("%s %w (it has another name: a hard link): VexWard won't use it", cur, ErrRedirect)
 			}
 		}
 	}
@@ -203,7 +203,7 @@ func asPerson(u config.UserInfo, path string, fn func()) error {
 	}
 	uid, gid := personIDs(u, path)
 	if uid == 0 {
-		return fmt.Errorf("%s: ABA won't make or remove files there with root's rights (it isn't in a folder of yours)", path)
+		return fmt.Errorf("%s: VexWard won't make or remove files there with root's rights (it isn't in a folder of yours)", path)
 	}
 	return asIDs(uid, gid, path, fn)
 }

@@ -79,7 +79,7 @@ func install() (string, error) {
 		exec.Command("/bin/launchctl", "bootout", domain+"/"+label).Run()
 		exec.Command("/bin/launchctl", "bootstrap", domain, agentFile()).Run()
 	}
-	return "launchd checks ABA at login and every hour, and says if it isn't running", nil
+	return "launchd checks VexWard at login and every hour, and says if it isn't running", nil
 }
 
 func remove() error {
@@ -98,7 +98,7 @@ func status() (bool, string) {
 	if _, err := os.Stat(agentFile()); err != nil {
 		return false, "its launchd agent is missing (" + agentFile() + ")"
 	}
-	return true, "launchd checks ABA at login and every hour (" + label + ")"
+	return true, "launchd checks VexWard at login and every hour (" + label + ")"
 }
 
 func current() bool {

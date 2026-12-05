@@ -8,7 +8,7 @@ import (
 // Linux: not available (docs/ransomware-undo.md): ABA's ransomware rule
 // doesn't work here (fanotify doesn't say an open was for writing), and most
 // home folders are on ext4, which has no snapshots.
-var errLinux = errors.New("ransomware undo isn't available on Linux: ABA can't tell ransomware's writes apart here, and most Linux disks (ext4) keep no snapshots")
+var errLinux = errors.New("ransomware undo isn't available on Linux: VexWard can't tell ransomware's writes apart here, and most Linux disks (ext4) keep no snapshots")
 
 type sysLinux struct{}
 

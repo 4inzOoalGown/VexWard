@@ -127,19 +127,19 @@ type NetShieldFacts struct {
 var Items = []Item{
 	{
 		ID: "app", Since: "v0.10.3", Icon: "shield", Color: "green",
-		Kicker: "New", Title: "ABA has an app now",
-		Text: "Everything ABA does, in one window: what it caught and why, your baits, and every setting. The terminal still works as before, and your settings came along.",
+		Kicker: "New", Title: "VexWard has an app now",
+		Text: "Everything VexWard does, in one window: what it caught and why, your baits, and every setting. The terminal still works as before, and your settings came along.",
 		Points: []Point{
 			{Icon: "home", Title: "Home", Text: "Are you protected? The safe test is one click away.", Screen: "home"},
 			{Icon: "history", Title: "History", Text: "Every catch, with its full report.", Screen: "history"},
-			{Icon: "hook", Title: "Baits", Text: "The fakes ABA planted for stealers.", Screen: "baits"},
+			{Icon: "hook", Title: "Baits", Text: "The fakes VexWard planted for stealers.", Screen: "baits"},
 			{Icon: "sliders", Title: "Settings", Text: "Every setting the terminal has, and more.", Screen: "settings"},
 		},
 	},
 	{
 		ID: "netshield", Since: "v0.10.3", Icon: "netshield", Color: "green", When: WhenNetShieldOff,
 		Kicker: "New: NetShield", Title: "Block bad sites",
-		Text: "NetShield keeps every app on this PC away from sites on public block lists. If ABA ever stops, your internet works as before. It stays off unless you turn it on.",
+		Text: "NetShield keeps every app on this PC away from sites on public block lists. If VexWard ever stops, your internet works as before. It stays off unless you turn it on.",
 		Note: "More lists, such as telemetry, adult sites and gambling, are in Settings › NetShield.",
 		Action: &Action{Kind: "netshield-list", Arg: "on", Label: "Turn on", Done: "NetShield is on.",
 			choose: []string{"malware", "ads"}},
@@ -149,7 +149,7 @@ var Items = []Item{
 		// it's for each person to decide in Settings (owner, 2026-12-01).
 		ID: "undo", Since: "v0.10.3", Icon: "history", Color: "ice", When: WhenUndoOff,
 		Kicker: "New: ransomware undo", Title: "Get your files back after ransomware",
-		Text: "If you turn it on, ABA has the system keep a copy of your disk every few hours. If ABA ever stops ransomware, it shows which of your files the attack changed and puts them back as they were. It's off: it uses disk space, so turn it on in Settings › Undo if you want it.",
+		Text: "If you turn it on, VexWard has the system keep a copy of your disk every few hours. If VexWard ever stops ransomware, it shows which of your files the attack changed and puts them back as they were. It's off: it uses disk space, so turn it on in Settings › Undo if you want it.",
 		Note: "Windows: at most 3% of the disk; Mac: copies kept a day.",
 		Open: &Place{Screen: "settings", Tab: "undo", Label: "Open Settings › Undo"},
 	},

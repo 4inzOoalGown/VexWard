@@ -357,7 +357,7 @@ func stopsAt(l *link) (bool, string) {
 func JudgePrompt(pid uint32, image string, kind PromptKind) PromptVerdict {
 	links := chain(pid, image)
 	if len(links) == 0 {
-		return PromptVerdict{Level: PromptWarn, Reasons: []string{"ABA couldn't see which program this was"}}
+		return PromptVerdict{Level: PromptWarn, Reasons: []string{"VexWard couldn't see which program this was"}}
 	}
 	v := PromptVerdict{Root: promptRoot(pid)}
 	// The chain's own part: up to where it stops.
@@ -473,7 +473,7 @@ func JudgePrompt(pid uint32, image string, kind PromptKind) PromptVerdict {
 			v.Reasons = []string{"it was started by the system for an administrator (as root, or from a script only an administrator can have put there): an administrator's or a device-management tool's own"}
 		case doubt != "" || given:
 			v.Level = PromptWarn
-			v.Reasons = []string{orStr(doubt, "it was started in the background (by "+links[len(links)-1].name+"), not by an app ABA can vouch for")}
+			v.Reasons = []string{orStr(doubt, "it was started in the background (by "+links[len(links)-1].name+"), not by an app VexWard can vouch for")}
 		default:
 			v.Level = PromptWarn
 			v.Reasons = []string{me.name + " was started in the background (by " + links[len(links)-1].name + ")"}

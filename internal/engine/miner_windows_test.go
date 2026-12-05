@@ -40,7 +40,7 @@ func TestMinerInsideSignedSystemProgramIsCaught(t *testing.T) {
 		t.Errorf("bait hit: %+v", a.Baits)
 	}
 	why := strings.Join(a.Verdict.Reasons, " | ")
-	for _, want := range []string{"tried to mine cryptocurrency", "43iNancbmDEMOkv43M", "XMRig/6.24.0", "pool.hashvault.pro", "conhost.exe is part of Windows, and Windows' own programs never mine", "aba miners off", "ABA sent nothing anywhere"} {
+	for _, want := range []string{"tried to mine cryptocurrency", "43iNancbmDEMOkv43M", "XMRig/6.24.0", "pool.hashvault.pro", "conhost.exe is part of Windows, and Windows' own programs never mine", "aba miners off", "VexWard sent nothing anywhere"} {
 		if !strings.Contains(why, want) {
 			t.Errorf("the alert should say %q: %v", want, a.Verdict.Reasons)
 		}

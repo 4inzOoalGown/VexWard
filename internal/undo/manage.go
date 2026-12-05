@@ -20,7 +20,7 @@ import (
 func Volumes(sys System, u config.UserInfo) ([]string, error) {
 	roots, _ := Scope(u)
 	if len(roots) == 0 {
-		return nil, errors.New("ABA doesn't know whose files to protect")
+		return nil, errors.New("VexWard doesn't know whose files to protect")
 	}
 	var out []string
 	var firstErr error
@@ -130,7 +130,7 @@ func Take(sys System, cfg *config.Config, now time.Time) (made []Copy, skipped [
 		if n >= p.MaxCopies {
 			// (Windows keeps 64 a disk and drops the oldest past that,
 			// System Restore points too: ABA stays well under.)
-			skipped = append(skipped, fmt.Sprintf("ABA already has %d copies of this disk", n))
+			skipped = append(skipped, fmt.Sprintf("VexWard already has %d copies of this disk", n))
 			continue
 		}
 		if n == 0 {
@@ -163,7 +163,7 @@ func Take(sys System, cfg *config.Config, now time.Time) (made []Copy, skipped [
 				fitLimit(sys, v, sp2, want, true)
 			}
 		}
-		c.Ours, c.Kind = true, "ABA"
+		c.Ours, c.Kind = true, "VexWard"
 		Logf("ransomware undo: made %s (%s)", c.ID, c.Created.Local().Format(time.DateTime))
 		note("made", config.UndoCopy{ID: c.ID, Volume: c.Volume, Device: c.Device, Created: c.Created})
 		if err := update(func(u *config.UndoState) {
@@ -348,13 +348,13 @@ func fitLimit(sys System, v string, sp Space, want int64, created bool) error {
 			nr = &c
 		}
 		if nr != nil && rec != nil && nr.Theirs && !rec.Theirs {
-			Logf("ransomware undo: someone changed the shadow storage limit of %s to %s: ABA leaves it as it is", v, Size(sp.Max))
+			Logf("ransomware undo: someone changed the shadow storage limit of %s to %s: VexWard leaves it as it is", v, Size(sp.Max))
 		}
 		u.Storage = withStorage(u.Storage, v, nr)
 		return nil
 	})
 	if err != nil {
-		return fmt.Errorf("ABA's state: %w (the limit is left as it is)", err)
+		return fmt.Errorf("VexWard's state: %w (the limit is left as it is)", err)
 	}
 	if !change {
 		return nil
@@ -457,14 +457,14 @@ func PruneNow(sys System, cfg *config.Config, now time.Time) ([]Drop, error) {
 }
 
 func copyOf(c config.UndoCopy) Copy {
-	return Copy{ID: c.ID, Volume: c.Volume, Device: c.Device, Created: c.Created, Ours: true, Kind: "ABA"}
+	return Copy{ID: c.ID, Volume: c.Volume, Device: c.Device, Created: c.Created, Ours: true, Kind: "VexWard"}
 }
 
 // Logf, when set, hears what happens to ABA's copies (the service's log).
 var Logf = func(format string, args ...any) {}
 
 func forget(ids ...string) error {
-	Logf("ransomware undo: off ABA's record: %s", strings.Join(ids, ", "))
+	Logf("ransomware undo: off VexWard's record: %s", strings.Join(ids, ", "))
 	return update(func(u *config.UndoState) {
 		var keep []config.UndoCopy
 		for _, c := range u.Copies {
@@ -607,9 +607,9 @@ func Off(sys System) []string {
 	n := len(ownCopies())
 	var lines []string
 	if n > 0 {
-		left := fmt.Sprintf("ABA's %d copies stay until they age out", n)
+		left := fmt.Sprintf("VexWard's %d copies stay until they age out", n)
 		if n == 1 {
-			left = "ABA's copy stays until it ages out"
+			left = "VexWard's copy stays until it ages out"
 		}
 		lines = append([]string{left}, lines...)
 	}
@@ -679,7 +679,7 @@ func TurnOff(sys System) ([]string, error) {
 	// Off ABA's record first, then deleted: the service's tripwire must
 	// never see one of them go while it's still on record as ABA's.
 	copies := st.Undo.Copies
-	Logf("ransomware undo: turning off, deleting ABA's %d copies", len(copies))
+	Logf("ransomware undo: turning off, deleting VexWard's %d copies", len(copies))
 	update(func(u *config.UndoState) { u.Copies = nil })
 	n := 0
 	var failed []config.UndoCopy
@@ -696,7 +696,7 @@ func TurnOff(sys System) ([]string, error) {
 		update(func(u *config.UndoState) { u.Copies = append(u.Copies, failed...) })
 	}
 	if n > 0 {
-		lines = append(lines, fmt.Sprintf("deleted ABA's %d cop%s", n, plural(n, "y", "ies")))
+		lines = append(lines, fmt.Sprintf("deleted VexWard's %d cop%s", n, plural(n, "y", "ies")))
 	}
 	lines = append(lines, PutLimitsBack(sys)...)
 	if len(lines) == 0 {
@@ -736,7 +736,7 @@ func All(sys System, u config.UserInfo) ([]Copy, error) {
 		}
 		for _, c := range cs {
 			if _, ok := own[strings.ToLower(c.ID)]; ok {
-				c.Ours, c.Kind = true, "ABA"
+				c.Ours, c.Kind = true, "VexWard"
 			}
 			out = append(out, c)
 		}
@@ -848,7 +848,7 @@ func PlanFor(sys System, cfg *config.Config, st *config.State, req Request) (*Pl
 	}
 	roots, skip := Scope(cfg.User)
 	if len(roots) == 0 {
-		return nil, nil, errors.New("ABA doesn't know whose files to protect")
+		return nil, nil, errors.New("VexWard doesn't know whose files to protect")
 	}
 	all, err := All(sys, cfg.User)
 	if err != nil {
@@ -909,7 +909,7 @@ func PlanFor(sys System, cfg *config.Config, st *config.State, req Request) (*Pl
 			}
 		}
 		if !known {
-			p.Notes = append(p.Notes, "ABA doesn't know when "+a.ExeName()+" started: everything that changed since the copy, up to when it was stopped, counts.")
+			p.Notes = append(p.Notes, "VexWard doesn't know when "+a.ExeName()+" started: everything that changed since the copy, up to when it was stopped, counts.")
 		}
 		if !stopped {
 			p.Notes = append(p.Notes, a.ExeName()+" wasn't stopped: end it first (Kill it), or it can damage the files again.")

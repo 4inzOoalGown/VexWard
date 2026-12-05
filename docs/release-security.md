@@ -1,7 +1,7 @@
 # Release security
 
-How ABA's releases are protected, and what the maintainer has to set up for it. The short version: **the release
-key is the most valuable secret ABA has.** Whoever can sign with it can make every PC with automatic updates on run
+How VexWard's releases are protected, and what the maintainer has to set up for it. The short version: **the release
+key is the most valuable secret VexWard has.** Whoever can sign with it can make every PC with automatic updates on run
 their code as SYSTEM. Everything here is about making that key hard to use for anyone but the maintainer, and
 survivable if it leaks.
 
@@ -9,7 +9,7 @@ survivable if it leaks.
 
 | Step | What it stops |
 |---|---|
-| `SHA256SUMS*.txt` signed with the ed25519 release key; the public half is compiled into ABA | a swapped file on GitHub's CDN, a mirror, a TLS-intercepting proxy |
+| `SHA256SUMS*.txt` signed with the ed25519 release key; the public half is compiled into VexWard | a swapped file on GitHub's CDN, a mirror, a TLS-intercepting proxy |
 | Versions are in the signed file names; `Newer()` refuses anything not strictly newer | replaying an old signed release, downgrades |
 | Next keys and revoked keys (`update.NextKeys`, `update.RevokedKeys`) | a lost or leaked key being the end of automatic updates |
 | Every job that can read `ABA_SIGNING_KEY` runs in the `release` environment (Windows, Linux and macOS) | a workflow or job outside the release path reaching the key |
@@ -41,7 +41,7 @@ get it signed.
 
 ## Making the next key (once, offline)
 
-A next key is made ahead of time and kept on no computer that's online; its public half ships in ABA already. If
+A next key is made ahead of time and kept on no computer that's online; its public half ships in VexWard already. If
 the current key leaks, the release that rotates is signed with the next one, which every PC already trusts.
 
 ```sh
@@ -104,4 +104,4 @@ gh attestation verify ABA-Setup.exe --repo vulnix0x4/a-better-antivirus
 ```
 
 The attestation says which workflow, commit and tag built the file. It doesn't replace the signature check (that
-is what ABA itself relies on), but it shows whether a signed file really came out of `release.yml`.
+is what VexWard itself relies on), but it shows whether a signed file really came out of `release.yml`.

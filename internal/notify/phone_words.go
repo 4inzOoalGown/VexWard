@@ -59,7 +59,7 @@ func fromAlertLocalized(a *alerts.Alert) Message {
 	// The app on the phone already says it's ABA: "ABA: " (French "ABA : ")
 	// would only take room on the lock screen.
 	title := popupTitle(a)
-	if rest, ok := strings.CutPrefix(title, "ABA"); ok {
+	if rest, ok := strings.CutPrefix(title, "VexWard"); ok {
 		title = strings.TrimLeft(rest, ": \u00a0\u202f")
 	}
 	m := Message{Title: titled(title), Priority: 3}

@@ -214,12 +214,12 @@ func clipboardTestFailed(r *clipbait.TestResult) error {
 			hint("Run it again, and keep your hands off the mouse and keyboard until it's done.")
 		case strings.Contains(r.Reason, "the clipboard holds"), strings.Contains(r.Reason, "couldn't be read"),
 			strings.Contains(r.Reason, "very large"):
-			hint("ABA only puts a bait over text it can put back exactly. Copy a few words of text and run it again.")
+			hint("VexWard only puts a bait over text it can put back exactly. Copy a few words of text and run it again.")
 		default:
 			hint("Run it again in a moment.")
 		}
 	case "unproven":
-		bad("ABA saw the fake clipper swap the bait, but couldn't prove which program did it.")
+		bad("VexWard saw the fake clipper swap the bait, but couldn't prove which program did it.")
 		if r.Reason != "" {
 			hint("It stopped because " + r.Reason + ". Run it again, and keep your hands off the mouse and keyboard.")
 		} else {
@@ -257,7 +257,7 @@ func runClipboardTest() error {
 	fmt.Println(ui.Banner("safe test"))
 	fmt.Println()
 	fmt.Println(" " + ui.Plain.Render("A harmless fake clipper in your Temp folder is about to swap the fake wallet address"))
-	fmt.Println(" " + ui.Plain.Render("ABA puts on the clipboard. ") + ui.Bold.Render("Don't touch the mouse or keyboard for a few seconds."))
+	fmt.Println(" " + ui.Plain.Render("VexWard puts on the clipboard. ") + ui.Bold.Render("Don't touch the mouse or keyboard for a few seconds."))
 	fmt.Println()
 	clipper, err := startTestCopy(b, "test-clipper")
 	if err != nil {
@@ -303,20 +303,20 @@ func runClipboardTest() error {
 	}
 	if found == nil {
 		os.Remove(paths.TestFile())
-		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("ABA didn't catch it within 30 seconds."))
+		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("VexWard didn't catch it within 30 seconds."))
 		fmt.Println("   " + ui.Dim.Render("A bait only goes out while the clipboard holds text or nothing (copy some text and try"))
 		fmt.Println("   " + ui.Dim.Render("again), and stops the moment the mouse or keyboard is used. The log says what happened: "+paths.LogFile()))
 		return exitf("test failed")
 	}
 	rows := [][2]string{{"Caught", ui.TierWord(found.Tier) + ui.Dim.Render(": it swapped the fake wallet address")}}
 	if found.Did(config.ActionFreeze) {
-		rows = append(rows, [2]string{"Frozen", ui.Dim.Render("while ABA proved it was the one")})
+		rows = append(rows, [2]string{"Frozen", ui.Dim.Render("while VexWard proved it was the one")})
 	}
 	rows = append(rows, [2]string{"Cleaned up", ui.Dim.Render("the fake clipper was killed and deleted, your clipboard put back")})
 	for _, r := range rows {
 		fmt.Printf(" %s %s %s\n", ui.Good.Bold(true).Render(ui.IconOK), ui.Plain.Render(fmt.Sprintf("%-11s", r[0])), r[1])
 	}
-	fmt.Println("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything ABA saw: ") +
+	fmt.Println("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") +
 		ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]))
 	return nil
 }

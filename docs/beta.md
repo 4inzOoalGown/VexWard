@@ -1,9 +1,9 @@
 # Betas: new versions a few days early
 
-Anyone can choose to get new versions of ABA a few days before everyone else, to try them and report problems
+Anyone can choose to get new versions of VexWard a few days before everyone else, to try them and report problems
 before a release reaches every PC. This page explains how that works and how a beta is published.
 
-## For people using ABA
+## For people using VexWard
 
 - **App:** Settings → Updates → **Get new versions early (beta)**.
 - **Terminal:** `aba update channel beta` (as administrator; `sudo` on macOS and Linux). `aba update channel` says
@@ -21,7 +21,7 @@ Off by default. What changes when it's on:
 Installed a beta by hand (its `ABA-Setup.exe` or package from the releases page)? Switch the channel on too, or that
 PC waits for the release and then stays on releases.
 
-To go back: switch it off, or `aba update channel stable`. ABA never installs an older version, so a PC that runs a
+To go back: switch it off, or `aba update channel stable`. VexWard never installs an older version, so a PC that runs a
 beta keeps it until a release at least as new is out (the beta of 0.11.0 stays until 0.11.0 itself), and from then
 on gets releases only.
 

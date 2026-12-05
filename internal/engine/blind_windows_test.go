@@ -67,7 +67,7 @@ func TestBlinderFrozenAndPutBack(t *testing.T) {
 	if !strings.Contains(a.Title, "setup_x64.exe") || !strings.Contains(a.Summary, "put it back") {
 		t.Fatalf("title %q summary %q", a.Title, a.Summary)
 	}
-	if !strings.Contains(strings.Join(a.Verdict.Reasons, "|"), "how ABA knows") {
+	if !strings.Contains(strings.Join(a.Verdict.Reasons, "|"), "how VexWard knows") {
 		t.Fatalf("reasons: %v", a.Verdict.Reasons)
 	}
 

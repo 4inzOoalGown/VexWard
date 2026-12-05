@@ -77,11 +77,11 @@ test('chart: 30 days, a diamond per catch, a tooltip per day; a diamond opens it
   await o.done();
 });
 
-test('chart: just installed: today as a dot, the days before marked "Before ABA"', async () => {
+test('chart: just installed: today as a dot, the days before marked "Before VexWard"', async () => {
   const o = await open('home=protected&empty=1');
   const { page } = o;
   await page.locator('#home .tch').waitFor();
-  assert.equal(await page.locator('#home .tch-bef').textContent(), 'Before ABA');
+  assert.equal(await page.locator('#home .tch-bef').textContent(), 'Before VexWard');
   assert.equal(await page.locator('#home .tch-line').count(), 1, 'three days: a line');
   await o.done();
 });
@@ -99,7 +99,7 @@ test('chart: an older service without the activity log: the harmless touches as 
 
 /* ---------------- the report: ticks ---------------- */
 
-test('ticks: "1 of 2 done" from the alert; a tick is saved through ABA and stays; undone the same way', async () => {
+test('ticks: "1 of 2 done" from the alert; a tick is saved through VexWard and stays; undone the same way', async () => {
   const a = fx('alert-cannot-tell');
   const o = await open('home=protected&alert=cannot-tell&screen=report');
   const { page } = o;
@@ -112,7 +112,7 @@ test('ticks: "1 of 2 done" from the alert; a tick is saved through ABA and stays
   await ticks.nth(1).click(); await o.settle(2);
   assert.equal(await count.textContent(), '2 of 2 done');
   assert.deepEqual((await o.acts()).at(-1), ['step-done', a.id, a.todo.steps[1].id]);
-  // the page asked for the alert again: the tick is ABA's, not the page's
+  // the page asked for the alert again: the tick is VexWard's, not the page's
   await ticks.nth(1).waitFor();
   assert.equal(await page.locator('#report .r-todo [role=checkbox]').nth(1).getAttribute('aria-checked'), 'true');
   await page.keyboard.press('Shift+Tab'); // (keyboard: it's a button)
@@ -123,7 +123,7 @@ test('ticks: "1 of 2 done" from the alert; a tick is saved through ABA and stays
   await o.done();
 });
 
-test('ticks: when ABA says no, the tick goes back and says why', async () => {
+test('ticks: when VexWard says no, the tick goes back and says why', async () => {
   const o = await open('home=protected&alert=cannot-tell&screen=report&fail=step-done');
   const { page } = o;
   const second = page.locator('#report .r-todo [role=checkbox]').nth(1);
@@ -241,17 +241,17 @@ test('replant: asked first, then Act bait-replant with the bait\'s ID', async ()
   await o.done();
 });
 
-test('replant: a bait ABA won\'t write over: the button is off and says why', async () => {
+test('replant: a bait VexWard won\'t write over: the button is off and says why', async () => {
   const o = await open('home=protected&screen=baits&noreplant=1');
   const btn = o.page.locator('#baits .b-detail').getByRole('button', { name: 'Replant' });
   assert.equal(await btn.isDisabled(), true);
-  assert.match(await btn.getAttribute('title'), /changed after ABA made it/);
+  assert.match(await btn.getAttribute('title'), /changed after VexWard made it/);
   await o.done();
 });
 
 /* ---------------- Settings: the weekly summary ---------------- */
 
-test('weekly: off to start with; switched on through ABA; the phone shows what it will look like', async () => {
+test('weekly: off to start with; switched on through VexWard; the phone shows what it will look like', async () => {
   assert.equal(fx('settings').phone.weekly, false, 'off by default');
   const o = await open('home=protected&screen=settings');
   const { page } = o;
@@ -262,7 +262,7 @@ test('weekly: off to start with; switched on through ABA; the phone shows what i
   await sw.click(); await o.settle(2);
   assert.deepEqual((await o.acts()).at(-1), ['weekly-summary', '', 'on']);
   await page.locator('#settings .push.p3').waitFor();
-  assert.match(await page.locator('#settings .push.p3').textContent(), /ABA weekly summary/);
+  assert.match(await page.locator('#settings .push.p3').textContent(), /VexWard weekly summary/);
   assert.equal(await page.getByRole('switch', { name: 'Weekly summary on your phone' }).getAttribute('aria-checked'), 'true');
   await o.done();
 });

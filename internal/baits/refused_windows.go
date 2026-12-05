@@ -100,14 +100,14 @@ func WaitingWhy(st *config.State, u config.UserInfo) (why, fix string) {
 			continue
 		}
 		if _, err := os.Stat(d.path); errors.Is(err, os.ErrNotExist) {
-			return fmt.Sprintf("your %s folder (%s) isn't there, and ABA doesn't make it. ABA plants them once it's back", d.name, d.path),
+			return fmt.Sprintf("your %s folder (%s) isn't there, and VexWard doesn't make it. VexWard plants them once it's back", d.name, d.path),
 				"if it's in OneDrive, sign in to OneDrive on this PC; if it was moved to another drive, plug that drive in"
 		}
 	}
 	if FolderAccessBlocks(ServiceExe()) {
-		return "Controlled folder access (Windows Security's ransomware protection) doesn't let ABA make files in your protected folders. ABA plants them within 5 minutes of being allowed", allowCFA()
+		return "Controlled folder access (Windows Security's ransomware protection) doesn't let VexWard make files in your protected folders. VexWard plants them within 5 minutes of being allowed", allowCFA()
 	}
-	return "Windows didn't let ABA make them (" + lastWhy(st) + "). ABA tries again every 5 minutes", ""
+	return "Windows didn't let VexWard make them (" + lastWhy(st) + "). VexWard tries again every 5 minutes", ""
 }
 
 // LeftBehindHint is said after the baits uninstalling couldn't delete
@@ -115,7 +115,7 @@ func WaitingWhy(st *config.State, u config.UserInfo) (why, fix string) {
 // files in Documents either. File Explorer is one it trusts.
 func LeftBehindHint() string {
 	if exe, err := os.Executable(); err == nil && FolderAccessBlocks(exe) {
-		return ". Controlled folder access (Windows Security's ransomware protection) didn't let ABA delete the ones in your protected folders: delete them in File Explorer"
+		return ". Controlled folder access (Windows Security's ransomware protection) didn't let VexWard delete the ones in your protected folders: delete them in File Explorer"
 	}
 	return ""
 }

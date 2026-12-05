@@ -8,8 +8,8 @@
 #     so is the desktop app (aba-app_<tag>_linux_<arch>);
 #   - install.sh, run against this copy of the release, checks the signature
 #     and the checksum, and refuses a swapped file or a bad signature;
-#   - the .deb installs, `sudo aba install` sets ABA up from it, and removing
-#     the package takes ABA off the machine again.
+#   - the .deb installs, `sudo aba install` sets VexWard up from it, and removing
+#     the package takes VexWard off the machine again.
 #
 #   scripts/packages-linux.sh <dist folder>
 #
@@ -18,7 +18,7 @@
 # signed: it's signed here with a throwaway key, handed to install.sh the way
 # its tests can.
 #
-# Like the end-to-end script, it installs ABA as root: a throwaway machine only.
+# Like the end-to-end script, it installs VexWard as root: a throwaway machine only.
 
 set -uo pipefail
 DIST=$(readlink -f "${1:?usage: packages-linux.sh <dist folder>}")
@@ -118,7 +118,7 @@ run_installer() { env ABA_RELEASE_URL="http://127.0.0.1:$PORT" ABA_TAG="$TAG" "$
 serve "$DIST"
 out=$(run_installer 2>&1) || { echo "$out"; fail "install.sh refused the release"; }
 echo "$out" | sed 's/^/      /'
-grep -q "Signed with ABA's release key" <<<"$out" && grep -q "Checksum matches" <<<"$out" || fail "install.sh didn't check the signature and the checksum"
+grep -q "Signed with VexWard's release key" <<<"$out" && grep -q "Checksum matches" <<<"$out" || fail "install.sh didn't check the signature and the checksum"
 ok "install.sh downloaded it, checked the signature and the checksum, and ran it"
 
 cp -r "$DIST" "$WORK/swapped"; printf 'not aba' >> "$WORK/swapped/aba_${TAG}_linux_$ME_ARCH"
@@ -130,12 +130,12 @@ ok "a swapped program is refused: $(grep -o "The download doesn't match[^,]*" <<
 cp -r "$DIST" "$WORK/resigned"; echo "0000000000000000000000000000000000000000000000000000000000000000  aba_${TAG}_linux_$ME_ARCH" > "$WORK/resigned/SHA256SUMS-linux.txt"
 serve "$WORK/resigned"
 out=$(run_installer 2>&1) && { echo "$out"; fail "install.sh accepted a checksum list that isn't signed with the key"; }
-grep -q "isn't signed with ABA's key" <<<"$out" || { echo "$out"; fail "install.sh failed for another reason than the bad signature"; }
+grep -q "isn't signed with VexWard's key" <<<"$out" || { echo "$out"; fail "install.sh failed for another reason than the bad signature"; }
 ok "a checksum list the signature doesn't cover is refused"
 kill "$SERVER" 2>/dev/null; SERVER=""
 
 say "The .deb: install, set up, remove"
-[ -e "/etc/systemd/system/$UNIT" ] && fail "ABA is already set up on this machine"
+[ -e "/etc/systemd/system/$UNIT" ] && fail "VexWard is already set up on this machine"
 # A mirror can drop a dependency's file the runner's package lists still name (a 404 on
 # pipewire, pulled in by the app's WebKitGTK Recommends, failed v0.11.0's check): refresh the
 # lists and try again, then without the Recommends (the service doesn't need them), before
@@ -145,7 +145,7 @@ sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1 ||
   { sudo apt-get update -qq >/dev/null 2>&1; sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1; } ||
   { echo "      (WebKitGTK couldn't be fetched: installing without the Recommends)"; sudo apt-get install -y -qq --no-install-recommends "$deb" > "$WORK/apt.txt" 2>&1; } ||
   { cat "$WORK/apt.txt"; fail "the .deb didn't install"; }
-grep -q "sudo aba install" "$WORK/apt.txt" || { cat "$WORK/apt.txt"; fail "the package didn't say how to set ABA up"; }
+grep -q "sudo aba install" "$WORK/apt.txt" || { cat "$WORK/apt.txt"; fail "the package didn't say how to set VexWard up"; }
 [ "$(dpkg-query -W -f '${Status}' a-better-antivirus)" = "install ok installed" ] || fail "dpkg doesn't list the package as installed"
 [ "$(readlink -f "$(command -v aba)")" = /usr/bin/aba ] || fail "aba on the PATH isn't the package's: $(command -v aba)"
 ok "installed: $(dpkg-query -W -f '${Package} ${Version}' a-better-antivirus), /usr/bin/aba"
@@ -169,7 +169,7 @@ for p in "/etc/systemd/system/$UNIT" /usr/local/lib/file-access-monitor /usr/loc
 done
 [ "${#left[@]}" = 0 ] || fail "left behind after removing the package: ${left[*]}"
 [ "$(systemctl is-active "$UNIT" 2>/dev/null)" = active ] && fail "the service still runs after removing the package"
-ok "removing the package took ABA off the machine (alert history stays in /var/lib/file-access-monitor until purged)"
+ok "removing the package took VexWard off the machine (alert history stays in /var/lib/file-access-monitor until purged)"
 sudo rm -rf /var/lib/file-access-monitor
 
 printf '\n\033[32mThe Linux release files check out.\033[0m\n'

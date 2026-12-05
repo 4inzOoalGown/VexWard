@@ -381,7 +381,7 @@ func TestTrayWordsAreThere(t *testing.T) {
 			t.Errorf("%s: tray.open is %q", lang, got)
 		}
 	}
-	if got := newTrayWords(frontendFS(), "de").say("tray.open"); got != "ABA öffnen" {
+	if got := newTrayWords(frontendFS(), "de").say("tray.open"); got != "VexWard öffnen" {
 		t.Errorf("de tray.open = %q", got)
 	}
 }

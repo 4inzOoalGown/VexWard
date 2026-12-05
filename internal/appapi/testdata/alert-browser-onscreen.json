@@ -8,7 +8,7 @@
   "outcome": "frozen",
   "status": "open",
   "title": "Possible stealer: a Chrome started by cmd.exe opened your bait",
-  "summary": "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened ABA's fake profile. Resume gives it back. Caught the moment it opened the bait (instant freeze).",
+  "summary": "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened VexWard's fake profile. Resume gives it back. Caught the moment it opened the bait (instant freeze).",
   "test": false,
   "learning": false,
   "browser": "Chrome",
@@ -43,7 +43,7 @@
     }
   ],
   "reasons": [
-    "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened ABA's fake profile. Resume gives it back.",
+    "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened VexWard's fake profile. Resume gives it back.",
     "Chrome was started by cmd.exe, then went through a fake profile only a stealer would open: that's a stealer running its own code inside a genuine Chrome, to get at the passwords and cookies it protects"
   ],
   "did": [

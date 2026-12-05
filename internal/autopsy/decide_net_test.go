@@ -186,7 +186,7 @@ func TestCannotTellWhetherSent(t *testing.T) {
 		"not frozen": func(f *facts) { f.frozen = false },
 		"forgot":     func(f *facts) { f.net.Forgot = readAt.Add(time.Second) },
 		"start unknown": func(f *facts) {
-			f.start, f.startWhy = time.Time{}, "it had exited by the time ABA looked"
+			f.start, f.startWhy = time.Time{}, "it had exited by the time VexWard looked"
 		},
 		"browser": func(f *facts) {
 			f.busy = map[uint32]bool{stealerPID: true}

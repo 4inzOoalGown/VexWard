@@ -2,13 +2,13 @@
 
 Roadmap item 5: catch programs that listen to the keyboard (global keyboard
 hooks, raw input, `GetAsyncKeyState` polling) using Windows' own Win32k event
-tracing (events 1001/1002/1003), judged with ABA's trust rules, with no fake
+tracing (events 1001/1002/1003), judged with VexWard's trust rules, with no fake
 typing at first. The owner's bar: "only if it works really well". So: real
 keyloggers caught reliably, **and** no alerts at default settings in normal use
 with the common legitimate hook users (AutoHotkey, PowerToys, Discord
 push-to-talk, OBS hotkeys, games, accessibility tools, IMEs).
 
-**Decision: NO-GO.** Nothing was built into ABA. The lab kit is kept in
+**Decision: NO-GO.** Nothing was built into VexWard. The lab kit is kept in
 `~/aba-vm-lab/traps-wave-b/keylog/` in case the question comes back.
 
 ## The signals
@@ -24,7 +24,7 @@ needed.
 | 1002 | `SetWindowsHookEx` | `FilterType=13` (`WH_KEYBOARD_LL`, the global keyboard hook) |
 | 1003 | `GetAsyncKeyState` | `BackgroundCallCount`, `MsSinceLastKeyEvent` (polling from the background) |
 
-## Lab (Arm lab, Windows 11 26100, ABA main ea78d85 installed)
+## Lab (Arm lab, Windows 11 26100, VexWard main ea78d85 installed)
 
 Everything ran as the desktop user. Fake text was typed into Notepad with
 `WScript.Shell.SendKeys` while the event trace was on. Evidence:
@@ -32,7 +32,7 @@ Everything ran as the desktop user. Fake text was typed into Notepad with
 
 ### Public keyloggers
 
-| keylogger (public source) | technique seen | events | ABA's trust rules on it |
+| keylogger (public source) | technique seen | events | VexWard's trust rules on it |
 |---|---|---|---|
 | gologger (vgo0/gologger, Go) | global keyboard hook | 1002 type 13 | critical (unsigned, Downloads) |
 | SharpLogger (djhohnstein/SharpLogger, C#) | global keyboard hook | 1002 type 13 | critical |
@@ -49,7 +49,7 @@ So every working keylogger produced its signal.
 
 ### Legitimate software, same session
 
-| program | events | ABA's trust rules on it |
+| program | events | VexWard's trust rules on it |
 |---|---|---|
 | **AutoHotkey v2.0.33** (official setup, Program Files) running a two-line hotkey script from the Desktop | 1002 type 13 (+ mouse hook) | **critical** ("unsigned scripting runtime autohotkey64.exe") |
 | **PowerToys 0.102** (official per-user setup, `AppData\Local\PowerToys`, Microsoft-signed): `PowerToys.exe`, FancyZones, Shortcut Guide | 1002 type 13, **1001 keyboard with `RIDEV_INPUTSINK`**, 1003 ×223 (background calls: 2) | **warn** ("signed program running from a user-writable folder") |
@@ -63,7 +63,7 @@ So every working keylogger produced its signal.
 1. **The hook and raw-input signals are the same for a hotkey tool and a
    keylogger.** AutoHotkey and PowerToys install exactly the hook gologger and
    SharpLogger install, and PowerToys is the only program that used the
-   keyboard raw-input sink at all. With ABA's trust rules at default, a
+   keyboard raw-input sink at all. With VexWard's trust rules at default, a
    two-line AutoHotkey script on the Desktop is **critical** (a scripting
    runtime is judged by its script, and scripts on the Desktop are what
    stealers look like). PowerToys, installed the normal way, is a **warning**.
@@ -81,7 +81,7 @@ So every working keylogger produced its signal.
    records `GetAsyncKeyState` use (`DeviceEvents` action type
    `GetAsyncKeyStateApiCall`, used by public hunting queries, which themselves
    have to exclude Adobe Acrobat, QuickTime and MAXON). Elastic and Palo Alto
-   ship the same rules. The owner's rule is that ABA builds traps and
+   ship the same rules. The owner's rule is that VexWard builds traps and
    deception, not what Defender already does
    (no-overlap-with-defender).
 
@@ -92,10 +92,10 @@ typing. That means typing a canary credential into a hidden decoy window, so a
 keylogger records it and its use later gives the keylogger away. It has
 problems of its own. Injected keystrokes carry `LLKHF_INJECTED`, which a
 keylogger can filter out. Detection would come only after the stolen canary
-is used. And ABA's canary tokens already cover "your stolen data was used".
+is used. And VexWard's canary tokens already cover "your stolen data was used".
 Not recommended now.
 
 The lab kit (`kb.ps1` = the event trace + per-program summary, `kl.ps1` = the
-whole run, `kbclass` = ABA's verdict for running processes) is in
+whole run, `kbclass` = VexWard's verdict for running processes) is in
 `~/aba-vm-lab/traps-wave-b/keylog/`. The keylogger builds are quarantined in
 `~/aba-vm-lab/traps-wave-b/quarantine/` (password `infected`).

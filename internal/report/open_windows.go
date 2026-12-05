@@ -16,9 +16,9 @@ import (
 // and in the popup.
 func Where() string {
 	if _, err := os.Stat(paths.InstalledApp()); err == nil {
-		return "Start menu > ABA" // the app, which shows every report
+		return "Start menu > VexWard" // the app, which shows every report
 	}
-	return "Start menu > ABA reports"
+	return "Start menu > VexWard reports"
 }
 
 // Open opens url in the default browser, as the person at the screen.

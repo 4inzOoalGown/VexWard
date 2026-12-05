@@ -38,7 +38,7 @@ func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body
 	inLang(lang, func() {
 		title = titled(tr("%s confirms: %s is malware", sc.Scanner, exe))
 		var b strings.Builder
-		b.WriteString(tr("Right after ABA caught %s, %s scanned it and its folder, and found %s.", exe, sc.Scanner, count(sc.Found, tr("1 threat"), tr("%s threats", num(sc.Found)))))
+		b.WriteString(tr("Right after VexWard caught %s, %s scanned it and its folder, and found %s.", exe, sc.Scanner, count(sc.Found, tr("1 threat"), tr("%s threats", num(sc.Found)))))
 		for i, it := range sc.Threats {
 			if i == 5 {
 				break
@@ -60,8 +60,8 @@ func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body
 // its own weekly self-test.
 func SelfTestMissedIn(lang, pc string) (title, body string) {
 	inLang(lang, func() {
-		title = titled(tr("ABA missed its weekly self-test"))
-		body = tr("A harmless fake stealer read one of ABA's baits on this %s, and ABA didn't react. Run `aba doctor` there to find out why.", tr(pc))
+		title = titled(tr("VexWard missed its weekly self-test"))
+		body = tr("A harmless fake stealer read one of VexWard's baits on this %s, and VexWard didn't react. Run `aba doctor` there to find out why.", tr(pc))
 	})
 	return title, body
 }

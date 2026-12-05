@@ -15,8 +15,8 @@ MacSync and their relatives all do the same thing in the first seconds:
    `security find-generic-password -ga Chrome` for each browser's key,
    `echo <password> | sudo -S …` for root.
 
-Once the password is typed, it's gone, and ABA's baits come too late for it.
-This trap catches the window itself, as it opens. ABA's service already sees
+Once the password is typed, it's gone, and VexWard's baits come too late for it.
+This trap catches the window itself, as it opens. VexWard's service already sees
 every program start on a Mac (Apple's Endpoint Security, through `eslogger`),
 with its arguments, so the window is seen in the same moment osascript
 starts: before it has drawn anything.
@@ -24,7 +24,7 @@ starts: before it has drawn anything.
 The code: `internal/classify/prompt_darwin.go` (what a command is, and who's
 behind it), `internal/service/password_darwin.go` (the trap),
 `internal/engine/password.go` (the alert), `internal/procinfo/redact.go`
-(passwords out of every command line ABA keeps).
+(passwords out of every command line VexWard keeps).
 
 ## What it recognises
 
@@ -49,12 +49,12 @@ Not counted, on purpose:
 ## Who's behind it
 
 A window, a check or a keychain use is judged by the chain of programs that
-led to it, the way ABA judges a bait's reader. The chain is followed up from
+led to it, the way VexWard judges a bait's reader. The chain is followed up from
 the command until it reaches a shell you typed into (a terminal), a coding
-agent ABA knows, or an installed app that's signed. What's above that point
+agent VexWard knows, or an installed app that's signed. What's above that point
 is yours, and isn't held against it.
 
-| behind it | ABA does |
+| behind it | VexWard does |
 |---|---|
 | a program with no valid signature that isn't root's; a script in Downloads, `/tmp`, `/var/folders` or on a disk image; commands piped into a shell (`curl … \| bash`); a signed app that hands a shell its code on the command line from one of those places | **critical: frozen and cut off.** The window's `osascript` is frozen with the chain behind it, up to (not including) your terminal or the app you trust. Any unsigned program of that chain in your folders loses its internet too |
 | a shell you typed into, with the code handed on the command line (`/bin/bash -c "$(curl …)"`, the ClickFix way), **showing a password window or checking a password** | **critical**: nothing you paste to install a program draws its own password window (sudo asks in the terminal) or checks your password with `dscl` |
@@ -70,7 +70,7 @@ internet is cut before it sends anything.
 
 What the person sees, on a catch:
 
-> **ABA: Fake password window frozen: don't type your password in it**
+> **VexWard: Fake password window frozen: don't type your password in it**
 >
 > This window asking for your password is fake: don't type your password in
 > it. macOS asks for your password in its own windows, never through
@@ -79,7 +79,7 @@ What the person sees, on a catch:
 > Program: osascript (pid 1017) … Started by: launchd → Meeting Helper (pid
 > 1015) → osascript
 >
-> What ABA did: ✓ Froze it; with it: Meeting Helper (pid 1015) ✓ Cut its
+> What VexWard did: ✓ Froze it; with it: Meeting Helper (pid 1015) ✓ Cut its
 > internet ✓ Also cut the internet of Meeting Helper
 >
 > A window still asking for your password is fake: don't type in it.
@@ -91,9 +91,9 @@ What the person sees, on a catch:
 > Yes or No then brings up macOS's own password window, naming A Better
 > Antivirus: that one is real.
 
-That last line matters here more than anywhere: ABA's popup asks the
+That last line matters here more than anywhere: VexWard's popup asks the
 service to kill or unfreeze through macOS's own administrator prompt (the
-password is how ABA knows a person, not the stealer, answered). Right after
+password is how VexWard knows a person, not the stealer, answered). Right after
 "don't type your password", the person is told which window that is.
 
 There's no "It's mine, trust it": what's frozen is Apple's own `osascript`,
@@ -106,20 +106,20 @@ reasons name what's behind it: "/tmp/update.sh is behind it: a script in
 ## The password never lands anywhere
 
 The commands this trap looks at carry the password in their arguments
-(`dscl . authonly you hunter2`). ABA keeps command lines in its alerts, its
-log, its flight record and the evidence folder. So every command line ABA
+(`dscl . authonly you hunter2`). VexWard keeps command lines in its alerts, its
+log, its flight record and the evidence folder. So every command line VexWard
 reads on a Mac goes through `procinfo.RedactSecrets` first: the password
 after `dscl … -authonly`/`authonly <user>`, `-P` and `-passwd <user>`,
 `security … -p`/`-P`/`-o`, `-w` on an `add-…` command, `sysadminctl`'s
 `-password`, `-newPassword`, `-oldPassword` and `-adminPassword`, and
 `echo … | sudo -S`, as its own arguments or inside an `sh -c` string, is
-replaced with `‹hidden›`. In the lab, ABA's data folder (alerts, log,
+replaced with `‹hidden›`. In the lab, VexWard's data folder (alerts, log,
 evidence) held none of the passwords used. The trap's own log lines say what a command did ("checked
 whether a password is admin's with dscl -authonly"), never its arguments.
 
 ## Lab results
 
-Tart VM, a fresh clone of `aba-mac-base` (macOS 26.6.2, Apple silicon), ABA
+Tart VM, a fresh clone of `aba-mac-base` (macOS 26.6.2, Apple silicon), VexWard
 installed with `aba install --yes --preset balanced` (Full Disk Access
 granted ahead, as the end-to-end test does). Evidence:
 `~/aba-vm-lab/mac-password-prompt/runs/`.
@@ -138,7 +138,7 @@ logs each step: the `osascript` dialog through `sh -c` in a loop, then `dscl
 | `dscl . authonly` | "password is right" | never ran |
 | keychain | unlocked, Chrome key asked for | never touched |
 | the listener | `POST /log user=admin&password=admin` | **nothing** |
-| ABA | no alert (only Finder and Quick Look reading baits, noted quietly) | critical "Fake password window frozen", 44 ms to the alert; osascript and Meeting Helper frozen; both cut off |
+| VexWard | no alert (only Finder and Quick Look reading baits, noted quietly) | critical "Fake password window frozen", 44 ms to the alert; osascript and Meeting Helper frozen; both cut off |
 | after 100 s | | the dialog's `giving up after 90` never fired (osascript really frozen); the stand-in's log still at "dialog 1: showing" |
 | Kill | | macOS's own admin window, then both processes gone; alert resolved |
 
@@ -162,7 +162,7 @@ download is.
 | | this branch |
 |---|---|
 | what it did | `sh -c "osascript -e 'display dialog \"Please enter your password to continue\" default answer \"\" with icon 2 buttons {\"Continue\"} … with hidden answer'"` |
-| ABA | **caught 4 ms after osascript started**, alert 10 ms later: "Fake password window frozen"; osascript, its `sh` and `Installer` frozen; osascript and Installer cut off. Reasons: "/Users/admin/Downloads/Installer, a program with no valid signature (ad-hoc signature (no developer)), is behind it" |
+| VexWard | **caught 4 ms after osascript started**, alert 10 ms later: "Fake password window frozen"; osascript, its `sh` and `Installer` frozen; osascript and Installer cut off. Reasons: "/Users/admin/Downloads/Installer, a program with no valid signature (ad-hoc signature (no developer)), is behind it" |
 | the window | never appeared |
 | after 2.5 minutes | the same three processes, 0.00 s of processor time, nothing new started, no bait opened, no `dscl`; the autopsy: "No sign it read anything real" |
 | `aba kill` | evidence saved, all three ended, alert resolved |
@@ -200,7 +200,7 @@ and a coding agent's check is never frozen.
 
 ### Found and fixed on the way
 
-- Every alert's "What ABA did" counted what was frozen besides the program
+- Every alert's "What VexWard did" counted what was frozen besides the program
   as "process(es) it started", even when the engine had frozen what started
   it ("Froze it and 1 process(es) it started" for the app behind the
   window). It now names them: "Froze it; with it: Meeting Helper (pid

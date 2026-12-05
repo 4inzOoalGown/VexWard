@@ -106,7 +106,7 @@ func (s *server) healthCheck(startup bool) {
 				name := bs.Name
 				raised = append(raised, func() {
 					s.eng.SystemAlert(alerts.KindDecoyRetired, config.TierWarn, "Retired bait: "+name,
-						"The browser now uses that profile folder itself, so ABA removed its fake data from it. If you didn't just create a browser profile, something else registered it, to switch this bait off.", nil)
+						"The browser now uses that profile folder itself, so VexWard removed its fake data from it. If you didn't just create a browser profile, something else registered it, to switch this bait off.", nil)
 				})
 				continue
 			}
@@ -120,7 +120,7 @@ func (s *server) healthCheck(startup bool) {
 						if s.once("fake|"+strings.ToLower(m), 24*time.Hour) {
 							raised = append(raised, func() {
 								s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Something tried to get a decoy retired: "+name,
-									m+" appeared, but it isn't the genuine app (it isn't signed by its publisher). A file like that is what you'd plant to make ABA remove its fake "+name+" data by itself, so ABA kept the decoy. If it's a build of the app you installed yourself, remove the decoy with `aba configure`.", nil)
+									m+" appeared, but it isn't the genuine app (it isn't signed by its publisher). A file like that is what you'd plant to make VexWard remove its fake "+name+" data by itself, so VexWard kept the decoy. If it's a build of the app you installed yourself, remove the decoy with `aba configure`.", nil)
 							})
 						}
 					case appRunning(spec):
@@ -138,7 +138,7 @@ func (s *server) healthCheck(startup bool) {
 						raised = append(raised, func() {
 							// A warning, so it reaches you (popup and phone): a bait is gone.
 							s.eng.SystemAlert(alerts.KindDecoyRetired, config.TierWarn, "Retired decoy: "+name,
-								"The real app is now installed ("+m+"), so ABA removed its fake data to stay out of its way. If you didn't install it, something else did, to switch this bait off.", nil)
+								"The real app is now installed ("+m+"), so VexWard removed its fake data to stay out of its way. If you didn't install it, something else did, to switch this bait off.", nil)
 						})
 						continue
 					}
@@ -232,10 +232,10 @@ func (s *server) healthCheck(startup bool) {
 				bs.StatusNote = "put back " + time.Now().Format("Jan 2 15:04") + " after you deleted it"
 				continue
 			}
-			summary := "ABA restored it. If you didn't delete or edit it, something else did."
+			summary := "VexWard restored it. If you didn't delete or edit it, something else did."
 			if len(movedTo) > 0 && kind == alerts.KindBaitMissing {
 				title = "A bait was moved: " + bs.Name
-				summary = "ABA put a new one in its place. The moved file is now " + movedTo[0] + ": reading it there is still caught. If you didn't move it, something else did (a program can have Explorer move files for it)."
+				summary = "VexWard put a new one in its place. The moved file is now " + movedTo[0] + ": reading it there is still caught. If you didn't move it, something else did (a program can have Explorer move files for it)."
 				hits = append(hits, alerts.BaitHit{ID: id, Name: bs.Name, Path: movedTo[0], Access: "moved", Time: time.Now()})
 			}
 			if kind != "" && !startup {

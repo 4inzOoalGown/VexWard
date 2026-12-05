@@ -109,11 +109,11 @@ func Restore(p *Plan, env Env) Outcome {
 		d := Done{Path: it.Path}
 		err := func() error {
 			if env.Bait != nil && env.Bait(it.Path) {
-				return errors.New("it's one of ABA's baits")
+				return errors.New("it's one of VexWard's baits")
 			}
 			ri, ok := p.rootFor(it.Path)
 			if !ok {
-				return errors.New("it's outside the folders ABA restores")
+				return errors.New("it's outside the folders VexWard restores")
 			}
 			if err := bad[ri.Path]; err != nil {
 				return err

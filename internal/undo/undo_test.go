@@ -132,11 +132,11 @@ func TestRoomCountsOnlyABA(t *testing.T) {
 	p := PolicyOf(config.Undo{On: true}) // 3%
 	sp := Space{Total: 1000, Free: 500, Known: true, Used: 145, Others: 120}
 	if why := Room(p, sp); why != "" {
-		t.Errorf("ABA uses 25 of 1000: %q", why)
+		t.Errorf("VexWard uses 25 of 1000: %q", why)
 	}
 	sp.Used = 150
 	if why := Room(p, sp); why == "" {
-		t.Error("ABA uses 30 of 1000: at its 3%")
+		t.Error("VexWard uses 30 of 1000: at its 3%")
 	}
 	own := []config.UndoCopy{cp("a", t0.Add(-3*time.Hour)), cp("b", t0.Add(-time.Hour))}
 	if d := Prune(p, own, "C", Space{Total: 1000, Free: 500, Known: true, Used: 150, Others: 120}, t0); len(d) != 0 {

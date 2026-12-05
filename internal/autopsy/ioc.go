@@ -51,7 +51,7 @@ type IOCAddr struct {
 	Where string `json:"seenIn"`
 }
 
-const iocNote = "Written by A Better Antivirus for you to share if you choose. It holds the program's fingerprint and where it was sending, and nothing of yours: no file contents, no memory, no user name, no addresses that could be your own data. ABA never uploads it."
+const iocNote = "Written by VexWard for you to share if you choose. It holds the program's fingerprint and where it was sending, and nothing of yours: no file contents, no memory, no user name, no addresses that could be your own data. VexWard never uploads it."
 
 // MakeIOC builds the shareable record of a.
 func MakeIOC(a *alerts.Alert, home string) IOC {

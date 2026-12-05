@@ -237,9 +237,9 @@ func (s *Source) protection(b BaitsSummary) Protection {
 		p.IsolatedSince = tp(st.Isolation.Since)
 	}
 	if !s.ServiceRunning {
-		p.Problems = append(p.Problems, "The ABA service isn't running.")
+		p.Problems = append(p.Problems, "The VexWard service isn't running.")
 	} else if st.Heartbeat.IsZero() || s.Now.Sub(st.Heartbeat) > staleAfter {
-		p.Problems = append(p.Problems, "The ABA service hasn't checked in for a while.")
+		p.Problems = append(p.Problems, "The VexWard service hasn't checked in for a while.")
 	}
 	stopped := len(p.Problems) > 0
 	if n := b.Total - b.Healthy; n == 1 {

@@ -22,7 +22,7 @@ import (
 func askTicket() (string, error) {
 	cmd := exec.Command("/usr/bin/osascript",
 		"-e", "on run argv",
-		"-e", `do shell script (quoted form of (item 1 of argv)) & " app grant --uid " & (item 2 of argv) with prompt "ABA needs an administrator's password to open." with administrator privileges`,
+		"-e", `do shell script (quoted form of (item 1 of argv)) & " app grant --uid " & (item 2 of argv) with prompt "VexWard needs an administrator's password to open." with administrator privileges`,
 		"-e", "end run",
 		paths.InstalledCLI(), strconv.Itoa(os.Getuid()))
 	// Nothing of how this app was started (sudo, when the service started
@@ -69,6 +69,6 @@ func otherCopyOpen() bool {
 
 // tellCantOpen: the window couldn't open; a dialog says why.
 func tellCantOpen(err error) {
-	exec.Command("/usr/bin/osascript", "-e", "on run argv", "-e", `display dialog (item 1 of argv) with title "ABA" buttons {"OK"} default button "OK" with icon stop`, "-e", "end run",
-		"ABA can't open: "+err.Error()).Run()
+	exec.Command("/usr/bin/osascript", "-e", "on run argv", "-e", `display dialog (item 1 of argv) with title "VexWard" buttons {"OK"} default button "OK" with icon stop`, "-e", "end run",
+		"VexWard can't open: "+err.Error()).Run()
 }

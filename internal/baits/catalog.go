@@ -653,7 +653,7 @@ func Plan(u config.UserInfo, alreadyOurs map[string]bool) []Availability {
 		if a.Available && s.Kind == KindFile && s.Files != nil && len(s.Files(u)) == 0 {
 			// Its folder isn't known (a configuration from before ABA knew
 			// it): planting it would mean planting it nowhere.
-			a.Available, a.Reason = false, "ABA doesn't know where that folder is yet: run `aba configure` once"
+			a.Available, a.Reason = false, "VexWard doesn't know where that folder is yet: run `aba configure` once"
 		}
 		if a.Available && s.Kind == KindFile && !alreadyOurs[s.ID] {
 			for _, f := range s.Files(u) {

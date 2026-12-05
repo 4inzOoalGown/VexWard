@@ -89,7 +89,7 @@ func TestDue(t *testing.T) {
 
 func TestMessage(t *testing.T) {
 	title, body := Message(Week{Baits: 20, Healthy: 20, ShieldOn: true, Blocked: 1240, Computer: "DESKTOP-1"}, "PC")
-	if title != "ABA weekly summary (DESKTOP-1)" || body != "All quiet this week: 20 baits armed, 0 catches, NetShield blocked 1,240 unwanted sites." {
+	if title != "VexWard weekly summary (DESKTOP-1)" || body != "All quiet this week: 20 baits armed, 0 catches, NetShield blocked 1,240 unwanted sites." {
 		t.Fatalf("%q %q", title, body)
 	}
 	_, body = Message(Week{Baits: 20, Healthy: 18, Catches: 1, Quiet: 3, Waiting: 1}, "Mac")
@@ -97,7 +97,7 @@ func TestMessage(t *testing.T) {
 		t.Fatal(body)
 	}
 	_, body = Message(Week{Baits: 1, Healthy: 1, Catches: 2}, "computer")
-	if !strings.HasPrefix(body, "This week: 1 bait armed, 2 catches.") || !strings.Contains(body, "reports are in ABA") {
+	if !strings.HasPrefix(body, "This week: 1 bait armed, 2 catches.") || !strings.Contains(body, "reports are in VexWard") {
 		t.Fatal(body)
 	}
 	if num(1234567) != "1,234,567" || num(999) != "999" || num(1000) != "1,000" {

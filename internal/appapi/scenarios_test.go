@@ -159,7 +159,7 @@ func ransomware() *alerts.Alert {
 // (service undoNoticeOff): no program, nothing caught.
 func undoOff() *alerts.Alert {
 	t := at("2026-11-26T10:02:00Z")
-	summary := "ABA takes no new copies of your disk. Its 3 copies stay until they're 7 days old, so files can still be put back meanwhile. " +
+	summary := "VexWard takes no new copies of your disk. Its 3 copies stay until they're 7 days old, so files can still be put back meanwhile. " +
 		"If you didn't turn it off, something else did: turn it back on in Settings › Undo, and check this PC."
 	return &alerts.Alert{ID: "20261126-100200-7c1a", Time: t, Kind: alerts.KindTamper, Tier: config.TierWarn, Status: "open",
 		Title: "Ransomware undo was turned off", Summary: summary, Verdict: classify.Verdict{Tier: config.TierWarn, Reasons: []string{summary}}}
@@ -327,9 +327,9 @@ func cannotTell() *alerts.Alert {
 	ap := a.Autopsy
 	ap.Started, ap.Finished, ap.BaitAt, ap.ProcessStart = ap.Started.Add(-shift), ap.Finished.Add(-shift), ap.BaitAt.Add(-shift), time.Time{}
 	ap.Answer = alerts.AnswerUnknown
-	ap.Headline = "ABA can't tell whether it took anything of yours."
-	ap.Summary = []string{"It started before ABA did, so the flight recorder didn't see its first seconds."}
-	ap.Unsure = []string{"It had been running for 3 minutes before ABA's service started.", "Your Telegram data wasn't watched (installed after the flight recorder started)."}
+	ap.Headline = "VexWard can't tell whether it took anything of yours."
+	ap.Summary = []string{"It started before VexWard did, so the flight recorder didn't see its first seconds."}
+	ap.Unsure = []string{"It had been running for 3 minutes before VexWard's service started.", "Your Telegram data wasn't watched (installed after the flight recorder started)."}
 	ap.Steps = []string{"Kill Setup.exe.", "To be safe, change your important passwords from another device, email first."}
 	ap.Reads, ap.Staged, ap.OpenFiles, ap.Addresses = nil, nil, nil, nil
 	ap.Leads = []string{"A folder of its own code appeared in your Temp folder while it ran."}
@@ -412,7 +412,7 @@ func clipper() *alerts.Alert {
 	exe := user + `\AppData\Local\clipfix\clipfix.exe`
 	a := &alerts.Alert{ID: "20261111-164002-5e21", Time: t, Kind: alerts.KindClipper, Tier: config.TierCritical, Status: "resolved", Note: "killed",
 		Title:   "Clipper: clipfix.exe swapped a wallet address on your clipboard",
-		Summary: "it replaced the bait Bitcoin address ABA put on the clipboard with its own",
+		Summary: "it replaced the bait Bitcoin address VexWard put on the clipboard with its own",
 		Baits:   []alerts.BaitHit{{ID: "clipboard", Name: "the clipboard bait", Access: "swap", Time: t}},
 		Process: &alerts.Process{PID: 3388, Image: exe, Signature: unsigned(), SHA256: "c0ffee5a1e9b2d7f48a3e61b90d5c27f3e8a14b6d02c9f75e1a3b8d4c6f20e19"},
 		Verdict: classify.Verdict{Tier: config.TierCritical, Reasons: []string{"it swapped a wallet address on the clipboard"}},
@@ -622,7 +622,7 @@ func browserKept() (*alerts.Alert, *config.State) {
 	inj := user + `\Downloads\hijacktest.exe`
 	a := &alerts.Alert{ID: "20261130-210448-2f0f", Time: when, Kind: alerts.KindRead, Tier: config.TierCritical, Status: "open",
 		Title:   "Something inside your Chrome read a bait: its internet is cut",
-		Summary: "Chrome opened a fake profile that only a stealer would open. ABA left it running, since it's the browser you're using, and cut the internet of every Chrome window instead. It froze hijacktest.exe (pid 10408), the program that put its code in",
+		Summary: "Chrome opened a fake profile that only a stealer would open. VexWard left it running, since it's the browser you're using, and cut the internet of every Chrome window instead. It froze hijacktest.exe (pid 10408), the program that put its code in",
 		Baits:   []alerts.BaitHit{{ID: "chrome-profile", Name: "extra profile inside your Chrome", Access: "read", Time: when.Add(-time.Second), Path: user + `\AppData\Local\Google\Chrome\User Data\Profile 20\Login Data`}},
 		Process: &alerts.Process{PID: 3452, Image: chrome, Signature: provenance.Result{Signed: true, Valid: true, Signer: "Google LLC"}},
 		Verdict: classify.Verdict{Tier: config.TierCritical, Host: true, KeepRunning: true, Reasons: []string{
@@ -648,7 +648,7 @@ func browserKept() (*alerts.Alert, *config.State) {
 func browserOnScreen() (*alerts.Alert, *config.State) {
 	when := at("2026-11-30T21:34:35.510Z")
 	chrome := `C:\Program Files\Google\Chrome\Application\chrome.exe`
-	line := "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened ABA's fake profile. Resume gives it back."
+	line := "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened VexWard's fake profile. Resume gives it back."
 	a := &alerts.Alert{ID: "20261130-213435-deab", Time: when, Kind: alerts.KindRead, Tier: config.TierCritical, Status: "open", Instant: true, LatencyMS: 168,
 		Title:   "Possible stealer: a Chrome started by cmd.exe opened your bait",
 		Summary: line + " Caught the moment it opened the bait (instant freeze).",

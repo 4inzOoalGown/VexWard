@@ -23,7 +23,7 @@ import "github.com/vulnix0x4/a-better-antivirus/internal/platform"
 const Name = "File Access Monitor check"
 
 // Message is the warning's first line.
-const Message = "A Better Antivirus isn't protecting this " + platform.PC + "."
+const Message = "VexWard isn't protecting this " + platform.PC + "."
 
 // recheck is how long the check waits before saying so: an update or a
 // restart stops the service for a moment.

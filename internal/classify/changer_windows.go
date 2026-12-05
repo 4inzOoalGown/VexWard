@@ -61,7 +61,7 @@ func (c *Classifier) Changer(image string, pid uint32, sig provenance.Result, ch
 		return Verdict{Tier: t, Reasons: []string{why}}, procinfo.Ancestor{}
 	}
 	if image == "" || !strings.Contains(image, `\`) {
-		return unknown("ABA couldn't tell which program made the change: one running as administrator")
+		return unknown("VexWard couldn't tell which program made the change: one running as administrator")
 	}
 	// A rule for the changer itself (trusted from an alert that named it:
 	// a script host by its exact command line).
@@ -99,7 +99,7 @@ func (c *Classifier) Changer(image string, pid uint32, sig provenance.Result, ch
 	if len(through) > 1 {
 		by = strings.Join(through, " (started by ") + strings.Repeat(")", len(through)-1)
 	}
-	return unknown(by + " made the change, but ABA couldn't tell what started it (it has exited, and ABA's record of what started what can't say for sure)")
+	return unknown(by + " made the change, but VexWard couldn't tell what started it (it has exited, and VexWard's record of what started what can't say for sure)")
 }
 
 // judgeChanger judges the actor a: the first program up the changer's chain
@@ -132,7 +132,7 @@ func (c *Classifier) judgeChanger(changer string, a procinfo.Ancestor, self bool
 			what = "a program whose signature doesn't check out"
 		}
 		if a.Exited && strings.HasPrefix(sig.Error, "not checked: ") {
-			what = "a program ABA couldn't check any more (taken as unsigned)"
+			what = "a program VexWard couldn't check any more (taken as unsigned)"
 		}
 		where := "in " + shortDir(a.Image)
 		if loc == locUserWritable {
@@ -160,7 +160,7 @@ func (c *Classifier) judgeChanger(changer string, a procinfo.Ancestor, self bool
 	if strong {
 		t = config.TierCritical
 	}
-	return Verdict{Tier: t, Reasons: []string{"done by " + by + ", whose signature ABA couldn't check just then", sigNote}}
+	return Verdict{Tier: t, Reasons: []string{"done by " + by + ", whose signature VexWard couldn't check just then", sigNote}}
 }
 
 // changerRule is the verdict of an ignore rule for the Defender watch that

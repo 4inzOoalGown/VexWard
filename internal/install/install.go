@@ -337,7 +337,7 @@ func Steps(o Options) []Step {
 		Step{Name: "Adding aba to your PATH", Soft: true, Run: func() (string, error) { return "", AddToPath(paths.InstallDir()) }},
 		// Says so on the screen if the service ever isn't running (stopped,
 		// removed, its program quarantined): see package watchdog.
-		Step{Name: "Setting up the \"ABA isn't running\" warning", Soft: true, Run: watchdog.Install},
+		Step{Name: "Setting up the \"VexWard isn't running\" warning", Soft: true, Run: watchdog.Install},
 	)
 	steps = append(steps, permissionSteps()...)
 	steps = append(steps, appSteps(o.Version)...)
@@ -380,8 +380,8 @@ func MakeCanaryTokens(cfg *config.Config, sec *config.Secrets, email string) (in
 	made := 0
 	var warnings []string
 	want := []struct{ kind, memo, bait string }{
-		{"aws_keys", "A Better Antivirus: someone used the AWS keys from a decoy ~/.aws/credentials file. Treat that " + platform.PC + " as compromised.", "aws"},
-		{"web", "A Better Antivirus: someone opened the link from a decoy passwords.txt. Treat that " + platform.PC + " as compromised.", "passwords"},
+		{"aws_keys", "VexWard: someone used the AWS keys from a decoy ~/.aws/credentials file. Treat that " + platform.PC + " as compromised.", "aws"},
+		{"web", "VexWard: someone opened the link from a decoy passwords.txt. Treat that " + platform.PC + " as compromised.", "passwords"},
 	}
 	for _, w := range want {
 		if have[w.kind] {
@@ -702,7 +702,7 @@ func waitingWords(names []string, why string) string {
 	if why != "" {
 		return n + " (" + strings.Join(names, ", ") + "): " + why
 	}
-	return n + " for Full Disk Access (" + strings.Join(names, ", ") + "): macOS didn't let setup make their folders. ABA plants them by itself once it's allowed"
+	return n + " for Full Disk Access (" + strings.Join(names, ", ") + "): macOS didn't let setup make their folders. VexWard plants them by itself once it's allowed"
 }
 
 // planting is what syncBaitsIn did.
@@ -851,7 +851,7 @@ func syncBaitsIn(st *config.State, cfg *config.Config, sec *config.Secrets) plan
 }
 
 // errNotOurPools: the list next to aba.exe isn't this version's.
-var errNotOurPools = errors.New("left out a list of mining pools that isn't this release's (ABA fetches its own)")
+var errNotOurPools = errors.New("left out a list of mining pools that isn't this release's (VexWard fetches its own)")
 
 // installPools installs the miner trap's list of mining pools that came with
 // the program (next to it: ABA-Setup.exe and a release's download put it
@@ -1013,7 +1013,7 @@ func UninstallSteps(purge bool) []Step {
 		// Only once the service is gone (if removing it fails, the warning
 		// stays). A check waiting meanwhile says nothing: it looks first
 		// whether it's still installed.
-		{Name: "Removing the \"ABA isn't running\" warning", Soft: true, Run: func() (string, error) { return "", watchdog.Remove() }},
+		{Name: "Removing the \"VexWard isn't running\" warning", Soft: true, Run: func() (string, error) { return "", watchdog.Remove() }},
 		{Name: "Removing the miner trap", Run: func() (string, error) {
 			n, err := minertrap.Remove()
 			if n == 0 && err == nil {
@@ -1028,7 +1028,7 @@ func UninstallSteps(purge bool) []Step {
 			}
 			return "name lookups go straight to your DNS servers again", err
 		}},
-		{Name: "Deleting ABA's ransomware-undo copies", Soft: true, Run: func() (string, error) {
+		{Name: "Deleting VexWard's ransomware-undo copies", Soft: true, Run: func() (string, error) {
 			if undo.Sys().Supported() != nil {
 				return "", nil
 			}
@@ -1130,7 +1130,7 @@ func removedWords(n int, left []string, refused bool) string {
 	}
 	out += fmt.Sprintf("; left behind (fake data, safe to delete yourself): %s", strings.Join(left, "; "))
 	if refused {
-		out += ". macOS didn't let ABA delete these files: delete them in Finder"
+		out += ". macOS didn't let VexWard delete these files: delete them in Finder"
 	}
 	return out
 }
@@ -1143,9 +1143,9 @@ func AppControlHint(err error) error {
 	case err == nil:
 		return nil
 	case sysenv.SMode():
-		return fmt.Errorf("%w. Windows is in S mode, which only runs apps from the Microsoft Store, so ABA can't run here", err)
+		return fmt.Errorf("%w. Windows is in S mode, which only runs apps from the Microsoft Store, so VexWard can't run here", err)
 	case sysenv.SmartAppControl() == "on":
-		return fmt.Errorf("%w. Smart App Control is on: it blocks programs that aren't signed or known to Microsoft, and ABA's aren't signed yet (see `aba doctor`)", err)
+		return fmt.Errorf("%w. Smart App Control is on: it blocks programs that aren't signed or known to Microsoft, and VexWard's aren't signed yet (see `aba doctor`)", err)
 	}
 	return err
 }

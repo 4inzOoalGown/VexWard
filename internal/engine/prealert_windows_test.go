@@ -31,7 +31,7 @@ func TestSideloadUnsureIsSaidNotHeldAgainst(t *testing.T) {
 	e2, f2 := setup("balanced")
 	installed := `C:\Users\bob\AppData\Local\Discord\app-1.0.9172\Discord.exe`
 	signed(f2, installed, "Discord Inc.")
-	f2.sideUnsure[300] = "ABA couldn't finish listing what it had loaded"
+	f2.sideUnsure[300] = "VexWard couldn't finish listing what it had loaded"
 	e2.HandleAccess(ev(300, installed, discordBait, 1))
 	if a := only(f2); len(f2.retired) != 1 || a.Kind != alerts.KindDecoyRetired || a.Tier == config.TierCritical {
 		t.Fatalf("genuine install, unsure: %+v retired=%v", a, f2.retired)
@@ -303,7 +303,7 @@ func TestOwnerSlowHeldWhileChecked(t *testing.T) {
 	e, f := setup("balanced")
 	f.images[300] = installed
 	f.sigs[installed] = slow
-	if ok, why := e.DecideInstantOpWhy(300, discordBait, detect.OpRead); !ok || !strings.Contains(why, "held while ABA checks it") {
+	if ok, why := e.DecideInstantOpWhy(300, discordBait, detect.OpRead); !ok || !strings.Contains(why, "held while VexWard checks it") {
 		t.Errorf("instant: %v %q", ok, why)
 	}
 }

@@ -54,7 +54,7 @@ func FingerprintExpected(p *alerts.Process) bool {
 func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprint bool) {
 	p := a.Process
 	if p == nil || p.Image == "" {
-		return rule, "ABA doesn't know which program it was", false
+		return rule, "VexWard doesn't know which program it was", false
 	}
 	exe := filepath.Base(p.Image)
 	swept := len(a.Verdict.Swept) > 0
@@ -80,7 +80,7 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		}
 		if classify.SweepTrustable(p.Image) {
 			if strings.TrimSpace(p.CommandLine) == "" || p.Dir == "" {
-				return config.IgnoreRule{}, exe + " went through several apps' data, and ABA couldn't see the exact command and the folder it ran in, so trusting it would trust it with anything", false
+				return config.IgnoreRule{}, exe + " went through several apps' data, and VexWard couldn't see the exact command and the folder it ran in, so trusting it would trust it with anything", false
 			}
 			rule.Dir = p.Dir
 		}
@@ -95,12 +95,12 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 	if p.TooBig || p.Signature.Unchecked == provenance.UncheckedBig {
 		// (Every run of it is judged without its signature: a rule by its
 		// publisher or its fingerprint would never be checked against it.)
-		return config.IgnoreRule{}, exe + " is too big for ABA to check before it runs (over 512 MB), so it can only be let go once", false
+		return config.IgnoreRule{}, exe + " is too big for VexWard to check before it runs (over 512 MB), so it can only be let go once", false
 	}
 	switch {
 	case classify.ScriptHost(exe):
 		if strings.TrimSpace(p.CommandLine) == "" {
-			return config.IgnoreRule{}, exe + " runs scripts and ABA couldn't see which one, so trusting it would trust every script", false
+			return config.IgnoreRule{}, exe + " runs scripts and VexWard couldn't see which one, so trusting it would trust every script", false
 		}
 		rule.Path, rule.CommandLine = p.Image, p.CommandLine
 		if p.Signature.Valid {
@@ -118,9 +118,9 @@ func rules(a *alerts.Alert) (rule config.IgnoreRule, why string, needsFingerprin
 		switch {
 		case hash == "" && p.Signature.Unknown:
 			// (Too slow to check before the alert.)
-			return config.IgnoreRule{}, "ABA couldn't check " + exe + "'s signature or fingerprint it (" + strings.TrimPrefix(p.Signature.Error, "not checked: ") + ")", true
+			return config.IgnoreRule{}, "VexWard couldn't check " + exe + "'s signature or fingerprint it (" + strings.TrimPrefix(p.Signature.Error, "not checked: ") + ")", true
 		case hash == "":
-			return config.IgnoreRule{}, "ABA couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
+			return config.IgnoreRule{}, "VexWard couldn't fingerprint " + exe + " (" + fingerprintWhy + ")", true
 		}
 		rule.Path, rule.SHA256 = p.Image, strings.ToLower(hash)
 	}

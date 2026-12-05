@@ -368,7 +368,7 @@
       },
       {
         "key": "watched",
-        "title": "What ABA was watching while it ran",
+        "title": "What VexWard was watching while it ran",
         "lines": [
           "It started at 14:02:05; it opened the bait at 14:02:07.",
           "watched   your Chrome (since Nov 27 08:01)",
@@ -392,7 +392,7 @@
           "    Chrome/Login Data  - your Chrome's: the same bytes as your real file C:\\Users\\sam\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Login Data",
           "    Discord/000005.ldb  - a bait (Discord token store): fake, nothing lost",
           "    info.txt",
-          "(Files that appeared in these places while it ran. Unless it has one open, ABA can't prove it made it.)"
+          "(Files that appeared in these places while it ran. Unless it has one open, VexWard can't prove it made it.)"
         ]
       },
       {
@@ -421,12 +421,12 @@
       },
       {
         "key": "did",
-        "title": "What ABA did",
+        "title": "What VexWard did",
         "lines": [
           "Caught on Fri Nov 27 2026 at 14:02:07, the moment it opened the bait (stopped 120 ms after).",
           "Done: Froze it and 1 process(es) it started",
           "Done: Cut its internet",
-          "To answer it, type one of these in a command window opened as administrator (or answer ABA's first popup about it):",
+          "To answer it, type one of these in a command window opened as administrator (or answer VexWard's first popup about it):",
           "aba kill 7f3a  it's malware: end it (it stays cut off)",
           "aba trust 7f3a  it's yours: undo everything and stop alerting about it",
           "aba resume 7f3a  not sure: let it run again, without trusting it"

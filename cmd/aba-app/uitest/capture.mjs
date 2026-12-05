@@ -130,7 +130,7 @@ if (mode === 'videos') {
     // the app opening on a catch
     'v4-open-on-catch': { q: 'home=frozen&open=1', dur: 8 },
     // the knob: alert only -> balanced -> strict
-    // the welcome tour, the first time ABA opens
+    // the welcome tour, the first time VexWard opens
     'v6-welcome-tour': { q: 'home=protected&welcome=1&nophone=1', dur: 28, ev: [[5, () => document.querySelector('.wl-foot .btn.primary').click()], [9.5, () => document.querySelector('.wl-foot .btn.primary').click()], [14, () => document.querySelector('.wl-foot .btn.primary').click()], [18, () => document.querySelector('.wl-foot .btn.primary').click()], [22, () => document.querySelector('.wl-foot .btn.primary').click()]] },
     // add a bait from the catalog, then see its gem appear on the web
     'v7-add-bait': { q: 'home=protected&screen=baits', dur: 14, pre: 5, ev: [[1, () => document.querySelector('#baits .hd-btns .btn').click()], [4.5, () => document.querySelector('.cc[data-bait=atomic] .btn.primary').click()], [8, () => document.querySelector('.cc[data-bait=atomic] .lnk').click()]] },

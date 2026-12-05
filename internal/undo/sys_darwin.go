@@ -103,7 +103,7 @@ func (sysDarwin) Create(volume string) (Copy, error) {
 	for _, l := range strings.Split(out, "\n") {
 		if strings.Contains(l, "date") {
 			if id, t, ok := parseDate(l); ok {
-				return Copy{ID: id, Volume: "/", Created: t, Ours: true, Kind: "ABA"}, nil
+				return Copy{ID: id, Volume: "/", Created: t, Ours: true, Kind: "VexWard"}, nil
 			}
 		}
 	}
@@ -183,7 +183,7 @@ func (sysDarwin) Open(c Copy) (Reader, error) {
 	if _, err := run(2*time.Minute, mountAPFS, "-o", "rdonly,nobrowse", "-s", "com.apple.TimeMachine."+c.ID+".local", dataVolume, dir); err != nil {
 		os.Remove(dir)
 		if strings.Contains(err.Error(), "ermission") || strings.Contains(err.Error(), "not permitted") {
-			return nil, fmt.Errorf("macOS didn't let ABA open the snapshot (%v): run this from the ABA app, or give Terminal Full Disk Access", err)
+			return nil, fmt.Errorf("macOS didn't let VexWard open the snapshot (%v): run this from the VexWard app, or give Terminal Full Disk Access", err)
 		}
 		return nil, err
 	}

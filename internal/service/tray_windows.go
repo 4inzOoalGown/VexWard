@@ -67,14 +67,14 @@ func (s *server) trayTick(k *trayKeeper, now time.Time) {
 			// As the person, without administrator rights: it only reads
 			// what anyone may read, and opens the app the usual way.
 			if iconErr = session.LaunchWithInputIn(st.logon.session, app, nil, "--tray"); iconErr == nil {
-				s.log.Printf("tray: ABA's icon started in session %d", st.logon.session)
+				s.log.Printf("tray: VexWard's icon started in session %d", st.logon.session)
 			}
 		}
 		if st.window {
 			// The usual way: the app asks Windows for administrator rights
 			// (declined: its locked view).
 			if windowErr = session.LaunchWithInputIn(st.logon.session, app, nil, "--elevate"); windowErr == nil {
-				s.log.Printf("tray: ABA's window opened in session %d as they signed in", st.logon.session)
+				s.log.Printf("tray: VexWard's window opened in session %d as they signed in", st.logon.session)
 			}
 		}
 		if iconErr != nil || windowErr != nil {

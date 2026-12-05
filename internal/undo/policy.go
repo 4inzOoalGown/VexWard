@@ -31,7 +31,7 @@ func Room(p Policy, sp Space) string {
 		return fmt.Sprintf("less than %d%% of the disk is free", p.FloorPercent)
 	}
 	if sp.Known && sp.abaUsed()*100 >= sp.Total*int64(p.CapPercent) {
-		return fmt.Sprintf("ABA's copies already take %d%% of the disk, its limit", p.CapPercent)
+		return fmt.Sprintf("VexWard's copies already take %d%% of the disk, its limit", p.CapPercent)
 	}
 	return ""
 }
@@ -106,7 +106,7 @@ func Prune(p Policy, copies []config.UndoCopy, volume string, sp Space, now time
 				if held(l[i]) {
 					continue
 				}
-				why := fmt.Sprintf("ABA's copies took more than %d%% of the disk", p.CapPercent)
+				why := fmt.Sprintf("VexWard's copies took more than %d%% of the disk", p.CapPercent)
 				if low {
 					why = fmt.Sprintf("less than %d%% of the disk was free", p.FloorPercent)
 				}

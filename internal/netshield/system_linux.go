@@ -188,7 +188,7 @@ func resolvedState() (*resolved, error) {
 // Engage puts the drop-in in place (or repairs it).
 func Engage(fallback []netip.Addr) (bool, error) {
 	if !svcctl.HasNetShieldGuard() {
-		return false, errors.New("the service unit doesn't take NetShield out when it stops yet (reinstall or update ABA)")
+		return false, errors.New("the service unit doesn't take NetShield out when it stops yet (reinstall or update VexWard)")
 	}
 	claimed := false
 	if st, err := resolvedState(); err == nil {

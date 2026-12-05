@@ -64,7 +64,7 @@ func customBaitPathUnix(p string) error {
 	}
 	for _, d := range []string{paths.InstallDir(), paths.DataDir()} {
 		if d = strings.TrimRight(strings.ToLower(d), "/"); len(d) > 1 && strings.HasPrefix(low, d+"/") {
-			return errors.New("a bait can't go in ABA's own folders")
+			return errors.New("a bait can't go in VexWard's own folders")
 		}
 	}
 	return nil

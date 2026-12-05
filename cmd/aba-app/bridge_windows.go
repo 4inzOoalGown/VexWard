@@ -25,7 +25,7 @@ import (
 // docs/app-phase0.md): every method checks what it's given, and the only
 // things it can make happen are appapi's allowlisted actions.
 
-var errLocked = errors.New("this needs administrator rights: use Open ABA")
+var errLocked = errors.New("this needs administrator rights: use Open VexWard")
 
 // actor runs the page's actions through the installed CLI.
 var actor = &appapi.Actor{CLI: paths.InstalledCLI(), Exists: appapi.DiskExists, Run: appapi.RunCLI, Secrets: config.LoadSecrets}

@@ -62,7 +62,7 @@ func Serve(page []byte) (*Once, error) {
 		o.served = true
 		o.mu.Unlock()
 		if !first {
-			http.Error(w, "This report was already shown once and isn't kept here. To see it again, open it from ABA again.", http.StatusGone)
+			http.Error(w, "This report was already shown once and isn't kept here. To see it again, open it from VexWard again.", http.StatusGone)
 			return
 		}
 		h.Set("Content-Type", "text/html; charset=utf-8")

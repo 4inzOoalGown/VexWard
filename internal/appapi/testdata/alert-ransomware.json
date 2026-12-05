@@ -178,7 +178,7 @@
       },
       {
         "key": "watched",
-        "title": "What ABA was watching while it ran",
+        "title": "What VexWard was watching while it ran",
         "lines": [
           "It started at 13:40:31; it opened the bait at 13:41:09."
         ]
@@ -195,7 +195,7 @@
       },
       {
         "key": "did",
-        "title": "What ABA did",
+        "title": "What VexWard did",
         "lines": [
           "Caught on Fri Nov 27 2026 at 13:41:09, the moment it opened the bait.",
           "Done: Froze it"

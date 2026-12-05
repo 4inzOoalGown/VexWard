@@ -30,7 +30,7 @@ func iocCmd() *cobra.Command {
 			"A Discord webhook can be deleted by whoever has its address: aba ioc webhook-delete <alert-id> <n> does that,\n" +
 			"with one request to Discord and nothing of yours in it, and the thief's program can't send there any more.\n" +
 			"A Telegram bot can only be shut down by Telegram: aba ioc bot-report <alert-id> <n> writes the report for you\n" +
-			"to send. ABA never uses the bot's key itself.",
+			"to send. VexWard never uses the bot's key itself.",
 	}
 	c.AddCommand(iocListCmd(), webhookDeleteCmd(), botReportCmd())
 	return c
@@ -39,7 +39,7 @@ func iocCmd() *cobra.Command {
 // addressAt is the n-th (from 1) address the autopsy of alert a found.
 func addressAt(a *alerts.Alert, arg string) (int, alerts.Address, error) {
 	if a.Autopsy == nil || len(a.Autopsy.Addresses) == 0 {
-		return 0, alerts.Address{}, exitf("ABA found no address this program was sending to (alert %s)", a.ID)
+		return 0, alerts.Address{}, exitf("VexWard found no address this program was sending to (alert %s)", a.ID)
 	}
 	n, err := strconv.Atoi(arg)
 	if err != nil || n < 1 || n > len(a.Autopsy.Addresses) || len(arg) > 4 {
@@ -62,7 +62,7 @@ func iocListCmd() *cobra.Command {
 				return err
 			}
 			if a.Autopsy == nil || len(a.Autopsy.Addresses) == 0 {
-				fmt.Println(ui.Dim.Render("ABA found no address this program was sending to."))
+				fmt.Println(ui.Dim.Render("VexWard found no address this program was sending to."))
 				setDetails(map[string]any{"addresses": []any{}})
 				return nil
 			}
@@ -147,7 +147,7 @@ func deleteWebhook(ctx context.Context, a *alerts.Alert, arg string, isolated bo
 		if ad.Kind == autopsy.KindTelegram {
 			return n, alerts.Takedown{}, exitf("address %d is a Telegram bot: nobody but Telegram can shut one down. aba ioc bot-report %s %d writes the report", n, alerts.ShortID(a.ID), n)
 		}
-		return n, alerts.Takedown{}, exitf("address %d isn't a Discord webhook: ABA only deletes those", n)
+		return n, alerts.Takedown{}, exitf("address %d isn't a Discord webhook: VexWard only deletes those", n)
 	}
 	if t := a.TakedownOf(ad.Value); t != nil {
 		switch {
@@ -158,7 +158,7 @@ func deleteWebhook(ctx context.Context, a *alerts.Alert, arg string, isolated bo
 		}
 	}
 	if isolated {
-		return n, alerts.Takedown{}, exitf("this %s is offline: ABA cut it off from the internet after a catch, so it can't reach Discord. Reconnect it first (once the caught program is killed: aba release), then try again", platform.PC)
+		return n, alerts.Takedown{}, exitf("this %s is offline: VexWard cut it off from the internet after a catch, so it can't reach Discord. Reconnect it first (once the caught program is killed: aba release), then try again", platform.PC)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
@@ -179,7 +179,7 @@ func botReportCmd() *cobra.Command {
 		Short: "Write a report for Telegram about the bot a caught program was sending to",
 		Long: "Only Telegram can shut a bot down. This writes the email for its abuse desk (" + takedown.AbuseAddress + ") about the\n" +
 			"n-th address of `aba ioc list <alert-id>`: the bot's ID and token and the program's fingerprint, nothing of\n" +
-			"yours. ABA sends nothing: you send it, from any device. (ABA never uses the bot's token: an outsider can't\n" +
+			"yours. VexWard sends nothing: you send it, from any device. (VexWard never uses the bot's token: an outsider can't\n" +
 			"delete a bot, and logging it out only keeps it off Telegram for ten minutes.)",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {

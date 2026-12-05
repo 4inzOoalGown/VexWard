@@ -85,7 +85,7 @@ func Load(path string) (*Log, error) {
 		return nil, err
 	}
 	if len(b) > maxFile {
-		return nil, fmt.Errorf("%s is too big to be ABA's (%d bytes or more)", path, maxFile)
+		return nil, fmt.Errorf("%s is too big to be VexWard's (%d bytes or more)", path, maxFile)
 	}
 	var l Log
 	if err := json.Unmarshal(b, &l); err != nil {

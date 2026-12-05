@@ -28,8 +28,8 @@ func netshieldCmd() *cobra.Command {
 		Long: "NetShield answers name lookups for sites on the block lists you switch on (malware and\n" +
 			"scams, ads and trackers, adult sites, gambling, and more) with \"nowhere\", for every program on\n" +
 			"this " + platform.PC + ", and passes every other lookup to the DNS servers you already use.\n\n" +
-			"The lists are public (HaGeZi's DNS blocklists), fetched once a day. If ABA's service stops,\n" +
-			"lookups go straight to your DNS servers: your internet never depends on ABA running.",
+			"The lists are public (HaGeZi's DNS blocklists), fetched once a day. If VexWard's service stops,\n" +
+			"lookups go straight to your DNS servers: your internet never depends on VexWard running.",
 		Example: "  aba netshield on\n" +
 			"  aba netshield lists ads off\n" +
 			"  aba netshield allow example.com\n" +
@@ -210,7 +210,7 @@ func netshieldStatus() error {
 	if engaged {
 		then := strings.Trim(strings.TrimPrefix(servers, netshield.Addr), "; ")
 		if then != "" {
-			then = "  ·  if ABA stops: straight to " + strings.ReplaceAll(then, ";", ", ")
+			then = "  ·  if VexWard stops: straight to " + strings.ReplaceAll(then, ";", ", ")
 		}
 		rows = append(rows, [2]string{"Lookups", "go through NetShield" + ui.Fainter.Render(then)})
 	} else if c := netshield.Conflict(); c != "" {

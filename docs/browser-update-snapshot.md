@@ -2,9 +2,9 @@
 
 ## What happened
 
-A person on Windows 11 with ABA v0.10.2 got "Something inside your Chrome read a bait: its internet is cut" right
+A person on Windows 11 with VexWard v0.10.2 got "Something inside your Chrome read a bait: its internet is cut" right
 after Chrome updated itself (Chrome was on `chrome://whats-new`). The reader was the genuine `chrome.exe`, started by
-Explorer, and it read `User Data\Profile 15\Login Data`: ABA's fake profile.
+Explorer, and it read `User Data\Profile 15\Login Data`: VexWard's fake profile.
 
 ## Why Chrome reads a profile it doesn't know
 
@@ -33,18 +33,18 @@ The only other Chromium code that names `Profile N` folders (`ProfileManager::Ge
 
 ## Lab (issue81 lab, Windows 11 Arm, Chrome 158.0.8127.89, 7 real profiles, fake "Profile 29")
 
-| run | ABA | result |
+| run | VexWard | result |
 |---|---|---|
 | normal start | v0.10.2 | nothing read |
 | `Last Version` = 157 (an update), home PC | v0.10.2 | no snapshot, nothing read |
 | `Last Version` = 157, Chrome cloud-management token set (enterprise) | v0.10.2 | `Snapshots\157.0.8103.81\Profile 29\Login Data` + `Web Data` copied; **critical alert, internet cut** (same as the report) |
 | the same through `chrome://restart` (the "Relaunch" button path) | v0.10.2, main | **critical alert** each time |
-| relaunch, and start from Explorer | this fix | copies made, **no alert**; ABA's log: "Chrome copied … its own backup …" |
+| relaunch, and start from Explorer | this fix | copies made, **no alert**; VexWard's log: "Chrome copied … its own backup …" |
 | code injected into that Chrome 8 s after its snapshot, reading the fake Login Data | this fix | **critical alert** (the copy already explained the snapshot's read) |
 | ChromElevator v0.20 against Chrome, `Last Version` old | this fix | **caught**, instant freeze 521 ms, Chrome + ChromElevator frozen |
 | profile picker, adding a profile | this fix | no alert |
 
-After the review of PR #88 (rebuilt lab, fake "Profile 14", ABA main via the real Setup with the branch swapped in):
+After the review of PR #88 (rebuilt lab, fake "Profile 14", VexWard main via the real Setup with the branch swapped in):
 
 | run | result |
 |---|---|
@@ -60,7 +60,7 @@ Updater couldn't be done: Omaha answered "no update" for this Arm64 lab (159 sti
 `TargetVersionPrefix` policy. The trigger is only `Last Version` against the running version, so editing that file is
 the same start.
 
-## What ABA does now (`internal/engine/snapshot.go`, `baits.SnapshotCopies`)
+## What VexWard does now (`internal/engine/snapshot.go`, `baits.SnapshotCopies`)
 
 A genuine browser's read of its fake profile is let go, with a log line and no alert, when **all** of these hold.
 
@@ -68,20 +68,20 @@ The reader (checked first; nothing is waited for otherwise):
 
 - **Windows:** it's the browser's **main process** (TakeSnapshot runs on its main thread), which **started at most 2
   minutes before the read** (the read's own time, from the event log, which can bring word of it minutes late); the
-  browser ran as a browser (not created suspended, not started hidden, not started by a program ABA would stop, still
+  browser ran as a browser (not created suspended, not started hidden, not started by a program VexWard would stop, still
   running) and **isn't driven by another program**: no `--headless`, no remote debugging, no window placed off
   screen. Only `--no-startup-window` (Chrome started in the background at sign-in) is allowed.
 - **macOS:** the same, asked of the reader itself: its command line has no `--type=` (the browser process, not a
-  helper), none of those switches, and it started at most 2 minutes before the read. ABA's browser facts (starter,
+  helper), none of those switches, and it started at most 2 minutes before the read. VexWard's browser facts (starter,
   windows) are Windows-only, so this is the Mac's whole check.
-- **Linux:** never. Chromium only takes snapshots there under Chrome's cloud management, and ABA can't turn Linux
+- **Linux:** never. Chromium only takes snapshots there under Chrome's cloud management, and VexWard can't turn Linux
   process start times into clock times to check the start.
 
 The copy:
 
 - the read is a file the snapshot copies, directly in the fake profile folder (Login Data, Web Data…; never
   `Network\Cookies`);
-- the `Snapshots` folder has at most 64 entries (Chrome keeps 3 snapshots); with more, ABA doesn't look at all;
+- the `Snapshots` folder has at most 64 entries (Chrome keeps 3 snapshots); with more, VexWard doesn't look at all;
 - `Snapshots\<a version number>` was made at most 2 minutes before the read;
 - `Snapshots\<version>`, and `<the fake folder>` in it, are plain folders (not a link, junction or other reparse point
   themselves); the copy is a plain file, opened once for its attributes only (no oplock is waited on or broken), not
@@ -92,7 +92,7 @@ The copy:
   `copyfile(COPYFILE_DATA)` doesn't), and **made within 10 s of the read**;
 - that copy hasn't explained a read already (one copy, one read; marks are let go after 30 minutes).
 
-ABA spends at most 2 s on one read (looking included), waiting only while a snapshot folder made in the last 2 minutes
+VexWard spends at most 2 s on one read (looking included), waiting only while a snapshot folder made in the last 2 minutes
 is there.
 
 macOS: `base::CopyFile` is `copyfile(from, to, NULL, COPYFILE_DATA)` (base/files/file_util_apple.mm). Checked on a
@@ -105,7 +105,7 @@ Code inside the browser that reads the fake profile is one read more than the co
 caught, snapshot or not. Code in a browser that has been open more than 2 minutes, in one of its other processes, or
 in one driven by another program gets no pass at all, however good a copy it plants (lab: forged copy, alert). What's
 left: code inside the browser's main process within its first 2 minutes after an update, on a managed PC, that plants
-a fresh matching copy for each file before reading it. A stealer that knows ABA that well can already skip the fake
+a fresh matching copy for each file before reading it. A stealer that knows VexWard that well can already skip the fake
 profile, which the browser's `Local State` doesn't list. So this adds no way around the trap that wasn't there.
 
 ## Follow-up

@@ -114,16 +114,16 @@ type Words struct {
 func English() Words {
 	return Words{
 		Lang: "en", Date: "Mon Jan 2 2006, 15:04", DateSeconds: "Mon Jan 2 2006, 15:04:05",
-		ReportTitle:  "ABA report: %s",
-		ReportsTitle: "ABA reports",
+		ReportTitle:  "VexWard report: %s",
+		ReportsTitle: "VexWard reports",
 		Reports:      "Reports",
-		ReportsIntro: "Every program ABA caught and looked into, newest first. Pick one to see its full report.",
-		NoReports:    "No reports yet. ABA writes one each time it catches a program and looks into what it did.",
+		ReportsIntro: "Every program VexWard caught and looked into, newest first. Pick one to see its full report.",
+		NoReports:    "No reports yet. VexWard writes one each time it catches a program and looks into what it did.",
 		AllReports:   "← All reports",
 		Shown:        "Shown %s",
 		Alert:        "alert %s",
-		Footer: "This page isn't saved anywhere on this computer. ABA keeps its reports where only administrators can read them, " +
-			"because they name ABA's bait files: a stealer that could read them would know which files to leave alone. To see a report again: %s.",
+		Footer: "This page isn't saved anywhere on this computer. VexWard keeps its reports where only administrators can read them, " +
+			"because they name VexWard's bait files: a stealer that could read them would know which files to leave alone. To see a report again: %s.",
 		FooterPrint: "To keep one, print it (Ctrl+P, or ⌘P on a Mac). A copy saved on this computer could be read by any program running as you.",
 		Where:       Where(),
 		StepsNow:    "Do this now, from another device",
@@ -292,7 +292,7 @@ func render(v pageView, w Words) []byte {
 		// The template is fixed and the data is plain strings: this doesn't
 		// happen. If it ever does, say so on the page rather than show half.
 		b.Reset()
-		b.WriteString("<!doctype html><meta charset=utf-8><title>ABA report</title><p>ABA couldn't lay out this report: " + template.HTMLEscapeString(err.Error()) + "</p>")
+		b.WriteString("<!doctype html><meta charset=utf-8><title>VexWard report</title><p>VexWard couldn't lay out this report: " + template.HTMLEscapeString(err.Error()) + "</p>")
 	}
 	return b.Bytes()
 }
@@ -368,7 +368,7 @@ body{font-size:11pt}main{max-width:none;padding:0}
 </head>
 <body>
 <main class="{{if .Index}}index{{end}}">
-<header class="top"><span class="brand">A Better Antivirus</span><span class="meta">{{.Shown}}</span></header>
+<header class="top"><span class="brand">VexWard</span><span class="meta">{{.Shown}}</span></header>
 {{if .Index}}
 <section class="listing" id="list">
 <h1>{{.W.Reports}}</h1>

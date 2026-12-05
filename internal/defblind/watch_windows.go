@@ -537,7 +537,7 @@ func (w *Watcher) resolve(c Change) {
 		})
 	}
 	f.Undo = undoFor(c)
-	who := "a program ABA couldn't name"
+	who := "a program VexWard couldn't name"
 	if f.Known {
 		who = fmt.Sprintf("pid %d %s", f.Writer.PID, f.Writer.Image)
 	}

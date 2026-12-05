@@ -174,7 +174,7 @@ func (s *server) recorderHealth(add func(name string, ok bool, detail string)) {
 	switch {
 	case cfg == nil:
 	case cfg.NoRecorder:
-		add("Flight recorder", true, "off (turn it on "+hint("Settings > Traps", "aba recorder on")+"): after a catch, ABA can't say whether the program had been at your real data")
+		add("Flight recorder", true, "off (turn it on "+hint("Settings > Traps", "aba recorder on")+"): after a catch, VexWard can't say whether the program had been at your real data")
 	case s.recWhy != "":
 		add("Flight recorder", false, s.recWhy)
 	default:
@@ -184,19 +184,19 @@ func (s *server) recorderHealth(add func(name string, ok bool, detail string)) {
 		ns := s.netRec.Status()
 		switch {
 		case ns.Running:
-			add("Network record", true, fmt.Sprintf("on since %s: notes which programs send data off this %s, so after a catch ABA can say whether anything left (it never alerts on its own)",
+			add("Network record", true, fmt.Sprintf("on since %s: notes which programs send data off this %s, so after a catch VexWard can say whether anything left (it never alerts on its own)",
 				ns.Since.Local().Format("Jan 2 15:04"), platform.PC))
 		case runtime.GOOS != "windows":
 			// Not there yet: nothing to check.
 		default:
-			add("Network record", false, "not running: "+ns.Why+". After a catch, ABA can't say whether anything left this "+platform.PC)
+			add("Network record", false, "not running: "+ns.Why+". After a catch, VexWard can't say whether anything left this "+platform.PC)
 		}
 	}
 }
 
 func fmtRecorder(st recorder.Status) string {
 	if st.Stores == 0 {
-		return "on; ABA found none of your browsers, wallets or keys to watch"
+		return "on; VexWard found none of your browsers, wallets or keys to watch"
 	}
 	return fmt.Sprintf("on, watching %d of the %d places your passwords, cookies, wallets and keys are kept (it never alerts on its own)", st.Watched, st.Stores-st.Absent)
 }
@@ -268,12 +268,12 @@ func (s *server) NotifyAutopsy(a *alerts.Alert) {
 	}
 	if s.openApp(a, popupIn) {
 		ta := notify.ToastAlert(a)
-		ta.Title = "ABA: what " + a.ExeName() + " had already opened"
+		ta.Title = "VexWard: what " + a.ExeName() + " had already opened"
 		if a.Autopsy != nil && a.Autopsy.Sent == alerts.SentNothing {
-			ta.Title = "ABA: " + a.ExeName() + " was stopped before it sent anything"
+			ta.Title = "VexWard: " + a.ExeName() + " was stopped before it sent anything"
 			ta.Autopsy = &alerts.Autopsy{Sent: alerts.SentNothing}
 		}
-		ta.Summary = "The full report is open in ABA."
+		ta.Summary = "The full report is open in VexWard."
 		if b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Autopsy: true, Lang: notify.ChosenLang(), Sound: s.sound()}); err == nil {
 			session.LaunchWithInput(s.cliExe, b, "notify")
 		}

@@ -16,7 +16,7 @@ import (
 // TestMessage is `aba phone test`'s message (the app's test too).
 func TestMessage(lang string) (m Message) {
 	inLang(lang, func() {
-		m = Message{Title: tr("A Better Antivirus test alert"), Body: tr("If you can read this, phone alerts work."), Priority: 3}
+		m = Message{Title: tr("VexWard test alert"), Body: tr("If you can read this, phone alerts work."), Priority: 3}
 	})
 	return m
 }
@@ -24,7 +24,7 @@ func TestMessage(lang string) (m Message) {
 // SetUpMessage is the test sent as phone alerts are set up.
 func SetUpMessage(lang string) (m Message) {
 	inLang(lang, func() {
-		m = Message{Title: tr("A Better Antivirus is set up"), Priority: 3,
+		m = Message{Title: tr("VexWard is set up"), Priority: 3,
 			Body: tr("Phone alerts work: if something takes the bait on your %s, you'll hear about it here.", tr(platform.PC))}
 	})
 	return m
@@ -33,9 +33,9 @@ func SetUpMessage(lang string) (m Message) {
 // StoppedMessage: the service was stopped at, not by ABA itself.
 func StoppedMessage(lang string, at time.Time) (m Message) {
 	inLang(lang, func() {
-		m = Message{Title: titled(tr("ABA was switched off")), Priority: 5,
-			Body: tr("ABA's protection on this %s was switched off at %s, and not by an update or by uninstalling ABA.", tr(platform.PC), clock(at, at)) + "\n" +
-				tr("If that wasn't you: malware often switches protection off first. Have a look at the %s soon; restarting it starts ABA again.", tr(platform.PC))}
+		m = Message{Title: titled(tr("VexWard was switched off")), Priority: 5,
+			Body: tr("VexWard's protection on this %s was switched off at %s, and not by an update or by uninstalling VexWard.", tr(platform.PC), clock(at, at)) + "\n" +
+				tr("If that wasn't you: malware often switches protection off first. Have a look at the %s soon; restarting it starts VexWard again.", tr(platform.PC))}
 	})
 	return m
 }
@@ -43,8 +43,8 @@ func StoppedMessage(lang string, at time.Time) (m Message) {
 // BackOnMessage: the service runs again (now) after a stop at from.
 func BackOnMessage(lang string, from, now time.Time) (m Message) {
 	inLang(lang, func() {
-		m = Message{Title: titled(tr("ABA is protecting again")), Priority: 3,
-			Body: tr("ABA was off for %s (since %s). It's protecting this %s again.", span(now.Sub(from)), clock(from, now), tr(platform.PC))}
+		m = Message{Title: titled(tr("VexWard is protecting again")), Priority: 3,
+			Body: tr("VexWard was off for %s (since %s). It's protecting this %s again.", span(now.Sub(from)), clock(from, now), tr(platform.PC))}
 	})
 	return m
 }
@@ -53,9 +53,9 @@ func BackOnMessage(lang string, from, now time.Time) (m Message) {
 // life at last, and started again (now).
 func EndedMessage(lang string, last, now time.Time) (m Message) {
 	inLang(lang, func() {
-		m = Message{Title: titled(tr("ABA was ended unexpectedly")), Priority: 4,
-			Body: tr("ABA ended without being stopped (its last sign of life was at %s) and started again at %s.", clock(last, now), clock(now, now)) + "\n" +
-				tr("That can be a fault in ABA, or a program that ended it: malware often does that first. If it happens again, have a look at the %s.", tr(platform.PC))}
+		m = Message{Title: titled(tr("VexWard was ended unexpectedly")), Priority: 4,
+			Body: tr("VexWard ended without being stopped (its last sign of life was at %s) and started again at %s.", clock(last, now), clock(now, now)) + "\n" +
+				tr("That can be a fault in VexWard, or a program that ended it: malware often does that first. If it happens again, have a look at the %s.", tr(platform.PC))}
 	})
 	return m
 }
@@ -99,7 +99,7 @@ func WeeklyIn(lang string, w weekly.Week, pc string) (title, body string) {
 			title, body = weekly.Message(w, pc)
 			return
 		}
-		title = tr("ABA weekly summary")
+		title = tr("VexWard weekly summary")
 		if w.Computer != "" {
 			title += " (" + w.Computer + ")"
 		}
@@ -127,13 +127,13 @@ func WeeklyIn(lang string, w weekly.Week, pc string) (title, body string) {
 		if w.Waiting > 0 {
 			body += " " + count(w.Waiting, tr("1 alert waits for your answer on the %s.", tr(pc)), tr("%s alerts wait for your answer on the %s.", num(w.Waiting), tr(pc)))
 		} else if w.Catches > 0 {
-			body += " " + tr("The reports are in ABA on the %s.", tr(pc))
+			body += " " + tr("The reports are in VexWard on the %s.", tr(pc))
 		}
 		switch w.SelfTest {
 		case "ok":
 			body += " " + tr("The weekly self-test was caught, as it should be.")
 		case "missed":
-			body += " " + tr("ABA didn't react to its weekly self-test: run `aba doctor` on the %s.", tr(pc))
+			body += " " + tr("VexWard didn't react to its weekly self-test: run `aba doctor` on the %s.", tr(pc))
 		}
 		switch w.Scan {
 		case "clean":

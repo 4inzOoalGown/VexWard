@@ -95,7 +95,7 @@ func TestCannotTellWhenRecorderOff(t *testing.T) {
 
 func TestCannotTellWhenItStartedBeforeWatching(t *testing.T) {
 	cov := watchedAll()
-	cov[1].Watched, cov[1].Since, cov[1].Why = false, start.Add(time.Minute), "ABA only started watching it at 14:01:00, after the program started"
+	cov[1].Watched, cov[1].Since, cov[1].Why = false, start.Add(time.Minute), "VexWard only started watching it at 14:01:00, after the program started"
 	a := run(facts{recorderOn: true, start: start, baitAt: baitAt, res: recorder.Result{Stores: cov}})
 	if a.Answer != alerts.AnswerUnknown {
 		t.Fatalf("answer = %s", a.Answer)

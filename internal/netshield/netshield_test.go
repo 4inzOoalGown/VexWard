@@ -59,10 +59,10 @@ inline.example.com # a comment
 
 func TestParseRefuses(t *testing.T) {
 	for name, body := range map[string]string{
-		"an error page":      "<html>\n<body>\n<h1>Captive portal</h1>\n</body>\n</html>\n",
-		"Windows Update":     "ads.example.com\nwindowsupdate.com\n",
-		"GitHub":             "a.example.com\ngithub.com\n",
-		"ABA's phone alerts": "a.example.com\nntfy.sh\n",
+		"an error page":          "<html>\n<body>\n<h1>Captive portal</h1>\n</body>\n</html>\n",
+		"Windows Update":         "ads.example.com\nwindowsupdate.com\n",
+		"GitHub":                 "a.example.com\ngithub.com\n",
+		"VexWard's phone alerts": "a.example.com\nntfy.sh\n",
 		"too many": strings.Repeat("x.example.com\n", 1) + func() string {
 			var b strings.Builder
 			for i := 0; i < 1001; i++ {

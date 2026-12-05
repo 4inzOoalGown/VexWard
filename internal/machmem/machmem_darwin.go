@@ -59,7 +59,7 @@ const chunk = 1 << 20
 func Read(pid uint32, limit int64, fn func(base uint64, b []byte) bool) (int64, error) {
 	var task C.mach_port_t
 	if kr := C.aba_task(C.int(pid), &task); kr != C.KERN_SUCCESS {
-		return 0, fmt.Errorf("macOS won't let ABA look into process %d (task_for_pid: %d): it may be one of Apple's, or built with the hardened runtime", pid, int(kr))
+		return 0, fmt.Errorf("macOS won't let VexWard look into process %d (task_for_pid: %d): it may be one of Apple's, or built with the hardened runtime", pid, int(kr))
 	}
 	defer C.aba_done(task)
 	buf := C.malloc(chunk)

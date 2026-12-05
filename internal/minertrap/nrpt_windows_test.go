@@ -117,6 +117,6 @@ func TestRuleNames(t *testing.T) {
 		}
 	}
 	if isOurs("{11111111-2222-3333-4444-555555555555}") {
-		t.Error("someone else's rule taken for ABA's")
+		t.Error("someone else's rule taken for VexWard's")
 	}
 }

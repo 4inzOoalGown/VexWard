@@ -101,7 +101,7 @@ for (const [os, word, home] of [['darwin', 'Mac', '/Users/you/'], ['linux', 'com
     const o = await open(`os=${os}&mode=locked&home=frozen`);
     const t = await text(o.page, '#locked');
     assert.doesNotMatch(t, /\bPC\b/);
-    assert.match(t, /Open ABA/);
+    assert.match(t, /Open VexWard/);
     await o.done();
   });
 }

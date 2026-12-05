@@ -59,7 +59,7 @@ func checkDetection(admin bool, st *config.State, add func(l Level, name, detail
 	// The service hasn't reported yet: ask the kernel.
 	w, err := fanwatch.New()
 	if err != nil {
-		add(Problem, "Watching baits", "this kernel won't let ABA watch files: "+err.Error(), "")
+		add(Problem, "Watching baits", "this kernel won't let VexWard watch files: "+err.Error(), "")
 		return
 	}
 	w.Close()

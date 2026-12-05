@@ -90,7 +90,7 @@ func RunElevated(exe string, args ...string) error {
 		"end repeat",
 		`do shell script cmd with prompt (item 1 of argv) with administrator privileges`,
 		"end run",
-	}, append([]string{tr("A Better Antivirus needs an administrator's password to do this."), exe}, args...)...)
+	}, append([]string{tr("VexWard needs an administrator's password to do this."), exe}, args...)...)
 	return err
 }
 
@@ -101,7 +101,7 @@ const vouchLabel = "Signature"
 
 // elevatePrompt names the window RunElevated brings up, for a popup that has
 // to tell it apart from a fake one (the password trap's).
-const elevatePrompt = `macOS's own password window, naming A Better Antivirus`
+const elevatePrompt = `macOS's own password window, naming VexWard`
 
 // askReport shows the autopsy popup: headline, text, and two buttons, "Show
 // full report" (the answer is true) and "Close".

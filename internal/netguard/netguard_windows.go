@@ -50,7 +50,7 @@ func ruleID(parts ...string) wf.RuleID {
 }
 
 func open() (*wf.Session, error) {
-	s, err := wf.New(&wf.Options{Name: "A Better Antivirus", Description: "A Better Antivirus network response"})
+	s, err := wf.New(&wf.Options{Name: "VexWard", Description: "VexWard network response"})
 	if err != nil {
 		return nil, fmt.Errorf("open Windows Filtering Platform: %w", err)
 	}
@@ -71,7 +71,7 @@ func ensureBase(s *wf.Session) error {
 		has = has || p.ID == providerID
 	}
 	if !has {
-		if err := s.AddProvider(&wf.Provider{ID: providerID, Name: "A Better Antivirus", Description: "A Better Antivirus bait response", Persistent: true}); err != nil {
+		if err := s.AddProvider(&wf.Provider{ID: providerID, Name: "VexWard", Description: "VexWard bait response", Persistent: true}); err != nil {
 			return fmt.Errorf("add WFP provider: %w", err)
 		}
 	}
@@ -84,7 +84,7 @@ func ensureBase(s *wf.Session) error {
 			return nil
 		}
 	}
-	if err := s.AddSublayer(&wf.Sublayer{ID: sublayerID, Name: "A Better Antivirus", Description: "A Better Antivirus bait response", Persistent: true, Provider: providerID, Weight: 0xffff}); err != nil {
+	if err := s.AddSublayer(&wf.Sublayer{ID: sublayerID, Name: "VexWard", Description: "VexWard bait response", Persistent: true, Provider: providerID, Weight: 0xffff}); err != nil {
 		return fmt.Errorf("add WFP sublayer: %w", err)
 	}
 	return nil
@@ -180,10 +180,10 @@ func Isolate(selfExe string) error {
 	var permits, blocks []*wf.Rule
 	for _, l := range allLayers {
 		permits = append(permits,
-			&wf.Rule{ID: ruleID("isolate", l.String(), "loopback"), Name: "ABA: isolate (allow loopback)", Layer: l, Weight: wPermitLoop, Action: wf.ActionPermit,
+			&wf.Rule{ID: ruleID("isolate", l.String(), "loopback"), Name: "VexWard: isolate (allow loopback)", Layer: l, Weight: wPermitLoop, Action: wf.ActionPermit,
 				Conditions: []*wf.Match{{Field: wf.FieldFlags, Op: wf.MatchTypeFlagsAllSet, Value: wf.ConditionFlagIsLoopback}}})
 		blocks = append(blocks,
-			&wf.Rule{ID: ruleID("isolate", l.String(), "block"), Name: "ABA: isolate (block all)", Layer: l, Weight: wBlockAll, Action: wf.ActionBlock})
+			&wf.Rule{ID: ruleID("isolate", l.String(), "block"), Name: "VexWard: isolate (block all)", Layer: l, Weight: wBlockAll, Action: wf.ActionBlock})
 	}
 	if err := addRules(s, permits); err != nil {
 		return err
@@ -192,7 +192,7 @@ func Isolate(selfExe string) error {
 		for _, l := range allLayers {
 			id := ruleID("isolate", l.String(), "self")
 			s.DeleteRule(id) // (one an older ABA made, on the app ID alone, is replaced)
-			mine := &wf.Rule{ID: id, Name: "ABA: isolate (allow ABA alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
+			mine := &wf.Rule{ID: id, Name: "VexWard: isolate (allow VexWard alerts)", Layer: l, Weight: wPermitSelf, Action: wf.ActionPermit,
 				Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID},
 					{Field: wf.FieldALEUserID, Op: wf.MatchTypeEqual, Value: system}}}
 			if err := addRules(s, []*wf.Rule{mine}); err != nil {
@@ -251,7 +251,7 @@ func BlockProgram(path string) error {
 	}
 	var rules []*wf.Rule
 	for i, l := range allLayers {
-		rules = append(rules, &wf.Rule{ID: programRuleIDs(path)[i], Name: "ABA: block " + path, Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
+		rules = append(rules, &wf.Rule{ID: programRuleIDs(path)[i], Name: "VexWard: block " + path, Layer: l, Weight: wBlockProgram, Action: wf.ActionBlock,
 			Conditions: []*wf.Match{{Field: wf.FieldALEAppID, Op: wf.MatchTypeEqual, Value: appID}}})
 	}
 	return addRules(s, rules)
@@ -276,7 +276,7 @@ func GetStatus() (st Status, err error) {
 			err = fmt.Errorf("reading firewall rules: %v", r)
 		}
 	}()
-	s, err := wf.New(&wf.Options{Name: "ABA status"})
+	s, err := wf.New(&wf.Options{Name: "VexWard status"})
 	if err != nil {
 		return Status{}, err
 	}
@@ -303,7 +303,7 @@ func GetStatus() (st Status, err error) {
 
 // RemoveAll deletes every ABA rule, the sublayer and the provider (uninstall).
 func RemoveAll() error {
-	s, err := wf.New(&wf.Options{Name: "ABA uninstall"})
+	s, err := wf.New(&wf.Options{Name: "VexWard uninstall"})
 	if err != nil {
 		return err
 	}

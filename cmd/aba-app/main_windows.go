@@ -85,9 +85,9 @@ func main() {
 	selftestOut := flag.String("selftest-out", "", "also write the self-test report here")
 	probe := flag.Bool("probe", false, "show a probe button and count input reaching the page")
 	debugLog := flag.String("debug-log", "", "write start-up steps to this file")
-	elevate := flag.Bool("elevate", false, "ask for administrator rights first (the Start menu's ABA)")
+	elevate := flag.Bool("elevate", false, "ask for administrator rights first (the Start menu's VexWard)")
 	fromService := flag.Bool("from-service", false, "started by the service for --alert (it has the popup ready)")
-	trayMode := flag.Bool("tray", false, "ABA's icon in the taskbar's corner (the service starts it at sign-in)")
+	trayMode := flag.Bool("tray", false, "VexWard's icon in the taskbar's corner (the service starts it at sign-in)")
 	latest := flag.Bool("latest", false, "open on the newest alert (the icon's menu)")
 	game := flag.Bool("game", false, "game mode: with --from-service, wait while a game or film fills the screen")
 	flag.Parse()
@@ -266,7 +266,7 @@ func (a *App) run() int {
 
 	trace("wails.Run")
 	err = wails.Run(&options.App{
-		Title:     "ABA",
+		Title:     "VexWard",
 		Width:     1440,
 		Height:    900,
 		MinWidth:  1100,
@@ -412,7 +412,7 @@ func (a *App) fatal(err error) {
 	if a.fromService && a.alert != "" {
 		os.Exit(1)
 	}
-	messageBox("ABA", "ABA can't open: "+err.Error())
+	messageBox("VexWard", "VexWard can't open: "+err.Error())
 	os.Exit(1)
 }
 
@@ -520,7 +520,7 @@ func (p *API) OpenElevated() string {
 		return ""
 	}
 	if err := relaunchElevated(a.alert, a.latest); err != nil {
-		return "Windows didn't start ABA as administrator (" + err.Error() + ")."
+		return "Windows didn't start VexWard as administrator (" + err.Error() + ")."
 	}
 	go runtime.Quit(a.ctx)
 	return ""
@@ -609,7 +609,7 @@ func (p *API) ProbeConfirm() ProbeCounts {
 	a.saveProbe()
 	a.mu.Unlock()
 	answer := "no"
-	if confirmBox(findOwnWindow(windowClass), "ABA confirm", "Probe: let the program go?") {
+	if confirmBox(findOwnWindow(windowClass), "VexWard confirm", "Probe: let the program go?") {
 		answer = "yes"
 	}
 	a.mu.Lock()

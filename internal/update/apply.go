@@ -95,7 +95,7 @@ func Apply(src string, logf func(string, ...any)) error {
 	// Not worth failing the update over: protection doesn't depend on it.
 	if withApp {
 		if err := appInstall(appSrc); err != nil {
-			logf("update: the ABA app wasn't installed: %v", err)
+			logf("update: the VexWard app wasn't installed: %v", err)
 		}
 	}
 	if err := serviceStart(); err != nil {

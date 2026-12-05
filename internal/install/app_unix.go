@@ -39,11 +39,11 @@ const maxApp = 96 << 20
 
 func appSteps(version string) []Step {
 	self, _ := os.Executable()
-	return []Step{{Name: "Installing the ABA app", Soft: true, Run: func() (string, error) { return installApp(self) }}}
+	return []Step{{Name: "Installing the VexWard app", Soft: true, Run: func() (string, error) { return installApp(self) }}}
 }
 
 func removeAppSteps() []Step {
-	return []Step{{Name: "Removing the ABA app", Soft: true, Run: func() (string, error) {
+	return []Step{{Name: "Removing the VexWard app", Soft: true, Run: func() (string, error) {
 		err := removeApp()
 		// The service's socket for it (the service is gone by now).
 		dir := paths.AppSocketDir()
@@ -92,7 +92,7 @@ func installApp(self string) (string, error) {
 	if fileExists(paths.InstalledApp()) {
 		return appWhere(), appInPlace()
 	}
-	return "not included in this copy of aba: ABA fetches it from the release in a few minutes", nil
+	return "not included in this copy of aba: VexWard fetches it from the release in a few minutes", nil
 }
 
 // leaveAppOut removes the app and remembers that, so updates don't bring
@@ -101,7 +101,7 @@ func leaveAppOut() error {
 	if err := os.MkdirAll(filepath.Dir(paths.AppOffFile()), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(paths.AppOffFile(), []byte("The ABA app was left out on purpose: updates don't install it. Delete this file to get it back.\n"), 0o644); err != nil {
+	if err := os.WriteFile(paths.AppOffFile(), []byte("The VexWard app was left out on purpose: updates don't install it. Delete this file to get it back.\n"), 0o644); err != nil {
 		return err
 	}
 	return removeApp()

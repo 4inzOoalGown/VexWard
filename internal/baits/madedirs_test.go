@@ -57,6 +57,6 @@ func TestAgeTreeOnlyMadeDirs(t *testing.T) {
 		t.Errorf("another app's folder was re-dated: %v %v", fi.ModTime(), err)
 	}
 	if fi, err := os.Stat(mine); err != nil || fi.ModTime().After(time.Now().Add(-24*time.Hour)) {
-		t.Errorf("ABA's own folder wasn't aged: %v %v", fi.ModTime(), err)
+		t.Errorf("VexWard's own folder wasn't aged: %v %v", fi.ModTime(), err)
 	}
 }

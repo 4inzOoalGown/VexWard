@@ -1,4 +1,4 @@
-// UI tests for the ABA desktop app's page: the real ../frontend, served with
+// UI tests for the VexWard desktop app's page: the real ../frontend, served with
 // the app's Content-Security-Policy, on the mock bridge (the fixtures of
 // internal/appapi/testdata).
 //
@@ -142,7 +142,7 @@ for (const name of ALERTS) {
         for (const ad of r.addresses) assert.ok(t.includes(ad.value), 'address: ' + ad.value);
         for (const u of [...r.unsure, ...r.leads, ...r.notes, ...r.dataLeftWhy]) assert.ok(t.includes(u), 'honest about: ' + u);
         for (const f of r.staged) { assert.ok(t.includes(f.name)); for (const e of f.entries.slice(0, 6)) assert.ok(t.includes(e.name), 'packed file ' + e.name); }
-        if (r.dataLeft === 'cannot-tell') assert.match(t, /ABA can't tell what left this PC\./);
+        if (r.dataLeft === 'cannot-tell') assert.match(t, /VexWard can't tell what left this PC\./);
         if (r.dataLeft === 'nothing') assert.match(t, /Nothing left this PC once it had your data\./);
         if (r.sends.length) for (const s of r.sends.slice(0, 3)) assert.ok(t.includes(s.host || s.to), 'destination');
         if (r.evidence.saved) assert.ok(t.includes(r.evidence.folder));
@@ -164,7 +164,7 @@ for (const home of ['protected', 'frozen']) {
     const l = fixture(home === 'frozen' ? 'locked-frozen' : 'locked');
     const { page, done } = await open(`mode=locked&home=${home}`);
     const t = await text(page, '#locked');
-    assert.match(t, home === 'frozen' ? /Something is frozen/ : /ABA is protecting this PC/);
+    assert.match(t, home === 'frozen' ? /Something is frozen/ : /VexWard is protecting this PC/);
     assert.ok(t.includes(`${l.baitsHealthy} of ${l.baits} baits in place`));
     assert.equal(await page.locator('#locked button').count(), 1, 'one button');
     assert.equal(await page.locator('.stage').isVisible(), false, 'nothing of the full app');
@@ -172,16 +172,16 @@ for (const home of ['protected', 'frozen']) {
     assert.ok(!t.includes('NitroGen'), 'nothing about the caught program');
     await page.locator('#openAba').click();
     await page.waitForFunction(() => document.querySelector('#locked .hint').textContent.length > 0);
-    assert.match(await text(page, '#locked .hint'), /didn't start ABA as administrator/);
+    assert.match(await text(page, '#locked .hint'), /didn't start VexWard as administrator/);
     await done();
   });
 }
 
 /* ---------------- a notice is not a catch ---------------- */
 // An alert with no program (ransomware undo turned off, file auditing off, a
-// decoy retired, restore copies gone) is ABA telling you something about
+// decoy retired, restore copies gone) is VexWard telling you something about
 // itself. Turning undo off in Settings › Undo showed "Caught." and announced
-// "ABA caught A program." (0.11 release test). It still opens by itself (a
+// "VexWard caught A program." (0.11 release test). It still opens by itself (a
 // program clicking in the app could be what turned undo off), as a notice.
 test('a notice (no program caught) opens by itself as a notice, never as a catch', async () => {
   const n = fixture('alert-notice');
@@ -191,18 +191,18 @@ test('a notice (no program caught) opens by itself as a notice, never as a catch
   await o.page.evaluate(id => window.__aba.present(id), n.id);
   await o.settle(9, 22);
   await o.page.waitForFunction(() => document.querySelector('#announce').textContent.length > 0);
-  assert.equal(await text(o.page, '#announce'), 'A notice from ABA: Ransomware undo was turned off.');
+  assert.equal(await text(o.page, '#announce'), 'A notice from VexWard: Ransomware undo was turned off.');
   assert.equal(await o.page.evaluate(() => document.body.dataset.screen), 'caught');
   assert.equal(await o.page.locator('#caught').getAttribute('aria-label'), 'Notice');
   assert.equal(await o.page.locator('#caught').getAttribute('data-tone'), 'warn');
   let t = await screenText(o.page);
   assert.equal(await text(o.page, '#caught h1'), 'Heads up.');
   for (const w of ['Ransomware undo was turned off', 'This is a notice: no program was caught.', 'What it means:', 'turn it back on in Settings › Undo']) assert.ok(t.includes(w), w);
-  for (const w of [/Caught\./, /ABA caught/, /A program/, /Why ABA noticed/, /protection level/]) assert.doesNotMatch(t, w);
+  for (const w of [/Caught\./, /VexWard caught/, /A program/, /Why VexWard noticed/, /protection level/]) assert.doesNotMatch(t, w);
   await o.page.locator('#caught [data-go=report]').click(); await o.settle(9, 12);
   t = await screenText(o.page);
   assert.ok(t.includes('Back to the notice')); assert.ok(!t.includes('Back to the catch'));
-  // History: an amber dot that isn't an ice cube ("every ice cube is something ABA caught")
+  // History: an amber dot that isn't an ice cube ("every ice cube is something VexWard caught")
   await o.page.evaluate(() => window.__aba.go('history')); await o.settle(9, 12);
   const cell = o.page.locator('#cal button[aria-label^="Nov 26"]');
   assert.match(await cell.getAttribute('class'), /\bn\b/);
@@ -215,8 +215,8 @@ test('a notice (no program caught) opens by itself as a notice, never as a catch
 test('locked view opened for an alert nothing waits on: no "caught", no "decide"', async () => {
   const { page, done } = await open('mode=locked&home=protected&alert=notice&open=1');
   const t = await text(page, '#locked');
-  assert.match(t, /ABA has something to tell you/);
-  assert.match(t, /An administrator can open ABA to see what it is\./);
+  assert.match(t, /VexWard has something to tell you/);
+  assert.match(t, /An administrator can open VexWard to see what it is\./);
   assert.doesNotMatch(t, /caught|needs to decide/);
   await done();
 });
@@ -283,7 +283,7 @@ test('a caught rundll32 names the DLL it ran, what it loaded and who started it'
   assert.match(t, /Started by ecmds\.exe, which is signed by ESET, spol\. s r\.o\. \(ESET, a security company\)\./);
   assert.ok(t.includes(a.program.modules[0].path) && t.includes(a.program.modules[1].path), 'the add-ons');
   assert.match(t, /…and 1 more not listed\./);
-  assert.match(t, /ABA couldn't finish listing what it had loaded/);
+  assert.match(t, /VexWard couldn't finish listing what it had loaded/);
   await done();
 });
 
@@ -344,10 +344,10 @@ test('absent parts are hidden, with no empty boxes', async () => {
   await o.done();
   o = await open('home=protected&screen=home&tier=light&empty=1'); // just installed: the chart, empty, says so
   assert.match(await o.page.locator('.h-activity').textContent(), /Nothing touched a bait in the last 30 days\./);
-  // ...and "Before ABA" (the days before the install, most of the chart) doesn't sit on top of it
+  // ...and "Before VexWard" (the days before the install, most of the chart) doesn't sit on top of it
   const box = async sel => o.page.locator(sel).evaluate(e => { const r = (e.querySelector('span') || e).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
   const [a, b] = [await box('#home .tch-bef'), await box('#home .tch-note')];
-  assert.ok(a[3] <= b[1] || b[3] <= a[1] || a[2] <= b[0] || b[2] <= a[0], `the empty chart's words overlap "Before ABA": ${a} / ${b}`);
+  assert.ok(a[3] <= b[1] || b[3] <= a[1] || a[2] <= b[0] || b[2] <= a[0], `the empty chart's words overlap "Before VexWard": ${a} / ${b}`);
   await o.done();
   o = await open('home=protected&screen=home&tier=light&empty=1&notouch=1'); // and without the chart, nothing lately: no box at all
   assert.equal(await o.page.locator('.h-activity').isVisible(), false);
@@ -380,10 +380,10 @@ test('absent parts are hidden, with no empty boxes', async () => {
   t = await screenText(o.page);
   assert.ok(!/Clipboard bait|Miner trap/.test(t)); assert.match(t, /Instant freeze/); assert.match(t, /Flight recorder/);
   await o.done();
-  // a report still being written, and an alert ABA didn't look into
+  // a report still being written, and an alert VexWard didn't look into
   o = await open('home=protected&alert=quiet&screen=report&tier=light');
   t = await screenText(o.page);
-  assert.match(t, /ABA did not look further into this one\./); assert.equal(await o.page.locator('.r-time, .r-flow, .r-files').count(), 0);
+  assert.match(t, /VexWard did not look further into this one\./); assert.equal(await o.page.locator('.r-time, .r-flow, .r-files').count(), 0);
   await o.done();
 });
 
@@ -460,7 +460,7 @@ test('the safe test: live progress, then the catch', async () => {
   await page.waitForSelector('#testCard:not([hidden]) .tc-steps li');
   assert.match(await text(page, '#testCard'), /Running the safe test/);
   await page.waitForFunction(() => document.querySelectorAll('.tc-steps li').length >= 2, null, { timeout: 15000 });
-  assert.match(await text(page, '#testCard'), /A harmless fake stealer is about to read[\s\S]*Waiting for ABA to catch it/);
+  assert.match(await text(page, '#testCard'), /A harmless fake stealer is about to read[\s\S]*Waiting for VexWard to catch it/);
   await page.waitForFunction(() => document.body.dataset.screen === 'caught', null, { timeout: 30000 });
   assert.match(await text(page, '#caught'), /Test passed\.[\s\S]*aba-test-8812\.exe/);
   assert.equal(await page.locator('#testCard').isVisible(), false);
@@ -525,7 +525,7 @@ test('keyboard: focus order is sane and stays on what is shown', async () => {
 
   o = await open('mode=locked&home=frozen');
   s = await walk(o.page, 4);
-  assert.deepEqual(s, ['locked:Open ABA', 'window:Minimise', 'window:Maximise', 'window:Close']);
+  assert.deepEqual(s, ['locked:Open VexWard', 'window:Minimise', 'window:Maximise', 'window:Close']);
   await o.done();
 
   // every control has a name

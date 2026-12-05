@@ -26,7 +26,7 @@ func TestOffAtStart(t *testing.T) {
 	}{
 		{"first run that keeps a record", config.RunRecord{}, t0, booted, false, offNone, time.Time{}},
 		{"shut down", run(config.EndShutdown, t0), t0, t0.Add(time.Hour), false, offNone, time.Time{}},
-		{"ABA's own stop", run(config.EndPlanned, t0), t0, booted, false, offNone, time.Time{}},
+		{"VexWard's own stop", run(config.EndPlanned, t0), t0, booted, false, offNone, time.Time{}},
 		{"stopped: it's back", run(config.EndStopped, t0), t0, booted, false, offBack, t0},
 		{"stopped, then an update started it", run(config.EndStopped, t0), t0, booted, true, offNone, time.Time{}},
 		{"macOS: stopped, the Mac kept running", run(config.EndUnsure, t0), t0, booted, false, offBack, t0},

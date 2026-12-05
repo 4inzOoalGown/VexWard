@@ -87,7 +87,7 @@ test('a11y: a catch with the keyboard alone: it announces itself, Kill it is rea
   await page.evaluate(() => window.__aba.present(window.__abaDev.state().snap.waiting[0].id));
   await settle(9, 22);
   await page.waitForFunction(() => document.querySelector('#announce').textContent.length > 0);
-  assert.match(await page.locator('#announce').textContent(), /ABA caught NitroGen-Free\.exe and froze it/);
+  assert.match(await page.locator('#announce').textContent(), /VexWard caught NitroGen-Free\.exe and froze it/);
   assert.equal(await page.locator('#announce').getAttribute('role'), 'alert');
   assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.tagName), 'H1', 'focus moves to the catch heading');
   let hit = '';
@@ -126,7 +126,7 @@ test('a11y: the report and Settings by keyboard: links, tabs with arrow keys, th
   for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => !!document.activeElement.closest('.dlg')), 'focus left the dialog'); }
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.dlg').count(), 0);
-  assert.ok(await page.evaluate(() => document.activeElement.classList.contains('kill')), 'focus is back on Remove ABA…');
+  assert.ok(await page.evaluate(() => document.activeElement.classList.contains('kill')), 'focus is back on Remove VexWard…');
   await ctx.close();
 });
 

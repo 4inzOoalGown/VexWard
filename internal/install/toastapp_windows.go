@@ -46,7 +46,7 @@ func (e appEntry) registerToast() error {
 		return err
 	}
 	defer k.Close()
-	for name, v := range map[string]string{"DisplayName": "ABA", "IconUri": icon} {
+	for name, v := range map[string]string{"DisplayName": "VexWard", "IconUri": icon} {
 		if err := k.SetStringValue(name, v); err != nil {
 			return err
 		}

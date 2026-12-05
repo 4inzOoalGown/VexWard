@@ -115,7 +115,7 @@ var ErrRedirect = errors.New("leads somewhere else (a junction or link)")
 // one moved to OneDrive that isn't set up on this PC, or to a drive that's
 // gone, and a folder made in its place would be one that Windows, OneDrive
 // and the person don't use. The bait waits until it's there (see Refused).
-var ErrNoUserFolder = errors.New("isn't there, and ABA doesn't make your own folders")
+var ErrNoUserFolder = errors.New("isn't there, and VexWard doesn't make your own folders")
 
 // refusal is Windows not letting ABA make a bait's file or folder in a
 // folder it opened fine (see Refused): what Controlled folder access
@@ -204,7 +204,7 @@ func (f *bfs) resolve(p string) (fsRoot, []string, error) {
 			}
 		}
 	}
-	return fsRoot{}, nil, fmt.Errorf("%s isn't in your own user folder: ABA only puts baits there", p)
+	return fsRoot{}, nil, fmt.Errorf("%s isn't in your own user folder: VexWard only puts baits there", p)
 }
 
 func (f *bfs) openRoot(r fsRoot) (windows.Handle, error) {
@@ -228,7 +228,7 @@ func (f *bfs) openRoot(r fsRoot) (windows.Handle, error) {
 	}
 	if r.owned && !f.ownedByPerson(h) {
 		windows.CloseHandle(h)
-		return 0, fmt.Errorf("%s doesn't belong to you, so ABA puts no baits there", r.path)
+		return 0, fmt.Errorf("%s doesn't belong to you, so VexWard puts no baits there", r.path)
 	}
 	return h, nil
 }
@@ -290,7 +290,7 @@ func noRedirect(h windows.Handle, p string) error {
 		return fmt.Errorf("%s: %w", p, err)
 	}
 	if t.Attributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 && t.ReparseTag&nameSurrogate != 0 {
-		return fmt.Errorf("%s %w: ABA doesn't follow it", p, ErrRedirect)
+		return fmt.Errorf("%s %w: VexWard doesn't follow it", p, ErrRedirect)
 	}
 	return nil
 }
@@ -416,7 +416,7 @@ func (f *bfs) openTheirs(p string, access uint32) (windows.Handle, error) {
 		return 0, err
 	}
 	if !oneName(h) {
-		return 0, fmt.Errorf("%s %w (it has another name: a hard link): ABA won't use it", p, ErrRedirect)
+		return 0, fmt.Errorf("%s %w (it has another name: a hard link): VexWard won't use it", p, ErrRedirect)
 	}
 	if err := f.theirs(h, p); err != nil {
 		return 0, err
@@ -431,7 +431,7 @@ func (f *bfs) openTheirs(p string, access uint32) (windows.Handle, error) {
 	}
 	if !sameFile(h, h2) {
 		windows.CloseHandle(h2)
-		return 0, fmt.Errorf("%s changed while ABA looked at it: left alone", p)
+		return 0, fmt.Errorf("%s changed while VexWard looked at it: left alone", p)
 	}
 	return h2, nil
 }
@@ -450,7 +450,7 @@ func (f *bfs) theirs(h windows.Handle, p string) error {
 	if a, d, _, err := o.LookupAccount(""); err == nil {
 		who = d + `\` + a
 	}
-	return fmt.Errorf("%s isn't yours (it belongs to %s): ABA makes baits only of your own files", p, who)
+	return fmt.Errorf("%s isn't yours (it belongs to %s): VexWard makes baits only of your own files", p, who)
 }
 
 // mkdirAll makes dir and the folders on the way, and returns the highest it
@@ -752,7 +752,7 @@ func (f *bfs) sacl(p string, set func(windows.Handle) error) error {
 	}
 	defer windows.CloseHandle(h)
 	if !oneName(h) {
-		return fmt.Errorf("%s %w (it has another name: a hard link): ABA won't use it", p, ErrRedirect)
+		return fmt.Errorf("%s %w (it has another name: a hard link): VexWard won't use it", p, ErrRedirect)
 	}
 	return set(h)
 }
@@ -834,7 +834,7 @@ func CustomPath(p string, u config.UserInfo) (string, error) {
 		return "", fmt.Errorf("%s is a folder: a bait is a file", long)
 	}
 	if !oneName(h) {
-		return "", fmt.Errorf("%s %w (it has another name: a hard link): ABA won't use it", long, ErrRedirect)
+		return "", fmt.Errorf("%s %w (it has another name: a hard link): VexWard won't use it", long, ErrRedirect)
 	}
 	if err := f.theirs(h, long); err != nil {
 		return "", err

@@ -239,6 +239,6 @@ const builtinTrusted = "Windows Defender and Windows Search are always left alon
 // let ABA plant yet (see baits.Wait). (Windows: Controlled folder access, or
 // a Documents folder that isn't there: the health check says which.)
 var waitingReason = map[bool]string{
-	true:  "macOS hasn't let ABA make its folder yet. ABA plants it by itself once it has Full Disk Access",
-	false: "Windows hasn't let ABA make it yet. ABA plants it by itself once it may: the health check says why",
+	true:  "macOS hasn't let VexWard make its folder yet. VexWard plants it by itself once it has Full Disk Access",
+	false: "Windows hasn't let VexWard make it yet. VexWard plants it by itself once it may: the health check says why",
 }[runtime.GOOS == "darwin"]

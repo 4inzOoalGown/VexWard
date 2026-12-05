@@ -34,7 +34,7 @@ import (
 )
 
 // AppShortcutName is the app's Start menu entry.
-const AppShortcutName = "ABA"
+const AppShortcutName = "VexWard"
 
 // AppShortcutArgs is what it passes the app.
 const AppShortcutArgs = "--elevate"
@@ -50,7 +50,7 @@ func (e appEntry) addAppShortcut() error {
 	// one UAC prompt, before any window; declined, it shows its locked
 	// view). Not the shortcut's "run as administrator" flag: declined, that
 	// opens nothing at all.
-	if err := createShortcut(e.appShortcut(), e.app, AppShortcutArgs, e.dir, "Open ABA: whether you're protected, and anything it caught"); err != nil {
+	if err := createShortcut(e.appShortcut(), e.app, AppShortcutArgs, e.dir, "Open VexWard: whether you're protected, and anything it caught"); err != nil {
 		return err
 	}
 	k, err := registry.OpenKey(e.root, e.keyPath, registry.SET_VALUE)
@@ -179,14 +179,14 @@ func checkedApp(src, version string) ([]byte, error) {
 		return nil, err
 	}
 	if len(data) > maxApp {
-		return nil, fmt.Errorf("%s is too big to be the ABA app", src)
+		return nil, fmt.Errorf("%s is too big to be the VexWard app", src)
 	}
 	if want == "" {
 		return data, nil
 	}
 	got, err := pehash.Digest(data)
 	if err != nil {
-		return nil, fmt.Errorf("%s isn't the ABA app: %w", src, err)
+		return nil, fmt.Errorf("%s isn't the VexWard app: %w", src, err)
 	}
 	if got != want {
 		return nil, fmt.Errorf("%s isn't the app that came with this aba.exe (its hash doesn't match), so it wasn't installed", src)
@@ -213,7 +213,7 @@ func installApp(self, version string) (string, error) {
 			if fileExists(paths.InstalledApp()) {
 				return "", fmt.Errorf("%w (kept the app already installed)", err)
 			}
-			return "", fmt.Errorf("%w (ABA fetches its own from the release in a few minutes)", err)
+			return "", fmt.Errorf("%w (VexWard fetches its own from the release in a few minutes)", err)
 		}
 		if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 			return "", err
@@ -241,7 +241,7 @@ func leaveAppOut() error {
 	if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(paths.AppOffFile(), []byte("The ABA app was left out on purpose: updates don't install it. Delete this file, or run ABA-Setup.exe, to get it back.\r\n"), 0o644); err != nil {
+	if err := os.WriteFile(paths.AppOffFile(), []byte("The VexWard app was left out on purpose: updates don't install it. Delete this file, or run ABA-Setup.exe, to get it back.\r\n"), 0o644); err != nil {
 		return err
 	}
 	closeApp()

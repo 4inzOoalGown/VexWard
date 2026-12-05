@@ -319,8 +319,8 @@ func TestSettingsKeepSecrets(t *testing.T) {
 func TestUninstallKeepsCanaryLinksOffThePage(t *testing.T) {
 	const link = "https://canarytokens.org/manage?token=abc123secret&auth=f00dfeed"
 	for _, out := range []string{
-		`{"ok":true,"message":"Removing A Better Antivirus\nCleaning up data kept alert history in C:\\ProgramData\\x\nA Better Antivirus is uninstalled.","details":{"canaryLinks":["` + link + `"]}}`,
-		`{"ok":true,"message":"Cleaning up data kept alert history. Deactivate your canary tokens at: ` + link + `\nA Better Antivirus is uninstalled."}`,
+		`{"ok":true,"message":"Removing VexWard\nCleaning up data kept alert history in C:\\ProgramData\\x\nVexWard is uninstalled.","details":{"canaryLinks":["` + link + `"]}}`,
+		`{"ok":true,"message":"Cleaning up data kept alert history. Deactivate your canary tokens at: ` + link + `\nVexWard is uninstalled."}`,
 	} {
 		a := &Actor{CLI: `C:\aba.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
 			line(out)

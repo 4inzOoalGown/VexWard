@@ -68,9 +68,9 @@
       }
     ],
     "modulesMore": 1,
-    "modulesIncomplete": "ABA couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it.",
+    "modulesIncomplete": "VexWard couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it.",
     "security": [
-      "Started by ecmds.exe, which is signed by ESET, spol. s r.o. (ESET, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so ABA didn't let it go for that: you decide."
+      "Started by ecmds.exe, which is signed by ESET, spol. s r.o. (ESET, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so VexWard didn't let it go for that: you decide."
     ],
     "securityNotes": [
       {
@@ -250,12 +250,12 @@
         "key": "sent",
         "title": "What it sent over the network",
         "lines": [
-          "Nothing left this PC once it could have had your data: ABA's network record ran the whole time and saw no send by it or anything it started."
+          "Nothing left this PC once it could have had your data: VexWard's network record ran the whole time and saw no send by it or anything it started."
         ]
       },
       {
         "key": "watched",
-        "title": "What ABA was watching while it ran",
+        "title": "What VexWard was watching while it ran",
         "lines": [
           "It started at 10:14:57; it opened the bait at 10:14:59.",
           "watched   your Chrome (since Nov 27 08:01)",
@@ -288,19 +288,19 @@
           "Ran this DLL: C:\\Users\\sam\\AppData\\Local\\Temp\\scan 2\\helper.dll, function ScanFile (not signed)",
           "DLL fingerprint (SHA-256): 4f1c0e5b2a9d8c7b6a5f4e3d2c1b0a99887766554433221100ffeeddccbbaa99",
           "Started by: explorer.exe → ecmds.exe (pid 4410) → rundll32.exe",
-          "Started by ecmds.exe, which is signed by ESET, spol. s r.o. (ESET, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so ABA didn't let it go for that: you decide.",
+          "Started by ecmds.exe, which is signed by ESET, spol. s r.o. (ESET, a security company). Security programs sometimes open files like this while they scan them. But a signed program can also be made to run someone else's code, so VexWard didn't let it go for that: you decide.",
           "Other add-ons (DLLs) it had loaded, not Windows' own:",
           "  C:\\Users\\sam\\AppData\\Local\\Temp\\scan 2\\zlib1.dll  not signed  SHA-256 0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9",
           "  C:\\Program Files\\ESET\\ESET Security\\eamsi.dll  signed by ESET, spol. s r.o.",
           "  …and 1 more not listed",
-          "ABA couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it.",
+          "VexWard couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it.",
           "Command line: rundll32.exe \"C:\\Users\\sam\\AppData\\Local\\Temp\\scan 2\\helper.dll\",ScanFile C:\\Users\\sam\\Desktop\\passwords.txt",
           "Ran as: DESKTOP-7Q2\\sam"
         ]
       },
       {
         "key": "did",
-        "title": "What ABA did",
+        "title": "What VexWard did",
         "lines": [
           "Caught on Fri Nov 27 2026 at 10:15:00, the moment it opened the bait (stopped 120 ms after).",
           "Done: Froze it",

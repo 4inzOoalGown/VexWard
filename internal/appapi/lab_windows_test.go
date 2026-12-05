@@ -284,7 +284,7 @@ func TestLab(t *testing.T) {
 			t.Error("learn-trust added no rule")
 		}
 	} else {
-		t.Error("no suggestions (have a program that isn't ABA read a bait first)")
+		t.Error("no suggestions (have a program that isn't VexWard read a bait first)")
 	}
 	act(ActLearnTrust, "", "000000000000", false)
 	act(ActRelease, "", "", true)

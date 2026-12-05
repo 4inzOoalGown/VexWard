@@ -32,7 +32,7 @@ import (
 )
 
 // SessionName is the name of ABA's trace session (logman query -ets lists it).
-const SessionName = "ABA Network Record"
+const SessionName = "VexWard Network Record"
 
 // sessionName is the session Watch starts (tests use their own, so they
 // don't stop an installed service's).
@@ -102,7 +102,7 @@ func Watch(ctx context.Context, r *Record, logf func(string, ...any)) error {
 	s, err := etw.Start(sessionName, all)
 	if err != nil && len(taps) > 0 {
 		// (A tap Windows won't enable mustn't cost the record.)
-		logf("network record: %v; starting without the other parts of ABA in it", err)
+		logf("network record: %v; starting without the other parts of VexWard in it", err)
 		s, err = etw.Start(sessionName, providers)
 	}
 	if err != nil {

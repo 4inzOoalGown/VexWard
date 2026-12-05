@@ -39,11 +39,11 @@ var TrapsAvailable = func() (clipboard, miners bool) {
 // (installer/aba.iss).
 const (
 	clippersTitle = "Detect clippers?"
-	clippersWhy   = "Clippers swap a crypto wallet address you copy for the attacker's. When you're away from your PC, ABA puts a fake address on the clipboard and freezes any program that swaps it. Your clipboard is put back."
+	clippersWhy   = "Clippers swap a crypto wallet address you copy for the attacker's. When you're away from your PC, VexWard puts a fake address on the clipboard and freezes any program that swaps it. Your clipboard is put back."
 	shieldTitle   = "Block harmful sites with NetShield?"
-	shieldWhy     = "For every app on this " + platform.PC + ", NetShield blocks the sites on the lists you tick (public lists, updated daily). Space ticks a list; none ticked keeps it off. If ABA ever stops, your internet works as before."
+	shieldWhy     = "For every app on this " + platform.PC + ", NetShield blocks the sites on the lists you tick (public lists, updated daily). Space ticks a list; none ticked keeps it off. If VexWard ever stops, your internet works as before."
 	minersTitle   = "Detect hidden crypto miners?"
-	minersWhy     = "Hidden crypto miners use your " + platform.PC + " to make money for someone else. ABA points the known mining pools at a fake one on this " + platform.PC + " and freezes any program that tries to mine there. Turn it off if you mine on purpose."
+	minersWhy     = "Hidden crypto miners use your " + platform.PC + " to make money for someone else. VexWard points the known mining pools at a fake one on this " + platform.PC + " and freezes any program that tries to mine there. Turn it off if you mine on purpose."
 )
 
 // WizardInput is what the wizard knows before asking.
@@ -303,7 +303,7 @@ func newWizard(in WizardInput) *wizard {
 	var modeSel *huh.Select[string]
 	if ex == nil {
 		intro = huh.NewNote().Title("Let's set up your tripwires").Description(noteText(
-			"ABA plants fake passwords, wallets and app data around your " + platform.PC + ". Nothing legitimate ever reads them, so when something does, ABA freezes it, cuts its internet and tells you, before your real data leaves.\n\n" +
+			"VexWard plants fake passwords, wallets and app data around your " + platform.PC + ". Nothing legitimate ever reads them, so when something does, VexWard freezes it, cuts its internet and tells you, before your real data leaves.\n\n" +
 				Dim.Render("Protecting ") + Plain.Render(in.User.Name) + Dim.Render("  ·  "+in.User.Profile)))
 		modeSel = huh.NewSelect[string]().Title("How would you like to set it up?").Options(
 			huh.NewOption("Recommended  "+Fainter.Render(fmt.Sprintf("%d baits · Balanced response · a few quick questions", len(o.Baits))), modeRecommended),
@@ -311,7 +311,7 @@ func newWizard(in WizardInput) *wizard {
 		).Value(&mode)
 	} else {
 		intro = huh.NewNote().Title("Change your setup").Description(noteText(
-			"A Better Antivirus is already installed for " + Plain.Render(in.User.Name) + ".\n" +
+			"VexWard is already installed for " + Plain.Render(in.User.Name) + ".\n" +
 				Dim.Render("Your alerts, trusted programs and planted baits are kept either way.")))
 		modeSel = huh.NewSelect[string]().Title("What would you like to do?").Options(
 			huh.NewOption("Keep my settings  "+Fainter.Render("repair or upgrade the install, change nothing"), modeKeep),
@@ -328,7 +328,7 @@ func newWizard(in WizardInput) *wizard {
 		).WithHideFunc(func() bool { return mode != modeRecommended || syncNote == "" }),
 
 		huh.NewGroup(
-			huh.NewMultiSelect[string]().Title("Which baits should ABA plant?").Description(baitsDesc).
+			huh.NewMultiSelect[string]().Title("Which baits should VexWard plant?").Description(baitsDesc).
 				Options(opts...).Height(min(len(opts)+2, 14)).Value(&o.Baits).
 				Validate(func(v []string) error {
 					if len(v) == 0 {
@@ -408,7 +408,7 @@ func newWizard(in WizardInput) *wizard {
 
 		huh.NewGroup(
 			huh.NewConfirm().Title("Add canary tokens?").
-				Description("ABA hides fake AWS keys and a tracking link inside your baits, made with the free canarytokens.org service. If a stealer gets away with your files and USES them later, you get an email, even if this "+platform.PC+" never got the chance to warn you.\n"+
+				Description("VexWard hides fake AWS keys and a tracking link inside your baits, made with the free canarytokens.org service. If a stealer gets away with your files and USES them later, you get an email, even if this "+platform.PC+" never got the chance to warn you.\n"+
 					Fainter.Render("Your email address is shared with canarytokens.org.")).
 				Affirmative("Yes").Negative("No").Value(&canaryOn),
 		).WithHideFunc(func() bool { return !custom() }),
@@ -417,13 +417,13 @@ func newWizard(in WizardInput) *wizard {
 		).WithHideFunc(func() bool { return !custom() || !canaryOn }),
 		huh.NewGroup(
 			huh.NewConfirm().Title("Keep baits out of your Recent files?").
-				Description("If you open a bait yourself, Windows lists it under Recent files, and apps like Copilot then read it. ABA removes those shortcuts automatically.").
+				Description("If you open a bait yourself, Windows lists it under Recent files, and apps like Copilot then read it. VexWard removes those shortcuts automatically.").
 				Affirmative("Yes").Negative("No").Value(&cleanRecent),
 		).WithHideFunc(func() bool { return !custom() }),
 
 		huh.NewGroup(
-			huh.NewConfirm().Title("Keep A Better Antivirus up to date automatically?").
-				Description("Once a day it checks GitHub and installs a new version, but only if the release is signed with ABA's release key and the download matches its signed checksum.").
+			huh.NewConfirm().Title("Keep VexWard up to date automatically?").
+				Description("Once a day it checks GitHub and installs a new version, but only if the release is signed with VexWard's release key and the download matches its signed checksum.").
 				Affirmative("Yes, automatically").Negative("No, I'll update myself").Value(&autoUpdate),
 		).WithHideFunc(func() bool { return mode == modeKeep && !updateUnasked }),
 
@@ -441,7 +441,7 @@ func newWizard(in WizardInput) *wizard {
 				}
 				return noteText(reviewSummary(mode, len(o.Baits)+len(o.CustomBaits), o.Preset, phoneKind, ntfyTopic, canaryOn && custom() || (mode == modeKeep && canaryEmail != ""), autoUpdate, learning, warnResponds(o.Preset, warnActs), tr))
 			}, []any{&mode, &o.Baits, &o.Preset, &phoneKind, &ntfyTopic, &canaryOn, &autoUpdate, &learning, &warnActs, &catchClippers, &catchMiners, &shieldCats}),
-			huh.NewConfirm().Title(map[bool]string{true: "Go ahead?", false: "Install A Better Antivirus?"}[ex != nil]).
+			huh.NewConfirm().Title(map[bool]string{true: "Go ahead?", false: "Install VexWard?"}[ex != nil]).
 				Affirmative(map[bool]string{true: "Apply", false: "Install"}[ex != nil]).Negative("Cancel").Value(&confirm),
 		),
 	).WithTheme(Theme()).WithKeyMap(KeyMap()).WithShowHelp(true).WithWidth(formW)
@@ -529,7 +529,7 @@ func newWizard(in WizardInput) *wizard {
 func presetDetail(id string) string {
 	switch id {
 	case "alert":
-		return "Tell you, and nothing else. ABA never touches a process or the network."
+		return "Tell you, and nothing else. VexWard never touches a process or the network."
 	case "balanced":
 		return "A critical reader (an unsigned program from Temp or Downloads, a script host, anything going through several apps' data) is frozen and cut off from the internet; the rest of your " + platform.PC + " stays online. Merely suspicious readers just alert you."
 	case "strict":
@@ -594,7 +594,7 @@ func (t trapAnswers) rows() [][2]string {
 // reviewSummary is the last screen before installing: what's about to happen.
 func reviewSummary(mode string, nBaits int, preset, phone, topic string, canary, autoUpdate bool, learning string, learningMatters bool, traps trapAnswers) string {
 	if mode == modeKeep {
-		s := "ABA will be reinstalled in place with your current settings:\n" +
+		s := "VexWard will be reinstalled in place with your current settings:\n" +
 			Fainter.Render("program files, the background service, Windows auditing and your baits are checked and repaired.")
 		if traps.asked || traps.shieldAsked {
 			s += "\n\nAnd from now on:\n" + KV(traps.rows())

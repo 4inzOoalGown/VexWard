@@ -62,7 +62,7 @@ func Run() []Result {
 	}
 	_, svcErr := os.Stat(paths.InstalledService())
 	if svcErr != nil {
-		add(Problem, "Program files", "missing "+paths.InstalledService()+": another antivirus may have quarantined it. Run ABA's setup again to repair", "aba install")
+		add(Problem, "Program files", "missing "+paths.InstalledService()+": another antivirus may have quarantined it. Run VexWard's setup again to repair", "aba install")
 	} else if !paths.Under(self, paths.InstallDir()) {
 		add(Note, "Program files", "you're running a copy from "+filepath.Dir(self)+"; the installed one is in "+paths.InstallDir(), "")
 	}
@@ -75,7 +75,7 @@ func Run() []Result {
 		if prog, err := svcctl.Program(); err == nil && prog != "" {
 			runs = ": " + svcctl.Name() + " runs " + prog
 			if !paths.Same(prog, paths.InstalledService()) {
-				add(Problem, "Service program", svcctl.Name()+" is set to run "+prog+", not ABA's "+paths.InstalledService(), "aba doctor --fix")
+				add(Problem, "Service program", svcctl.Name()+" is set to run "+prog+", not VexWard's "+paths.InstalledService(), "aba doctor --fix")
 			}
 		}
 	}
@@ -89,9 +89,9 @@ func Run() []Result {
 			add(OK, "Service", "running"+runs, "")
 		}
 	case svcErr != nil:
-		add(Problem, "Service", string(s)+": ABA isn't protecting this "+platform.PC+" (its program is gone)", "aba install")
+		add(Problem, "Service", string(s)+": VexWard isn't protecting this "+platform.PC+" (its program is gone)", "aba install")
 	default:
-		add(Problem, "Service", string(s)+": ABA isn't protecting this "+platform.PC, "aba doctor --fix")
+		add(Problem, "Service", string(s)+": VexWard isn't protecting this "+platform.PC, "aba doctor --fix")
 	}
 	// What the system lets run (Windows: Smart App Control, S mode).
 	checkAppControl(s == svcctl.Running, add)
@@ -99,7 +99,7 @@ func Run() []Result {
 	if ok, detail := watchdog.Status(); ok {
 		add(OK, "Stopped warning", detail, "")
 	} else if admin && s != svcctl.NotInstalled {
-		add(Warning, "Stopped warning", "nothing would tell you if ABA stopped: "+detail, "aba doctor --fix")
+		add(Warning, "Stopped warning", "nothing would tell you if VexWard stopped: "+detail, "aba doctor --fix")
 	}
 
 	// What the operating system needs switched on to notice bait reads at all
@@ -245,7 +245,7 @@ func checkTraps(cfg *config.Config, add func(l Level, name, detail, fix string))
 	case cfg.MinerTrap && listErr != nil:
 		add(Warning, "Miner trap", fmt.Sprintf("on, but %v. The service fetches it again every hour; ABA-Setup.exe brings it too", listErr), "")
 	case cfg.MinerTrap && n == want:
-		add(OK, "Miner trap", fmt.Sprintf("on: %d mining pools' names lead to ABA's fake pool", len(minertrap.Pools())), "")
+		add(OK, "Miner trap", fmt.Sprintf("on: %d mining pools' names lead to VexWard's fake pool", len(minertrap.Pools())), "")
 	case cfg.MinerTrap:
 		add(Warning, "Miner trap", fmt.Sprintf("on, but the redirect isn't fully in place (%d of %d rules): the service puts it back within a minute", n, want), "aba doctor --fix")
 	case n > 0:
@@ -272,7 +272,7 @@ func checkNetShield(cfg *config.Config, add func(l Level, name, detail, fix stri
 	case ns.Paused(time.Now()):
 		add(Note, "NetShield", "paused until "+ns.PausedUntil.Local().Format("15:04"), "aba netshield pause off")
 	case !serviceRunning():
-		add(Warning, "NetShield", "on, but ABA's service isn't running: lookups go straight to your DNS servers, unfiltered, until it is", "aba doctor --fix")
+		add(Warning, "NetShield", "on, but VexWard's service isn't running: lookups go straight to your DNS servers, unfiltered, until it is", "aba doctor --fix")
 	case !engaged:
 		why := "the service switches it in once its lists are downloaded and it answers"
 		if c := netshield.Conflict(); c != "" {
@@ -291,9 +291,9 @@ func checkUndo(cfg *config.Config, st *config.State, add func(l Level, name, det
 	case !us.Supported:
 		return
 	case !us.On && us.Copies > 0:
-		left := fmt.Sprintf("off; ABA's %d copies are left to age out", us.Copies)
+		left := fmt.Sprintf("off; VexWard's %d copies are left to age out", us.Copies)
 		if us.Copies == 1 {
-			left = "off; ABA's copy is left to age out"
+			left = "off; VexWard's copy is left to age out"
 		}
 		add(Note, "Ransomware undo", left, "aba undo on")
 	case !us.On:
@@ -364,9 +364,9 @@ func Fix() []string {
 	// an uninstall that kept the data, it isn't to come back).
 	if st, _ := svcctl.Status(); st != svcctl.NotInstalled {
 		if changed, err := watchdog.Ensure(); err != nil {
-			did = append(did, "could not set up the \"ABA isn't running\" warning: "+err.Error())
+			did = append(did, "could not set up the \"VexWard isn't running\" warning: "+err.Error())
 		} else if changed {
-			did = append(did, "set up the \"ABA isn't running\" warning")
+			did = append(did, "set up the \"VexWard isn't running\" warning")
 		}
 	}
 	// NetShield's setting off while NetShield is: the service puts it in
@@ -381,9 +381,9 @@ func Fix() []string {
 	if s, _ := svcctl.Status(); s != svcctl.NotInstalled {
 		if prog, err := svcctl.Program(); err == nil && prog != "" && !paths.Same(prog, paths.InstalledService()) {
 			if _, err := os.Stat(paths.InstalledService()); err != nil {
-				did = append(did, "the service runs "+prog+", and ABA's own program is missing: run `aba install`")
+				did = append(did, "the service runs "+prog+", and VexWard's own program is missing: run `aba install`")
 			} else if err := svcctl.InstallOrUpdate(paths.InstalledService()); err != nil {
-				did = append(did, "could not set the service back to ABA's program: "+err.Error())
+				did = append(did, "could not set the service back to VexWard's program: "+err.Error())
 			} else {
 				did = append(did, "set the service back to "+paths.InstalledService()+" (it ran "+prog+")")
 				svcctl.Stop()

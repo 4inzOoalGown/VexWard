@@ -77,7 +77,7 @@ func TestSystemGuard(t *testing.T) {
 		old.Close()
 		time.Sleep(2 * time.Second)
 	}
-	s, err := m.CreateService(testService, exe, mgr.Config{StartType: mgr.StartManual, DisplayName: "ABA clipboard bait test (temporary)"},
+	s, err := m.CreateService(testService, exe, mgr.Config{StartType: mgr.StartManual, DisplayName: "VexWard clipboard bait test (temporary)"},
 		"clipbait-service", strconv.Itoa(int(sid)), logPath)
 	if err != nil {
 		t.Fatal(err)

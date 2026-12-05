@@ -65,7 +65,7 @@ func TestProfileBaitNeedsTheRealBrowser(t *testing.T) {
 		os.WriteFile(f.Path, []byte("{}"), 0o644)
 	}
 	if planOf(u, map[string]bool{"brave": true})["brave-profile"].Available {
-		t.Fatal("a profile bait was offered inside ABA's own decoy browser")
+		t.Fatal("a profile bait was offered inside VexWard's own decoy browser")
 	}
 
 	spec, _ := ByID("chrome-profile")

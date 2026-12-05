@@ -129,7 +129,7 @@ func TestHostProgramPayloadIsABait(t *testing.T) {
 	if h := a.Process.Hosted; h.Bait != "desktop-passwords" || h.SHA256 != "" || h.Signature != nil || h.Origin != nil {
 		t.Fatalf("hosted = %+v", h)
 	}
-	if !strings.Contains(a.Process.Hosted.Line(nil), "one of ABA's baits") {
+	if !strings.Contains(a.Process.Hosted.Line(nil), "one of VexWard's baits") {
 		t.Errorf("line = %q", a.Process.Hosted.Line(nil))
 	}
 }

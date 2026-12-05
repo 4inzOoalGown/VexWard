@@ -75,15 +75,15 @@ func Previews() []Screen {
 		{"Adding aba to your PATH", "pending", ""},
 		{"Sending a test to your phone", "pending", ""},
 	}
-	add("20-install-running", header+ui.PreviewSteps("Setting up A Better Antivirus", steps, 0))
+	add("20-install-running", header+ui.PreviewSteps("Setting up VexWard", steps, 0))
 	for i := range steps {
 		steps[i].State = "done"
 	}
-	steps[6].Detail = "how ABA sees who opens a bait"
+	steps[6].Detail = "how VexWard sees who opens a bait"
 	steps[7].Detail = "17 in place"
 	steps[8].Detail = `"File Access Monitor", starts with Windows`
 	steps[10].Detail = "sent via ntfy (https://ntfy.sh/aba-k3…): check your phone"
-	add("21-install-done", header+ui.PreviewSteps("Setting up A Better Antivirus", steps, 6300*time.Millisecond)+"\n"+
+	add("21-install-done", header+ui.PreviewSteps("Setting up VexWard", steps, 6300*time.Millisecond)+"\n"+
 		renderDoneCard(sampleConfig(), sampleState(), &config.Secrets{Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "aba-k3m9xq2p7d"}}}, true))
 
 	d := ui.StatusData{Cfg: sampleConfig(), State: sampleState(), Service: svcctl.Running, At: time.Now(),
@@ -96,7 +96,7 @@ func Previews() []Screen {
 	add("40-alert-detail", ui.AlertDetail(sampleAlert()))
 	ta := sampleAlert()
 	ta.Test, ta.ID = true, "20261118-190455-7c21"
-	add("22-safe-test", ui.Banner("safe test")+"\n\n"+ui.Plain.Render(" A harmless copy of ABA in your Temp folder is about to read passwords.txt on the Desktop,\n exactly the way a stealer would.")+"\n\n"+renderTestResult(ta, "ntfy"))
+	add("22-safe-test", ui.Banner("safe test")+"\n\n"+ui.Plain.Render(" A harmless copy of VexWard in your Temp folder is about to read passwords.txt on the Desktop,\n exactly the way a stealer would.")+"\n\n"+renderTestResult(ta, "ntfy"))
 	add("41-alert-list", ui.AlertTable([]*alerts.Alert{browserKeptAlert(), browserStealerAlert(), sampleAlert(), infoAlert(), sweepAlert()}, ui.Width()))
 	add("42-alert-browser-stealer", ui.AlertDetail(browserStealerAlert()))
 	add("43-alert-browser-kept", ui.AlertDetail(browserKeptAlert()))
@@ -122,7 +122,7 @@ func browserStealerAlert() *alerts.Alert {
 		Verdict: classify.Verdict{Tier: config.TierCritical, Host: true, Reasons: []string{why,
 			"created suspended: its first thread never ran, so it never got to be a browser; code was put into it instead",
 			"started by " + stealer + ": unsigned program running from a user-writable folder (C:\\Users\\bob\\AppData\\Local\\Temp\\cl3v): typical of stealers",
-			"ABA froze that Chrome, all of it (its main process and everything it started), and what started it"}},
+			"VexWard froze that Chrome, all of it (its main process and everything it started), and what started it"}},
 	}
 	a.AddAction(config.ActionFreeze, nil, "4 process(es) frozen: that whole Chrome (from its main process, pid 9120) and what started it: chromelevator.exe (pid 9088), the moment it opened the bait")
 	a.AddAction(config.ActionBlockProgram, nil, config.StarterBlocked+stealer)
@@ -136,13 +136,13 @@ func browserKeptAlert() *alerts.Alert {
 	a := &alerts.Alert{
 		ID: "20261123-094410-5c0d", Time: time.Now().Add(-40 * time.Minute), Kind: alerts.KindRead, Tier: config.TierCritical,
 		Title: "Something inside your Chrome read a bait: its internet is cut", Status: "open",
-		Summary: why + ". ABA left it running, since it's the browser you're using, and cut the internet of every Chrome window instead",
+		Summary: why + ". VexWard left it running, since it's the browser you're using, and cut the internet of every Chrome window instead",
 		Baits:   []alerts.BaitHit{{Name: "extra profile inside your Chrome", Path: `C:\Users\bob\AppData\Local\Google\Chrome\User Data\Profile 23\Login Data`, Access: "read", Time: time.Now()}},
 		Process: &alerts.Process{PID: 5532, Image: previewChrome, User: `DESKTOP-7Q2\bob`,
 			Signature: provenance.Result{Signed: true, Valid: true, Signer: "Google LLC"},
 			Parents:   []procinfo.Parent{{PID: 4410, Image: `C:\Windows\explorer.exe`}}},
 		Verdict: classify.Verdict{Tier: config.TierCritical, Host: true, KeepRunning: true, Reasons: []string{why,
-			"it has a window on your screen, and nothing about how it was started is unusual: it's the browser you're using, so ABA doesn't freeze it (you'd lose your work)"}},
+			"it has a window on your screen, and nothing about how it was started is unusual: it's the browser you're using, so VexWard doesn't freeze it (you'd lose your work)"}},
 	}
 	a.AddAction(config.ActionBlockProgram, nil, previewChrome)
 	a.AddAction(config.ActionLeftRunning, nil, "it's the Chrome you're using; the internet of every Chrome window is cut instead")

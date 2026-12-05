@@ -45,12 +45,12 @@ func jsString(s string) string {
 // message if it isn't running: twice, 90 seconds apart, so an update's
 // moment of downtime says nothing.
 func script() string {
-	return `// A Better Antivirus: the "ABA isn't running" check.
+	return `// VexWard: the "VexWard isn't running" check.
 // Task Scheduler runs this as you (no administrator rights) when you sign
-// in, every hour, and when ABA's service stops unexpectedly, with Windows'
-// own script host, so it works even if ABA's programs are gone. It only
+// in, every hour, and when VexWard's service stops unexpectedly, with Windows'
+// own script host, so it works even if VexWard's programs are gone. It only
 // reads the service's state and shows a message: it changes nothing.
-// Made by ABA's setup; ` + "`aba uninstall`" + ` removes it. (Task version ` + fmt.Sprint(taskVersion) + `.)
+// Made by VexWard's setup; ` + "`aba uninstall`" + ` removes it. (Task version ` + fmt.Sprint(taskVersion) + `.)
 var SERVICE = ` + jsString(paths.ServiceName) + `;
 var NAME = ` + jsString(paths.ServiceDisplayName) + `;
 var PROGRAM = ` + jsString(paths.InstalledService()) + `;
@@ -81,10 +81,10 @@ if (p && !new ActiveXObject("Scripting.FileSystemObject").FileExists(WScript.Scr
 if (p) {
 	new ActiveXObject("WScript.Shell").Popup(` + jsString(Message) + ` + "\n\n" +
 		"Its background service (" + NAME + ") " + p + ".\n\n" +
-		"If you didn't do this on purpose, run ABA Setup again: it repairs ABA and keeps your settings. " +
+		"If you didn't do this on purpose, run VexWard Setup again: it repairs VexWard and keeps your settings. " +
 		"If you can't, ask whoever looks after this PC.\n\n" +
-		"(This message comes from Windows' Task Scheduler, task \"" + ` + jsString(Name) + ` + "\": it checks ABA every hour.)",
-		0, "A Better Antivirus", 48 + 4096);
+		"(This message comes from Windows' Task Scheduler, task \"" + ` + jsString(Name) + ` + "\": it checks VexWard every hour.)",
+		0, "VexWard", 48 + 4096);
 }
 `
 }
@@ -98,8 +98,8 @@ func taskXML() string {
 	return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.3" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>A Better Antivirus</Author>
-    <Description>` + esc.Replace("Tells you when A Better Antivirus (its service, "+paths.ServiceDisplayName+") isn't running. Runs Windows' own script host as you, at sign-in and every hour; it changes nothing. Made by ABA's setup; `aba uninstall` removes it.") + `</Description>
+    <Author>VexWard</Author>
+    <Description>` + esc.Replace("Tells you when VexWard (its service, "+paths.ServiceDisplayName+") isn't running. Runs Windows' own script host as you, at sign-in and every hour; it changes nothing. Made by VexWard's setup; `aba uninstall` removes it.") + `</Description>
     <URI>\` + esc.Replace(Name) + `</URI>
   </RegistrationInfo>
   <Triggers>
@@ -194,7 +194,7 @@ func install() (string, error) {
 	if _, err := schtasks("/Create", "/TN", Name, "/XML", tmp, "/F"); err != nil {
 		return "", err
 	}
-	return "Task Scheduler checks ABA at sign-in and every hour, and says if it isn't running", nil
+	return "Task Scheduler checks VexWard at sign-in and every hour, and says if it isn't running", nil
 }
 
 // writeTaskFile writes b to a new file, under a name nobody could guess,
@@ -265,7 +265,7 @@ func status() (bool, string) {
 	if !taskExists() {
 		return false, "its task is missing from Task Scheduler (\"" + Name + "\")"
 	}
-	return true, "Task Scheduler checks ABA at sign-in and every hour (task \"" + Name + "\")"
+	return true, "Task Scheduler checks VexWard at sign-in and every hour (task \"" + Name + "\")"
 }
 
 // current reports whether the script on disk is this version's.

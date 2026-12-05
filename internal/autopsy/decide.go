@@ -57,7 +57,7 @@ type facts struct {
 // had open or opened.
 func busyLine(s baits.Store) string {
 	name := strings.TrimPrefix(s.Name, "your ")
-	return "This is the genuine " + name + " and it had been running normally: it opens its own passwords and cookies all the time, so ABA can't tell which of those opens were for the code that opened the fake profile. Treat what's saved in that " + name + " as taken."
+	return "This is the genuine " + name + " and it had been running normally: it opens its own passwords and cookies all the time, so VexWard can't tell which of those opens were for the code that opened the fake profile. Treat what's saved in that " + name + " as taken."
 }
 
 type stagedFact struct {
@@ -86,7 +86,7 @@ func decide(f facts, a *alerts.Autopsy) {
 			reads = append(reads, alerts.StoreRead{Store: s.store, Name: s.name, Kind: s.kind, Path: s.path, At: s.at,
 				How: "a copy of it, byte for byte, is in " + s.what + " it has open"})
 		} else {
-			leads = append(leads, fmt.Sprintf("A byte-for-byte copy of %s's file appeared in %s at %s, while it was running. ABA can't prove it made it, but nothing else normally copies that file there.",
+			leads = append(leads, fmt.Sprintf("A byte-for-byte copy of %s's file appeared in %s at %s, while it was running. VexWard can't prove it made it, but nothing else normally copies that file there.",
 				s.name, s.path, clock(s.at)))
 		}
 	}
@@ -134,17 +134,17 @@ func decide(f facts, a *alerts.Autopsy) {
 		if why == "" {
 			why = "it had exited"
 		}
-		unsure = append(unsure, "ABA doesn't know when the program started ("+why+"), so it can't tell how far back to look.")
+		unsure = append(unsure, "VexWard doesn't know when the program started ("+why+"), so it can't tell how far back to look.")
 	}
 	if f.recorderOn {
 		if !f.res.Forgot.IsZero() {
-			unsure = append(unsure, "ABA's record of opens from before "+clock(f.res.Forgot)+" is gone (it keeps a day's worth), and the program was already running then.")
+			unsure = append(unsure, "VexWard's record of opens from before "+clock(f.res.Forgot)+" is gone (it keeps a day's worth), and the program was already running then.")
 		}
 		for _, l := range f.res.Lapses {
 			unsure = append(unsure, fmt.Sprintf("Opens may have been missed around %s: %s.", clock(l.From), l.Why))
 		}
 		for _, d := range f.res.Doubts {
-			unsure = append(unsure, fmt.Sprintf("%s was opened at %s by a program ABA can't pin on it for certain: %s.", capital(d.StoreName), clock(d.At), d.Why))
+			unsure = append(unsure, fmt.Sprintf("%s was opened at %s by a program VexWard can't pin on it for certain: %s.", capital(d.StoreName), clock(d.At), d.Why))
 		}
 		for _, n := range notWatched {
 			unsure = append(unsure, capital(n)+".")
@@ -198,18 +198,18 @@ func decide(f facts, a *alerts.Autopsy) {
 		}
 		switch net.state {
 		case alerts.SentNothing:
-			a.Headline = "ABA can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this " + pcWord + ". You don't need to change anything."
-			a.Summary = append(a.Summary, "Why ABA can't tell what it read: "+lower(first))
+			a.Headline = "VexWard can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this " + pcWord + ". You don't need to change anything."
+			a.Summary = append(a.Summary, "Why VexWard can't tell what it read: "+lower(first))
 		case alerts.SentSome:
-			a.Headline = "ABA can't tell whether it read anything real, and it connected to " + hosts(net.after) + " while it ran. " + first
+			a.Headline = "VexWard can't tell whether it read anything real, and it connected to " + hosts(net.after) + " while it ran. " + first
 		default:
-			a.Headline = "ABA can't tell whether it read anything real. " + first
+			a.Headline = "VexWard can't tell whether it read anything real. " + first
 		}
 		if len(watched) > 0 && f.recorderOn {
 			a.Summary = append(a.Summary, "It saw no open of "+joinNames(watched)+" by it while it ran.")
 		}
 		if net.state != alerts.SentNothing {
-			a.Summary = append(a.Summary, "To be safe, treat what ABA couldn't see as taken:")
+			a.Summary = append(a.Summary, "To be safe, treat what VexWard couldn't see as taken:")
 			advised := map[string]bool{}
 			for _, s := range f.ownBusy {
 				advised[s.ID] = true
@@ -224,8 +224,8 @@ func decide(f facts, a *alerts.Autopsy) {
 		netWords(net, f, a)
 	case present == 0:
 		a.Answer = alerts.AnswerNoSign
-		a.Headline = "No sign it read anything real: ABA found none of the usual places your passwords, cookies, wallets and keys are kept on this " + pcWord + ", so there was nothing of that kind to take."
-		a.Summary = append(a.Summary, "ABA only knows the places listed in its catalog; data kept anywhere else wasn't watched.")
+		a.Headline = "No sign it read anything real: VexWard found none of the usual places your passwords, cookies, wallets and keys are kept on this " + pcWord + ", so there was nothing of that kind to take."
+		a.Summary = append(a.Summary, "VexWard only knows the places listed in its catalog; data kept anywhere else wasn't watched.")
 		netNeutral(net, a)
 	default:
 		a.Answer = alerts.AnswerNoSign
@@ -233,8 +233,8 @@ func decide(f facts, a *alerts.Autopsy) {
 		if s := earliestSince(f.res.Stores); !s.IsZero() {
 			since = " (since " + day(s) + ")"
 		}
-		a.Headline = "No sign it read anything real. ABA was watching " + joinNames(watched) + since + " the whole time it ran, and saw it open none of them."
-		a.Summary = append(a.Summary, "That's what ABA saw, not proof: "+limits)
+		a.Headline = "No sign it read anything real. VexWard was watching " + joinNames(watched) + since + " the whole time it ran, and saw it open none of them."
+		a.Summary = append(a.Summary, "That's what VexWard saw, not proof: "+limits)
 		netNeutral(net, a)
 	}
 }

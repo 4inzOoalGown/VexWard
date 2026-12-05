@@ -1,6 +1,6 @@
-# ABA in other languages
+# VexWard in other languages
 
-ABA's app, Windows installer and website speak English, Spanish,
+VexWard's app, Windows installer and website speak English, Spanish,
 Portuguese (Brazil), French and German. This page is for whoever changes
 their words: where the words live, the rules, and the glossary every
 language follows.
@@ -10,19 +10,19 @@ language follows.
 | What | Where | Checked by |
 |---|---|---|
 | The app's page | `cmd/aba-app/frontend/js/i18n/<lang>.js` (`en.js` is the source) | `cmd/aba-app/i18n_test.go`: every key in every language, the same `{values}`, an `other` branch in every plural/select, no key unused, no key missing |
-| Words ABA's Go code writes that the app shows (bait names, health checks, the checklist after a catch) | the same catalogs, as `"go:<the English exactly>"` (not in `en.js`) | `TestGoWordsStillExist`: the English is still in the Go code |
+| Words VexWard's Go code writes that the app shows (bait names, health checks, the checklist after a catch) | the same catalogs, as `"go:<the English exactly>"` (not in `en.js`) | `TestGoWordsStillExist`: the English is still in the Go code |
 | The catch popup and its notification (Go) | `internal/notify/words_<lang>.go` (keys are the English the code passes to `tr`) | `internal/notify/words_test.go`: every key in every catalog, the same `%s`/`%d` in the same order, answers named the way the buttons are (`Sí = …`), French no-break spaces, every kind of popup shown in every language |
-| The Windows installer | `installer/messages.iss` (`[CustomMessages]`, `lang.Name=` per language, and the few `[Messages]` ABA words its own way), included by `installer/aba.iss`, and the official Inno Setup `.isl` files | `installer/build` `TestSetupMessagesInEveryLanguage` (every message in every language, the same `%1`s), and the installer build compiles every language |
+| The Windows installer | `installer/messages.iss` (`[CustomMessages]`, `lang.Name=` per language, and the few `[Messages]` VexWard words its own way), included by `installer/aba.iss`, and the official Inno Setup `.isl` files | `installer/build` `TestSetupMessagesInEveryLanguage` (every message in every language, the same `%1`s), and the installer build compiles every language |
 | The website | `scripts/sitei18n/<lang>.json` ([English, translation] pieces of `site/index.html`); `go run ./scripts/sitei18n` writes `site/es/`, `site/pt-br/`, `site/fr/`, `site/de/`. The words `site/js/site.js` writes are in it, per language | `go test ./scripts/sitei18n`: the pages are up to date, nothing a reader sees is still English, every page has every language's hreflang |
 
 The app picks the language the system uses (Windows' display language,
-macOS's preferred languages, Linux's `LANGUAGE`/`LANG`), English if ABA
+macOS's preferred languages, Linux's `LANGUAGE`/`LANG`), English if VexWard
 doesn't have it, unless Settings › Display says otherwise. Portuguese
 from Portugal gets the Brazilian words.
 
 ## What stays English, and why
 
-- **ABA's reports** (the autopsy after a catch: its headline, the steps,
+- **VexWard's reports** (the autopsy after a catch: its headline, the steps,
   the whole text, "Copy the whole report", the shareable file): the
   service writes them at the moment of the catch, for whoever helps you,
   and they're the same in the terminal (`aba alerts show`). In another
@@ -36,7 +36,7 @@ from Portugal gets the Brazilian words.
   other words stays English, said to be). The page's headings are
   translated too; the details its sections list stay English, and the
   page says so.
-- **Messages from ABA's command-line tool** that the app relays (the
+- **Messages from VexWard's command-line tool** that the app relays (the
   reason an action failed, the health check's details): the app says what
   happened in its language and adds the tool's reason in English.
 - **The terminal** (`aba` itself): its text stays English. It is the
@@ -65,7 +65,7 @@ from Portugal gets the Brazilian words.
 
 ## Rules
 
-- **Never overclaim.** ABA catches stealers that open a bait; it doesn't
+- **Never overclaim.** VexWard catches stealers that open a bait; it doesn't
   "protect against all malware", "guarantee", "stop every threat". Say
   what it does, as plainly as the English does. "Detect and freeze all
   infostealers." is the site's headline in English; the FAQ carries the
@@ -84,7 +84,7 @@ from Portugal gets the Brazilian words.
   `: ; ? !` and uses « guillemets »; German uses „Anführungszeichen“;
   Spanish and Portuguese use “comillas”. Keep `›` in menu paths
   (Settings › Phone alerts).
-- Names stay names: ABA, NetShield, ntfy, Discord, Pushover, Telegram,
+- Names stay names: VexWard, NetShield, ntfy, Discord, Pushover, Telegram,
   Windows, macOS, Linux, Chrome, MetaMask, HaGeZi, canarytokens.org.
 
 ## Glossary

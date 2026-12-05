@@ -320,7 +320,7 @@ func (s *Sender) discord(ctx context.Context, m Message) error {
 		color = 0xE5484D
 	}
 	payload := map[string]any{
-		"username": "A Better Antivirus",
+		"username": "VexWard",
 		"embeds":   []map[string]any{{"title": m.Title, "description": m.Body, "color": color}},
 	}
 	b, _ := json.Marshal(payload)
@@ -348,7 +348,7 @@ func (s *Sender) email(ctx context.Context, m Message) error {
 	}
 	// The subject encoded (RFC 2047): letters beyond ASCII arrive whole, and
 	// nothing in it (a program's name) can end the line and add a header.
-	msg := "From: ABA <" + from + ">\r\nTo: " + e.To + "\r\nSubject: " + mime.QEncoding.Encode("utf-8", m.Title) +
+	msg := "From: VexWard <" + from + ">\r\nTo: " + e.To + "\r\nSubject: " + mime.QEncoding.Encode("utf-8", m.Title) +
 		"\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n" + strings.ReplaceAll(m.Body, "\n", "\r\n")
 
 	conn, err := s.cache.DialContext(ctx, "tcp", addr)

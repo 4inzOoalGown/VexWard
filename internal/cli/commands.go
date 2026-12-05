@@ -256,7 +256,7 @@ func trustCmd() *cobra.Command {
 					said = "Nothing was trusted (" + why + "). " + b + "'s internet is back, the same as `aba resume " + a.ID + "`."
 				case a.Verdict.Host:
 					note = "let run again by you (nothing trusted)"
-					said = "Nothing was trusted (" + why + "). What ABA froze or cut off for this alert runs again, the same as `aba resume " + a.ID + "`."
+					said = "Nothing was trusted (" + why + "). What VexWard froze or cut off for this alert runs again, the same as `aba resume " + a.ID + "`."
 				}
 				alerts.Update(a.ID, func(x *alerts.Alert) { x.Status, x.Note = "resolved", note })
 				fmt.Println(ui.Warn.Render(said))
@@ -266,7 +266,7 @@ func trustCmd() *cobra.Command {
 			return addIgnore(rule)
 		},
 	}
-	c.Flags().BoolVar(&once, "once", false, "undo what ABA did this once, and trust nothing")
+	c.Flags().BoolVar(&once, "once", false, "undo what VexWard did this once, and trust nothing")
 	return c
 }
 
@@ -331,7 +331,7 @@ func testCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "test",
 		Short: "Watch it catch a harmless fake stealer",
-		Long: "Copies ABA to your Temp folder (where stealers run from) and reads a bait with it.\n" +
+		Long: "Copies VexWard to your Temp folder (where stealers run from) and reads a bait with it.\n" +
 			"You'll see the detection, the freeze and the popup. The network is never touched during a test.",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -403,7 +403,7 @@ func runTest() error {
 	fmt.Println()
 	fmt.Println(ui.Banner("safe test"))
 	fmt.Println()
-	fmt.Println(" " + ui.Plain.Render("A harmless copy of ABA in your Temp folder is about to read ") + ui.Bold.Render(baitName) + ui.Plain.Render(","))
+	fmt.Println(" " + ui.Plain.Render("A harmless copy of VexWard in your Temp folder is about to read ") + ui.Bold.Render(baitName) + ui.Plain.Render(","))
 	fmt.Println(" " + ui.Plain.Render(words.testNetwork))
 	fmt.Println()
 	fmt.Println(" " + ui.Good.Render(ui.IconArr) + ui.Dim.Render(" Running the fake stealer…"))
@@ -419,7 +419,7 @@ func runTest() error {
 	if err := os.WriteFile(paths.TestFile(), tr, 0o644); err != nil {
 		return err
 	}
-	step("Waiting for ABA to catch it…")
+	step("Waiting for VexWard to catch it…")
 	start := time.Now()
 	var found *alerts.Alert
 	for time.Since(start) < 20*time.Second && found == nil {
@@ -441,7 +441,7 @@ func runTest() error {
 			fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("The fake stealer ("+reader.As+") stopped before it read anything, so there was nothing to catch."))
 			return exitf("test could not run")
 		}
-		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("ABA didn't react within 20 seconds."))
+		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("VexWard didn't react within 20 seconds."))
 		fmt.Println("   " + ui.Hint("Find out why with", "aba doctor") + ui.Dim.Render(", and the log at "+paths.LogFile()))
 		return exitf("test failed")
 	}
@@ -614,7 +614,7 @@ func learnCmd() *cobra.Command {
 				switch {
 				case stop || (daysSet && days == 0):
 					cfg.LearningUntil = time.Time{}
-					fmt.Println(ui.Good.Render(ui.IconOK) + " Learning mode ended. ABA now responds as configured (" + cfg.PresetName() + ").")
+					fmt.Println(ui.Good.Render(ui.IconOK) + " Learning mode ended. VexWard now responds as configured (" + cfg.PresetName() + ").")
 				case daysSet:
 					cfg.LearningUntil = time.Now().Add(time.Duration(days) * 24 * time.Hour)
 					fmt.Println(ui.Good.Render(ui.IconOK) + " Learning mode until " + cfg.LearningUntil.Format("Mon Jan 2 15:04"))
@@ -881,7 +881,7 @@ func baitCmd() *cobra.Command {
 			for _, id := range waiting {
 				// Not planted: macOS or Windows didn't let ABA make it yet (baits.Wait).
 				fmt.Printf(" %-20s %-8s %s\n", id, ui.Warn.Render("waiting"), st.Waiting[id].Name)
-				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let ABA make it yet. ABA plants it by itself once it may (`aba doctor` says why)"))
+				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let VexWard make it yet. VexWard plants it by itself once it may (`aba doctor` says why)"))
 			}
 			fmt.Println("\n" + ui.Hint("View one without tripping it:", "aba bait show <id>"))
 			return nil
@@ -1025,7 +1025,7 @@ func baitCmd() *cobra.Command {
 	c.AddCommand(addBait)
 	c.AddCommand(&cobra.Command{
 		Use: "rename", Short: words.renameShort,
-		Long: "ABA is open source, so the names it gives baits are no secret: every install picks its own from what file\n" +
+		Long: "VexWard is open source, so the names it gives baits are no secret: every install picks its own from what file\n" +
 			"grabbers look for. This picks again: baits whose name changes are removed and planted under the new one.\n" +
 			"Baits you added yourself, and fake profiles inside your browsers, stay where they are.",
 		Args: cobra.NoArgs,
@@ -1048,8 +1048,8 @@ func baitCmd() *cobra.Command {
 	c.AddCommand(&cobra.Command{
 		Use: "replant <id>", Short: "Plant a bait again with fresh fake content",
 		Long: "Takes the bait away and plants it again under the same name, with new fake passwords, keys and tokens (for\n" +
-			"the same fake person). After a catch, the thief has the old ones. Only a bait whose files are all ABA's, as\n" +
-			"ABA left them: a file of yours, or one something rewrote since, is never written over.",
+			"the same fake person). After a catch, the thief has the old ones. Only a bait whose files are all VexWard's, as\n" +
+			"VexWard left them: a file of yours, or one something rewrote since, is never written over.",
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -1126,7 +1126,7 @@ func baitCmd() *cobra.Command {
 				}
 				why := "it's still there"
 				if fi.Size() != f.Size || !fi.ModTime().Equal(f.ModTime) {
-					why = fmt.Sprintf("it changed after ABA made it, so it may be something else's now (%d bytes, written %s; ABA's was %d bytes, written %s)",
+					why = fmt.Sprintf("it changed after VexWard made it, so it may be something else's now (%d bytes, written %s; VexWard's was %d bytes, written %s)",
 						fi.Size(), fi.ModTime().UTC().Format(time.RFC3339Nano), f.Size, f.ModTime.UTC().Format(time.RFC3339Nano))
 				}
 				fmt.Println(" " + ui.Warn.Render("!") + " " + ui.Plain.Render("left "+f.Path+" in place: "+why+". Delete it yourself if it's not yours."))
@@ -1225,7 +1225,7 @@ func notifyCmd() *cobra.Command {
 					body += notify.T(" %d program(s) you trusted stay allowed.", env.Trusted)
 				}
 				body += notify.T(" Caught something of yours? Click \"It's mine\" on the alert.")
-				notify.Toast(notify.T("ABA: learning mode is over"), body)
+				notify.Toast(notify.T("VexWard: learning mode is over"), body)
 				time.Sleep(3 * time.Second)
 				return nil
 			}
@@ -1302,7 +1302,7 @@ func presetCmd() *cobra.Command {
 	var warnActs, critActs string
 	c := &cobra.Command{
 		Use:   "preset [alert|balanced|strict|custom]",
-		Short: "How ABA responds when something takes a bait",
+		Short: "How VexWard responds when something takes a bait",
 		Long: "alert, balanced or strict; or custom with your own actions for suspicious (--warn) and critical\n" +
 			"(--critical) readers, comma-separated, from: freeze, block-program, kill, isolate, disable-adapters.\n" +
 			"Every reader is alerted on either way; an empty list means only that.",
@@ -1410,11 +1410,11 @@ func clipboardCmd() *cobra.Command {
 		Use:   "clipboard [on|off|test]",
 		Short: "Detect clippers with a fake wallet address on the clipboard",
 		Long: "Clippers are malware that swap a crypto wallet address you copied for the attacker's, so\n" +
-			"the money you send goes to them. With this on, while nobody is using the PC, ABA now and\n" +
+			"the money you send goes to them. With this on, while nobody is using the PC, VexWard now and\n" +
 			"then puts a bait wallet address on the clipboard for a few seconds and watches it. If a\n" +
 			"program swaps it, that program is a clipper: it's frozen, cut off and you're alerted.\n\n" +
 			"Your clipboard is put back right after. The bait never shows up in clipboard history.\n" +
-			"It is a real address that ABA made and holds the key to, so a clipper that checks\n" +
+			"It is a real address that VexWard made and holds the key to, so a clipper that checks\n" +
 			"addresses can't tell it apart, and nothing sent to it would be lost (`aba clipboard key`).\n" +
 			"Plain text on the clipboard is saved and put back; while it holds anything else (files,\n" +
 			"pictures), no bait.",
@@ -1467,7 +1467,7 @@ func clipboardCmd() *cobra.Command {
 	c.AddCommand(&cobra.Command{
 		Use:   "test",
 		Short: "Watch it catch a harmless fake clipper",
-		Long: "Starts a harmless fake clipper from your Temp folder and has ABA put a bait out right away,\n" +
+		Long: "Starts a harmless fake clipper from your Temp folder and has VexWard put a bait out right away,\n" +
 			"instead of waiting until nobody is using the PC. Don't touch the mouse or keyboard for a few\n" +
 			"seconds while it runs. Your clipboard is put back afterwards.",
 		Args: cobra.NoArgs,
@@ -1485,7 +1485,7 @@ func clipboardCmd() *cobra.Command {
 func clipboardKey(address string) error {
 	c, i, at, ok := clipbait.Lookup(paths.DataDir(), address)
 	if !ok {
-		return exitf("%s isn't an address ABA put out as a bait", address)
+		return exitf("%s isn't an address VexWard put out as a bait", address)
 	}
 	sec, err := config.LoadSecrets()
 	if err != nil {
@@ -1493,7 +1493,7 @@ func clipboardKey(address string) error {
 	}
 	k := clipbait.KeysFromSeed(sec.ClipboardSeed, paths.DataDir(), func(string, ...any) {})
 	if k == nil || k.Address(c, i) != address {
-		return exitf("ABA put %s out, but its key can't be made again (was ABA reinstalled since?)", address)
+		return exitf("VexWard put %s out, but its key can't be made again (was VexWard reinstalled since?)", address)
 	}
 	how := map[clipbait.Coin]string{
 		clipbait.Bitcoin:       "a Bitcoin wallet: import it as a private key (WIF), legacy address",
@@ -1539,7 +1539,7 @@ func renderTestResult(found *alerts.Alert, phoneKind string) string {
 	}
 	alert := "popup on your desktop"
 	if appInstalled() {
-		alert = "the ABA app, on your desktop"
+		alert = "the VexWard app, on your desktop"
 	}
 	if phoneKind != "" {
 		alert += ", and your phone (" + phoneKind + ")"
@@ -1552,6 +1552,6 @@ func renderTestResult(found *alerts.Alert, phoneKind string) string {
 		}
 		fmt.Fprintf(&b, " %s %s %s\n", mark, ui.Plain.Render(fmt.Sprintf("%-11s", r[1])), r[2])
 	}
-	b.WriteString("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything ABA saw: ") + ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]) + "\n")
+	b.WriteString("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") + ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]) + "\n")
 	return b.String()
 }

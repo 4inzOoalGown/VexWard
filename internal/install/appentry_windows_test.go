@@ -74,7 +74,7 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 	}
 	strs, nums := readKey(t, e)
 	for name, want := range map[string]string{
-		"DisplayName":          "A Better Antivirus",
+		"DisplayName":          "VexWard",
 		"DisplayVersion":       "1.2.3",
 		"InstallLocation":      e.dir,
 		"DisplayIcon":          e.exe,
@@ -100,7 +100,7 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 
 	// The shortcut is named after the app, sits in the Start menu folder and
 	// opens the installed aba.exe (asked of Windows, the way the Start menu does).
-	target, err := shortcutTarget(filepath.Join(e.menuDir, "A Better Antivirus.lnk"))
+	target, err := shortcutTarget(filepath.Join(e.menuDir, "VexWard dashboard.lnk"))
 	if err != nil {
 		t.Fatalf("the Start menu shortcut can't be read: %v", err)
 	}
@@ -108,14 +108,14 @@ func TestRegisterAppWritesTheEntryAndTheShortcut(t *testing.T) {
 		t.Errorf("the shortcut opens %s, want %s", target, e.exe)
 	}
 	// And "ABA reports" next to it, which runs `aba reports`.
-	target, err = shortcutTarget(filepath.Join(e.menuDir, "ABA reports.lnk"))
+	target, err = shortcutTarget(filepath.Join(e.menuDir, "VexWard reports.lnk"))
 	if err != nil {
 		t.Fatalf("the reports shortcut can't be read: %v", err)
 	}
 	if !paths.Same(paths.Long(target), paths.Long(e.exe)) {
 		t.Errorf("the reports shortcut opens %s, want %s", target, e.exe)
 	}
-	if args, err := shortcutArgs(filepath.Join(e.menuDir, "ABA reports.lnk")); err != nil || args != "reports" {
+	if args, err := shortcutArgs(filepath.Join(e.menuDir, "VexWard reports.lnk")); err != nil || args != "reports" {
 		t.Errorf("the reports shortcut runs aba with %q (%v), want \"reports\"", args, err)
 	}
 	if args, _ := shortcutArgs(e.shortcut()); args != "" {
@@ -224,7 +224,7 @@ func TestRefreshAppAddsTheReportsShortcutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.reportsShortcut()) {
-		t.Fatal("the update didn't add the ABA reports shortcut")
+		t.Fatal("the update didn't add the VexWard reports shortcut")
 	}
 	if exists(e.shortcut()) {
 		t.Error("the update put back the main shortcut, which this install didn't have")
@@ -253,6 +253,36 @@ func TestRefreshAppGivesAnOlderInstallItsEntry(t *testing.T) {
 	}
 	if !exists(e.shortcut()) || !exists(e.reportsShortcut()) {
 		t.Error("no Start menu shortcuts after the update")
+	}
+}
+
+func TestRefreshAppRenamesTheOldShortcuts(t *testing.T) {
+	e := testEntry(t)
+	if err := e.register("v0.12.0"); err != nil {
+		t.Fatal(err)
+	}
+	old := filepath.Join(e.menuDir, "A Better Antivirus.lnk")
+	if err := os.Rename(e.shortcut(), old); err != nil {
+		t.Fatal(err)
+	}
+	oldReports := filepath.Join(e.menuDir, "ABA reports.lnk")
+	if err := os.Rename(e.reportsShortcut(), oldReports); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.refresh("v0.12.1"); err != nil {
+		t.Fatal(err)
+	}
+	if exists(old) || exists(oldReports) {
+		t.Error("the old shortcuts are still there")
+	}
+	if !exists(e.shortcut()) || !exists(e.reportsShortcut()) {
+		t.Error("the shortcuts didn't get their new names")
+	}
+	if args, _ := shortcutArgs(e.reportsShortcut()); args != "reports" {
+		t.Errorf("the renamed reports shortcut runs aba with %q, want \"reports\"", args)
+	}
+	if err := e.unregister(); err != nil {
+		t.Fatal(err)
 	}
 }
 
@@ -293,7 +323,7 @@ func TestRegisterToast(t *testing.T) {
 	name, _, _ := k.GetStringValue("DisplayName")
 	icon, _, _ := k.GetStringValue("IconUri")
 	k.Close()
-	if name != "ABA" || icon != filepath.Join(e.dir, ToastIconName) {
+	if name != "VexWard" || icon != filepath.Join(e.dir, ToastIconName) {
 		t.Errorf("DisplayName %q IconUri %q", name, icon)
 	}
 	if b, err := os.ReadFile(icon); err != nil || !bytes.Equal(b, toastIcon) {
@@ -309,7 +339,7 @@ func TestRegisterToast(t *testing.T) {
 	os.Remove(icon)
 	os.Mkdir(icon, 0o755)
 	err = e.register("v1.2.3")
-	if err == nil || !strings.Contains(err.Error(), "naming ABA's notifications") {
+	if err == nil || !strings.Contains(err.Error(), "naming VexWard's notifications") {
 		t.Errorf("err = %v", err)
 	}
 	if !e.registered() {

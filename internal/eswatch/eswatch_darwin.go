@@ -123,7 +123,7 @@ var events = []string{"open", "clone", "copyfile", "rename", "link", "unlink", "
 
 // ErrNoAccess is returned (by Status) while macOS won't let eslogger run:
 // the service lacks Full Disk Access.
-var ErrNoAccess = errors.New("macOS won't let ABA watch files until File Access Monitor has Full Disk Access")
+var ErrNoAccess = errors.New("macOS won't let VexWard watch files until File Access Monitor has Full Disk Access")
 
 // Sync sets which files are baits.
 func (w *Watcher) Sync(files []string) {

@@ -39,7 +39,7 @@ func (s *server) appNewsStart() {
 	}
 	if st.AppRefreshed != Version {
 		if err := install.RefreshApp(Version); err != nil {
-			s.log.Printf("app news: refreshing ABA's entries for %s: %v", Version, err)
+			s.log.Printf("app news: refreshing VexWard's entries for %s: %v", Version, err)
 		}
 		config.UpdateState(func(st *config.State) error { st.AppRefreshed = Version; return nil })
 	}
@@ -97,7 +97,7 @@ func (s *server) appNewsCheck() {
 		return // nobody signed in yet: try again at the next check
 	}
 	config.UpdateState(func(st *config.State) error { st.AppNews = config.AppNewsSent; return nil })
-	s.log.Printf("app news: told whoever is signed in that ABA has an app now")
+	s.log.Printf("app news: told whoever is signed in that VexWard has an app now")
 }
 
 // appNewsNow decides what to do with owed news: "show", "wait" or "drop".

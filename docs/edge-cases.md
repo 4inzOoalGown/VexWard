@@ -12,7 +12,7 @@ by another job during this audit, so nothing here was run in a VM. Every
 
 Severity:
 - **High**: protection is silently lost, the wrong person is protected, or
-  a likely setup breaks ABA.
+  a likely setup breaks VexWard.
 - **Medium**: a gap or repeated false alerts in a setup that real users
   have.
 - **Low**: rare, cosmetic, or already mostly handled.
@@ -30,19 +30,19 @@ The account items below (A01–A12) are the edge-case view of it.
 |---|---|---|---|---|
 | 1 | A01 | Standard user installs with an admin's password: the **admin** gets protected, not the person using the PC | High | Protect the account signed in to the installer's session; later, every account |
 | 2 | A02 | Running Setup again from another admin account switches the protected person; the old baits are orphaned and left behind by uninstall | High | Never change who is protected on a re-run; add instead |
-| 3 | D01 | Smart App Control (on by default on many new Windows 11 PCs) blocks unsigned ABA since signing stopped | High | Detect it before installing and say so plainly; sign releases again |
-| 4 | D03 | Defender or another AV quarantines `famsvc.exe` / `aba.exe`: ABA stops and nothing tells anyone | High | Check from a second place (app, Setup, scheduled check) and say "ABA isn't running"; keep cutting false positives |
+| 3 | D01 | Smart App Control (on by default on many new Windows 11 PCs) blocks unsigned VexWard since signing stopped | High | Detect it before installing and say so plainly; sign releases again |
+| 4 | D03 | Defender or another AV quarantines `famsvc.exe` / `aba.exe`: VexWard stops and nothing tells anyone | High | Check from a second place (app, Setup, scheduled check) and say "VexWard isn't running"; keep cutting false positives |
 | 5 | A03 | Every account except the protected one has no baits | High | Multi-account design |
 | 6 | W07 | OneDrive starts backing up Desktop/Documents **after** install: baits stay in the old local folders, where stealers no longer look | High | Re-read each person's known folders at sign-in and every health check; move the baits |
-| 7 | M02 | macOS: every update loses Full Disk Access (unsigned build = new identity); ABA is blind until the person flips the switch | High | Developer ID signing; until then the existing critical alert plus a one-click fix |
+| 7 | M02 | macOS: every update loses Full Disk Access (unsigned build = new identity); VexWard is blind until the person flips the switch | High | Developer ID signing; until then the existing critical alert plus a one-click fix |
 | 8 | P01 | Alert while the person is switched away (fast user switching) or signed out: never shown to them later | Medium | Watch sign-in, unlock and reconnect; show unseen open alerts |
-| 9 | D04 | Controlled Folder Access stops unsigned ABA from making baits in Documents | Medium | Done (#116): the baits wait, Setup finishes, doctor and health say how to allow ABA |
+| 9 | D04 | Controlled Folder Access stops unsigned VexWard from making baits in Documents | Medium | Done (#116): the baits wait, Setup finishes, doctor and health say how to allow VexWard |
 | 10 | D06 | Company/school Group Policy turns file auditing off again every ~90 min: a repeated "auditing switched off" alert and up to 5 min blind each time | Medium | Spot policy-managed auditing, report it once, don't re-alert |
 | 11 | N01 | Phone alert sent while offline, behind a captive portal or a proxy: tried 3 times in ~15 s, then lost | Medium | Queue unsent alerts on disk and retry when the network is back; use the system proxy |
-| 12 | D02 | AV quarantines a **bait**: ABA puts it back every 5 min and alerts each time | Medium | See who removed it; if it's the AV, retire that bait once, with one note |
+| 12 | D02 | AV quarantines a **bait**: VexWard puts it back every 5 min and alerts each time | Medium | See who removed it; if it's the AV, retire that bait once, with one note |
 | 13 | L03 | Uninstall interrupted after the service is removed: baits stay forever, still carrying their audit rules | Medium | Keep the record until the last step; uninstall works without the service |
 | 14 | S01 | Low disk: a catch can write up to 2 GB of memory images with no free-space check | Medium | Check free space first, cap the evidence folder |
-| 15 | D07 | Security log set to "do not overwrite" fills up (or is cleared): ABA stops seeing reads | Medium | Check log size and retention at install and in health; alert on a log clear |
+| 15 | D07 | Security log set to "do not overwrite" fills up (or is cleared): VexWard stops seeing reads | Medium | Check log size and retention at install and in health; alert on a log clear |
 
 ### What I'd fix first
 
@@ -50,7 +50,7 @@ The account items below (A01–A12) are the edge-case view of it.
    stage 1). They're the most likely mistakes on a family PC, and A02 leaves
    real leftovers behind.
 2. **D01 + D03**: protection that never starts or silently stops is the worst
-   failure for a tripwire. Detecting SAC is a few lines. "ABA isn't running"
+   failure for a tripwire. Detecting SAC is a few lines. "VexWard isn't running"
    needs one check outside the service.
 3. **W07**: the Desktop is where stealers look first, and turning on OneDrive
    backup later is common (Windows nags people into it).
@@ -140,7 +140,7 @@ The account items below (A01–A12) are the edge-case view of it.
   them to the server and onto other PCs. The copy back resets timestamps, so
   `Check` sees "modified", sets `Created=false`, and the bait is **never
   deleted** at uninstall. The audit rule (SACL) may not survive the trip.
-- **Severity**: Medium (domain only; rare for ABA's audience).
+- **Severity**: Medium (domain only; rare for VexWard's audience).
 - **Fix**: skip profiles with `CentralProfile` set, and say so in doctor.
 - **Test**: none.
 
@@ -186,7 +186,7 @@ The account items below (A01–A12) are the edge-case view of it.
   it, and doctor already says "your Desktop is synced by OneDrive, so
   OneDrive will read baits there" (`internal/doctor/doctor.go:162`).
 - **Severity**: Medium (confusing fake files appearing on other devices; a
-  second PC with ABA sees them as "files of yours").
+  second PC with VexWard sees them as "files of yours").
 - **Fix**: say it at setup, in one line, with a switch to leave the
   synced-folder baits out. Owner question Q1 below.
 - **Test**: partial. `doctor` tests the warning text; nothing about upload.
@@ -252,7 +252,7 @@ The account items below (A01–A12) are the edge-case view of it.
   `C:\Users\x\Desktop`, which nothing shows any more and stealers don't
   enumerate (they ask Windows for the Desktop). The Desktop bait silently
   stops being on the Desktop. OneDrive also moves the existing files across,
-  so "A bait disappeared" alerts fire and ABA puts them back in the old
+  so "A bait disappeared" alerts fire and VexWard puts them back in the old
   place.
 - **Severity**: High (silent loss of the most important bait).
 - **Fix**: re-read each person's known folders (from their token at sign-in;
@@ -284,7 +284,7 @@ The account items below (A01–A12) are the edge-case view of it.
   famsvc.exe, aba-app.exe. Nothing in Setup, `install.ps1` or the service
   checks for it. **Untested** exactly what the person sees (expected:
   Setup won't start, or the service never starts). Windows in S mode only
-  runs Store apps, so ABA can't be installed at all.
+  runs Store apps, so VexWard can't be installed at all.
 - **Severity**: High (SAC), Medium (S mode: rare, but the failure should be
   explained).
 - **Fix**: `install.ps1` and Setup read
@@ -301,34 +301,34 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Severity**: Medium.
 - **Fix**: the delete event (4663 with DELETE, or the instant guard's
   OpDelete) names the program. If it's a known security product, retire the
-  bait once with one note ("Defender removed the fake <x>; ABA won't put it
+  bait once with one note ("Defender removed the fake <x>; VexWard won't put it
   back"), and never loop.
 - **Test**: none.
 
-### D03: an AV quarantines ABA itself
+### D03: an AV quarantines VexWard itself
 - **Status**: **Done in stage 1 (PC warning)**: package watchdog; phone alert later (owner).
 - **Today**: VirusTotal flagged v0.10.0 (memory: av-false-positives). If
   `famsvc.exe` is quarantined, the service stops. A dead service sends no
   alert. The app and CLI only notice when someone opens them. **Untested**
   what the app shows when the service exe is missing.
 - **Severity**: High.
-- **Fix**: (1) the app and `aba status` say plainly "ABA isn't running" with
+- **Fix**: (1) the app and `aba status` say plainly "VexWard isn't running" with
   the reason (service missing / stopped / binary gone). (2) A check that
   doesn't depend on the service: a new small scheduled task at sign-in
-  (running Windows' own tools, so quarantining ABA doesn't remove it) shows a popup "ABA isn't protecting this PC: <reason>". (3) Keep
+  (running Windows' own tools, so quarantining VexWard doesn't remove it) shows a popup "VexWard isn't protecting this PC: <reason>". (3) Keep
   cutting false positives (memory: av-false-positive-fixes). Owner question
-  Q3 about a phone "ABA went quiet" message.
+  Q3 about a phone "VexWard went quiet" message.
 - **Test**: none.
 
 ### D04: Controlled Folder Access (Defender ransomware protection)
-- **Today** (fixed for #116): CFA blocks programs it doesn't know (ABA's
+- **Today** (fixed for #116): CFA blocks programs it doesn't know (VexWard's
   are unsigned) from making files in Documents, and answers "The system
   cannot find the file specified" (ERROR_FILE_NOT_FOUND), not "access
   denied". It blocks SYSTEM services too (famsvc). In the Win11 26100 VM
   the default protected folders did *not* include the Desktop: only the
   four Documents baits failed, as in #116. That used to fail Setup as a
   whole. Now a bait Windows refuses waits (`baits.Refused`, State.Waiting,
-  as on macOS for #102): Setup finishes and says how to allow ABA; `aba
+  as on macOS for #102): Setup finishes and says how to allow VexWard; `aba
   doctor` warns with the fix; the service plants the baits at its next
   health check once `famsvc.exe` is allowed, and doesn't try while CFA
   still blocks it (`baits.FolderAccessBlocks` reads the CFA settings from
@@ -336,9 +336,9 @@ The account items below (A01–A12) are the edge-case view of it.
   minutes. Uninstalling can't delete the baits in Documents either: it says
   so and points to File Explorer. The exclusion is never added silently:
   that's the AV's call (and the owner's no-overlap rule).
-- **Severity**: Medium (the people who turn CFA on are ABA's audience).
+- **Severity**: Medium (the people who turn CFA on are VexWard's audience).
 - **Still open**: repairing a bait in Documents (the service) while CFA is
-  on and ABA isn't allowed fails the same way; it shows as an unhealthy
+  on and VexWard isn't allowed fails the same way; it shows as an unhealthy
   bait.
 - **Test**: unit (refused_windows_test.go, install/waiting_windows_test.go:
   a deny rule and a missing Documents stand in for CFA); VM (#116 PR:
@@ -355,23 +355,23 @@ The account items below (A01–A12) are the edge-case view of it.
 ### D06: Group Policy owns the audit policy (company or school PCs)
 - **Today**: if a policy sets "Audit File System" to *No auditing* or
   *Failure* (with "force subcategory settings"), Windows reapplies it at
-  every policy refresh (90 min ± 30). ABA turns it back on within 5 minutes,
+  every policy refresh (90 min ± 30). VexWard turns it back on within 5 minutes,
   and each time raises the warn alert, which goes to the phone. That's about
   16 alerts a day, with up to 5 minutes blind each time (instant guard still
   on).
 - **Severity**: Medium.
 - **Fix**: detect policy-managed auditing (`…\GroupPolicy\…\Audit\audit.csv`
   or the `Audit` policy key), show one health item ("your organisation's
-  policy turns file auditing off; ABA turns it back on but is blind for
+  policy turns file auditing off; VexWard turns it back on but is blind for
   minutes at a time"), and don't alert again for the same cause. Re-check
   right after a `gpupdate` event (Group Policy event 1502/1503) instead of
   waiting 5 minutes.
 - **Test**: none.
 
 ### D07: Security event log full, cleared, or too small
-- **Today**: ABA reads the Security log with a bookmark. A cleared log is
+- **Today**: VexWard reads the Security log with a bookmark. A cleared log is
   handled (the subscription is rebuilt, `evtlog_windows.go:95`). Not handled:
-  - retention "Do not overwrite events" plus a full log: no new events, so ABA
+  - retention "Do not overwrite events" plus a full log: no new events, so VexWard
     is blind (instant guard still on);
   - a small log (20 MB default) wrapping during a service restart or
     update: reads in that window are lost;
@@ -387,8 +387,8 @@ The account items below (A01–A12) are the edge-case view of it.
 
 ### D08: another tripwire/EDR also using oplocks or suspending processes
 - **Today**: unknown interaction. Two products holding oplocks on the same
-  file shouldn't happen (ABA's baits are its own), but an EDR suspending the
-  same process ABA froze, or resuming it, would undo the freeze. ABA's
+  file shouldn't happen (VexWard's baits are its own), but an EDR suspending the
+  same process VexWard froze, or resuming it, would undo the freeze. VexWard's
   `procinfo.Hold` makes the freeze tamper-proof against the user, not
   against another SYSTEM product.
 - **Severity**: Low.
@@ -418,7 +418,7 @@ The account items below (A01–A12) are the edge-case view of it.
 ### S02: sleep, hibernate, fast startup, BitLocker
 - **Today**: the service keeps running across sleep. Fast startup
   hibernates session 0, so the service isn't restarted at power-on. BitLocker
-  doesn't matter (ABA runs after unlock). **Untested**: whether the oplock
+  doesn't matter (VexWard runs after unlock). **Untested**: whether the oplock
   guards and the ETW network session survive a long hibernate.
 - **Severity**: Low.
 - **Fix**: run the health check on resume (`PBT_APMRESUMEAUTOMATIC`).
@@ -468,9 +468,9 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Test**: none.
 
 ### N02: VPN with a kill switch, and isolation (Strict preset)
-- **Today**: "Isolate" blocks everything except ABA. That also blocks the
+- **Today**: "Isolate" blocks everything except VexWard. That also blocks the
   VPN client. With a kill-switch VPN, the default route may then be gone,
-  and ABA's own alert can't leave either. NetShield (branch) handles VPN
+  and VexWard's own alert can't leave either. NetShield (branch) handles VPN
   DNS.
 - **Severity**: Medium (Strict only).
 - **Fix**: when isolating, keep the VPN client's process allowed if the
@@ -537,7 +537,7 @@ The account items below (A01–A12) are the edge-case view of it.
 ### B01: the person renames or moves a bait
 - **Today**: health sees the old name missing, puts a new copy back, and
   alerts "A bait disappeared" (to the phone). The renamed copy keeps its
-  audit rule. Reads of it produce events for a path ABA doesn't know, which
+  audit rule. Reads of it produce events for a path VexWard doesn't know, which
   are ignored. Uninstall leaves the renamed copy behind.
 - **Severity**: Low–Medium.
 - **Fix**: find the renamed copy by file ID (`paths.FileID`), take its audit
@@ -595,7 +595,7 @@ The account items below (A01–A12) are the edge-case view of it.
   - **IDE / ripgrep search across the home folder**: unsigned `rg.exe` from
     a user folder is critical, so the search gets frozen.
 - **Severity**: Medium for developers.
-- **Fix**: AWS: also treat `aws` on the person's PATH, or a non-ABA profile
+- **Fix**: AWS: also treat `aws` on the person's PATH, or a non-VexWard profile
   appearing in `~/.aws/config`, as "the real thing is here" and retire the
   bait. git: a signed `git.exe` writing the bait retires it. ripgrep/IDE: a
   trust prompt that names the tool.
@@ -621,10 +621,10 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Test**: none.
 
 ### B09: games with anti-cheat
-- **Today**: kernel anti-cheat protects the game's own process. ABA never
+- **Today**: kernel anti-cheat protects the game's own process. VexWard never
   freezes a game unless it reads a bait. Cheat loaders are a top stealer
   route, and freezing them is the point. **Untested**: whether an anti-cheat
-  driver objects to ABA's handles on the game's process (`OpenProcess` for
+  driver objects to VexWard's handles on the game's process (`OpenProcess` for
   the engine's process info).
 - **Severity**: Low.
 - **Test**: none.
@@ -689,7 +689,7 @@ The account items below (A01–A12) are the edge-case view of it.
   config writes aren't. Two runs could stop and copy files and save config
   over each other.
 - **Severity**: Low–Medium.
-- **Fix**: one named mutex (`Global\ABA-Install`) taken by `install.Steps`,
+- **Fix**: one named mutex (`Global\VexWard-Install`) taken by `install.Steps`,
   uninstall and update apply. The Setup mutex can be the same name.
 - **Test**: none.
 
@@ -725,7 +725,7 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Today**: an unsigned build is a new identity to TCC after every update,
   so FDA is lost and eslogger can't run. The service notices and sends a
   critical alert (to the phone too) with the fix
-  (`service_darwin.go:230`). Until the person flips the switch, ABA is
+  (`service_darwin.go:230`). Until the person flips the switch, VexWard is
   blind.
 - **Severity**: High (it's every update, on auto-update).
 - **Fix**: Developer ID signing (owner action, memory: windows-signing /
@@ -766,15 +766,15 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Test**: e2e on Fedora (branch).
 
 ### X02: AppArmor (Ubuntu, Debian, openSUSE)
-- **Today**: no AppArmor profile confines ABA's service. Confined apps
+- **Today**: no AppArmor profile confines VexWard's service. Confined apps
   (snap Firefox) only see their own folders, which is fine. **Untested**: a
   distro with a default "unconfined user namespace" restriction
-  (Ubuntu 24.04+) for any helper ABA starts.
+  (Ubuntu 24.04+) for any helper VexWard starts.
 - **Severity**: Low.
 - **Test**: none.
 
 ### X03: immutable distros (Silverblue/Kinoite, SteamOS, NixOS, Ubuntu Core)
-- **Today**: ABA installs to `/usr/local/lib/file-access-monitor` and
+- **Today**: VexWard installs to `/usr/local/lib/file-access-monitor` and
   `/etc/systemd/system`. On Silverblue `/usr/local` is writable
   (`/var/usrlocal`), so it's probably fine. On NixOS, `/etc/systemd/system`
   is generated from the system config and the install should fail. On SteamOS
@@ -790,7 +790,7 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Today**: `svcctl_linux.go` requires `/run/systemd/system` and
   `systemctl`, and install fails at the service step.
 - **Severity**: Low.
-- **Fix**: check at "Checking this computer" and stop with a plain "ABA needs
+- **Fix**: check at "Checking this computer" and stop with a plain "VexWard needs
   systemd" before changing anything.
 - **Test**: none.
 
@@ -827,18 +827,18 @@ The account items below (A01–A12) are the edge-case view of it.
 ## Questions for the owner (from this audit)
 
 1. **When the Desktop and Documents are backed up to OneDrive or iCloud,
-   should ABA still put fake files there, knowing they'll also show on the
+   should VexWard still put fake files there, knowing they'll also show on the
    person's other devices and online?**
    *Recommendation: yes, keep them* (that's where stealers look). Say it
    plainly once at setup, with a switch to leave them out.
-2. **Should the PCs where Smart App Control blocks ABA get a clear "ABA
+2. **Should the PCs where Smart App Control blocks VexWard get a clear "VexWard
    can't run here until it's signed" message instead of a failed install?**
    *Recommendation: yes*, and treat signing as the real fix when the budget
    allows.
-3. **If ABA stops running (for example an antivirus removes it), should the
+3. **If VexWard stops running (for example an antivirus removes it), should the
    phone get a message?**
    *Recommendation: yes, but later*: it needs a small outside "heartbeat"
-   check (a scheduled check message that's cancelled while ABA is alive).
+   check (a scheduled check message that's cancelled while VexWard is alive).
    First do the on-PC warning (D03), which needs no outside service.
 4. **When someone deletes or renames a bait themselves, should that still
    send a phone alert?**
@@ -850,7 +850,7 @@ The account items below (A01–A12) are the edge-case view of it.
 
 ### P01: a program that holds, pads or links its own file
 
-Before its alert, ABA looks at a caught program's file (its signature, its fingerprint, whether it's ABA's own
+Before its alert, VexWard looks at a caught program's file (its signature, its fingerprint, whether it's VexWard's own
 program, the DLLs it loaded from its own folder) without following a link, never waiting on an oplock the program
 holds, and within a time limit (internal/safefile, service/filesafety_windows.go). What couldn't be checked is never
 trusted, and two kinds of "couldn't" are kept apart (safefile.Unchecked):
@@ -860,11 +860,11 @@ trusted, and two kinds of "couldn't" are kept apart (safefile.Unchecked):
   a program earns no pass anywhere. A file bigger than 512 MB isn't checked before the alert (that means reading
   all of it): a DLL that big next to a signed program is held against it; a program that big is "Unknown" but
   never earns a pass or counts as the genuine app.
-- **What it didn't** (the check was slow, ABA had too many looks under way, ABA's own look failed) is "Unknown":
+- **What it didn't** (the check was slow, VexWard had too many looks under way, VexWard's own look failed) is "Unknown":
   never held against the genuine app at home reading its own decoy (warning, the decoy kept), a program in a folder
   only administrators can write to (warning) or the search indexer; a slow check of an administrator's program
-  there isn't frozen on the spot either (the event log judges its read; ABA being busy is no such pass). A program
-  in your own folders is still taken as unsigned (a stealer could otherwise make ABA slow or busy and walk past).
+  there isn't frozen on the spot either (the event log judges its read; VexWard being busy is no such pass). A program
+  in your own folders is still taken as unsigned (a stealer could otherwise make VexWard slow or busy and walk past).
   A slow or busy check of a DLL next to a signed program is said in the alert, not held against it; DLLs with no
   signature of their own are checked first, and running out of time before one of them is held against it.
   A loaded DLL whose contents aren't on the PC is held against it too.
@@ -872,7 +872,7 @@ trusted, and two kinds of "couldn't" are kept apart (safefile.Unchecked):
 The folders inside Windows that standard users can write to (Tasks, Temp, tracing, spool\drivers\color and the
 like) count as user folders: a fixed list of Windows' defaults (classify.userWritableWinDirs), not a look at each
 folder's permissions; it only changes anything when a signature couldn't be checked. One look runs per file at a time (a file that never answers takes one of the 32 look
-slots, not all of them); ABA's own firewall name is learnt when the service starts, and isolation cuts the PC off
+slots, not all of them); VexWard's own firewall name is learnt when the service starts, and isolation cuts the PC off
 even if it couldn't be. What's found about a file is kept (a day) only by its change journal number (USN): its owner
 can put its times back, not that. A drive without a change journal (FAT, exFAT: most USB sticks) keeps nothing:
 each look reads the file again. A OneDrive file that's on the PC (in sync) is read like any; `attrib +O` is just a
@@ -883,13 +883,13 @@ genuine app pauses, then runs on); at most 4 such long checks (or long DLL check
 program is judged without the longer check (critical, as unchecked). For a signed program's DLLs, ones carrying a
 signature of their own (a plausible certificate table) that are still unchecked after 30 s are only mentioned; a
 stealer could fake such a table well enough to be checked last. Something frozen during such a long check and a
-service stop is let go when ABA starts again (no verdict was reached). Its fingerprint and full download mark are
+service stop is let go when VexWard starts again (no verdict was reached). Its fingerprint and full download mark are
 added a moment after the alert; the popup and the phone alert carry
 "Downloaded from" when the mark alone can be read within 0.2 s.
 
-### P02: a copy of ABA's program running something else (process herpaderping, ghosting)
+### P02: a copy of VexWard's program running something else (process herpaderping, ghosting)
 
-"Is this ABA's own program?" compares the file on disk (its identity, then its size and SHA-256), not the image the
+"Is this VexWard's own program?" compares the file on disk (its identity, then its size and SHA-256), not the image the
 process is running. A process created from a file that was then overwritten with a copy of aba.exe would be taken for
-ABA's own tool if it runs as administrator. This only matters for an attacker who already has administrator rights;
+VexWard's own tool if it runs as administrator. This only matters for an attacker who already has administrator rights;
 a check of the running image against the file (reading its in-memory headers) is a possible follow-up.

@@ -69,12 +69,12 @@ func TestIsSelf(t *testing.T) {
 	b, _ := os.ReadFile(exe)
 	os.WriteFile(cp, b, 0o755)
 	if !s.IsSelf(exe) || !s.IsSelf(cp) {
-		t.Fatal("ABA's program or its copy not recognised")
+		t.Fatal("VexWard's program or its copy not recognised")
 	}
 	big := padded(t, dir, 1536<<20)
 	start := time.Now()
 	if s.IsSelf(big) {
-		t.Fatal("a padded program is ABA's")
+		t.Fatal("a padded program is VexWard's")
 	}
 	if d := time.Since(start); d > 300*time.Millisecond {
 		t.Errorf("IsSelf on a 1.5 GB file took %v: it was read", d)
@@ -89,7 +89,7 @@ func TestIsSelf(t *testing.T) {
 	defer windows.CloseHandle(h2)
 	start = time.Now()
 	if s.IsSelf(cp2) {
-		t.Error("a held file was taken for ABA's")
+		t.Error("a held file was taken for VexWard's")
 	}
 	if d := time.Since(start); d > 2*time.Second {
 		t.Errorf("IsSelf waited %v on an oplock", d)
@@ -323,15 +323,15 @@ func TestIsSelfStreamsAndRetry(t *testing.T) {
 	own := filepath.Join(dir, "aba.exe")
 	s := &server{selfExe: own, cliExe: own} // not there yet
 	if s.IsSelf(exe) {
-		t.Fatal("ABA's files unknown, yet something was taken for one")
+		t.Fatal("VexWard's files unknown, yet something was taken for one")
 	}
 	os.WriteFile(own, b, 0o755)
 	if !s.IsSelf(own) {
-		t.Fatal("ABA's files weren't learnt once they were there")
+		t.Fatal("VexWard's files weren't learnt once they were there")
 	}
 	os.WriteFile(own+":x", []byte("MZ evil"), 0o644)
 	if s.IsSelf(own + ":x") {
-		t.Fatal("a stream of ABA's program was taken for it")
+		t.Fatal("a stream of VexWard's program was taken for it")
 	}
 }
 
@@ -448,7 +448,7 @@ func TestOwnFilesThroughAJunction(t *testing.T) {
 	}
 	s := &server{selfExe: filepath.Join(link, "aba.exe"), cliExe: filepath.Join(link, "aba.exe")}
 	if !s.IsSelf(own) {
-		t.Fatal("ABA's own program, installed through a junction, wasn't recognised")
+		t.Fatal("VexWard's own program, installed through a junction, wasn't recognised")
 	}
 }
 

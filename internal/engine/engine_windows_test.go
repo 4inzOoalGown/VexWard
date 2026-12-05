@@ -975,11 +975,11 @@ func TestInstantSkipsSelf(t *testing.T) {
 	f.images[100] = `D:\a\build\dist\aba.exe` // ABA's own CLI run from a build folder (CI hang)
 	f.elevated[100] = true                    // ABA's tooling that touches baits runs as administrator
 	if ok, why := e.DecideInstantWhy(100, desktopBait); ok {
-		t.Errorf("ABA must never instant-freeze itself (e.g. `aba doctor`): %s", why)
+		t.Errorf("VexWard must never instant-freeze itself (e.g. `aba doctor`): %s", why)
 	}
 	f.test = &TestRequest{PID: 100}
 	if !e.DecideInstant(100, desktopBait) {
-		t.Error("`aba test` reader (a copy of ABA) must still be frozen")
+		t.Error("`aba test` reader (a copy of VexWard) must still be frozen")
 	}
 }
 
@@ -1234,7 +1234,7 @@ func TestInjectedWindowsProgramIsCritical(t *testing.T) {
 	// A look that ran out of time (a busy PC) is only said.
 	e3, f3 := setup("balanced")
 	f3.sigs[np] = f.sigs[np]
-	f3.injectNote[1400] = "ABA ran out of time looking through its memory for code that isn't from a file"
+	f3.injectNote[1400] = "VexWard ran out of time looking through its memory for code that isn't from a file"
 	e3.HandleAccess(ev(1400, np, desktopBait, 1))
 	if a := only(f3); a == nil || a.Tier != config.TierWarn || len(f3.state.Frozen) != 0 || !strings.Contains(strings.Join(a.Verdict.Reasons, "; "), "ran out of time") {
 		t.Fatalf("a slow look: %+v", a)

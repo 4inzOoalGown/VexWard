@@ -130,8 +130,8 @@ func (s *server) onClipper(f *clipbait.Finding) {
 			img, _ := procinfo.ImagePath(pid)
 			who = append(who, fmt.Sprintf("%s (pid %d)", img, pid))
 		}
-		summary := "A program swapped the fake wallet address ABA put on the clipboard for " + f.Replacement +
-			", which only clippers do, but ABA couldn't tell which program it was. Until it's found, check every wallet address you paste, character by character, before you send anything."
+		summary := "A program swapped the fake wallet address VexWard put on the clipboard for " + f.Replacement +
+			", which only clippers do, but VexWard couldn't tell which program it was. Until it's found, check every wallet address you paste, character by character, before you send anything."
 		if len(who) > 0 {
 			summary += " Windows pointed at: " + strings.Join(who, ", ") + "."
 		}

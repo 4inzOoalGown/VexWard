@@ -27,16 +27,16 @@ func TestRegisterAppAddsTheAppShortcut(t *testing.T) {
 	if err := e.register("v1.0.0"); err != nil {
 		t.Fatal(err)
 	}
-	lnk := filepath.Join(e.menuDir, "ABA.lnk")
+	lnk := filepath.Join(e.menuDir, "VexWard.lnk")
 	target, err := shortcutTarget(lnk)
 	if err != nil {
-		t.Fatalf("no ABA shortcut: %v", err)
+		t.Fatalf("no VexWard shortcut: %v", err)
 	}
 	if !paths.Same(paths.Long(target), paths.Long(e.app)) {
-		t.Errorf("the ABA shortcut opens %s, want %s", target, e.app)
+		t.Errorf("the VexWard shortcut opens %s, want %s", target, e.app)
 	}
 	if args, _ := shortcutArgs(lnk); args != "--elevate" {
-		t.Errorf("the ABA shortcut passes %q, want --elevate (the UAC prompt first)", args)
+		t.Errorf("the VexWard shortcut passes %q, want --elevate (the UAC prompt first)", args)
 	}
 	// It is the only one: no terminal dashboard, no reports in the browser.
 	if exists(e.shortcut()) || exists(e.reportsShortcut()) {
@@ -47,7 +47,7 @@ func TestRegisterAppAddsTheAppShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(lnk) {
-		t.Error("uninstall left the ABA shortcut")
+		t.Error("uninstall left the VexWard shortcut")
 	}
 }
 
@@ -63,14 +63,14 @@ func TestRegisterWithoutTheAppHasNoAppShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Error("an ABA shortcut with no app behind it")
+		t.Error("an VexWard shortcut with no app behind it")
 	}
 	// ...and the terminal dashboard and the reports come back instead.
 	if target, _ := shortcutTarget(e.shortcut()); !paths.Same(paths.Long(target), paths.Long(e.exe)) {
-		t.Errorf("without the app, the A Better Antivirus shortcut opens %q", target)
+		t.Errorf("without the app, the VexWard shortcut opens %q", target)
 	}
 	if !exists(e.reportsShortcut()) {
-		t.Error("without the app, no ABA reports shortcut")
+		t.Error("without the app, no VexWard reports shortcut")
 	}
 }
 
@@ -81,21 +81,21 @@ func TestRefreshAddsTheAppShortcutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Fatal("an ABA shortcut before there was an app")
+		t.Fatal("an VexWard shortcut before there was an app")
 	}
 	e.app = filepath.Join(e.dir, "aba-app.exe")
 	if err := e.appShortcutOnce(); err != nil { // what InstallApp does: no app yet, nothing
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Fatal("an ABA shortcut with no app behind it")
+		t.Fatal("an VexWard shortcut with no app behind it")
 	}
 	os.WriteFile(e.app, []byte("app"), 0o644)
 	if err := e.refresh("v0.11.0"); err != nil {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) {
-		t.Fatal("the update didn't add the ABA shortcut")
+		t.Fatal("the update didn't add the VexWard shortcut")
 	}
 	if exists(e.shortcut()) || exists(e.reportsShortcut()) {
 		t.Error("the update that brought the app left the terminal shortcuts")
@@ -109,7 +109,7 @@ func TestRefreshAddsTheAppShortcutOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Error("the ABA shortcut came back after the owner deleted it")
+		t.Error("the VexWard shortcut came back after the owner deleted it")
 	}
 }
 
@@ -130,7 +130,7 @@ func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) {
-		t.Fatal("no ABA shortcut once the app came")
+		t.Fatal("no VexWard shortcut once the app came")
 	}
 	if exists(e.shortcut()) || exists(e.reportsShortcut()) {
 		t.Error("the terminal shortcuts stayed next to the app's")
@@ -143,7 +143,7 @@ func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) || exists(e.shortcut()) || exists(e.reportsShortcut()) {
-		t.Errorf("after an update and a repair: ABA %v, A Better Antivirus %v, ABA reports %v",
+		t.Errorf("after an update and a repair: VexWard %v, VexWard %v, VexWard reports %v",
 			exists(e.appShortcut()), exists(e.shortcut()), exists(e.reportsShortcut()))
 	}
 }
@@ -172,7 +172,7 @@ func TestRemoveWebViewProfile(t *testing.T) {
 		t.Fatalf("removed %v, %v", removed, err)
 	}
 	if exists(filepath.Join(lad, "ABA")) {
-		t.Error("ABA's empty folder is still there")
+		t.Error("VexWard's empty folder is still there")
 	}
 	// Nothing there: nothing to do, no error.
 	if removed, err := removeWebViewProfile(lu(lad)); removed || err != nil {
@@ -288,7 +288,7 @@ func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) || !exists(e.shortcut()) || !exists(e.reportsShortcut()) {
-		t.Fatalf("left out: ABA %v, A Better Antivirus %v, ABA reports %v",
+		t.Fatalf("left out: VexWard %v, VexWard %v, VexWard reports %v",
 			exists(e.appShortcut()), exists(e.shortcut()), exists(e.reportsShortcut()))
 	}
 	// Back (InstallApp -> appShortcutOnce).
@@ -297,7 +297,7 @@ func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !exists(e.appShortcut()) {
-		t.Fatal("the app came back without its ABA shortcut")
+		t.Fatal("the app came back without its VexWard shortcut")
 	}
 	if exists(e.shortcut()) || exists(e.reportsShortcut()) {
 		t.Error("the terminal shortcuts stayed next to the app's")
@@ -320,10 +320,10 @@ func TestDeletedAppShortcutKeepsTheOthers(t *testing.T) {
 		t.Fatal(err)
 	}
 	if exists(e.appShortcut()) {
-		t.Error("the deleted ABA shortcut came back")
+		t.Error("the deleted VexWard shortcut came back")
 	}
 	if !exists(e.shortcut()) {
-		t.Error("the only ABA entry left was taken away")
+		t.Error("the only VexWard entry left was taken away")
 	}
 }
 

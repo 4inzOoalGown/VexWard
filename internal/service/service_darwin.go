@@ -230,8 +230,8 @@ func (s *server) startWatching(ctx context.Context) {
 				if !told && time.Since(blind) > 2*time.Minute {
 					told = true
 					go s.safe("access alert", func() {
-						s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierCritical, "ABA can't see the baits: Full Disk Access is off",
-							"macOS isn't letting ABA watch files, so nothing that opens a bait is noticed. It happens after an update while ABA isn't signed by a registered developer yet (macOS takes the new version for another program), or when the switch was turned off. Open System Settings > Privacy & Security > Full Disk Access and switch on \""+paths.ServiceDisplayName+"\" (if it's on already, switch it off and on again). `sudo aba doctor --fix` opens the page.", nil)
+						s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierCritical, "VexWard can't see the baits: Full Disk Access is off",
+							"macOS isn't letting VexWard watch files, so nothing that opens a bait is noticed. It happens after an update while VexWard isn't signed by a registered developer yet (macOS takes the new version for another program), or when the switch was turned off. Open System Settings > Privacy & Security > Full Disk Access and switch on \""+paths.ServiceDisplayName+"\" (if it's on already, switch it off and on again). `sudo aba doctor --fix` opens the page.", nil)
 					})
 				}
 			} else if now {
@@ -263,7 +263,7 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 		add("Watching baits", true, "on, through Apple's eslogger: whoever opens a bait is frozen a moment later")
 	case errors.Is(err, eswatch.ErrNoAccess) || !eswatch.HasFullDiskAccess():
 		s.es.Retry()
-		add("Watching baits", false, "macOS hasn't given ABA Full Disk Access: switch on \""+paths.ServiceDisplayName+"\" in System Settings > Privacy & Security > Full Disk Access")
+		add("Watching baits", false, "macOS hasn't given VexWard Full Disk Access: switch on \""+paths.ServiceDisplayName+"\" in System Settings > Privacy & Security > Full Disk Access")
 	case err != nil:
 		add("Watching baits", false, "eslogger isn't running: "+err.Error())
 	default:
@@ -500,7 +500,7 @@ func (s *server) mayPlantWaiting() bool { return eswatch.HasFullDiskAccess() }
 // the service hasn't got Full Disk Access (the person can switch it on).
 func (s *server) waitingHealth(*config.Config, *config.State) (bool, string) {
 	if s.mayPlantWaiting() {
-		return true, "macOS still doesn't let ABA make their folders, even with Full Disk Access. ABA tries again every 5 minutes"
+		return true, "macOS still doesn't let VexWard make their folders, even with Full Disk Access. VexWard tries again every 5 minutes"
 	}
-	return false, "macOS didn't let setup make their folders. ABA plants them by itself once it has Full Disk Access"
+	return false, "macOS didn't let setup make their folders. VexWard plants them by itself once it has Full Disk Access"
 }

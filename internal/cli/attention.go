@@ -23,7 +23,7 @@ var flashSupported = runtime.GOOS == "windows"
 
 func attentionCmds() []*cobra.Command {
 	sound := choiceSetting("alert-sound", "The sound of the notification at a catch",
-		"What the notification sounds like when ABA catches something: the system's alarm (alarm, the\n"+
+		"What the notification sounds like when VexWard catches something: the system's alarm (alarm, the\n"+
 			"default), its usual notification sound (chime), or nothing (off). Phone alerts aren't changed.",
 		config.Sounds, true,
 		func(c *config.Config) string { return c.Sound() },
@@ -39,7 +39,7 @@ func attentionCmds() []*cobra.Command {
 			config.SoundOff:   "A catch makes no sound.",
 		})
 	flash := choiceSetting("alert-flash", "Flash the screen at a catch",
-		"Flashes the whole screen red three times, slowly, when ABA catches something, so you notice it\n"+
+		"Flashes the whole screen red three times, slowly, when VexWard catches something, so you notice it\n"+
 			"over a game or a film. Off unless switched on. (Windows.)",
 		[]string{"on", "off"}, flashSupported,
 		func(c *config.Config) string {

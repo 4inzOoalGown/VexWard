@@ -380,7 +380,7 @@ func (e *Engine) modules(cls *classify.Classifier, files []string, image, skip, 
 		case !ok:
 			m.Skip = safefile.SkipSlow
 		case facts.Bait != "":
-			m.Skip = "that's one of ABA's baits"
+			m.Skip = "that's one of VexWard's baits"
 		case facts.Signature != nil:
 			m.Signature = *facts.Signature
 			if classify.OSVendorSigned(m.Signature) || (own != "" && m.Signature.Valid && m.Signature.Signer == own) {

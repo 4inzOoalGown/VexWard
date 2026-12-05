@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Full end-to-end test of A Better Antivirus on a disposable Windows machine.
+  Full end-to-end test of VexWard on a disposable Windows machine.
 
 .DESCRIPTION
-  Installs ABA, runs fake stealers against it and checks every response:
+  Installs VexWard, runs fake stealers against it and checks every response:
   freeze, per-program block, kill, resume + ignore, release, strict-mode
   isolation (with a phone alert sent *while* isolated), bait repair, decoy
   retirement, custom baits, the autopsy of a stealer that read a real key
@@ -162,7 +162,7 @@ function Did($alert, $action) { [bool]($alert.actions | Where-Object { $_.action
 # that reads a bait and then waits around.
 # Like real stealers it runs as the normal user at medium integrity (not admin;
 # scripts/medium does that from the elevated runner), and a few random bytes
-# make its hash differ from ABA's, so it isn't recognised as ABA itself.
+# make its hash differ from VexWard's, so it isn't recognised as VexWard itself.
 function Stealer([string]$name, [string]$bait, [switch]$Again) {
     $exe = Join-Path $env:TEMP "$name.exe"
     if (-not $Again) {   # -Again: run the same file again (same fingerprint)
@@ -206,7 +206,7 @@ $trapIP = '127.97.98.97'
 function WfpRules {
     $f = Join-Path $env:TEMP 'wfp.xml'
     netsh wfp show filters file="$f" | Out-Null
-    (Select-String -Path $f -Pattern '<name>ABA: ' -AllMatches).Matches.Count
+    (Select-String -Path $f -Pattern '<name>VexWard: ' -AllMatches).Matches.Count
 }
 # ntfy returns one JSON object per line; read the raw text (Invoke-RestMethod
 # would auto-parse a single line into an object).
@@ -232,7 +232,7 @@ $sshDir = Join-Path $env:USERPROFILE '.ssh'
 $realKey = Join-Path $sshDir 'id_e2e_real'
 New-Item -ItemType Directory -Force $sshDir | Out-Null
 if (Test-Path $realKey) { Fail "$realKey exists already" }
-Set-Content -Path $realKey -Value "-----BEGIN OPENSSH PRIVATE KEY-----`nnot a real key: ABA end-to-end test`n-----END OPENSSH PRIVATE KEY-----" -NoNewline
+Set-Content -Path $realKey -Value "-----BEGIN OPENSSH PRIVATE KEY-----`nnot a real key: VexWard end-to-end test`n-----END OPENSSH PRIVATE KEY-----" -NoNewline
 # The flight recorder's audit rule: read data, by Everyone, inherited by the
 # files directly in the folder only. (See winsec.SetRecorderAudit.)
 # Compared as numbers and by SID, not by name: "read data" and "list folder"
@@ -251,8 +251,8 @@ function RecorderRuleReport([string]$dir) {
         "    $($_.IdentityReference.Value) rights=$([int]$_.FileSystemRights) ($($_.FileSystemRights)) audit=$($_.AuditFlags) inherit=$($_.InheritanceFlags) propagate=$($_.PropagationFlags) inherited=$($_.IsInherited)" } | Out-Host
     "  recorder folders on record: $(((State).recorderDirs) -join '; ')" | Out-Host
 }
-Check ((RecorderRule $sshDir).Count -eq 0) 'no audit rule of ABA''s on the .ssh folder before the install'
-# A browser that has been used, so that ABA plants its fake profile inside it:
+Check ((RecorderRule $sshDir).Count -eq 0) 'no audit rule of VexWard''s on the .ssh folder before the install'
+# A browser that has been used, so that VexWard plants its fake profile inside it:
 # the runner has Chrome and Edge installed, but its user has never run them
 # (no "User Data\Local State"). Run the first one found once, headless, on its
 # default data folder; if it still left no Local State, write a minimal one.
@@ -298,7 +298,7 @@ Aba phone test
 
 Step 'A program without admin rights can''t read where the baits are'
 # state.json lists every bait, config.json every program you trusted: reading
-# them was the cheapest way around ABA. -lua: no administrator membership.
+# them was the cheapest way around VexWard. -lua: no administrator membership.
 $peek = Join-Path $env:TEMP 'aba-peek.txt'
 foreach ($f in 'state.json', 'config.json', 'service.log') {
     Remove-Item $peek -ErrorAction SilentlyContinue
@@ -315,9 +315,9 @@ Check (WaitFor {
     (Test-Path $peek) -and (Select-String -Path $peek -Pattern 'heartbeat' -Quiet)
 } 70) 'the public status (no bait names or paths) can'
 Check (-not (Select-String -Path $peek -Pattern ([regex]::Escape($env:USERPROFILE)) -Quiet)) 'and it names no path in your profile'
-Check (-not (Select-String -Path $peek -Pattern 'preset|responses|balanced|learning' -Quiet)) 'nor how ABA is set to respond'
+Check (-not (Select-String -Path $peek -Pattern 'preset|responses|balanced|learning' -Quiet)) 'nor how VexWard is set to respond'
 # Windows lets every signed-in user send a service custom commands; one of
-# ABA's starts a full health check. Only administrators may send them now.
+# VexWard's starts a full health check. Only administrators may send them now.
 Remove-Item $peek -ErrorAction SilentlyContinue
 & $Medium -lua -raw "$env:SystemRoot\System32\cmd.exe" "cmd /c sc.exe control FileAccessMonitor 128 > '$peek' 2>&1" | Out-Null
 Check (WaitFor { (Test-Path $peek) -and (Select-String -Path $peek -Pattern 'FAILED 5|denied' -Quiet) } 10) "a program without admin rights can't send the service commands"
@@ -556,7 +556,7 @@ if ($ab.autopsy.answer -eq 'no-sign') {
     Ok $ab.autopsy.headline
 } else {
     # Browsers on this runner may update in the background and make a new
-    # folder, which ABA only watches from its next check: then "can't tell"
+    # folder, which VexWard only watches from its next check: then "can't tell"
     # is the honest answer, as long as it isn't about what was watched.
     Check ($ab.autopsy.answer -eq 'cannot-tell' -and -not (($ab.autopsy.unsure -join ' ') -match 'SSH')) "can't tell, for reasons that aren't the SSH keys: $($ab.autopsy.unsure -join ' | ')"
 }
@@ -601,7 +601,7 @@ $c = Start-Process -FilePath $legit -ArgumentList '-sS', '-o', "`"$legitOut`"", 
 $null = $c.Handle
 if (-not $c.WaitForExit(20000)) {
     $verdict = Fresh | Where-Object { $_.process.pid -eq $c.Id } | Select-Object -Last 1
-    Fail "signed curl was still stuck after 20 s; ABA's verdict: $($verdict.tier) / $($verdict.process.signature | ConvertTo-Json -Compress) / $($verdict.summary)"
+    Fail "signed curl was still stuck after 20 s; VexWard's verdict: $($verdict.tier) / $($verdict.process.signature | ConvertTo-Json -Compress) / $($verdict.summary)"
 }
 $sw.Stop()
 $legitGot = if (Test-Path $legitOut) { (Get-Item $legitOut).Length } else { 0 }
@@ -853,7 +853,7 @@ foreach ($mode in 'ghost', 'map') {
     Check ($a.verdict.evasion -eq $true) "${mode}: recognised as evasion"
     Check ((Did $a 'freeze') -and (WaitFor { IsSuspended $e } 5)) "${mode}: frozen"
     # What a stealer's second process would do: un-suspend it. One call
-    # undoes a plain suspension; what ABA froze is also held by the service.
+    # undoes a plain suspension; what VexWard froze is also held by the service.
     & $Medium $Ghost resume $e | Out-Null
     Start-Sleep -Seconds 2
     Check (IsSuspended $e) "${mode}: another program can't un-freeze it"
@@ -886,7 +886,7 @@ Aba release
 Step 'A fake "app installed" marker doesn''t get a decoy retired'
 # Most of these apps install into your own profile, so anything running as you
 # can create "Vivaldi\Application\vivaldi.exe". An unsigned file there used to
-# make ABA remove its decoy by itself; now it's reported and the decoy stays.
+# make VexWard remove its decoy by itself; now it's reported and the decoy stays.
 $st = State
 $decoy = @('vivaldi', 'yandex', 'opera', 'exodus') | Where-Object { $st.baits.$_ -and $st.baits.$_.status -eq 'ok' } | Select-Object -First 1
 if ($decoy) {
@@ -920,7 +920,7 @@ $s4 = Stealer 'stealer4' $custom
 Check (AlertFor $s4.Id) 'reading the custom bait alerts'
 Aba release
 Stop-Process -Id $s4.Id -Force -ErrorAction SilentlyContinue
-# What ABA has on record about the file (it only deletes what's unchanged).
+# What VexWard has on record about the file (it only deletes what's unchanged).
 $rec = (State).baits.$cid.files | Select-Object -First 1
 $fi = Get-Item $custom -ErrorAction SilentlyContinue
 Write-Host "  on record: created=$($rec.created) size=$($rec.size) modTime=$($rec.modTime); on disk: size=$($fi.Length) written=$($fi.LastWriteTimeUtc.ToString('o'))"
@@ -961,7 +961,7 @@ Check ((Get-Content (Join-Path $data 'config.json') -Raw | ConvertFrom-Json).min
 $doc = (& $Aba doctor 2>&1 | Out-String)
 Check ($doc -match 'Miner trap\s+on: \d+ mining pools') "aba doctor shows the miner trap on: $(($doc -split "`n" | Select-String 'Miner trap') -join '')"
 # The pools' names are data next to the program, never inside it: compiled
-# in, they made antivirus engines take ABA for a crypto miner.
+# in, they made antivirus engines take VexWard for a crypto miner.
 $poolsFile = Join-Path $env:ProgramFiles 'File Access Monitor\miner-pools.txt'
 Check (Test-Path $poolsFile) 'the list of mining pools is installed next to aba.exe'
 $exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $env:ProgramFiles 'File Access Monitor\aba.exe')))
@@ -970,7 +970,7 @@ Check (-not $inside.Count) "no pool's name is inside aba.exe ($($inside -join ',
 
 Step 'What the flight recorder cost'
 # Informational, for deciding between audit rules and other ways of watching:
-# how many Security log entries ABA's recorder folders produced during this
+# how many Security log entries VexWard's recorder folders produced during this
 # run, and how much CPU the service used in all.
 $recDirs = @((State).recorderDirs)
 $recEvents = @(Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4663; StartTime = $started } -ErrorAction SilentlyContinue |

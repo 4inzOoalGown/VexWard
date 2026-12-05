@@ -188,7 +188,7 @@ func (s *server) onMiner(c minertrap.Catch) {
 			return
 		}
 		// Gone already, between its login and the look-up.
-		summary := "A program logged in to mine cryptocurrency at ABA's fake mining pool, but it was gone before ABA could tell which one it was. A miner is running on this " + platform.PC + "."
+		summary := "A program logged in to mine cryptocurrency at VexWard's fake mining pool, but it was gone before VexWard could tell which one it was. A miner is running on this " + platform.PC + "."
 		if m.Wallet != "" {
 			summary += " The wallet it mines for: " + m.Wallet + "."
 		}

@@ -591,10 +591,10 @@ func (c *Classifier) judgeLauncher(name string, a procinfo.Ancestor, loc locatio
 	case sig.Signed:
 		what = "a program whose signature doesn't check out"
 	case sig.Unknown:
-		what = "a program whose signature ABA couldn't check in time"
+		what = "a program whose signature VexWard couldn't check in time"
 	case a.Exited && strings.HasPrefix(sig.Error, "not checked: "):
 		// (Its file deleted, most likely: a fake app cleaning up after itself.)
-		what = "a program ABA couldn't check any more (taken as unsigned)"
+		what = "a program VexWard couldn't check any more (taken as unsigned)"
 	}
 	by := filepath.Base(a.Image)
 	if len(through) > 0 {

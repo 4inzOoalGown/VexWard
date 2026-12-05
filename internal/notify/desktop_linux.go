@@ -35,7 +35,7 @@ const (
 	notifyName  = "org.freedesktop.Notifications"
 	notifyPath  = "/org/freedesktop/Notifications"
 	notifyIface = "org.freedesktop.Notifications"
-	appName     = "A Better Antivirus"
+	appName     = "VexWard"
 )
 
 var (
@@ -272,8 +272,8 @@ func RunElevated(exe string, args ...string) error {
 		}
 	}
 	if d, derr := openDesktop(); derr == nil {
-		d.show(0, "dialog-warning", tr("ABA: that needs administrator rights"),
-			tr("ABA couldn't ask for them here (%s). In a terminal, run:\n%s", err.Error(), typed), nil, 1, 0)
+		d.show(0, "dialog-warning", tr("VexWard: that needs administrator rights"),
+			tr("VexWard couldn't ask for them here (%s). In a terminal, run:\n%s", err.Error(), typed), nil, 1, 0)
 		d.conn.Close()
 	}
 	return err
