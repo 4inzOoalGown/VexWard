@@ -53,9 +53,9 @@ body:
     attributes:
       label: How did you install VexWard?
       options:
-        - ABA-Setup.exe
+        - VexWard-Setup.exe
         - PowerShell (install.ps1)
-        - ABA-macOS.pkg
+        - VexWard .pkg (macOS, built from source)
         - install.sh
         - .deb or .rpm package
         - Something else

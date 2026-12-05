@@ -210,7 +210,7 @@ func (s *server) minerHealth(add func(name string, ok bool, detail string)) {
 	n, err := minertrap.Installed()
 	switch {
 	case listErr != nil:
-		add("Miner trap", false, fmt.Sprintf("%v (the service fetches it again every hour; ABA-Setup.exe brings it too)", listErr))
+		add("Miner trap", false, fmt.Sprintf("%v (the service fetches it again every hour; VexWard-Setup.exe brings it too)", listErr))
 	case t == nil:
 		add("Miner trap", false, "the fake pool isn't running (see the service log)")
 	case t.Status().DNS == "" || t.Status().DNS == "-":

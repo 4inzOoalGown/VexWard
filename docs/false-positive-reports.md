@@ -7,12 +7,12 @@ report files from a real release (the hashes in that release's
 
 ## Where things stand (2026-11-30)
 
-- **The released v0.10.2 `ABA-Setup.exe` needs reporting** (SHA-256
+- **The released v0.10.2 `VexWard-Setup.exe` needs reporting** (SHA-256
   `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`):
   11 of 72 engines flag it, **Microsoft among them**
   (`Trojan:Win32/Malgent`), plus Kaspersky, Symantec, Sophos and others:
   https://www.virustotal.com/gui/file/31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7
-  The ready-to-paste texts are in [v0.10.2 ABA-Setup.exe](#v0102-aba-setupexe-what-to-send) below.
+  The ready-to-paste texts are in [v0.10.2 VexWard-Setup.exe](#v0102-aba-setupexe-what-to-send) below.
 - What was found (tests from 2026-11-30): nothing inside this Setup is
   malicious-looking. Its two `aba.exe` files are clean in Defender, and a
   fresh build of the very same v0.10.2 source scores 3 of 72 (three
@@ -22,7 +22,7 @@ report files from a real release (the hashes in that release's
   detections of **that one file**, added by the companies after many people
   downloaded it and it was uploaded to VirusTotal 50 times. Reporting removes
   them; nothing in VexWard needs to change for that.
-- The next release: the `ABA-Setup.exe` built from current `main` scores 1 of
+- The next release: the `VexWard-Setup.exe` built from current `main` scores 1 of
   72 (Rising only) and is clean in Defender, even with Defender's strictest
   cloud setting. To keep it clean after users start downloading it, do the
   [release-day step](#on-release-day-tell-microsoft-first) below.
@@ -47,7 +47,7 @@ report files from a real release (the hashes in that release's
 1. Open the release's `SHA256SUMS.txt` and copy the hash of each Windows
    file: `aba_<tag>_windows_amd64.exe`, `aba_<tag>_windows_arm64.exe`,
    `aba-app_<tag>_windows_amd64.exe`, `aba-app_<tag>_windows_arm64.exe` and
-   `ABA-Setup.exe`. `famsvc.exe` (the service) is an exact copy of `aba.exe`,
+   `VexWard-Setup.exe`. `famsvc.exe` (the service) is an exact copy of `aba.exe`,
    so it has the same hash.
 2. Look up each hash at `https://www.virustotal.com/gui/file/<hash>`. If
    VirusTotal has never seen the file, upload it from the Mac: Windows
@@ -91,11 +91,11 @@ company takes reports: https://docs.virustotal.com/docs/false-positive-contacts
   hits come and go. Report them only if they stay for more than one release.
   Their addresses are in VirusTotal's list above.
 
-## v0.10.2 ABA-Setup.exe: what to send
+## v0.10.2 VexWard-Setup.exe: what to send
 
-File: `ABA-Setup.exe` from https://github.com/4inzOoalGown/VexWard/releases/tag/v0.10.2
+File: `VexWard-Setup.exe` from https://github.com/4inzOoalGown/VexWard/releases/tag/v0.10.2
 SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
-(check it on the Mac with `shasum -a 256 ABA-Setup.exe` before uploading).
+(check it on the Mac with `shasum -a 256 VexWard-Setup.exe` before uploading).
 
 ### Microsoft (do this one first)
 
@@ -104,7 +104,7 @@ SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
 2. Choose **Software developer** (you publish this file; it is reviewed
    sooner than a home-user report).
 3. Product: **Microsoft Defender Antivirus (Windows 10/11)**.
-4. Upload `ABA-Setup.exe` (it is about 10 MB, under the limit; no zip needed).
+4. Upload `VexWard-Setup.exe` (it is about 10 MB, under the limit; no zip needed).
 5. "What do you believe this file is?": **Incorrectly detected as malware/malicious**.
 6. Detection name: `Trojan:Win32/Malgent`
 7. Additional information, paste:
@@ -112,7 +112,7 @@ SHA-256: `31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7`
    > This is the installer of VexWard v0.10.2, an open-source
    > program that protects Windows PCs from password stealers by planting
    > decoy files and stopping programs that read them
-   > (https://github.com/4inzOoalGown/VexWard). ABA-Setup.exe is an
+   > (https://github.com/4inzOoalGown/VexWard). VexWard-Setup.exe is an
    > Inno Setup 6.7.4 installer built by GitHub Actions from the public source
    > (installer/aba.iss). It carries two copies of aba.exe (x64 and Arm64),
    > which your engine does not flag, and runs `aba.exe install`, which
@@ -153,10 +153,10 @@ Use the same pasted text each time, with that company's detection name.
 
 ## On release day: tell Microsoft first
 
-Each new `ABA-Setup.exe` is a new file nobody has seen. Unsigned installers
+Each new `VexWard-Setup.exe` is a new file nobody has seen. Unsigned installers
 from a new publisher build their reputation from scratch, and v0.10.2 was
 flagged after release. Right after publishing a release (before announcing
-it), submit the new `ABA-Setup.exe` and `aba_<tag>_windows_amd64.exe` to
+it), submit the new `VexWard-Setup.exe` and `aba_<tag>_windows_amd64.exe` to
 Microsoft as above, choosing **Software developer** and **"I believe this
 file should not be detected"** (wording on the form may differ slightly),
 with the same text and the new version number. (From the version after

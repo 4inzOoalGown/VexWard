@@ -40,7 +40,7 @@ The person is chosen by `install.CurrentUser()`:
 What goes wrong today:
 
 1. **Over-the-shoulder UAC protects the wrong person (Windows).** A standard
-   user (for example a child's account) runs ABA-Setup.exe. Windows asks for
+   user (for example a child's account) runs VexWard-Setup.exe. Windows asks for
    an administrator's password, and Setup then runs *as that administrator*.
    `CurrentUser()` reads the elevated token, so the baits go into the
    **administrator's** profile, and the person actually using the PC (the one
@@ -51,9 +51,9 @@ What goes wrong today:
 2. **Running Setup again from another admin account switches the protected
    person.** `install.Steps` ("Saving your settings",
    `internal/install/install.go:127`) does `cfg.User = u` on every run,
-   including `aba install --yes --keep-settings`, which is how ABA-Setup.exe
+   including `aba install --yes --keep-settings`, which is how VexWard-Setup.exe
    upgrades or repairs. If Alex installed VexWard and Sam (also an admin) later
-   runs a newer ABA-Setup.exe, VexWard now protects Sam. Alex's baits stay on
+   runs a newer VexWard-Setup.exe, VexWard now protects Sam. Alex's baits stay on
    disk and on record, but:
    - the Windows bait guard (`baits.newFS`, `internal/baits/guard_windows.go`)
      is rooted in **Sam's** profile, so repairing or removing Alex's baits
@@ -131,7 +131,7 @@ Bait names (`User.Variant`) belong to the one protected person.
   from **every** profile on the PC (`install.localAppDataDirs`,
   `internal/install/app_windows.go:253`).
 - Auto-update replaces the program files only. It never re-runs
-  `CurrentUser()`, so updates don't change who is protected. Only ABA-Setup /
+  `CurrentUser()`, so updates don't change who is protected. Only VexWard-Setup /
   `aba install` / `aba configure` do.
 
 ---
@@ -368,7 +368,7 @@ new account's everyday apps on Strict don't get frozen on day one.
 
 - An auto-update brings the new service. On first start it migrates the
   config and state (Part 3), then plants for the other accounts (2.2).
-- Re-running ABA-Setup or `aba configure` **never changes who is protected**.
+- Re-running VexWard-Setup or `aba configure` **never changes who is protected**.
   It adds the account it runs as (and, on Windows, the account signed in to
   the session it runs in) if they're missing. That fixes problems 1 and 2
   from Part 1.

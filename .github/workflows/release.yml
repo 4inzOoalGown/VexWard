@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: go run ./scripts/releasetag -tag "${GITHUB_REF_NAME}" | tee -a "$GITHUB_ENV"
       - run: go test ./...
-      # ABA-Setup.exe is compiled with Inno Setup, from GoReleaser's build hook
+      # VexWard-Setup.exe is compiled with Inno Setup, from GoReleaser's build hook
       # (see .goreleaser.yaml). This fetches one fixed version of the compiler,
       # checks its SHA-256 and sets ISCC for the next step.
       - name: Get the Inno Setup compiler
@@ -54,7 +54,7 @@ jobs:
       # Code signing (Authenticode) of every Windows program, with Microsoft's
       # Artifact Signing service, only when the repository variable
       # ABA_CODE_SIGNING is "on" and the signing settings are there.
-      # GoReleaser's build step then signs each aba.exe and ABA-Setup.exe
+      # GoReleaser's build step then signs each aba.exe and VexWard-Setup.exe
       # before anything is zipped, hashed or published (see installer/build).
       # Otherwise these steps are skipped and the release is built unsigned.
       - name: Sign in to Azure (code signing)
@@ -82,15 +82,18 @@ jobs:
       - name: Work out the app's digests
         shell: pwsh
         run: go run ./scripts/apphash -tag "${{ github.ref_name }}" >> $env:GITHUB_ENV
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: go run ./scripts/releasenotes -tag "${GITHUB_REF_NAME}" > "${{ runner.temp }}/release-notes.md"
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: "~> v2"
-          args: release --clean
+          args: release --clean --release-notes "${{ runner.temp }}/release-notes.md"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ABA_SIGNING_KEY: ${{ secrets.ABA_SIGNING_KEY }}
       # The same checks the Installer workflow makes on every pull request, on
-      # the files that were just published: ABA-Setup.exe is in the signed
+      # the files that were just published: VexWard-Setup.exe is in the signed
       # SHA256SUMS.txt and holds the published aba.exe files. When signing is
       # on, also that every Windows program published has a valid signature.
       - name: Check the installer against the release

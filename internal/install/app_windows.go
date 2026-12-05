@@ -4,7 +4,7 @@ package install
 // the Start menu as "ABA".
 //
 // Like everything else, ABA installs and removes it itself, whichever way ABA
-// came onto the PC: ABA-Setup.exe, install.ps1 and a release's download put
+// came onto the PC: VexWard-Setup.exe, install.ps1 and a release's download put
 // aba-app.exe next to the aba.exe that runs `aba install`, and an update
 // brings the new one along (package update). A PC that has none (updated by
 // a version from before the app, or set up from a bare aba.exe) gets its
@@ -241,7 +241,7 @@ func leaveAppOut() error {
 	if err := os.MkdirAll(paths.InstallDir(), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(paths.AppOffFile(), []byte("The VexWard app was left out on purpose: updates don't install it. Delete this file, or run ABA-Setup.exe, to get it back.\r\n"), 0o644); err != nil {
+	if err := os.WriteFile(paths.AppOffFile(), []byte("The VexWard app was left out on purpose: updates don't install it. Delete this file, or run VexWard-Setup.exe, to get it back.\r\n"), 0o644); err != nil {
 		return err
 	}
 	closeApp()

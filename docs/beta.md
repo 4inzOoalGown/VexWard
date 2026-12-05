@@ -18,7 +18,7 @@ Off by default. What changes when it's on:
   doesn't start.
 - When the release comes out, a PC on a beta moves to it like any update. It never stays behind on an old beta.
 
-Installed a beta by hand (its `ABA-Setup.exe` or package from the releases page)? Switch the channel on too, or that
+Installed a beta by hand (its `VexWard-Setup.exe` or package from the releases page)? Switch the channel on too, or that
 PC waits for the release and then stays on releases.
 
 To go back: switch it off, or `aba update channel stable`. VexWard never installs an older version, so a PC that runs a
@@ -45,7 +45,7 @@ Nothing else is a version the updater takes. `v0.11.0-rc1`, `v0.11.0-beta` (no n
   signed and checked by the very same steps. No second workflow that could drift.
 - GoReleaser reads `-beta.N` as a pre-release (`release.prerelease: auto` in both GoReleaser files) and doesn't
   make it "Latest" (`make_latest`). Everything that hands out "Latest" keeps handing out the release: the website's
-  `releases/latest/download/ABA-Setup.exe` and `ABA-macOS.pkg` links, `install.ps1`, `install.sh`, and every PC on
+  `releases/latest/download/VexWard-Setup.exe` and `VexWard-macOS.pkg` links, `install.ps1`, `install.sh`, and every PC on
   the stable channel.
 - The Linux job updates the release a second time; it sends the same two settings, or it would turn a beta into a
   normal release (the dry run below showed the old file doing exactly that).

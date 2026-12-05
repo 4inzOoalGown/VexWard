@@ -115,7 +115,7 @@ command line (where any program on the PC can read them).
 
 | CLI | Why |
 |---|---|
-| `aba install` (all its flags) | The app is installed by it (or by ABA-Setup.exe); there's no app before ABA is installed. Repairing an install is `doctor-fix`; every setting it takes is above. |
+| `aba install` (all its flags) | The app is installed by it (or by VexWard-Setup.exe); there's no app before ABA is installed. Repairing an install is `doctor-fix`; every setting it takes is above. |
 | `aba configure`'s "Keep my settings" (repair/upgrade in place) | That's `aba install --yes --keep-settings`, the setup program's job (it replaces the program files the app runs from). `doctor-fix` repairs what can be repaired while running. |
 | `aba service run` | the service itself |
 | `aba notify` | the service's popup and toast, run in your session |

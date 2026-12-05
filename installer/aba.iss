@@ -1,4 +1,4 @@
-; ABA-Setup.exe: the "Next, Next, Finish" way to install VexWard.
+; VexWard-Setup.exe: the "Next, Next, Finish" way to install VexWard.
 ;
 ;
 ; This is a front end for VexWard's own installer, not a second one. It asks no
@@ -34,7 +34,7 @@
 ;   /DSha256_<file>_<arch>=...  the SHA-256 of each file in BinDir, and
 ;   /DSha256_pools=...          of miner-pools.txt: Setup checks its copies
 ;                               against them before running anything (RunAba)
-;   /DOutDir=<folder>           where ABA-Setup.exe goes
+;   /DOutDir=<folder>           where VexWard-Setup.exe goes
 ;   /DPreview                   a look-only build: it carries no aba.exe and
 ;                               can't install anything (see README.md)
 
@@ -94,10 +94,10 @@ VersionInfoProductTextVersion={#AppVersion}
 
 OutputDir={#OutDir}
 #ifdef Preview
-OutputBaseFilename=ABA-Setup-preview
+OutputBaseFilename=VexWard-Setup-preview
 PrivilegesRequired=lowest
 #else
-OutputBaseFilename=ABA-Setup
+OutputBaseFilename=VexWard-Setup
 PrivilegesRequired=admin
 #endif
 

@@ -54,7 +54,7 @@ rest.
 
 ## Lab results
 
-VexWard: `main` ea78d85 installed with the real `ABA-Setup.exe` from CI
+VexWard: `main` ea78d85 installed with the real `VexWard-Setup.exe` from CI
 (installer.yml run 46404831539), preset Balanced. The tools were run as the
 desktop user from Downloads, the way a stealer runs. Evidence:
 `~/aba-vm-lab/traps-wave-b/` (RESULTS.md and the per-run folders).

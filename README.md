@@ -36,11 +36,11 @@ On a Mac or Linux? See [Linux and macOS](#linux-and-macos-early).
 
 ### Installer (Windows 10/11, 64-bit)
 
-Download **[ABA-Setup.exe](https://github.com/4inzOoalGown/VexWard/releases/latest/download/ABA-Setup.exe)** and double-click it. It carries both the x64 and Arm64 builds of `aba.exe`, asks no questions, and protects the PC right away with the recommended baits, Balanced protection and automatic updates. Then the VexWard app opens: its short welcome tour offers phone alerts, the [clipper](#clipboard-bait-windows) and [miner](#miner-trap-windows) traps and [NetShield](#netshield-windows-linux-macos) (off until you turn them on; the recommended ones are ready, so it's one click each) and ends with a **safe test**. Skip it and Home says "Finish setting up" until you do. Running Setup again on an existing install updates or repairs VexWard without changing your settings.
+Download **[VexWard-Setup.exe](https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-Setup.exe)** and double-click it. It carries both the x64 and Arm64 builds of `aba.exe`, asks no questions, and protects the PC right away with the recommended baits, Balanced protection and automatic updates. Then the VexWard app opens: its short welcome tour offers phone alerts, the [clipper](#clipboard-bait-windows) and [miner](#miner-trap-windows) traps and [NetShield](#netshield-windows-linux-macos) (off until you turn them on; the recommended ones are ready, so it's one click each) and ends with a **safe test**. Skip it and Home says "Finish setting up" until you do. Running Setup again on an existing install updates or repairs VexWard without changing your settings.
 
 > Releases aren't code-signed, so Windows SmartScreen warns that the publisher is unknown. Check the file's SHA-256 against `SHA256SUMS.txt` on [Releases](https://github.com/4inzOoalGown/VexWard/releases/latest) first:
 > ```powershell
-> (Get-FileHash .\ABA-Setup.exe -Algorithm SHA256).Hash
+> (Get-FileHash .\VexWard-Setup.exe -Algorithm SHA256).Hash
 > ```
 > If it matches, click **More info → Run anyway**.
 
@@ -52,7 +52,7 @@ Prefer the terminal (or want to pick every bait and response yourself)? In Power
 irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
 ```
 
-It downloads the latest release for your PC, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and installs the same way as ABA-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the VexWard app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch VexWard freeze it). Afterwards `aba` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:ABA_ARGS = 'install'` first (or run `aba configure` later).
+It downloads the latest release for your PC, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and installs the same way as VexWard-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the VexWard app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch VexWard freeze it). Afterwards `aba` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:ABA_ARGS = 'install'` first (or run `aba configure` later).
 
 <p align="center"><img src="docs/setup.png" alt="The end of setup: every step ticked, then a summary card saying you're protected" width="720"></p>
 
@@ -62,7 +62,7 @@ It downloads the latest release for your PC, checks that its checksum list carri
 **Silent installer** (the same as double-clicking it: recommended baits, Balanced response, automatic updates on, and the extras off unless you ask for them; a flag you give is also not asked again in the app's welcome tour):
 
 ```powershell
-.\ABA-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+.\VexWard-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 Optional flags (first install only; an existing install keeps its settings):
@@ -425,11 +425,11 @@ On macOS the same service is the launchd daemon `com.fileaccessmonitor.service`,
 
 ## Linux and macOS (early)
 
-Windows is where VexWard started and where it's been used longest. Its core protection also runs on Linux and macOS, and every change is tested end to end on both, on GitHub's machines. Both are new: [tell us](https://github.com/4inzOoalGown/VexWard/issues) how it goes on yours.
+Windows is where VexWard started and where it's been used longest. Its core protection also runs on Linux and macOS. Every change is tested end to end on Linux, on GitHub's machines; macOS is built from source for now. Both are new: [tell us](https://github.com/4inzOoalGown/VexWard/issues) how it goes on yours.
 
 ### macOS 14 or newer
 
-Download **[ABA-macOS.pkg](https://github.com/4inzOoalGown/VexWard/releases/latest/download/ABA-macOS.pkg)** (Apple silicon and Intel) and open it. It isn't code-signed, so the first time macOS says it can't check the package: open *System Settings → Privacy & Security*, scroll down, click **Open Anyway** next to the message about ABA-macOS.pkg, and open it again. Check its SHA-256 against `SHA256SUMS-macos.txt` first (`shasum -a 256 ABA-macOS.pkg`). Then switch on **Full Disk Access** for **File Access Monitor** in *System Settings → Privacy & Security → Full Disk Access*: without it, macOS doesn't tell VexWard who opens a file. Because VexWard isn't signed, macOS may take an updated VexWard for a different program and stop its Full Disk Access; VexWard then warns you on the desktop and your phone, and `sudo aba doctor --fix` opens the setting (switch it off and on again). On macOS 27 the installer may not be allowed to make some bait folders in `~/Library/Application Support`; setup then leaves those baits out, and VexWard plants them by itself once it has Full Disk Access (`sudo aba doctor` lists the ones still waiting).
+There's no ready-made macOS download at the moment: building and testing on Apple's machines costs GitHub minutes this project doesn't spend, and Apple's code signing costs money. On a Mac with Go installed, `bash scripts/release-macos.sh v0.0.0 dist-macos` makes an unsigned `VexWard-v0.0.0.pkg` from this source. Open it: the first time macOS says it can't check the package, open *System Settings → Privacy & Security*, scroll down, click **Open Anyway**, and open it again. Then switch on **Full Disk Access** for **File Access Monitor** in *System Settings → Privacy & Security → Full Disk Access*: without it, macOS doesn't tell VexWard who opens a file. Because VexWard isn't signed, macOS may take an updated VexWard for a different program and stop its Full Disk Access; VexWard then warns you on the desktop and your phone, and `sudo aba doctor --fix` opens the setting (switch it off and on again). On macOS 27 the installer may not be allowed to make some bait folders in `~/Library/Application Support`; setup then leaves those baits out, and VexWard plants them by itself once it has Full Disk Access (`sudo aba doctor` lists the ones still waiting).
 
 - **What works:** noticing a bait being opened through Apple's **`eslogger`**, a few milliseconds after the open, including reads through hard links and copies made through Finder, traced back to the script that asked Finder for them (Finder's copy helper is frozen with that script, and only then). Freezing with **`pid_suspend`**, which the program's own user can't undo. The flight recorder and the autopsy (what a caught program had already opened, staged and was sending to, from its memory too; not yet whether anything left the Mac, which needs the network record Windows has). Closing a frozen program's connections, and in Strict mode cutting the whole Mac off with **`pf`** while VexWard's phone alerts still get out. Judging programs by their **code signature** (Apple, Developer ID, App Store) and by what started them. Desktop popups, phone alerts, **NetShield** (through macOS's own DNS settings, as a temporary setting macOS drops the moment VexWard's service stops or hangs), a **launchd** service, automatic updates, and `aba uninstall [--purge]`. If iCloud Drive syncs your Desktop and Documents, setup asks before planting decoys there, since they would show up on your other Apple devices.
 - **Not there yet:** pausing the opener inside its open, before it reads (that needs an Endpoint Security entitlement from Apple, requested), cutting just one program's internet (needs a Network Extension entitlement), and the injected-code check. Secrets are kept in a file only root can read, not in the system keychain.
@@ -454,7 +454,7 @@ go run ./scripts/winres                 # Windows icons, manifest and file prope
 go build -o dist/aba.exe ./cmd/aba
 ```
 
-Admin-only integration tests (real audit rules, Security log, WFP) run in CI, or locally from an elevated shell with `ABA_INTEGRATION=1 go test ./internal/integration/`. CI also runs full end-to-end suites (install → fake stealers → freeze/kill/isolate → uninstall) on real Windows, Linux and macOS machines for every push. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Admin-only integration tests (real audit rules, Security log, WFP) run in CI, or locally from an elevated shell with `ABA_INTEGRATION=1 go test ./internal/integration/`. CI also runs full end-to-end suites (install → fake stealers → freeze/kill/isolate → uninstall) on real Windows and Linux machines for every push. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 

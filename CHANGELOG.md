@@ -1,6 +1,37 @@
 # Changelog
 
-## Unreleased
+## v0.12.2
+
+**Dark by default, and the downloads are called VexWard**
+
+- A new install starts dark. Light, or following your system, is still one click away in Settings › Display.
+  Installs that already chose stay as they are.
+- The downloads are called VexWard: `VexWard-Setup.exe`, and `vexward_<version>_…` for the zips, the `.deb`, the
+  `.rpm` and the Linux tarballs. The `aba_…` and `aba-app_…` program files keep their names, because that's what
+  every installed copy looks for when it updates itself.
+- Each release's notes are now this changelog's section for that version.
+- No macOS files for now: building and testing on Apple's machines costs GitHub minutes this project doesn't spend.
+  macOS can still be built from source (README › Linux and macOS).
+
+## v0.12.1
+
+**Renamed to VexWard**
+
+- The app is now called VexWard everywhere you see it: the app, the tray, popups, phone alerts, reports, Setup,
+  Installed apps and the Start menu (the old entries are renamed on the next update). VexWard is based on A Better
+  Antivirus by vulnix0x4 and extended by 4inzOoalGown; anyone may use it under the MIT License. The `aba` command, the
+  service and its folders keep their names, so updates and your settings carry on as they were.
+- Right after a critical catch (not a program that's only suspicious) Microsoft Defender scans the program's
+  file and the folder it came from (ClamAV on Linux where it's installed). The report says what it found, and
+  your phone hears at once when it found something.
+- New switch, off unless you turn it on: hide the bait documents in Explorer (password lists, seed phrase, backup
+  codes, the KeePass file, the ransomware early-warning files), so you don't open one by mistake. Programs that list
+  the folder still see them, but a stealer that skips hidden files skips them too, which the switch says.
+  Settings › Traps, or `aba hide-baits on|off` (Windows).
+- Git for Windows' `ls`, `dir` and `vdir` (installed in Program Files) reading a bait is only noted, no longer a
+  warning: they peek into every file they list. Its other tools, and copies anywhere else, are judged as before.
+
+## v0.12.0
 
 **A monthly full scan, a weekly self-test, reports in your language, and a review of the whole code**
 
@@ -18,19 +49,6 @@
 - OneDrive uploading the documents in your folders (ABA's among them, the ransomware early-warning photo in
   Pictures too) is noted, never frozen, whatever the protection level. Only Microsoft's own OneDrive, where it
   installs itself, and it's still checked for a DLL riding in it.
-- The app is now called VexWard everywhere you see it: the app, the tray, popups, phone alerts, reports, Setup,
-  Installed apps and the Start menu (the old entries are renamed on the next update). VexWard is based on A Better
-  Antivirus by vulnix0x4 and extended by 4inzOoalGown; anyone may use it under the MIT License. The `aba` command, the
-  service and its folders keep their names, so updates and your settings carry on as they were.
-- Right after a critical catch (not a program that's only suspicious) Microsoft Defender scans the program's
-  file and the folder it came from (ClamAV on Linux where it's installed). The report says what it found, and
-  your phone hears at once when it found something.
-- New switch, off unless you turn it on: hide the bait documents in Explorer (password lists, seed phrase, backup
-  codes, the KeePass file, the ransomware early-warning files), so you don't open one by mistake. Programs that list
-  the folder still see them, but a stealer that skips hidden files skips them too, which the switch says.
-  Settings › Traps, or `aba hide-baits on|off` (Windows).
-- Git for Windows' `ls`, `dir` and `vdir` (installed in Program Files) reading a bait is only noted, no longer a
-  warning: they peek into every file they list. Its other tools, and copies anywhere else, are judged as before.
 - VexWard updates itself from its own releases (github.com/4inzOoalGown/VexWard), checked with VexWard's own release
   key: Settings › Updates › Check now, or `aba update`. Releases of the original project aren't taken.
 - Fixes from a review of the whole code, among them: state and alert files are written so a power cut can't leave

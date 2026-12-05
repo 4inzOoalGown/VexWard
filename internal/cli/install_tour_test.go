@@ -65,7 +65,7 @@ func TestInstallFlagsDecide(t *testing.T) {
 	}
 }
 
-// Every flag ABA-Setup.exe passes to `aba install` (installer/aba.iss,
+// Every flag VexWard-Setup.exe passes to `aba install` (installer/aba.iss,
 // AbaArguments: literal " --flag" and OnOffArgument('flag', ...)) is one
 // `aba install` has: a renamed flag would fail every Setup.
 func TestSetupFlagsExist(t *testing.T) {

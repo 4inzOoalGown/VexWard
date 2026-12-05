@@ -134,7 +134,7 @@ Windows programs are code-signed (Authenticode, Microsoft's Artifact Signing) on
 unsigned: see [docs/windows-signing.md](docs/windows-signing.md). To check the settings without releasing, run the
 **Windows signing (dry run)** workflow by hand.
 
-Right after a release, the owner sends the new `ABA-Setup.exe` and `aba.exe` to Microsoft as a software developer,
+Right after a release, the owner sends the new `VexWard-Setup.exe` and `aba.exe` to Microsoft as a software developer,
 and checks the release's hashes on VirusTotal a few days later: see
 [docs/false-positive-reports.md](docs/false-positive-reports.md#on-release-day-tell-microsoft-first). A new
 unsigned installer has no reputation yet, and v0.10.2's was flagged by Defender after release.

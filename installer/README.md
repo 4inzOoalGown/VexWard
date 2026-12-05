@@ -1,4 +1,4 @@
-# ABA-Setup.exe
+# VexWard-Setup.exe
 
 The click-through installer: download one file, double-click, Install, Finish. It asks nothing.
 
@@ -56,7 +56,7 @@ check were wrong: `--keep-settings` is always passed, and VexWard itself then ke
 ## Silent installs
 
 ```
-ABA-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+VexWard-Setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ```
 
 installs exactly what a double-click installs (recommended baits, Balanced response, automatic updates on; phone
@@ -95,7 +95,7 @@ To uninstall without questions: `aba uninstall --yes` (that is also the entry's 
 ## Building
 
 A release builds it: GoReleaser's build hook (`.goreleaser.yaml`) gives each finished `aba.exe` to
-`installer/build`, and the second one to arrive compiles `dist\installer\ABA-Setup.exe`. The checksum list is
+`installer/build`, and the second one to arrive compiles `dist\installer\VexWard-Setup.exe`. The checksum list is
 written after that, so the installer's hash is in the signed `SHA256SUMS.txt`.
 
 Locally, the same thing without signing or publishing:
@@ -112,10 +112,10 @@ anything; it plays back sample output where the real one runs VexWard:
 
 ```powershell
 go run ./installer/build -preview
-dist\installer\ABA-Setup-preview.exe                         # a first install
-dist\installer\ABA-Setup-preview.exe /PREVIEWSTATE=upgrade   # or repair, newer, unknown
-dist\installer\ABA-Setup-preview.exe /PREVIEWRESULT=fail     # or warn
-dist\installer\ABA-Setup-preview.exe /PREVIEWWEBVIEW2=missing  # WebView2 missing: the welcome page says it's fetched
+dist\installer\VexWard-Setup-preview.exe                         # a first install
+dist\installer\VexWard-Setup-preview.exe /PREVIEWSTATE=upgrade   # or repair, newer, unknown
+dist\installer\VexWard-Setup-preview.exe /PREVIEWRESULT=fail     # or warn
+dist\installer\VexWard-Setup-preview.exe /PREVIEWWEBVIEW2=missing  # WebView2 missing: the welcome page says it's fetched
 ```
 
 ## Changing things
