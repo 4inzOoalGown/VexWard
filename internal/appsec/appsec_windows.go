@@ -14,10 +14,10 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
 // ScrubProcessEnv takes every WEBVIEW2_* variable out of this process's

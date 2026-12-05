@@ -4,9 +4,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/i18n"
 )
 
 // PhoneLang is the language of phone alerts: the one picked in the desktop

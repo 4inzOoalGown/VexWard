@@ -3,9 +3,9 @@ package engine
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/detect"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // Coding agents at work (see classify's agents.go): a signed one, and the

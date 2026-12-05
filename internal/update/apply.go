@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
+	"github.com/4inzOoalGown/VexWard/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
 // Dir holds downloaded updates and the rollback copy, somewhere only

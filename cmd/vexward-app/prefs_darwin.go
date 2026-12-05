@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"github.com/4inzOoalGown/VexWard/internal/i18n"
 )
 
 const configDir = "Library/Application Support"

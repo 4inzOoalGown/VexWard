@@ -19,7 +19,7 @@ export const FRONTEND = path.join(HERE, '..', 'frontend');
 export const FIXTURES = path.join(HERE, '..', '..', '..', 'internal', 'appapi', 'testdata');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png' };
 
-// The same policy as cmd/aba-app/assets.go (contentSecurityPolicy).
+// The same policy as cmd/vexward-app/assets.go (contentSecurityPolicy).
 export function csp(indexHTML) {
   const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(indexHTML);
   if (!m) throw new Error('index.html: no import map');

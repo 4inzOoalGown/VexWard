@@ -5,7 +5,7 @@ package procinfo
 import (
 	"net/netip"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 )
 
 // ConnOwner is the process that owns the end of a TCP connection at local

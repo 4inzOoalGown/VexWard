@@ -14,14 +14,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/doctor"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/notify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/doctor"
+	"github.com/4inzOoalGown/VexWard/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/notify"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/trust"
+	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
 // The steps of `vexward configure`, one command each, without questions: what

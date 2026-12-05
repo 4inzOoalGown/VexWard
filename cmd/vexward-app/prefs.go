@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/i18n"
+	"github.com/4inzOoalGown/VexWard/internal/i18n"
 )
 
 // Prefs is how the app looks: its theme, its language and its text size

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/classify"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 func alert(image string, sig provenance.Result, cmd string, baits ...string) *alerts.Alert {

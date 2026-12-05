@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // Status is ransomware undo at a glance, from ABA's files alone (no call to

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
+	"github.com/4inzOoalGown/VexWard/internal/netshield"
 )
 
 func ids(items []Item) []string {
@@ -252,7 +252,7 @@ func TestLinkIsNotFollowed(t *testing.T) {
 
 var updateFixture = flag.Bool("update", false, "write the page's fixture (internal/appapi/testdata/whatsnew.json) again")
 
-// The page's tests (cmd/aba-app/uitest) show the card from this fixture:
+// The page's tests (cmd/vexward-app/uitest) show the card from this fixture:
 // what Info().whatsNew holds for someone updated from the terminal-only ABA
 // with NetShield and ransomware undo off. It is made from Items, so the
 // mock never drifts.

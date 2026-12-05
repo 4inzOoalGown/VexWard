@@ -1,6 +1,6 @@
 # Desktop app, phase 0: what the spike proved (2026-11-28)
 
-Branch `app-phase0`. Code: `cmd/aba-app` (its own Go module, so Wails and
+Branch `app-phase0`. Code: `cmd/vexward-app` (its own Go module, so Wails and
 its dependencies stay out of the CLI's build), `internal/appsec`,
 `internal/session` (`LaunchApp`, `apptoken.go`), `scripts/applaunch`,
 `scripts/app-probe.ps1`, `.github/workflows/app-spike.yml`.
@@ -66,7 +66,7 @@ main design question for phase 1.
 
 ## Elevation model and launch from the service
 
-- Manifest `asInvoker` (go-winres, `cmd/aba-app/winres`). Elevated: full
+- Manifest `asInvoker` (go-winres, `cmd/vexward-app/winres`). Elevated: full
   view; not elevated: locked view whose "Open VexWard" asks Windows to start it
   again elevated (UAC prompt appeared in the VM). Screenshots below.
 - `session.LaunchApp` (from SYSTEM): WTSQueryUserToken, then the linked
@@ -94,7 +94,7 @@ main design question for phase 1.
   de-elevated browser can't write there; WebView2 then stops at a "can't
   read and write to its data directory" box). It's in the person's
   LocalAppData; nothing in it is trusted by the host.
-- Guard (`cmd/aba-app/guard_windows.go`): cancels every navigation away from
+- Guard (`cmd/vexward-app/guard_windows.go`): cancels every navigation away from
   the app's page, every new window and download; denies all permissions
   (Wails v2 grants all by default); filters Wails' IPC to what the app uses
   (drops BrowserOpenURL, events, drops...); DevTools, context menu, host

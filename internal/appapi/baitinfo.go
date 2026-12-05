@@ -3,7 +3,7 @@ package appapi
 import (
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
 )
 
 // info is how the app shows one bait: a short label, an icon, a category

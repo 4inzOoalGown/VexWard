@@ -14,7 +14,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
 )
 
 // Client is the app's side (and `vexward app grant`'s).

@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/evtlog"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
-	"github.com/vulnix0x4/a-better-antivirus/internal/winsec"
+	"github.com/4inzOoalGown/VexWard/internal/evtlog"
+	"github.com/4inzOoalGown/VexWard/internal/netguard"
+	"github.com/4inzOoalGown/VexWard/internal/winsec"
 )
 
 func requireAdmin(t *testing.T) {

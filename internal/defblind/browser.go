@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 // IsProgram reports whether the file at path is a Windows program or DLL

@@ -2,23 +2,23 @@ package cli
 
 import (
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"strings"
 
 	"github.com/charmbracelet/huh"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/baits"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/install"
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
-	"github.com/vulnix0x4/a-better-antivirus/internal/svcctl"
-	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
-	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
-	"github.com/vulnix0x4/a-better-antivirus/internal/undo"
+	"github.com/4inzOoalGown/VexWard/internal/baits"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/install"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/netshield"
+	"github.com/4inzOoalGown/VexWard/internal/svcctl"
+	"github.com/4inzOoalGown/VexWard/internal/tour"
+	"github.com/4inzOoalGown/VexWard/internal/ui"
+	"github.com/4inzOoalGown/VexWard/internal/undo"
 )
 
 type installFlags struct {

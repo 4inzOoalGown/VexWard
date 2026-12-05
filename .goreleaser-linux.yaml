@@ -1,6 +1,6 @@
 # The Linux files of a release: the program for amd64 and arm64, as a plain
 # file (what `vexward update` and install.sh download), a tarball, and .deb and
-# .rpm packages; and the desktop app (cmd/aba-app, docs/app-unix.md), which
+# .rpm packages; and the desktop app (cmd/vexward-app, docs/app-unix.md), which
 # needs cgo and WebKitGTK, so it's built beforehand on a Linux machine of
 # each architecture and left in dist-app/aba-app_linux_<arch> (the release
 # workflow's app-linux job; CI builds its own): a plain file of its own
@@ -19,7 +19,7 @@ dist: dist-linux
 
 builds:
   - id: aba-linux
-    main: ./cmd/aba
+    main: ./cmd/vexward
     binary: aba
     env: [CGO_ENABLED=0]
     goos: [linux]

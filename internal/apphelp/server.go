@@ -20,11 +20,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/tour"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 // ticketLife is how long a ticket waits for the app it was made for.
@@ -739,7 +739,7 @@ func (s *Server) save() {
 	os.Rename(tmp, s.Grants)
 }
 
-// ---- the welcome tour (as cmd/aba-app's welcome.go on Windows) ----
+// ---- the welcome tour (as cmd/vexward-app's welcome.go on Windows) ----
 
 // TourFiles is where the tour's state is (tests point it elsewhere).
 type TourFiles struct {

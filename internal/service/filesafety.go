@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/safefile"
+	"github.com/4inzOoalGown/VexWard/internal/safefile"
 )
 
 // flight is one look under way.

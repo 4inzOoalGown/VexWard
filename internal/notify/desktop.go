@@ -7,14 +7,14 @@ package notify
 
 import (
 	"fmt"
-	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
+	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"runtime"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/report"
-	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/report"
+	"github.com/4inzOoalGown/VexWard/internal/trust"
 )
 
 // Envelope is what the service hands the popup process on its standard input

@@ -6,9 +6,9 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
-	"github.com/vulnix0x4/a-better-antivirus/internal/appsec"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/appsec"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
 // AppAvailable reports whether the desktop app is installed and can run

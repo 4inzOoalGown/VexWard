@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 const appExe = "/opt/aba/aba-app"

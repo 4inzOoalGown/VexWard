@@ -17,7 +17,7 @@ import (
 const (
 	CLIExe     = "aba"     // what people type; /usr/local/bin/aba links to it
 	ServiceExe = "famsvc"  // identical copy the service runs from
-	AppExe     = "aba-app" // the desktop app (cmd/aba-app; optional, docs/app-unix.md)
+	AppExe     = "aba-app" // the desktop app (cmd/vexward-app; optional, docs/app-unix.md)
 
 	// AppOffName, in the program folder, says the app was left out on
 	// purpose (ABA_NO_APP=1 at install): updates don't bring it back.

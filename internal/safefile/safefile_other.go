@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 // Look is Windows only for now (only Windows lists a caught host program's

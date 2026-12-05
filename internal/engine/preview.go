@@ -3,8 +3,8 @@
 package engine
 
 import (
-	"github.com/vulnix0x4/a-better-antivirus/internal/classify"
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"github.com/4inzOoalGown/VexWard/internal/classify"
+	"github.com/4inzOoalGown/VexWard/internal/detect"
 )
 
 // MineVerdictForPreview is a miner's verdict, for the screen previews.

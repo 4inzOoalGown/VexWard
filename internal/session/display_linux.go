@@ -20,7 +20,7 @@ package session
 //
 // The app is told which process its screen must be (ABA_DISPLAY_PID), checks
 // its own connection against it before it uses a ticket, and hands GTK that
-// very connection (cmd/aba-app/display_linux.go): nothing can be swapped in
+// very connection (cmd/vexward-app/display_linux.go): nothing can be swapped in
 // between. A screen that can't be vouched for gets the locked view and the
 // popup, never a ticket.
 

@@ -21,7 +21,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/alerts"
+	"github.com/4inzOoalGown/VexWard/internal/alerts"
 )
 
 // Kinds of address.

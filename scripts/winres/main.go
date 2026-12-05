@@ -1,9 +1,9 @@
 // Command winres makes the Windows resources of aba.exe and aba-app.exe:
-// cmd/aba/rsrc_windows_<arch>.syso and cmd/aba-app/rsrc_windows_<arch>.syso,
+// cmd/vexward/rsrc_windows_<arch>.syso and cmd/vexward-app/rsrc_windows_<arch>.syso,
 // which `go build` links in. They hold each program's icon, the app's
 // manifest, and the file properties Windows shows under Properties > Details
 // (A Better Antivirus, its makers, the project's address, the version), from
-// cmd/aba/winres/winres.json and cmd/aba-app/winres/winres.json.
+// cmd/vexward/winres/winres.json and cmd/vexward-app/winres/winres.json.
 //
 //	go run ./scripts/winres [-tag v1.2.3]
 //
@@ -50,7 +50,7 @@ func run(tag string) error {
 		return fmt.Errorf("odd tag %q", tag)
 	}
 	v := Version(tag)
-	for _, dir := range []string{"cmd/aba", "cmd/aba-app"} {
+	for _, dir := range []string{"cmd/vexward", "cmd/vexward-app"} {
 		cmd := exec.Command("go", "tool", "go-winres", "make", "--in", dir+"/winres/winres.json", "--out", dir+"/rsrc",
 			"--arch", "amd64,arm64", "--product-version", v, "--file-version", v)
 		// For this machine: the tool runs here, the files are for Windows.

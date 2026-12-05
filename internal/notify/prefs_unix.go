@@ -9,7 +9,7 @@ import (
 )
 
 // prefsPath: the desktop app's settings, in the person's own settings
-// folder (the app runs as them there; see cmd/aba-app's prefsFile). Found
+// folder (the app runs as them there; see cmd/vexward-app's prefsFile). Found
 // from the user database, not the environment. The service, running as
 // root, has none: the popup, running as the person, reads them itself.
 func prefsPath() string {

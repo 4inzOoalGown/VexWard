@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
+	"github.com/4inzOoalGown/VexWard/internal/detect"
 )
 
 // maxQueued: past this many waiting events in one queue (a flood), more are

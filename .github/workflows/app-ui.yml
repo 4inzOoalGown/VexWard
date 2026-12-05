@@ -1,24 +1,24 @@
 name: App UI
 
-# The desktop app's page (cmd/aba-app/frontend), tested in a browser on the
+# The desktop app's page (cmd/vexward-app/frontend), tested in a browser on the
 # mock bridge that serves the fixtures of internal/appapi/testdata: every
 # screen for every fixture with no console errors and no CSP violations,
 # attacker-chosen strings shown as text, absent parts hidden, the answers
 # and their feedback, keyboard order, and no drawing when nobody's looking.
-# (cmd/aba-app/uitest; nothing here is shipped.)
+# (cmd/vexward-app/uitest; nothing here is shipped.)
 
 on:
   push:
     branches: [main]
     paths:
-      - 'cmd/aba-app/frontend/**'
-      - 'cmd/aba-app/uitest/**'
+      - 'cmd/vexward-app/frontend/**'
+      - 'cmd/vexward-app/uitest/**'
       - 'internal/appapi/testdata/**'
       - '.github/workflows/app-ui.yml'
   pull_request:
     paths:
-      - 'cmd/aba-app/frontend/**'
-      - 'cmd/aba-app/uitest/**'
+      - 'cmd/vexward-app/frontend/**'
+      - 'cmd/vexward-app/uitest/**'
       - 'internal/appapi/testdata/**'
       - '.github/workflows/app-ui.yml'
   workflow_dispatch:
@@ -47,14 +47,14 @@ jobs:
         part: [ui, a11y, rest, en, es, pt-BR, fr, de]
     defaults:
       run:
-        working-directory: cmd/aba-app/uitest
+        working-directory: cmd/vexward-app/uitest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: cmd/aba-app/uitest/package-lock.json
+          cache-dependency-path: cmd/vexward-app/uitest/package-lock.json
       - name: Install Playwright
         run: |
           npm ci
@@ -78,7 +78,7 @@ jobs:
       # docs/app-unix.md. Only their headers are needed here.)
       - name: Page checks (Go)
         if: matrix.part == 'ui'
-        working-directory: cmd/aba-app
+        working-directory: cmd/vexward-app
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libgtk-3-dev libwebkit2gtk-4.1-dev >/dev/null
           go test -count=1 -tags webkit2_41 -run 'TestVendorManifest|TestCSP|TestNoDangerousCalls' .

@@ -12,11 +12,11 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
-	"github.com/vulnix0x4/a-better-antivirus/internal/tour"
-	"github.com/vulnix0x4/a-better-antivirus/internal/whatsnew"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/paths"
+	"github.com/4inzOoalGown/VexWard/internal/tour"
+	"github.com/4inzOoalGown/VexWard/internal/whatsnew"
 )
 
 // The bridge: what the page may ask for, on top of Info, OpenElevated and

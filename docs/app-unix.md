@@ -1,6 +1,6 @@
 # The desktop app on macOS and Linux (branch app-unix, 2026-11-30)
 
-The Windows app (docs/app-phase0.md, `cmd/aba-app`) is one elevated
+The Windows app (docs/app-phase0.md, `cmd/vexward-app`) is one elevated
 program: a WebView2 window whose host reads VexWard's admin-only files itself
 and runs `aba.exe … --json --yes` for every action. On macOS and Linux the
 same page and the same bridge methods are used, but the privilege model
@@ -236,7 +236,7 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
 Built: `internal/apphelp` (the socket, peer checks, grants, actions with
 their output handed over), the service's side (`internal/service/app_unix.go`,
 logind/console sessions in `internal/session/app_*.go`), `vexward app grant`,
-the app's host for macOS and Linux (`cmd/aba-app/*_unix.go`, guards in
+the app's host for macOS and Linux (`cmd/vexward-app/*_unix.go`, guards in
 `guard_linux.c` / `guard_darwin.m`), the page's words and paths per system
 (`frontend/js/os.js`), install/update/uninstall of the app
 (`internal/install/app_*.go`, `internal/update/app_unix.go`), the release

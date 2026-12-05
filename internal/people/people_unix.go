@@ -13,8 +13,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
 // noPerson is what an install says when it can't tell whose files to protect.

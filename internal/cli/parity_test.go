@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/doctor"
+	"github.com/4inzOoalGown/VexWard/internal/appapi"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/doctor"
 )
 
 // Every command line the desktop app builds (appapi.Prepare) is one this

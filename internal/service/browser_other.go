@@ -2,7 +2,7 @@
 
 package service
 
-import "github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
+import "github.com/4inzOoalGown/VexWard/internal/procinfo"
 
 // VisibleWindow: the browser host policy is Windows only for now (see
 // engine's host.go), so this is never needed elsewhere.

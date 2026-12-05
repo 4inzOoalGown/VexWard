@@ -3,8 +3,8 @@ package service
 import (
 	"testing"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/minertrap"
-	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
+	"github.com/4inzOoalGown/VexWard/internal/minertrap"
+	"github.com/4inzOoalGown/VexWard/internal/netshield"
 )
 
 // NetShield and the miner trap share one DNS listener: one address.

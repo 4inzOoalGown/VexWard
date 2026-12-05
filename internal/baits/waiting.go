@@ -4,7 +4,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
 // Baits macOS doesn't let ABA plant yet.

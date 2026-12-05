@@ -11,7 +11,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/sysenv"
+	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
 const (
@@ -20,7 +20,7 @@ const (
 
 	CLIExe     = "aba.exe"     // what users type; on PATH
 	ServiceExe = "famsvc.exe"  // identical copy the service runs from
-	AppExe     = "aba-app.exe" // the desktop app (cmd/aba-app; optional: installed with it)
+	AppExe     = "aba-app.exe" // the desktop app (cmd/vexward-app; optional: installed with it)
 
 	// AppOffName, in the program folder, says the app was left out on
 	// purpose (install.ps1 with ABA_NO_APP), so updates don't bring it back.

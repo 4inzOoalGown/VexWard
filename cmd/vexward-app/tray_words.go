@@ -7,7 +7,7 @@ import (
 	"io/fs"
 	"strings"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/tray"
+	"github.com/4inzOoalGown/VexWard/internal/tray"
 )
 
 // trayWords are the icon's words in one language: the page's own catalogs

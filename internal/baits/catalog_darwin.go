@@ -21,8 +21,8 @@ package baits
 import (
 	"bytes"
 
-	"github.com/vulnix0x4/a-better-antivirus/internal/config"
-	"github.com/vulnix0x4/a-better-antivirus/internal/provenance"
+	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 	"golang.org/x/sys/unix"
 )
 
