@@ -12,7 +12,7 @@ report files from a real release (the hashes in that release's
   11 of 72 engines flag it, **Microsoft among them**
   (`Trojan:Win32/Malgent`), plus Kaspersky, Symantec, Sophos and others:
   https://www.virustotal.com/gui/file/31ec5a9c1f97c2f269d58c5ec9a892b6385130642980fc601d07a9be9ff094f7
-  The ready-to-paste texts are in [v0.10.2 VexWard-Setup.exe](#v0102-aba-setupexe-what-to-send) below.
+  The ready-to-paste texts are in [v0.10.2 VexWard-Setup.exe](#v0102-vexward-setupexe-what-to-send) below.
 - What was found (tests from 2026-11-30): nothing inside this Setup is
   malicious-looking. Its two `aba.exe` files are clean in Defender, and a
   fresh build of the very same v0.10.2 source scores 3 of 72 (three

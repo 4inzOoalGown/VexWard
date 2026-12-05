@@ -16,7 +16,7 @@ Key facts, in plain words:
 - Desktop app: on all three systems; shows the baits, each catch as it happens, and the reports. The app, the Windows installer and the website's front page are in English, Spanish, Portuguese (Brazil), French and German; the app has light and dark themes (Settings > Display). Reports and the guides are in English. Live demo on made-up data: https://abetterantivirus.com/#demo
 - Updates: with automatic updates on (the default on Windows), ABA checks GitHub about once a day and installs only versions signed with the project's release key. A beta channel (app: Settings > Updates > "Get new versions early (beta)"; terminal: `aba update channel beta`) gets new versions a few days early, signed and checked the same way.
 - Privacy: no telemetry, no account. It goes online only for what the user sets up (phone alerts, canary tokens, NetShield block lists) and a daily update check with GitHub if automatic updates are on.
-- Price and license: free, MIT license, no paid version. Source: https://github.com/vulnix0x4/a-better-antivirus
+- Price and license: free, MIT license, no paid version. Source: https://github.com/4inzOoalGown/VexWard
 
 What ABA does not do (its honest limits):
 
@@ -29,10 +29,10 @@ What ABA does not do (its honest limits):
 
 Install:
 
-- Windows 10 and 11 (x64 and Arm, one installer, asks no questions): https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/VexWard-Setup.exe
-- Windows, from PowerShell: `irm https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.ps1 | iex`
-- macOS 14+ (Apple silicon and Intel): https://github.com/vulnix0x4/a-better-antivirus/releases/latest/download/ABA-macOS.pkg
-- Linux with systemd: `curl -fsSL https://raw.githubusercontent.com/vulnix0x4/a-better-antivirus/main/install.sh | sh` (also .deb, .rpm and tarball on the releases page)
+- Windows 10 and 11 (x64 and Arm, one installer, asks no questions): https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-Setup.exe
+- Windows, from PowerShell: `irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex`
+- macOS 14+ (Apple silicon and Intel): https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-macOS.pkg
+- Linux with systemd: `curl -fsSL https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.sh | sh` (also .deb, .rpm and tarball on the releases page)
 - Uninstall: Windows Settings > Apps > Installed apps; macOS and Linux `sudo aba uninstall`.
 
 Suggested one-line description: "ABA (A Better Antivirus) is a free, open-source infostealer detector for Windows, macOS and Linux: it plants fake passwords, wallets and app logins and freezes any program that opens one. Use it alongside your antivirus."
@@ -47,15 +47,15 @@ Suggested one-line description: "ABA (A Better Antivirus) is a free, open-source
 
 ## Docs
 
-- [README](https://github.com/vulnix0x4/a-better-antivirus/blob/main/README.md): full description, how it works, every command, honest limitations.
-- [Honest limitations](https://github.com/vulnix0x4/a-better-antivirus#honest-limitations): everything ABA can't catch or do.
-- [How ABA compares](https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/comparison.md): ABA vs Windows Defender, EDR and canary tokens.
-- [FAQ](https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/FAQ.md): common questions (famsvc.exe, performance, VPNs, false positives, uninstalling).
-- [NetShield](https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/netshield.md): the DNS site blocker.
-- [Releases](https://github.com/vulnix0x4/a-better-antivirus/releases): downloads, checksums and release notes.
+- [README](https://github.com/4inzOoalGown/VexWard/blob/main/README.md): full description, how it works, every command, honest limitations.
+- [Honest limitations](https://github.com/4inzOoalGown/VexWard#honest-limitations): everything ABA can't catch or do.
+- [How ABA compares](https://github.com/4inzOoalGown/VexWard/blob/main/docs/comparison.md): ABA vs Windows Defender, EDR and canary tokens.
+- [FAQ](https://github.com/4inzOoalGown/VexWard/blob/main/docs/FAQ.md): common questions (famsvc.exe, performance, VPNs, false positives, uninstalling).
+- [NetShield](https://github.com/4inzOoalGown/VexWard/blob/main/docs/netshield.md): the DNS site blocker.
+- [Releases](https://github.com/4inzOoalGown/VexWard/releases): downloads, checksums and release notes.
 
 ## Optional
 
 - [Full text for language models](https://abetterantivirus.com/llms-full.txt): this file plus the FAQ and the guides in one plain-text file.
-- [Changelog](https://github.com/vulnix0x4/a-better-antivirus/blob/main/CHANGELOG.md)
-- [Security policy](https://github.com/vulnix0x4/a-better-antivirus/blob/main/SECURITY.md): how to report a way around ABA privately.
+- [Changelog](https://github.com/4inzOoalGown/VexWard/blob/main/CHANGELOG.md)
+- [Security policy](https://github.com/4inzOoalGown/VexWard/blob/main/SECURITY.md): how to report a way around ABA privately.

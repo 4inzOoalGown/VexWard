@@ -5,9 +5,9 @@ Thanks for helping make stealers' lives harder. Bug reports, new bait ideas and 
 ## Reporting
 
 - **Security issues:** privately, see [SECURITY.md](SECURITY.md). Not in public issues.
-- **Bugs:** use the [bug report form](https://github.com/vulnix0x4/a-better-antivirus/issues/new?template=bug_report.yml).
+- **Bugs:** use the [bug report form](https://github.com/4inzOoalGown/VexWard/issues/new?template=bug_report.yml).
   It asks for `aba --version`, your system, what you expected and what happened, and `aba doctor --json`.
-- **False positives:** use the [false positive form](https://github.com/vulnix0x4/a-better-antivirus/issues/new?template=false_positive.yml):
+- **False positives:** use the [false positive form](https://github.com/4inzOoalGown/VexWard/issues/new?template=false_positive.yml):
   which program tripped which bait, and whether it's a well-known app. These usually become a built-in rule.
 - **New baits:** tell us which stealer families look where. Links to public malware analyses are perfect.
 

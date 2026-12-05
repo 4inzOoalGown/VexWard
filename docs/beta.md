@@ -101,7 +101,7 @@ as for a release.
    "stable")` and `update.Download`; delete it afterwards). Also:
 
    ```
-   gh api repos/vulnix0x4/a-better-antivirus/releases/latest --jq .tag_name   # still the last release
+   gh api repos/4inzOoalGown/VexWard/releases/latest --jq .tag_name   # still the last release
    ```
 
 6. A few days later, with no problems reported: release it. Rename "Unreleased" in the CHANGELOG to the version,
