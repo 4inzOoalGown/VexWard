@@ -28,7 +28,7 @@ type Prefs struct {
 
 var zooms = []int{100, 125, 150, 175, 200}
 
-func defaultPrefs() Prefs { return Prefs{Theme: "system", Lang: "system", Zoom: 100} }
+func defaultPrefs() Prefs { return Prefs{Theme: "dark", Lang: "system", Zoom: 100} }
 
 // valid reports whether every field is one the page offers.
 func (p Prefs) valid() bool {

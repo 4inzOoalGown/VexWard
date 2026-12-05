@@ -992,7 +992,7 @@ export default {
  "disp.systemLang": "Comme le système",
  "disp.size": "Taille du texte",
  "disp.percent": "{n} %",
- "disp.themeText": "VexWard suit le mode clair ou sombre de votre système, sauf si vous en choisissez un ici.",
+ "disp.themeText": "VexWard est sombre, sauf si vous choisissez ici le mode clair ou celui de votre système.",
  "disp.languageText": "VexWard parle la langue de votre système quand il la connaît, y compris dans ses fenêtres d’alerte, ses alertes sur le téléphone et ses rapports.",
  "disp.sizeText": "Agrandit tout. {os, select, darwin {⌘ et + ou − font la même chose.} other {Ctrl et + ou − font la même chose.}}",
  "disp.reloading": "Changement de langue…",
