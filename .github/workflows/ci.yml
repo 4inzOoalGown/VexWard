@@ -221,7 +221,7 @@ jobs:
         timeout-minutes: 10
         run: |
           bash scripts/release-macos.sh v0.0.0-ci dist-macos
-          sudo installer -pkg dist-macos/ABA-v0.0.0-ci.pkg -target /
+          sudo installer -pkg dist-macos/VexWard-v0.0.0-ci.pkg -target /
           APP="/Library/Application Support/File Access Monitor/File Access Monitor.app"
           sudo cat "/Library/Application Support/File Access Monitor/install.log" | tail -25
           test "$(ls "$APP/Contents/MacOS")" = famsvc

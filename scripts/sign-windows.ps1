@@ -4,8 +4,8 @@
 
 .DESCRIPTION
   installer/build runs this on each aba.exe GoReleaser has just built, before
-  the file is copied into ABA-Setup.exe, zipped or listed in SHA256SUMS.txt,
-  and then on ABA-Setup.exe itself. So every Windows program a release
+  the file is copied into VexWard-Setup.exe, zipped or listed in SHA256SUMS.txt,
+  and then on VexWard-Setup.exe itself. So every Windows program a release
   publishes is signed, and the checksums are of the signed files.
 
   It does nothing unless scripts/setup-windows-signing.ps1 has set things up

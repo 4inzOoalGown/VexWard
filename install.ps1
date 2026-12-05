@@ -7,7 +7,7 @@
 # key the automatic updates check, its public half written out below), checks
 # the download against that list, and runs `aba install --yes --keep-settings`
 # (Windows asks for permission, and it continues in its own window). It asks
-# nothing, like ABA-Setup.exe: the recommended baits, the Balanced response
+# nothing, like VexWard-Setup.exe: the recommended baits, the Balanced response
 # and automatic updates; then the VexWard app opens, and its welcome tour offers
 # phone alerts, two more traps and NetShield. An install that's there already
 # is updated or repaired, its settings kept. Afterwards `aba` works in this
@@ -173,7 +173,7 @@
         if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
             $why = 'PowerShell is held to its "' + $ExecutionContext.SessionState.LanguageMode + '" mode here, so this installer can''t check the download.'
             if ($sacOn) { Stop-Install $why $sacHint }
-            Stop-Install $why 'This is set by Smart App Control or by a company''s policy. ABA-Setup.exe from the releases page may still work.'
+            Stop-Install $why 'This is set by Smart App Control or by a company''s policy. VexWard-Setup.exe from the releases page may still work.'
         }
 
         $repo = '4inzOoalGown/VexWard'

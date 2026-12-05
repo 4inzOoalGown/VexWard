@@ -1,4 +1,4 @@
-// Command build compiles ABA-Setup.exe from installer/aba.iss with Inno Setup.
+// Command build compiles VexWard-Setup.exe from installer/aba.iss with Inno Setup.
 //
 // In a release, GoReleaser runs it once for each aba.exe and each aba-app.exe
 // (the desktop app, -app) it has just built:
@@ -8,13 +8,13 @@
 //
 // Each call sets its binary aside in dist/installer/bin. The call that brings
 // the last of the four compiles the installer from them. That way the files
-// inside ABA-Setup.exe are the very files GoReleaser publishes as
+// inside VexWard-Setup.exe are the very files GoReleaser publishes as
 // aba_<version>_windows_<arch>.exe and aba-app_<version>_windows_<arch>.exe,
 // not a second build of the same source.
 //
 // When the release job has set up code signing (ABA_WINDOWS_SIGNING, see
 // scripts/setup-windows-signing.ps1), each aba.exe is signed in place first,
-// and ABA-Setup.exe once it is compiled. That is before GoReleaser zips them
+// and VexWard-Setup.exe once it is compiled. That is before GoReleaser zips them
 // or lists their hashes in SHA256SUMS.txt, so everything published is signed
 // and the checksums are of the signed files. Without it, nothing is signed.
 //
@@ -52,9 +52,9 @@ func main() {
 	bin := flag.String("bin", "", "an aba.exe (or with -app, an aba-app.exe) that was just built")
 	app := flag.Bool("app", false, "-bin is the desktop app, aba-app.exe")
 	version := flag.String("version", "", "version of the aba.exe files, like v1.2.3")
-	out := flag.String("out", filepath.Join("dist", "installer"), "folder for ABA-Setup.exe (the binaries are kept in its bin subfolder)")
+	out := flag.String("out", filepath.Join("dist", "installer"), "folder for VexWard-Setup.exe (the binaries are kept in its bin subfolder)")
 	script := flag.String("script", filepath.Join("installer", "aba.iss"), "the Inno Setup script")
-	preview := flag.Bool("preview", false, "build ABA-Setup-preview.exe: the wizard only, with no aba.exe inside")
+	preview := flag.Bool("preview", false, "build VexWard-Setup-preview.exe: the wizard only, with no aba.exe inside")
 	signScript := flag.String("sign-script", filepath.Join("scripts", "sign-windows.ps1"), "signs a file in place, when ABA_WINDOWS_SIGNING is set")
 	flag.Parse()
 
@@ -120,11 +120,11 @@ func run(arch, bin, version, out, script string, preview, app bool) error {
 	if err := compile(script, out, binDir, version, false); err != nil {
 		return err
 	}
-	if err := sign(filepath.Join(out, "ABA-Setup.exe")); err != nil {
+	if err := sign(filepath.Join(out, "VexWard-Setup.exe")); err != nil {
 		return err
 	}
 	// For the build log: what went in, and what came out.
-	for _, f := range []string{staged(binDir, "aba", "amd64"), staged(binDir, "aba", "arm64"), staged(binDir, "aba-app", "amd64"), staged(binDir, "aba-app", "arm64"), filepath.Join(out, "ABA-Setup.exe")} {
+	for _, f := range []string{staged(binDir, "aba", "amd64"), staged(binDir, "aba", "arm64"), staged(binDir, "aba-app", "amd64"), staged(binDir, "aba-app", "arm64"), filepath.Join(out, "VexWard-Setup.exe")} {
 		sum, err := sha256File(f)
 		if err != nil {
 			return err
@@ -223,10 +223,10 @@ func compile(script, out, binDir, version string, preview bool) error {
 	if strings.ContainsAny(version, "\" \t") {
 		return fmt.Errorf("odd version %q", version)
 	}
-	name := "ABA-Setup.exe"
+	name := "VexWard-Setup.exe"
 	args := []string{"/Qp", "/DAppVersion=" + version, "/DAppVersionNumeric=" + numeric, "/DOutDir=" + out}
 	if preview {
-		name = "ABA-Setup-preview.exe"
+		name = "VexWard-Setup-preview.exe"
 		args = append(args, "/DPreview")
 	} else {
 		args = append(args, "/DBinDir="+binDir)

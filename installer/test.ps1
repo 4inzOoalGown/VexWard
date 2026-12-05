@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs ABA with ABA-Setup.exe on a throwaway Windows machine, checks it,
+  Installs ABA with VexWard-Setup.exe on a throwaway Windows machine, checks it,
   and uninstalls it again.
 
 .DESCRIPTION
@@ -16,7 +16,7 @@
   for CI runners (elevated, UAC off) and refuses to run anywhere else.
 #>
 param(
-    # ABA-Setup.exe as GoReleaser built it.
+    # VexWard-Setup.exe as GoReleaser built it.
     [Parameter(Mandatory)][string]$Setup,
     # The same installer compiled to say it holds v0.0.0, to prove an older one is refused.
     [Parameter(Mandatory)][string]$OldSetup,
@@ -291,4 +291,4 @@ Check (-not $cfg.clipboardBait -and -not $cfg.minerTrap -and -not $cfg.netshield
 Check (-not (Test-Path $tourFile)) 'nothing is left for the welcome tour: it never comes up by itself'
 Uninstall 'decided'
 
-Write-Host "`nABA-Setup.exe installs, repairs, refuses to downgrade and uninstalls cleanly ($Arch)." -ForegroundColor Green
+Write-Host "`nVexWard-Setup.exe installs, repairs, refuses to downgrade and uninstalls cleanly ($Arch)." -ForegroundColor Green

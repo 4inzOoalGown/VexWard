@@ -854,7 +854,7 @@ func syncBaitsIn(st *config.State, cfg *config.Config, sec *config.Secrets) plan
 var errNotOurPools = errors.New("left out a list of mining pools that isn't this release's (VexWard fetches its own)")
 
 // installPools installs the miner trap's list of mining pools that came with
-// the program (next to it: ABA-Setup.exe and a release's download put it
+// the program (next to it: VexWard-Setup.exe and a release's download put it
 // there), only if it's this version's own (minertrap.PoolsSHA256): read
 // once, checked, and those very bytes installed. Without one, or with
 // another, an install keeps the list it has, or the service fetches its own

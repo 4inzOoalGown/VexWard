@@ -177,7 +177,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 			}
 		} else {
 			// A first install: what no flag decided, the app's welcome tour
-			// asks the first time it opens (ABA-Setup.exe asks nothing).
+			// asks the first time it opens (VexWard-Setup.exe asks nothing).
 			left := tourLeft(f, support{install.ClipboardBaitSupported(), minertrap.Supported(), netshield.Supported()})
 			o.Tour = &left
 		}

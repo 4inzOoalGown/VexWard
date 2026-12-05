@@ -1,13 +1,13 @@
 # Setup's pictures
 
-ABA-Setup.exe wears the ABA app's look: always dark, on ABA's near-black (`#0b0c0b`), with ABA's green
+VexWard-Setup.exe wears the ABA app's look: always dark, on ABA's near-black (`#0b0c0b`), with ABA's green
 (`#6ee7a0`) and ice blue (`#a6dbff`).
 
 | File | Where it shows |
 |---|---|
 | `welcome-<width>.png` | The tall picture on the first and the last page: ABA's ice gem over the tripwire web of baits. Its right edge fades into the page. |
 | `header-<size>.png` | ABA's logo (the web with a caught virus) in the top right corner of every other page, without its tile. |
-| `aba-setup.ico` | ABA-Setup.exe's own icon and the window's: ABA's logo, each size drawn for itself. |
+| `aba-setup.ico` | VexWard-Setup.exe's own icon and the window's: ABA's logo, each size drawn for itself. |
 
 Each picture comes in several sizes, the ones Inno Setup's help lists for 100% to 250% scaling. `aba.iss`
 names them all, and Setup picks the one that fits the screen, so nothing is blurry.

@@ -78,7 +78,7 @@ The account items below (A01–A12) are the edge-case view of it.
   On macOS, prefer the console user when `SUDO_UID` isn't the console user.
   Finally the multi-account design.
 - **Test**: none. VM check: standard account + admin password through
-  ABA-Setup, then `aba doctor` "for <name>".
+  VexWard-Setup, then `aba doctor` "for <name>".
 
 ### A02: Setup or `aba configure` run again from another admin account
 - **Status**: **Fixed in stage 1**: the protected person is kept, baits record their owner; VM-verified on all three.
@@ -280,7 +280,7 @@ The account items below (A01–A12) are the edge-case view of it.
 - **Status**: **Done in stage 1**: Setup, install.ps1, doctor and the service-start error say so (registry state simulated in the VM).
 - **Today**: releases are unsigned since #54. Smart App Control (on by
   default on many clean Windows 11 installs that passed its evaluation)
-  blocks unsigned programs without good reputation: ABA-Setup.exe, aba.exe,
+  blocks unsigned programs without good reputation: VexWard-Setup.exe, aba.exe,
   famsvc.exe, aba-app.exe. Nothing in Setup, `install.ps1` or the service
   checks for it. **Untested** exactly what the person sees (expected:
   Setup won't start, or the service never starts). Windows in S mode only

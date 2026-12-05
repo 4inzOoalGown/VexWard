@@ -485,7 +485,7 @@ blocked (it shows there, under "DNS bypass").
   `netshield-unallow` (arg: a site, parsed and checked in Go:
   `netshield.ParseSite`), `netshield-pause` (1–1440 or off), `netshield-update`,
   `netshield-forget`. No secrets.
-- **Setup** (`ABA-Setup.exe`): a "NetShield" page after the traps: "Turn on
+- **Setup** (`VexWard-Setup.exe`): a "NetShield" page after the traps: "Turn on
   NetShield (recommended)", and "Choose what to block ▼", an expander with the
   eight lists (malware and ads ticked). Silent: `/NETSHIELD=malware,ads`
   (also `default`, `all`, `off`, `1`, `0`); not given = left as it is (off on
@@ -516,7 +516,7 @@ server, median of 2,000: +10–15 µs. The two defaults alone: 1.02 M names,
 Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
 
 - **Windows 11 Arm (VMware, linked clone of the lab's clean snapshot)**,
-  installed with the real `ABA-Setup.exe` (NetShield page, Adult ticked):
+  installed with the real `VexWard-Setup.exe` (NetShield page, Adult ticked):
   ad and tracker hosts `0.0.0.0`, Edge gets `ERR_NAME_NOT_RESOLVED` for them
   and loads normal sites; `use-application-dns.net` NXDOMAIN; Windows Update,
   GitHub fine. Uncached lookups, median of 40: 173 ms on, 169 ms off (the
@@ -527,7 +527,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   then blocking resumed. **Service killed and disabled, PC restarted**: the
   rule was gone after the restart, lookups normal. **Uninstall**: the NRPT
   registry key byte-identical to before install, adapter DNS unchanged. Silent
-  `ABA-Setup.exe /VERYSILENT /NETSHIELD=malware,gambling` works; a malformed
+  `VexWard-Setup.exe /VERYSILENT /NETSHIELD=malware,gambling` works; a malformed
   `/NETSHIELD=` stops Setup (exit 1).
 - **Linux (Ubuntu 24.04, systemd 255 + systemd-resolved, in a privileged
   container)**, installed with `aba install --yes --netshield=malware,ads`:

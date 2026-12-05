@@ -65,7 +65,7 @@ VPN app, leave the "DNS bypass" list off: it blocks VPN providers' sites. More i
 Today VexWard protects one account: the person signed in at the PC when VexWard was set up, even if someone else typed the
 administrator password. Other accounts on the same PC don't get baits yet. Protecting every account is the next
 stage ([multi-user.md](multi-user.md)). To choose the account yourself: `aba install --user <name>`, or
-`ABA-Setup.exe /USER=<name>`.
+`VexWard-Setup.exe /USER=<name>`.
 
 ### What does VexWard send over the internet?
 

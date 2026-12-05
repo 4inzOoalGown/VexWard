@@ -1,7 +1,7 @@
 # Code-signing the Windows programs
 
 VexWard's Windows programs (`aba_<version>_windows_amd64.exe`, `..._arm64.exe`, the `aba.exe` in each zip,
-`ABA-Setup.exe` and the two `aba.exe` files inside it) can be code-signed with Microsoft's
+`VexWard-Setup.exe` and the two `aba.exe` files inside it) can be code-signed with Microsoft's
 **Artifact Signing** service (it used to be called Trusted Signing). A signature tells Windows who made the file
 and that nobody changed it since. Windows Defender and SmartScreen trust signed files sooner, and Windows shows a
 real publisher name instead of "Unknown publisher".
@@ -158,7 +158,7 @@ To stop paying: delete the signing account (portal → the account → **Delete*
 
 2. Run **Actions → Windows signing (dry run) → Run workflow** on `main`. It builds everything a release does,
    signs it, checks every signature (`installer/verify.ps1 -Signed`) and keeps the files as the run's artifact.
-   Nothing is published. Download `ABA-Setup.exe` from it and look at **Properties → Digital Signatures** on a
+   Nothing is published. Download `VexWard-Setup.exe` from it and look at **Properties → Digital Signatures** on a
    Windows PC.
 3. Once it's green, set the repository variable `ABA_CODE_SIGNING` to `on`; the next `vX.Y.Z` tag is signed. After the first signed release ships, update the lines that
    say releases aren't code-signed: `README.md` (Installer section), and the SmartScreen step in `site/index.html`
@@ -175,10 +175,10 @@ To stop paying: delete the signing account (portal → the account → **Delete*
   by their numeric IDs as well (`gh api repos/vulnix0x4/a-better-antivirus/actions/oidc/customization/sub` shows
   it). A credential made for the plain `repo:vulnix0x4/a-better-antivirus:...` form fails with AADSTS700213.
 - GoReleaser runs `installer/build` after each `aba.exe` is built. With `ABA_WINDOWS_SIGNING` set, it signs that
-  `aba.exe` in place (`scripts/sign-windows.ps1`), then copies it into the installer, and signs `ABA-Setup.exe`
+  `aba.exe` in place (`scripts/sign-windows.ps1`), then copies it into the installer, and signs `VexWard-Setup.exe`
   after Inno Setup compiles it. All of that happens before GoReleaser makes the zips and `SHA256SUMS.txt`, so the
   checksums (and their ed25519 signature, which the auto-updater checks) are of the signed files, and the
-  `aba.exe` inside `ABA-Setup.exe` is still byte for byte the published one.
+  `aba.exe` inside `VexWard-Setup.exe` is still byte for byte the published one.
 - Every signature is SHA-256 and timestamped by `http://timestamp.acs.microsoft.com`. Artifact Signing
   certificates last only three days; the timestamp keeps the signature valid long after.
 - `sign-windows.ps1` checks each file right after signing (`signtool verify /pa` and `Get-AuthenticodeSignature`,
@@ -186,7 +186,7 @@ To stop paying: delete the signing account (portal → the account → **Delete*
   -Signed` checks all seven programs again on the finished `dist\`.
 - On every pull request, the Installer workflow's **Code-signed build** job runs the same steps with a throwaway
   certificate trusted only on that runner (`-Mode test`), and installs and uninstalls VexWard with the signed
-  `ABA-Setup.exe`.
+  `VexWard-Setup.exe`.
 - `install.ps1` isn't signed: it's run as `irm ... | iex`, which never checks a script signature, and it's served
   straight from `main`, so a signature would have to be committed and redone on every edit. It already checks the
   release's ed25519 signature and hashes before it runs anything.

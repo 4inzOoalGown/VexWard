@@ -33,7 +33,7 @@ archives:
     name_template: "aba_{{ .Tag }}_linux_{{ .Arch }}"
   - id: tarball
     formats: [tar.gz]
-    name_template: "aba_{{ .Tag }}_linux_{{ .Arch }}"
+    name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
     files:
       - README.md
       - LICENSE
@@ -48,10 +48,10 @@ archives:
 nfpms:
   - id: packages
     package_name: a-better-antivirus
-    file_name_template: "aba_{{ .Tag }}_linux_{{ .Arch }}"
-    vendor: A Better Antivirus
-    homepage: https://github.com/vulnix0x4/a-better-antivirus
-    maintainer: "A Better Antivirus <https://github.com/vulnix0x4/a-better-antivirus/issues>"
+    file_name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
+    vendor: VexWard
+    homepage: https://github.com/4inzOoalGown/VexWard
+    maintainer: "4inzOoalGown <https://github.com/4inzOoalGown/VexWard/issues>"
     description: |-
       Catch infostealers in the act. Plants fake passwords, wallets and app data
       that honest software has no reason to read, and freezes whatever goes for them.
