@@ -127,22 +127,36 @@ release:
     Plants fake passwords, wallets and app data that honest software has no reason to read, and freezes
     whatever touches them. Based on [A Better Antivirus](https://github.com/vulnix0x4/a-better-antivirus) by vulnix0x4.
 
-    **Windows 10/11** (x64 and ARM): download `VexWard-Setup.exe` below, double-click it and follow the steps.
+    ### Windows 10/11
+    **[VexWard-Setup.exe](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/VexWard-Setup.exe)** (x64 and ARM): download it, double-click it and follow the steps.
     Or in PowerShell (downloads this release, checks its signature and hash, runs the guided setup):
     ```powershell
     irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
     ```
+    Without the installer: [zip x64](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_windows_amd64.zip) · [zip ARM](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_windows_arm64.zip)
 
-    **macOS 14 or newer** (early; Apple silicon and Intel): download `VexWard-macOS.pkg` below. It isn't
+    ### Mac
+    **[VexWard-macOS.pkg](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/VexWard-macOS.pkg)** (macOS 14 or newer, Apple silicon and Intel, early). It isn't
     code-signed: if macOS won't open it, click "Open Anyway" in System Settings → Privacy & Security (check its
     hash against `SHA256SUMS-macos.txt` first). VexWard needs Full Disk Access: switch it on for "File Access Monitor"
     in System Settings.
 
-    **Linux** (needs systemd): checks the release's signature, then runs the setup:
+    ### Linux
+    Needs systemd. In a terminal (checks the release's signature, then runs the setup):
     ```sh
     curl -fsSL https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.sh | sh
     ```
-    or use the `.deb`, `.rpm` or tarball below.
+    Or a package:
+    - Ubuntu, Debian: [.deb x64](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_linux_amd64.deb) · [.deb ARM](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_linux_arm64.deb)
+    - Fedora, openSUSE: [.rpm x64](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_linux_amd64.rpm) · [.rpm ARM](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_linux_arm64.rpm)
+    - Others: [.tar.gz x64](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_linux_amd64.tar.gz) · [.tar.gz ARM](https://github.com/4inzOoalGown/VexWard/releases/download/{{ .Tag }}/vexward_{{ .Tag }}_linux_arm64.tar.gz)
+
+    ### Source code
+    "Source code (zip)" and "Source code (tar.gz)" at the bottom of the file list.
+
+    ### The other files
+    The `aba_…`, `aba-app_…`, `SHA256SUMS…` and `.sig` files are for automatic updates and for checking downloads.
+    You don't need to download them.
 
     Then try it safely with `vexward test`. {{ if .Prerelease }}On the beta channel with automatic updates on? You'll get
     this version within a day, or run `vexward update` now.{{ else }}Already installed with automatic updates on? You'll get
