@@ -10,7 +10,7 @@ import (
 )
 
 // The phone messages the service (and `vexward phone test`) sends about itself, in lang (PhoneLang):
-// ABA was switched off, is back, ended without stopping (see the service's
+// VexWard was switched off, is back, ended without stopping (see the service's
 // stopwarn.go), and the weekly summary.
 
 // TestMessage is `vexward phone test`'s message (the app's test too).
@@ -30,7 +30,7 @@ func SetUpMessage(lang string) (m Message) {
 	return m
 }
 
-// StoppedMessage: the service was stopped at, not by ABA itself.
+// StoppedMessage: the service was stopped at, not by VexWard itself.
 func StoppedMessage(lang string, at time.Time) (m Message) {
 	inLang(lang, func() {
 		m = Message{Title: titled(tr("VexWard was switched off")), Priority: 5,

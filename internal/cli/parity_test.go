@@ -170,18 +170,18 @@ func TestParseActions(t *testing.T) {
 func TestWriteNew(t *testing.T) {
 	dir := t.TempDir()
 	u := config.UserInfo{Profile: dir}
-	p1, err := writeNew(u, dir, "aba-ioc-x", ".json", []byte("1"))
-	if err != nil || filepath.Base(p1) != "aba-ioc-x.json" {
+	p1, err := writeNew(u, dir, "vexward-ioc-x", ".json", []byte("1"))
+	if err != nil || filepath.Base(p1) != "vexward-ioc-x.json" {
 		t.Fatal(p1, err)
 	}
 	// A link already there is never written through.
 	target := filepath.Join(dir, "target")
 	os.WriteFile(target, []byte("keep"), 0o644)
-	if err := os.Symlink(target, filepath.Join(dir, "aba-ioc-x (2).json")); err != nil {
+	if err := os.Symlink(target, filepath.Join(dir, "vexward-ioc-x (2).json")); err != nil {
 		t.Skip("no symlinks here:", err)
 	}
-	p3, err := writeNew(u, dir, "aba-ioc-x", ".json", []byte("3"))
-	if err != nil || filepath.Base(p3) != "aba-ioc-x (3).json" {
+	p3, err := writeNew(u, dir, "vexward-ioc-x", ".json", []byte("3"))
+	if err != nil || filepath.Base(p3) != "vexward-ioc-x (3).json" {
 		t.Fatal(p3, err)
 	}
 	if b, _ := os.ReadFile(target); string(b) != "keep" {

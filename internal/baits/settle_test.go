@@ -101,7 +101,7 @@ func TestBaitIsLeftOutWhenEveryNameIsYours(t *testing.T) {
 	}
 }
 
-// What's not in the way: ABA's own baits (a rename looks at names while the
+// What's not in the way: VexWard's own baits (a rename looks at names while the
 // old baits are still there). Settle never opens a file to tell (it might be a
 // bait), so a file of the original honeypot script is in the way like any
 // other, and left as it is.

@@ -201,10 +201,10 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	// The desktop app's socket, on macOS and Linux (docs/app-unix.md).
 	s.startAppHelper(subCtx)
 	s.safe("startup health check", func() { s.healthCheck(true) })
-	// ABA's icon in the taskbar's corner, in each session (tray.go), once
+	// VexWard's icon in the taskbar's corner, in each session (tray.go), once
 	// the status it shows is fresh.
 	go s.trayLoop(subCtx)
-	// The "ABA isn't running" warning, for installs from before it (or with
+	// The "VexWard isn't running" warning, for installs from before it (or with
 	// it taken away): see package watchdog.
 	go s.safe("watchdog", func() {
 		if changed, err := watchdog.Ensure(); err != nil {
@@ -213,13 +213,13 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 			s.log.Printf("the \"VexWard isn't running\" warning is in place")
 		}
 	})
-	// vexward, the command's second name, for an install from before it.
-	go s.safe("vexward command", func() {
+	// An install from before VexWard's names (vexward, and aba beside it).
+	go s.safe("VexWard's names", func() {
 		if !paths.Same(s.selfExe, paths.InstalledService()) {
 			return
 		}
-		if err := install.AddAlias(paths.InstallDir()); err != nil {
-			s.log.Printf("the vexward command: %v", err)
+		if err := install.Migrate(); err != nil {
+			s.log.Printf("moving to VexWard's names: %v", err)
 		}
 	})
 
@@ -718,7 +718,7 @@ func (s *server) PendingTest() *engine.TestRequest {
 func (s *server) ClearTest() { os.Remove(paths.TestFile()) }
 
 // retireLimit: more than one decoy "turning out to be installed" within a day
-// isn't someone setting up their PC, it's something clearing ABA's baits out
+// isn't someone setting up their PC, it's something clearing VexWard's baits out
 // of its way (running the genuine apps is enough to make that happen).
 const retireLimit = 24 * time.Hour
 
@@ -955,7 +955,7 @@ func (s *server) decideOpenAlone(path string, op detect.Op, at time.Time, pid ui
 	return true
 }
 
-// IsSelf reports whether image is a copy of ABA's own executable (see
+// IsSelf reports whether image is a copy of VexWard's own executable (see
 // isSelf in filesafety_<os>.go). (A path check isn't enough: the CLI may run
 // from Downloads or a build folder.)
 func (s *server) IsSelf(image string) bool { return image != "" && s.isSelf(image) }

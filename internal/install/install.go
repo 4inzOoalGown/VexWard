@@ -1,4 +1,4 @@
-// Package install puts ABA on the machine (and takes it off again).
+// Package install puts VexWard on the machine (and takes it off again).
 // Every step is idempotent, so re-running install reconfigures in place.
 //
 // The plan (program files, settings, baits, service) is the same on every
@@ -73,7 +73,7 @@ type Options struct {
 	Version string // this build's version, shown where the system lists installed programs
 	// User names the person to protect (`vexward install --user`, Setup's
 	// /USER=): an administrator's choice. "": the person at this computer,
-	// or whom ABA protects already (see Person).
+	// or whom VexWard protects already (see Person).
 	User string
 	// Tour is what the app's welcome tour is to ask the first time it opens
 	// (package tour's items: what a first install left undecided). nil
@@ -89,7 +89,7 @@ type Step struct {
 	Soft bool                   // failure is a warning, not fatal
 }
 
-// InstalledVersion is the version of this aba (the CLI sets it): what the
+// InstalledVersion is the version of this vexward (the CLI sets it): what the
 // macOS app bundle it makes says.
 var InstalledVersion = "dev"
 
@@ -236,7 +236,7 @@ func Steps(o Options) []Step {
 					cfg.Undo.OnSince = time.Now()
 				}
 				if !*o.Undo && cfg.Undo.On && undo.Sys().Supported() == nil {
-					// Off, as `vexward undo off` does it: no new copies; ABA's
+					// Off, as `vexward undo off` does it: no new copies; VexWard's
 					// copies age out (the service lets them go and says it
 					// went off), the storage limit goes back where it safely can.
 					undo.Off(undo.Sys())
@@ -264,10 +264,10 @@ func Steps(o Options) []Step {
 					settleNames(cfg, a.Spec, planted)
 				}
 			}
-			// A file you made a bait under an older version may not be one ABA
+			// A file you made a bait under an older version may not be one VexWard
 			// takes any more (outside your home folder, reached through a
 			// link): left out, with a word, rather than setup failing. Planting
-			// then takes it off ABA's list (a file you had is kept).
+			// then takes it off VexWard's list (a file you had is kept).
 			custom, leftOut := customBaits(o.CustomBaits, cfg.User)
 			cfg.Baits = append(cfg.Baits, custom...)
 			if sec, err = config.LoadSecrets(); err != nil {
@@ -320,7 +320,7 @@ func Steps(o Options) []Step {
 		Step{Name: "Starting the background service", Run: func() (string, error) {
 			// Start fresh in the event log: reads made by this installer must not be replayed as alerts.
 			// (And no health report from before: the new service's first check says.)
-			// (and no "ABA has an app now" notification: whoever ran this saw it)
+			// (and no "VexWard has an app now" notification: whoever ran this saw it)
 			config.UpdateState(func(st *config.State) error {
 				st.Bookmark = ""
 				st.Health = nil
@@ -514,7 +514,7 @@ func RenameBaits(cfg *config.Config) (string, error) {
 	b := make([]byte, 8)
 	rand.Read(b)
 	cfg.User.Variant = hex.EncodeToString(b)
-	// The new names, kept off files of your own (see baits.Settle). ABA's own
+	// The new names, kept off files of your own (see baits.Settle). VexWard's own
 	// baits, still under their old names, aren't in the way.
 	cfg.User.Names = nil
 	ours := map[string]bool{}
@@ -567,7 +567,7 @@ func RenameBaits(cfg *config.Config) (string, error) {
 // person as every bait, new passwords, keys and tokens, under the same
 // names. It's taken away and planted again the way any bait is (package
 // baits' guard: each file through the person's own folders, never over a
-// file that isn't ABA's), so only a bait whose files are all ABA's, as ABA
+// file that isn't VexWard's), so only a bait whose files are all VexWard's, as VexWard
 // left them, is replanted (baits.Replantable). Baits that live inside it
 // (a wallet inside a fake browser) are replanted with it.
 func ReplantBait(cfg *config.Config, id string) (string, error) {
@@ -609,7 +609,7 @@ func ReplantBait(cfg *config.Config, id string) (string, error) {
 				// the files still there. That's saved, as plantBaits does, so
 				// the record never claims files (or tripwires) that aren't
 				// there: the health check doesn't report a bait that went
-				// missing because ABA took it away.
+				// missing because VexWard took it away.
 				removeErr = fmt.Errorf("couldn't take %s away to plant it again (%v); what's left of it stays as it is, try again in a moment", x, err)
 				return nil
 			}
@@ -667,7 +667,7 @@ func plantBaits(cfg *config.Config, sec *config.Secrets) (string, error) {
 }
 
 // words is the planting step's line: what's in place, what changed, and
-// which baits wait for macOS or Windows to let ABA plant them.
+// which baits wait for macOS or Windows to let VexWard plant them.
 func (r planting) words(name string) string {
 	out := fmt.Sprintf("%d in place", r.n)
 	if len(r.waiting) > 0 {
@@ -691,7 +691,7 @@ func (r planting) words(name string) string {
 	return out
 }
 
-// waitingWords says which baits macOS or Windows didn't let ABA plant (see
+// waitingWords says which baits macOS or Windows didn't let VexWard plant (see
 // baits.Wait), why (on Windows: baits.SetupWaitingWhy) and what happens to
 // them.
 func waitingWords(names []string, why string) string {
@@ -850,7 +850,7 @@ func syncBaitsIn(st *config.State, cfg *config.Config, sec *config.Secrets) plan
 	return r
 }
 
-// errNotOurPools: the list next to aba.exe isn't this version's.
+// errNotOurPools: the list next to vexward.exe isn't this version's.
 var errNotOurPools = errors.New("left out a list of mining pools that isn't this release's (VexWard fetches its own)")
 
 // installPools installs the miner trap's list of mining pools that came with
@@ -978,7 +978,7 @@ func customBaits(files []string, u config.UserInfo) (keep []config.BaitConfig, l
 
 // ---- Uninstall ----
 
-// CanaryLinks are the pages where the canary tokens ABA made are turned off:
+// CanaryLinks are the pages where the canary tokens VexWard made are turned off:
 // to show the person (privately: each link manages its token) before
 // uninstalling deletes them with the secrets file.
 func CanaryLinks() []string {
@@ -996,13 +996,13 @@ func CanaryLinks() []string {
 // What uninstalling does to the system, swapped in tests.
 var (
 	stopService = svcctl.Delete
-	// netShieldOn: NetShield is switched on in ABA's settings.
+	// netShieldOn: NetShield is switched on in VexWard's settings.
 	netShieldOn = func() bool {
 		cfg, err := config.LoadConfig()
 		return err == nil && cfg.NetShield.On
 	}
 	// takeNetShieldOut removes NetShield's DNS setting, its lists and (macOS)
-	// ABA's address on the loopback interface: removed is whether anything
+	// VexWard's address on the loopback interface: removed is whether anything
 	// was still there.
 	takeNetShieldOut = func() (removed bool, err error) {
 		removed, err = netshield.Disengage()
@@ -1015,7 +1015,7 @@ var (
 	}
 )
 
-// UninstallSteps removes ABA. Alerts and logs are kept unless purge. (The
+// UninstallSteps removes VexWard. Alerts and logs are kept unless purge. (The
 // canary tokens' links: CanaryLinks, beforehand.)
 func UninstallSteps(purge bool) []Step {
 	// Whether NetShield was on, read before the service stops: it takes
@@ -1073,10 +1073,10 @@ func UninstallSteps(purge bool) []Step {
 			}
 			err := config.UpdateState(func(st *config.State) error {
 				// Each through its own person's folders (see BaitState.Owner):
-				// none is left behind in an account ABA protected before.
+				// none is left behind in an account VexWard protected before.
 				people.FillOwners(st, u)
 				// Baits that live inside another one (MetaMask inside a fake
-				// browser) first: a folder ABA made is only removed once it's
+				// browser) first: a folder VexWard made is only removed once it's
 				// empty, so the browser's goes after what's inside it.
 				ids := make([]string, 0, len(st.Baits))
 				for id := range st.Baits {
@@ -1084,7 +1084,7 @@ func UninstallSteps(purge bool) []Step {
 				}
 				inside := func(id string) bool { s, ok := baits.ByID(id); return ok && len(s.RequiresAny) > 0 }
 				sort.SliceStable(ids, func(i, j int) bool { return inside(ids[i]) && !inside(ids[j]) })
-				dirs := map[string][]string{} // folders ABA made, by whose they are
+				dirs := map[string][]string{} // folders VexWard made, by whose they are
 				owners := map[string]config.UserInfo{}
 				for _, id := range ids {
 					o := st.OwnerOf(st.Baits[id], u)
@@ -1153,7 +1153,7 @@ func removedWords(n int, left []string, refused bool) string {
 }
 
 // AppControlHint adds to err why it most likely happened when Windows
-// refuses programs it doesn't know (Smart App Control on, S mode): ABA's
+// refuses programs it doesn't know (Smart App Control on, S mode): VexWard's
 // aren't signed yet.
 func AppControlHint(err error) error {
 	switch {

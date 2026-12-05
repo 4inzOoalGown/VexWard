@@ -54,7 +54,7 @@ jobs:
           ARTIFACT_SIGNING_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
       # --skip=sign skips only the release key's signature of SHA256SUMS.txt
       # (that key is for real releases); the code signing runs in the build.
-      # The desktop app's digests, which every aba.exe build carries (it
+      # The desktop app's digests, which every vexward.exe build carries (it
       # installs only its own release's app): scripts/apphash.
       - name: Work out the app's digests
         shell: pwsh
@@ -71,7 +71,7 @@ jobs:
         with:
           name: windows-signed
           path: |
-            dist/aba_windows_*/aba.exe
+            dist/vexward_windows_*/vexward.exe
             dist/*.zip
             dist/installer/VexWard-Setup.exe
             dist/SHA256SUMS.txt

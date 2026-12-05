@@ -18,7 +18,7 @@ import (
 // locks before main runs) it never returns.
 //
 // In tests (only), ProgramData, ProgramW6432/ProgramFiles and
-// ProgramFiles(x86) from the environment win, so tests can point ABA at a
+// ProgramFiles(x86) from the environment win, so tests can point VexWard at a
 // folder of their own.
 func Machine() Values {
 	v := machine()
@@ -222,7 +222,7 @@ func ciValue(name string) (uint64, bool) {
 }
 
 // SmartAppControl is the state of Windows 11's Smart App Control: "on" (it
-// blocks programs that aren't signed or known to Microsoft, as ABA's aren't
+// blocks programs that aren't signed or known to Microsoft, as VexWard's aren't
 // yet), "evaluating" (Windows is still deciding whether to switch it on),
 // "off", or "" (this Windows has none).
 func SmartAppControl() string {

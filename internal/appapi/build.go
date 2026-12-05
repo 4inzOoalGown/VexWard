@@ -38,7 +38,7 @@ type Source struct {
 	// ClipboardSupported and MinersSupported: the traps exist on this system.
 	ClipboardSupported bool
 	MinersSupported    bool
-	// TraySupported: ABA can sit in the taskbar's corner here (Windows).
+	// TraySupported: VexWard can sit in the taskbar's corner here (Windows).
 	TraySupported bool
 	// HideSupported: the bait documents can be hidden in the file manager
 	// (Windows).
@@ -70,7 +70,7 @@ func (u undoSupport) Supported() error {
 	return u.f()
 }
 
-// undoStatus is ransomware undo as ABA's files say.
+// undoStatus is ransomware undo as VexWard's files say.
 func (s *Source) undoStatus() undo.Status {
 	return undo.StatusFrom(undoSupport{s.UndoSupported}, s.cfg(), s.state(), s.Now)
 }
@@ -210,7 +210,7 @@ func catchLabel(r AlertRow) string {
 	return what + " caught"
 }
 
-// caught: an alert about a program that ABA stopped, or that it rated
+// caught: an alert about a program that VexWard stopped, or that it rated
 // critical (Alert only stops nothing). Not tests, not quiet touches, not
 // what you said was yours.
 func caught(a *alerts.Alert, outcome string) bool {
@@ -504,7 +504,7 @@ func rowLine(a *alerts.Alert, r AlertRow) string {
 }
 
 // Notice reports whether a is a notice rather than a catch: no program was
-// caught. ABA tells you something about itself (ransomware undo or file
+// caught. VexWard tells you something about itself (ransomware undo or file
 // auditing switched off, a bait put back or retired, restore copies gone),
 // warning you as it does about a catch, but the app words it as news
 // ("Heads up."), never "Caught." A miner or clipper the trap saw without
@@ -800,7 +800,7 @@ func report(a *alerts.Alert, st *config.State) *Report {
 		return t.Sub(baitAt).Milliseconds()
 	}
 	// When it was frozen: the freeze action's time, else the alert's
-	// (which is when ABA acted).
+	// (which is when VexWard acted).
 	for _, d := range a.Actions {
 		if d.OK && (d.Action == config.ActionFreeze || d.Action == config.ActionBlockProgram || d.Action == config.ActionKill) {
 			t := d.Time

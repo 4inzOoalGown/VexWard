@@ -2,13 +2,13 @@ package service
 
 import "time"
 
-// ABA in the taskbar's corner (docs/tray.md): the service starts the icon
-// (aba-app.exe --tray, as the person, without administrator rights) in
-// each session someone signs in to, and, when asked for, ABA's window. No
+// VexWard in the taskbar's corner (docs/tray.md): the service starts the icon
+// (vexward-app.exe --tray, as the person, without administrator rights) in
+// each session someone signs in to, and, when asked for, VexWard's window. No
 // Run key or scheduled task: the setting is the PC's (an administrator's),
-// it holds for everyone who signs in, and it goes with ABA. The icon
+// it holds for everyone who signs in, and it goes with VexWard. The icon
 // itself goes when it's switched off (it reads that in the public status),
-// when ABA is removed, and makes way for a newer copy after an update.
+// when VexWard is removed, and makes way for a newer copy after an update.
 
 // trayFresh is how soon after signing in the window still opens: a service
 // that starts later (an update, a restart) doesn't open it in the middle

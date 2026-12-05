@@ -180,7 +180,7 @@ var protected = set("launchd", "kernel_task", "WindowServer", "loginwindow", "Fi
 	"Spotlight", "WindowManager", "universalaccessd", "talagentd", "ScreenTimeAgent", "lsd")
 
 // ProtectedProcess reports whether image is one of macOS's processes that
-// ABA must never freeze, because the desktop or the system would go down with
+// VexWard must never freeze, because the desktop or the system would go down with
 // it. The name alone doesn't count: it has to be Apple's own code. (Terminal
 // apps too: freezing one would freeze every shell in it with the stealer.)
 func (c *Classifier) ProtectedProcess(image string) bool {

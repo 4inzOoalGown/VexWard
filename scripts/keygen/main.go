@@ -4,7 +4,7 @@
 //	go run ./scripts/keygen next.key
 //
 // It writes the private seed (base64, what scripts/sign reads from
-// ABA_SIGNING_KEY or ABA_SIGNING_KEY_FILE) to the file, readable by its
+// VEXWARD_SIGNING_KEY or VEXWARD_SIGNING_KEY_FILE) to the file, readable by its
 // owner only, refuses to overwrite one, and prints the public half to put in
 // internal/update. See docs/release-security.md.
 package main

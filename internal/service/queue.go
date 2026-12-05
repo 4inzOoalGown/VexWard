@@ -3,7 +3,7 @@ package service
 // The per-process work queues between the main loop and the workers. The
 // main loop must never wait on a worker: one can be busy for up to a
 // minute (a long signature check while a program is held frozen), and the
-// loop also takes ABA's own control messages (reload, check now) and keeps
+// loop also takes VexWard's own control messages (reload, check now) and keeps
 // the heartbeat. So a queue never blocks the one adding to it; events for
 // one process still come out in the order they went in.
 

@@ -60,7 +60,7 @@ type Ops interface {
 	RetireDecoy(baitID string, why string)
 	PendingTest() *TestRequest
 	UserSession(pid uint32) bool // runs in an interactive user session (not session 0)
-	IsSelf(image string) bool    // the executable is ABA itself (same file hash as the service)
+	IsSelf(image string) bool    // the executable is VexWard itself (same file hash as the service)
 	Elevated(pid uint32) bool    // runs with an elevated (admin) token
 	Hash(image string) string    // SHA-256 of a file (cached)
 	CommandLine(pid uint32) string
@@ -72,10 +72,10 @@ type Ops interface {
 	VerifyWithin(image string, d time.Duration) provenance.Result
 	// SideLoaded looks for a DLL loaded from the program's own folder that
 	// nothing vouches for (a stealer riding inside a signed program): dll is
-	// its path, why says why (not signed, or the program kept ABA from
+	// its path, why says why (not signed, or the program kept VexWard from
 	// checking it: held, a link, padded too big to check in time). unsure
 	// says what couldn't be told for reasons the program had no hand in (a
-	// slow check, ABA too busy, a list it couldn't finish): that's only
+	// slow check, VexWard too busy, a list it couldn't finish): that's only
 	// said, never held against it.
 	// d bounds checking the DLLs (see sideLoadLong).
 	SideLoaded(pid uint32, image string, d time.Duration) (dll, why, unsure string)
@@ -99,7 +99,7 @@ type Ops interface {
 	// Ancestors are the processes that started pid: parent first.
 	Ancestors(pid uint32) []procinfo.Ancestor
 	// Lineage is what started the process pid created at createTime, as
-	// ABA's record of process starts saw it (netrec.Record.Lineage):
+	// VexWard's record of process starts saw it (netrec.Record.Lineage):
 	// parent first, those that have exited since too (Exited set). Nil
 	// where the record can't say for sure.
 	Lineage(pid uint32, createTime int64) []procinfo.Ancestor
@@ -137,7 +137,7 @@ type Ops interface {
 	// doesn't say.
 	HandleHolders(pids []uint32) []procinfo.Holder
 	// SuspendTreeSparing freezes root and what it started, elevated or not
-	// (never ABA itself), leaving out every process spare says to: the
+	// (never VexWard itself), leaving out every process spare says to: the
 	// program that put its code into the browser you're using is frozen,
 	// the browser never, even when that program started it.
 	SuspendTreeSparing(root uint32, spare func(pid uint32, image string) bool) []uint32
@@ -163,8 +163,8 @@ type TestRequest struct {
 type Engine struct {
 	Ops     Ops
 	SelfPID uint32
-	// Touched, when set, counts every bait touch that isn't a test or ABA
-	// itself: quiet (a program ABA trusts or that looked legitimate,
+	// Touched, when set, counts every bait touch that isn't a test or VexWard
+	// itself: quiet (a program VexWard trusts or that looked legitimate,
 	// nothing done) or one that made an alert or added to one. Package
 	// activity keeps the counts (the app's 30-day chart).
 	Touched   func(at time.Time, quiet bool)
@@ -252,7 +252,7 @@ type incident struct {
 }
 
 // quietly reports whether alert a (verdict v) is only noted, with no popup
-// and no phone alert: a read by a program ABA rates as looking legitimate
+// and no phone alert: a read by a program VexWard rates as looking legitimate
 // (info), about which nothing was done. Never a test, a decoy being retired,
 // a browser going through its fake profile, a sweep, or a trick; and never
 // anything that read, wrote or deleted more than that. It's still saved, in
@@ -330,7 +330,7 @@ func (e *Engine) IsBait(path string) (string, bool) {
 	return id, ok
 }
 
-// touchable: ABA never suspends or kills itself or the Windows processes that
+// touchable: VexWard never suspends or kills itself or the Windows processes that
 // would take the desktop down with them (see classify.ProtectedProcess, which
 // goes by the real file, not by the name).
 func (e *Engine) touchable(pid uint32, image string) bool {
@@ -374,10 +374,10 @@ func (e *Engine) evasion(pid uint32) string {
 	return m.why
 }
 
-// ownCopy: the reader is a copy of ABA's own program. Running as
-// administrator that's ABA's own tooling. Not elevated, it's something else
-// using ABA's program as a disguise (started it and injected code into it):
-// nothing in ABA reads a bait without admin rights.
+// ownCopy: the reader is a copy of VexWard's own program. Running as
+// administrator that's VexWard's own tooling. Not elevated, it's something else
+// using VexWard's program as a disguise (started it and injected code into it):
+// nothing in VexWard reads a bait without admin rights.
 func (e *Engine) ownCopy(pid uint32, image string) (self, disguise bool) {
 	if !e.Ops.IsSelf(image) {
 		return false, false
@@ -454,7 +454,7 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 	// ComputerDefaults.exe), and were caught only by the event log, a second
 	// later, after their first reads. An elevated program is judged by the
 	// same verdict the event log would give its read, so an admin tool (signed,
-	// or trusted) isn't frozen here either. ABA's own tooling (doctor, bait
+	// or trusted) isn't frozen here either. VexWard's own tooling (doctor, bait
 	// adoption) runs as administrator and is never frozen; and as in the event
 	// log, an admin tool's reads don't count towards a sweep, a team or
 	// wrecking (see sweepable).
@@ -475,7 +475,7 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 		// write to whose signature couldn't be checked in time: not a
 		// reason to freeze it on the spot. The event log judges its read.
 		// (Only a slow check: one the program kept from happening, holding
-		// its file or behind a link, counts as no signature; and ABA being
+		// its file or behind a link, counts as no signature; and VexWard being
 		// too busy to look is no reason to let anything go.)
 		done(false)
 		return false, image + "'s signature couldn't be checked in time" + asAdmin
@@ -527,8 +527,8 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 		}
 	}
 	if !v.Builtin && !v.DecoyOwner {
-		// (Elevated copies of ABA were let through above; one that isn't
-		// elevated is something using ABA's program as a disguise.)
+		// (Elevated copies of VexWard were let through above; one that isn't
+		// elevated is something using VexWard's program as a disguise.)
 		if _, disguise := e.ownCopy(pid, image); disguise {
 			v = evasive(v, disguiseWhy)
 		} else if why := e.evasion(pid); why != "" && !cls.TricksAllowed(image, pid, baitID, &sig) {
@@ -723,16 +723,16 @@ func (e *Engine) baitRef(id string) classify.Bait {
 	return b
 }
 
-// adopted is baits.Adopted, without ever opening one of ABA's own baits to
+// adopted is baits.Adopted, without ever opening one of VexWard's own baits to
 // find out. Where the browser isn't installed, the file it would list its
-// profiles in belongs to ABA's fake browser (a decoy) and is itself a bait,
+// profiles in belongs to VexWard's fake browser (a decoy) and is itself a bait,
 // so nothing real has taken an embedded profile through it. And reading it
 // can hang: an instant decision runs while the bait's oplock is held with a
-// program paused inside its open (see package instant), and ABA's own open
+// program paused inside its open (see package instant), and VexWard's own open
 // of that file would wait for the very oplock the decision is holding. That
 // froze find.exe in CI for good, mid-sweep, as it went from Discord's data to
 // the fake Brave's Local State: deciding about it asked whether a real Brave
-// had adopted ABA's fake profile inside it (see probe.go's browserCandidates).
+// had adopted VexWard's fake profile inside it (see probe.go's browserCandidates).
 func (e *Engine) adopted(s baits.Spec, u config.UserInfo) bool {
 	if idx := baits.ProfilesIndex(s, u); idx != "" {
 		if _, bait := e.IsBait(idx); bait {
@@ -858,7 +858,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// verdict, whatever it is.
 	trap := access == "swap" || access == "mine" || access == "password"
 	// Windows' event doesn't say when the program started, and one read from
-	// where ABA left off can be hours old: if the process at its PID now
+	// where VexWard left off can be hours old: if the process at its PID now
 	// started after the event, the one that did it has exited and the PID is
 	// another program's. That one is never looked at, frozen or killed for it.
 	gone := false
@@ -1025,7 +1025,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	if !test {
 		self, d := e.ownCopy(oa.PID, image)
 		if self {
-			return // ABA's own tooling, running as administrator (doctor, bait adoption…)
+			return // VexWard's own tooling, running as administrator (doctor, bait adoption…)
 		}
 		disguise = d
 	}
@@ -1071,7 +1071,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	// One of your rules covers it: done, unless it used a trick to dodge
 	// detection (decided further down). Only a rule an administrator made for
 	// exactly that covers a trick (`vexward ignore add --allow-tricks`), and none
-	// covers a copy of ABA.
+	// covers a copy of VexWard.
 	tricky := oa.Alias != "" || e.evasion(oa.PID) != ""
 	tricksOK := false
 	if tricky && !disguise && image != "" && cls.HasTricksRule() {
@@ -1118,7 +1118,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		sig = e.Ops.Verify(image)
 	}
 	ownerHeld := false
-	// What's frozen before its verdict, while ABA takes long to decide, is on
+	// What's frozen before its verdict, while VexWard takes long to decide, is on
 	// record as pending (a service that stops meanwhile lets it go when it
 	// starts again); off the record once handle is done with it.
 	var pendingDone func()
@@ -1315,7 +1315,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		}
 	}
 	if v.DecoyOwner && !v.Host && embedded(baitID) {
-		v = e.tookVerdict(image, baitID) // listed as its own before ABA even looked
+		v = e.tookVerdict(image, baitID) // listed as its own before VexWard even looked
 	}
 	if startedAs != "" {
 		v.Reasons = append(v.Reasons, "its file was renamed after it started (it was started as "+startedAs+")")
@@ -1666,7 +1666,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 			if c := in.copy; c != nil && c.inst != nil && c.inst.Main != host.inst.Main && !e.inInstance(*host, c.inst.Main) {
 				// A second copy of the browser a stealer runs its code in:
 				// all of that copy, and what started it unless that's one of
-				// Windows' own, ABA, or beyond reach.
+				// Windows' own, VexWard, or beyond reach.
 				root = c.inst.Main
 				if c.starter == starterUntrusted || c.starter == starterWarn {
 					if e.Ops.CreateTime(c.inst.Starter) == c.inst.StarterCreate && e.touchable(c.inst.Starter, c.inst.StarterImage) && !e.Ops.IsSelf(c.inst.StarterImage) && e.frozenBy(c.inst.Starter, c.inst.StarterCreate) == "" {
@@ -2564,7 +2564,7 @@ const ancestorDepth = 8 // as deep as Ops.Ancestors goes: a coding agent's chain
 
 // ancestors are the processes that started pid, parent first: the running
 // ones (liveAncestors), and where that list ends because one of them is
-// gone, on from ABA's record of what started what (Ops.Lineage), those that
+// gone, on from VexWard's record of what started what (Ops.Lineage), those that
 // have exited marked so. A fake app that starts a signed Java on its jar and
 // closes (issue #101) is still named as the Java's launcher. The record is as
 // careful as liveAncestors: where it can't be sure, the list ends.
@@ -2804,13 +2804,13 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 	}
 }
 
-// ClipboardBait is the bait ID of the fake wallet address ABA puts on the
+// ClipboardBait is the bait ID of the fake wallet address VexWard puts on the
 // clipboard (package clipbait). It's not a file, so it's never in the index.
 const ClipboardBait = "clipboard"
 
 const clipboardBaitName = "Clipboard (a fake wallet address)"
 
-// swapVerdict: a program replaced ABA's fake wallet address with another
+// swapVerdict: a program replaced VexWard's fake wallet address with another
 // address. Nothing legitimate does that, whatever it is and whoever signed
 // it, so it's critical; no rule makes it otherwise.
 func swapVerdict(sw *detect.Swap) classify.Verdict {

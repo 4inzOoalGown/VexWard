@@ -1,4 +1,4 @@
-// Settings › NetShield: ABA's DNS filter. A hero (on/off, today's blocks as
+// Settings › NetShield: VexWard's DNS filter. A hero (on/off, today's blocks as
 // a ring by kind, pause), the lists behind an expander (collapsed: a row of
 // pucks, one per kind; open: every list with its switch), what was blocked
 // lately (each with Unblock), and the sites you unblocked.

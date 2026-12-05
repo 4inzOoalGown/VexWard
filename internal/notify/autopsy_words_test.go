@@ -166,7 +166,7 @@ func TestAutopsyHeadlineInEveryLanguage(t *testing.T) {
 	}
 }
 
-// The app gets the headline in each language ABA speaks.
+// The app gets the headline in each language VexWard speaks.
 func TestAutopsyHeadlines(t *testing.T) {
 	a := &alerts.Alert{Autopsy: &alerts.Autopsy{Answer: alerts.AnswerUnknown, Sent: alerts.SentNothing, Unsure: []string{"it ran before VexWard was watching"},
 		Headline: "VexWard can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this PC. You don't need to change anything."}}

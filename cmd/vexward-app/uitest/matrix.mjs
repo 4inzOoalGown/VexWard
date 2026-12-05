@@ -54,14 +54,14 @@ export async function openScreen(browser, base, name, lang, theme, { width = 144
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(`${base}?manual=1&fast=1&${q}&theme=${theme}&lang=${lang}${extra ? '&' + extra : ''}`);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
-  const step = (a, b) => page.evaluate(([x, y]) => { for (let t = x; t <= y; t += .25) window.__aba.frame(t); }, [a, b]);
+  const step = (a, b) => page.evaluate(([x, y]) => { for (let t = x; t <= y; t += .25) window.__vexward.frame(t); }, [a, b]);
   await step(0, 9);
   for (const a of (act || '').split(',').filter(Boolean)) {
-    if (a.startsWith('tab:')) { await page.evaluate(tab => window.__aba.screens.settings.tab(tab), a.slice(4)); await step(9, 14); }
+    if (a.startsWith('tab:')) { await page.evaluate(tab => window.__vexward.screens.settings.tab(tab), a.slice(4)); await step(9, 14); }
     if (a === 'kill') { await page.locator('#caught [data-act=kill]').click(); await page.waitForTimeout(400); await step(9, 14); }
-    if (a === 'tall') { await page.evaluate(() => window.__aba.revealAll()); }
+    if (a === 'tall') { await page.evaluate(() => window.__vexward.revealAll()); }
     if (a.startsWith('tour:')) { for (let i = 0; i < +a.slice(5); i++) { await page.locator('#welcome .wl-foot .btn.primary').click(); await page.waitForTimeout(250); } await step(9, 14); }
     if (a === 'undo') { await page.locator('.r-undo .ud-btns .btn').first().click(); await page.locator('.r-undo .ud-btns .btn.primary').first().waitFor(); await page.waitForTimeout(200); await step(9, 14); }
     if (a === 'news') { await page.waitForSelector('#whatsnew:not([hidden])'); await step(9, 14); }
@@ -120,7 +120,7 @@ if (process.argv[1] && process.argv[1].endsWith('matrix.mjs')) {
     const { page, ctx, errors } = await openScreen(browser, srv.url, name, lang, theme, { extra });
     const issues = await overflowCheck(page);
     if (errors.length) issues.push(...errors.map(e => ({ what: 'error', text: e })));
-    if (tall) { const hgt = await page.evaluate(() => window.__aba.reportHeight()); await page.setViewportSize({ width: 1440, height: Math.min(6000, hgt + 60) }); await page.evaluate(() => window.__aba.revealAll()); await page.waitForTimeout(150); }
+    if (tall) { const hgt = await page.evaluate(() => window.__vexward.reportHeight()); await page.setViewportSize({ width: 1440, height: Math.min(6000, hgt + 60) }); await page.evaluate(() => window.__vexward.revealAll()); await page.waitForTimeout(150); }
     await page.screenshot({ path: path.join(outDir, `${name}--${lang}--${theme}.png`) });
     if (issues.length) report[`${name}--${lang}--${theme}`] = issues;
     await ctx.close();

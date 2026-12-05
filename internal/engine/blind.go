@@ -34,7 +34,7 @@ const DefenderWatchName = "Defender and browser protection (VexWard's watch)"
 
 // blindRepeat is how long one change (by its Key) is reported once: Windows
 // reports some twice within seconds (Defender's log and the policy watch).
-// Made again after that (a stealer putting back what ABA undid), it's news.
+// Made again after that (a stealer putting back what VexWard undid), it's news.
 const blindRepeat = 30 * time.Second
 
 // blindCase is an alert about one program's changes, which its next
@@ -112,7 +112,7 @@ func (e *Engine) handleBlind(oa *detect.Access) {
 		}
 	}
 	if pid == e.SelfPID || (image != "" && e.Ops.IsSelf(image)) {
-		return // ABA itself (putting something back)
+		return // VexWard itself (putting something back)
 	}
 	sig := provenance.Result{}
 	if strings.Contains(image, `\`) {

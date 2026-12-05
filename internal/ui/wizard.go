@@ -219,7 +219,7 @@ func newWizard(in WizardInput) *wizard {
 		ntfyServer = "https://ntfy.sh"
 	}
 	if ntfyTopic == "" {
-		ntfyTopic = "aba-" + strings.ToLower(randomWord())
+		ntfyTopic = "vexward-" + strings.ToLower(randomWord())
 	}
 	poApp, poUser := p.Pushover.AppToken, p.Pushover.UserKey
 	webhook := p.Discord.WebhookURL

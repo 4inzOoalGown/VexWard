@@ -212,7 +212,7 @@ func TestBlinderRunAgainIsFrozenAgain(t *testing.T) {
 }
 
 // reg.exe that has exited, with nothing known of what started it (the change
-// was made while ABA was stopped): the tool isn't called a stealer.
+// was made while VexWard was stopped): the tool isn't called a stealer.
 func TestOnlyTheToolKnown(t *testing.T) {
 	e, f := blindSetup("balanced")
 	f.gone[300] = true

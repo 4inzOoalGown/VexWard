@@ -105,7 +105,7 @@ func (s *server) minerTrap(on bool) {
 	}
 }
 
-// loadPools reads the list of mining pools installed next to ABA, and says
+// loadPools reads the list of mining pools installed next to VexWard, and says
 // whether there was one. Without it (an update from a version that had the
 // list built in, or an install from the bare exe), the trap goes on with the
 // names its redirect already sends to it, and the service fetches the list

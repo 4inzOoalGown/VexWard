@@ -1,14 +1,14 @@
 package main
 
 // What cookie stealers do to get past a browser's own encryption of its
-// cookies, reduced to the part ABA can see, for ABA's own tests: start the
+// cookies, reduced to the part VexWard can see, for VexWard's own tests: start the
 // genuine browser suspended, so it never runs as a browser and shows no
 // window, put a little code into it, and have that code open a file in the
 // browser's data from inside the browser.
 //
 // The code put into the browser opens the one file it's given, reads 16
 // bytes of it into its own stack and closes it again: it takes nothing,
-// keeps nothing and sends nothing (the file is one of ABA's baits, which
+// keeps nothing and sends nothing (the file is one of VexWard's baits, which
 // are fake anyway). It's the observable behaviour only: the genuine
 // browser's process opening a file, a moment after something else started
 // it suspended.
@@ -50,7 +50,7 @@ func startSuspended(exe string) (windows.ProcessInformation, error) {
 // openInside has the process h open file, read 16 bytes of it and close it
 // again, from a thread of its own (see the top of this file). It waits up to
 // wait for that thread, and says how many bytes it read (-1: it hadn't
-// finished, e.g. because ABA froze the browser in the middle of its open).
+// finished, e.g. because VexWard froze the browser in the middle of its open).
 func openInside(h windows.Handle, file string, wait time.Duration) (int, error) {
 	if runtime.GOARCH != "amd64" {
 		return 0, errors.New("only on x64")

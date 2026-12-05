@@ -44,7 +44,7 @@ func TestAppNewsNow(t *testing.T) {
 	}{
 		{"ready", fresh, true, true, "show"},
 		{"app not here yet", fresh, true, false, "wait"},
-		{"left out since (aba-app.off)", fresh, false, true, "drop"},
+		{"left out since (vexward-app.off)", fresh, false, true, "drop"},
 		{"two weeks without being able to run", old, true, false, "drop"},
 		{"late but ready", old, true, true, "show"},
 		{"no time on record", &config.State{AppNews: config.AppNewsOwed}, true, false, "wait"},

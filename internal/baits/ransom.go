@@ -13,7 +13,7 @@ package baits
 // begin with "!". On Windows a folder is listed in name order (NTFS keeps
 // its entries sorted, and FindFirstFile hands them out that way), and "!"
 // comes before every digit and letter, so in each folder that has one of
-// these, the bait is the first file a program going through it opens: ABA
+// these, the bait is the first file a program going through it opens: VexWard
 // freezes it there, before it has touched a file of yours in that folder.
 // On Linux and macOS the order a folder is listed in depends on the file
 // system (ext4 and APFS hand out entries in hash order), so there the bait
@@ -64,7 +64,7 @@ var (
 	earlyPhoto = []string{"!IMG_0001.jpg", "!DSC00001.jpg", "!Photo 0001.jpg", "!PXL_0001.jpg", "!IMG_0001 (2).jpg"}
 )
 
-// earlySpec is the early-warning bait for one folder (dir, "" while ABA
+// earlySpec is the early-warning bait for one folder (dir, "" while VexWard
 // doesn't know where it is: then there's nothing to plant, see Plan).
 func earlySpec(id, name, description string, dir func(u config.UserInfo) string, synced func(u config.UserInfo) string, files ...earlyFile) Spec {
 	return Spec{

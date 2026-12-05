@@ -5,10 +5,10 @@
 // eslogger can't be told which files to watch: it reports every open on the
 // Mac (on a busy one, thousands a second) as a line of JSON. So each line is
 // first searched for the bait paths as plain bytes, and only the few that
-// mention one are read as JSON. It reports after the fact: by the time ABA
+// mention one are read as JSON. It reports after the fact: by the time VexWard
 // hears of an open, the program may have read the file (a few milliseconds
 // earlier, typically). A native Endpoint Security client, once Apple grants
-// ABA the entitlement, would be told only about the baits and could hold the
+// VexWard the entitlement, would be told only about the baits and could hold the
 // opener inside its open, the way Linux and Windows do; it would replace
 // eslogger behind the same Watcher.
 //
@@ -479,7 +479,7 @@ func (w *Watcher) line(line []byte) {
 		return
 	}
 	if e.Process.AuditToken.Pid == self {
-		return // ABA's own service planting and checking baits
+		return // VexWard's own service planting and checking baits
 	}
 	if isStore {
 		w.StoreLines.Add(1)

@@ -38,7 +38,7 @@ func TestOutermostPersonIsWhoeverSignedIn(t *testing.T) {
 	}
 	// An administrator over SSH: their own login session.
 	ssh := map[uint32]proc{
-		900: {800, "0"},   // aba
+		900: {800, "0"},   // vexward
 		800: {700, "0"},   // sudo
 		700: {600, "502"}, // shell
 		600: {500, "502"}, // sshd: admin@ttys001
@@ -82,7 +82,7 @@ func TestFillOwnersAndPlanter(t *testing.T) {
 	f := func(u config.UserInfo, name string) []config.BaitFile {
 		return []config.BaitFile{{Path: filepath.Join(u.Profile, "Desktop", name)}}
 	}
-	// An older ABA, set up for Alex, then run again by Sam: the settings say
+	// An older VexWard, set up for Alex, then run again by Sam: the settings say
 	// Sam, the baits are Alex's (and one planted since in Sam's folders).
 	st := &config.State{Baits: map[string]*config.BaitState{
 		"passwords": {ID: "passwords", Files: f(alex, "passwords.txt"), CreatedAt: t0},

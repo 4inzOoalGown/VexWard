@@ -226,7 +226,7 @@ func (s *server) startWatching(ctx context.Context) {
 					blind = time.Now()
 				}
 				// Two minutes without it: say so, once, on the desktop and the
-				// phone. Without Full Disk Access ABA sees nothing at all.
+				// phone. Without Full Disk Access VexWard sees nothing at all.
 				if !told && time.Since(blind) > 2*time.Minute {
 					told = true
 					go s.safe("access alert", func() {

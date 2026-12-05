@@ -65,7 +65,7 @@ func Looks(s string) bool {
 
 // Lookalike makes an address that has the shape of a real one, so a
 // clipper's pattern matches it, but a wrong checksum, so every wallet refuses
-// it. Real baits come from Keys (valid, and ABA holds their keys); lookalikes
+// it. Real baits come from Keys (valid, and VexWard holds their keys); lookalikes
 // are what's used without them, and what the fake clippers in tests swap in.
 func Lookalike(c Coin) string {
 	for {

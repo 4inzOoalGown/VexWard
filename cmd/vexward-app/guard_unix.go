@@ -12,15 +12,15 @@ package main
 
 /*
 #include <stdlib.h>
-void aba_guard_try(void);
-int aba_guard_state(void);
-long aba_guard_count(int which);
-const char *aba_guard_last(void);
-const char *aba_engine(void);
-const char *aba_guard_trouble(void);
-void aba_guard_debug(int on);
-void aba_gl_renderer(char *out, int n);
-void aba_show_private(const char *title, const char *text);
+void vexward_guard_try(void);
+int vexward_guard_state(void);
+long vexward_guard_count(int which);
+const char *vexward_guard_last(void);
+const char *vexward_engine(void);
+const char *vexward_guard_trouble(void);
+void vexward_guard_debug(int on);
+void vexward_gl_renderer(char *out, int n);
+void vexward_show_private(const char *title, const char *text);
 */
 import "C"
 
@@ -48,8 +48,8 @@ func allowedNavigation(uri string) bool {
 	return u.Scheme == "wails" && u.Host == "wails" && u.User == nil && u.Opaque == "" && u.Port() == ""
 }
 
-//export abaAllowedNavigation
-func abaAllowedNavigation(uri *C.char) C.int {
+//export vexwardAllowedNavigation
+func vexwardAllowedNavigation(uri *C.char) C.int {
 	if allowedNavigation(C.GoString(uri)) {
 		return 1
 	}
@@ -70,17 +70,17 @@ func newGuard() *guard { return &guard{done: make(chan struct{})} }
 func (g *guard) attach(ctx context.Context, _ string) {
 	var err error
 	for end := time.Now().Add(15 * time.Second); ; {
-		switch C.aba_guard_state() {
+		switch C.vexward_guard_state() {
 		case 1:
 			err = nil
 		case -1:
-			err = errors.New("guard: " + C.GoString(C.aba_guard_last()))
+			err = errors.New("guard: " + C.GoString(C.vexward_guard_last()))
 		default:
 			if time.Now().After(end) {
 				err = errors.New("guard: the WebView never appeared")
 				break
 			}
-			C.aba_guard_try()
+			C.vexward_guard_try()
 			time.Sleep(100 * time.Millisecond)
 			continue
 		}
@@ -110,9 +110,9 @@ func (g *guard) wait(d time.Duration) error {
 
 func (g *guard) status() GuardStatus {
 	s := GuardStatus{
-		Navigations: int64(C.aba_guard_count(0)), Frames: int64(C.aba_guard_count(1)),
-		NewWindows: int64(C.aba_guard_count(2)), Downloads: int64(C.aba_guard_count(3)),
-		LastBlocked: C.GoString(C.aba_guard_last()),
+		Navigations: int64(C.vexward_guard_count(0)), Frames: int64(C.vexward_guard_count(1)),
+		NewWindows: int64(C.vexward_guard_count(2)), Downloads: int64(C.vexward_guard_count(3)),
+		LastBlocked: C.GoString(C.vexward_guard_last()),
 	}
 	select {
 	case <-g.done:
@@ -130,14 +130,14 @@ func (g *guard) status() GuardStatus {
 }
 
 // permissionsDenied: what the guard turned down (notifications, camera…).
-func permissionsDenied() int64 { return int64(C.aba_guard_count(4)) }
+func permissionsDenied() int64 { return int64(C.vexward_guard_count(4)) }
 
-func engineName() string { return C.GoString(C.aba_engine()) }
+func engineName() string { return C.GoString(C.vexward_engine()) }
 
 // glRenderer is the OpenGL renderer programs get here ("" if unknown).
 func glRenderer() string {
 	buf := make([]byte, 256)
-	C.aba_gl_renderer((*C.char)(unsafe.Pointer(&buf[0])), C.int(len(buf)))
+	C.vexward_gl_renderer((*C.char)(unsafe.Pointer(&buf[0])), C.int(len(buf)))
 	return C.GoString((*C.char)(unsafe.Pointer(&buf[0])))
 }
 
@@ -150,13 +150,13 @@ var softwareRe = regexp.MustCompile(`(?i)llvmpipe|softpipe|swrast|swiftshader|la
 
 // pageTrouble: what went wrong with the page's own process or its loading
 // ("" if nothing), for the self-test and the debug log.
-func pageTrouble() string { return C.GoString(C.aba_guard_trouble()) }
+func pageTrouble() string { return C.GoString(C.vexward_guard_trouble()) }
 
 // debugPage: the page's console messages go to standard output (the
 // self-test on a machine without a screen of its own).
 func debugPage(on bool) {
 	if on {
-		C.aba_guard_debug(1)
+		C.vexward_guard_debug(1)
 	}
 }
 
@@ -166,6 +166,6 @@ func showPrivate(title, text string) error {
 	t, x := C.CString(title), C.CString(text)
 	defer C.free(unsafe.Pointer(t))
 	defer C.free(unsafe.Pointer(x))
-	C.aba_show_private(t, x)
+	C.vexward_show_private(t, x)
 	return nil
 }

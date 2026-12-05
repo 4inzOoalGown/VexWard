@@ -42,7 +42,7 @@ func (s *Server) Start() error {
 	if s.running {
 		return nil
 	}
-	// macOS: ABA's address isn't on the loopback interface by itself.
+	// macOS: VexWard's address isn't on the loopback interface by itself.
 	if err := PrepareAddr(s.Addr); err != nil {
 		return err
 	}

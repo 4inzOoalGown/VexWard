@@ -1,4 +1,4 @@
-// Caught: what ABA caught, what it did about it, and the decision. Opens by
+// Caught: what VexWard caught, what it did about it, and the decision. Opens by
 // itself on a catch. Every word about the program is the program's own
 // (its name, where it sent): shown as text, never as markup.
 import { h, $, fill, offset, span, count, date, dayTime, now, cap, bytes } from '../dom.js';
@@ -18,7 +18,7 @@ export function headWord(a) {
   if (a.keptRunning && a.cutOff) return [t('head.cutOff'), 'ice'];
   if (a.frozenNow) return [t('head.frozen'), 'ice'];
   if (a.test) return [t('head.test'), 'ok'];
-  // (no program was caught: ABA telling you something about itself, AlertRow.notice)
+  // (no program was caught: VexWard telling you something about itself, AlertRow.notice)
   if (a.notice) return [t('head.notice'), 'warn'];
   if (a.isolated) return [t('head.offline'), 'ice'];
   switch (a.outcome) {
@@ -75,7 +75,7 @@ export function sigWords(f) {
 export const signedBy = signer => t('caught.signedBy', { signer }).replace(/\.\.$/, '.');
 
 // What the report found, in a few words of the app's language (the report
-// itself, ABA's autopsy, is written in English): from its tone and what
+// itself, VexWard's autopsy, is written in English): from its tone and what
 // left the PC, never more than that says.
 export function gist(r) {
   if (r.dataLeft === 'nothing') return t('gist.nothingLeft');
@@ -158,7 +158,7 @@ export function createCaught(app) {
     } else if (a.test) l2 = tx('caught.test', { lat: a.latencyMs ? 'yes' : 'no', latency: lat });
     else {
       const done = a.did.filter(d => d.ok).map(d => goT(d.words));
-      if (done.length) l2 = tx('caught.abaDid', { what: done.join(t('caught.didJoin')) });
+      if (done.length) l2 = tx('caught.vexwardDid', { what: done.join(t('caught.didJoin')) });
       else if (a.outcome === 'noted') l2 = [t('caught.noted')];
       else if (a.outcome === 'alerted') l2 = [t(a.notice ? 'caught.notice' : 'caught.alerted')];
       if (a.note && a.status === 'resolved' && !/^(killed|test)$/.test(a.note)) l2.push(' ', t('caught.note', { note: cap(goT(a.note)) }));

@@ -88,7 +88,7 @@ func ParseQuestion(m []byte) (q Question, ok bool) {
 	return q, true
 }
 
-// reply makes ABA's own answer to query m: rcode, and the address for an A
+// reply makes VexWard's own answer to query m: rcode, and the address for an A
 // or AAAA question (nil: no address, "NODATA").
 func reply(m []byte, q Question, rcode uint16, addr []byte, ttl uint32) []byte {
 	b := make([]byte, 12, q.End+16+len(addr))
@@ -119,7 +119,7 @@ func reply(m []byte, q Question, rcode uint16, addr []byte, ttl uint32) []byte {
 		soa := []byte{0xC0, 0x0C, 0, 6, 0, 1, 0, 0, 0, 0, 0, 0}
 		binary.BigEndian.PutUint32(soa[6:], ttl)
 		rdata := []byte{
-			3, 'a', 'b', 'a', 0, // mname "aba."
+			3, 'a', 'b', 'a', 0, // mname "vexward."
 			3, 'a', 'b', 'a', 0, // rname
 		}
 		for _, v := range []uint32{1, 3600, 600, 86400, ttl} {

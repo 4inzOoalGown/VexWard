@@ -1,14 +1,14 @@
 package clipbait
 
-// The guard the way ABA really runs it: started by a service, as SYSTEM, in
+// The guard the way VexWard really runs it: started by a service, as SYSTEM, in
 // the session of whoever is logged on (session.StartSystem), against fake
 // clippers running as that person, at their (lower) integrity level. Needs
 // administrator rights, so it only runs when asked:
 //
-//	set ABA_CLIPBAIT_SYSTEM=1, then run the test binary elevated with
+//	set VEXWARD_CLIPBAIT_SYSTEM=1, then run the test binary elevated with
 //	-test.run TestSystemGuard
 //
-// It installs a temporary service (ABAClipbaitTest) running this test binary,
+// It installs a temporary service (VexWardClipbaitTest) running this test binary,
 // and removes it again. Still nothing touches the real clipboard: the guard,
 // once running as SYSTEM in the session, moves into a private window station
 // that it lets the person's account join, and starts the fakes in there.
@@ -33,7 +33,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/session"
 )
 
-const testService = "ABAClipbaitTest"
+const testService = "VexWardClipbaitTest"
 
 // systemReport is one line the SYSTEM guard writes.
 type systemReport struct {
@@ -54,8 +54,8 @@ type systemReport struct {
 }
 
 func TestSystemGuard(t *testing.T) {
-	if os.Getenv("ABA_CLIPBAIT_SYSTEM") != "1" {
-		t.Skip("set ABA_CLIPBAIT_SYSTEM=1 and run elevated")
+	if os.Getenv("VEXWARD_CLIPBAIT_SYSTEM") != "1" {
+		t.Skip("set VEXWARD_CLIPBAIT_SYSTEM=1 and run elevated")
 	}
 	ids, _ := session.ActiveSessions()
 	if len(ids) == 0 {
@@ -165,7 +165,7 @@ func TestSystemGuard(t *testing.T) {
 // when the test binary is started as one of them. It reports whether it did.
 func systemSide(args []string) bool {
 	switch args[0] {
-	case "clipbait-service": // as the temporary service: start the guard the way ABA does
+	case "clipbait-service": // as the temporary service: start the guard the way VexWard does
 		if len(args) < 3 {
 			return true
 		}

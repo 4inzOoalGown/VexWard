@@ -5,7 +5,7 @@
 # that read a real key before the bait and of one that didn't, uninstall,
 # and a check that nothing is left behind.
 #
-#   scripts/e2e-linux.sh <aba binary> <grabber binary> <notifyd binary>
+#   scripts/e2e-linux.sh <vexward binary> <grabber binary> <notifyd binary>
 #
 # Run it as an ordinary user with passwordless sudo on a THROWAWAY machine (CI
 # does, on GitHub's ubuntu-latest): it installs a root service, plants baits
@@ -17,15 +17,15 @@
 
 set -uo pipefail
 
-ABA_BIN=$(readlink -f "${1:?usage: e2e-linux.sh <aba> <grabber>}")
-GRABBER=$(readlink -f "${2:?usage: e2e-linux.sh <aba> <grabber>}")
-NOTIFYD=$(readlink -f "${3:?usage: e2e-linux.sh <aba> <grabber> <notifyd>}")
+VEXWARD_BIN=$(readlink -f "${1:?usage: e2e-linux.sh <vexward> <grabber>}")
+GRABBER=$(readlink -f "${2:?usage: e2e-linux.sh <vexward> <grabber>}")
+NOTIFYD=$(readlink -f "${3:?usage: e2e-linux.sh <vexward> <grabber> <notifyd>}")
 DATA=/var/lib/file-access-monitor
 PROG=/usr/local/lib/file-access-monitor
 UNIT=file-access-monitor.service
 FROZEN=file-access-monitor.frozen
 ME=$(id -un); MY_UID=$(id -u); MY_GID=$(id -g)
-OUT=$(mktemp -d /tmp/aba-e2e.XXXXXX); chmod 755 "$OUT"
+OUT=$(mktemp -d /tmp/vexward-e2e.XXXXXX); chmod 755 "$OUT"
 PHONE=127.0.0.1:18723   # where the stand-in for the phone listens
 # With SELinux on (Fedora), what systemd-run starts runs in systemd's own
 # domain, which may not run programs from a home folder. What a person starts
@@ -69,7 +69,7 @@ alive()  { [ -d "/proc/$1" ] && ! grep -q '^State:.*Z' "/proc/$1/status" 2>/dev/
 # launch NAME CMD...: start CMD as this user, from systemd (not from this
 # script), and print its PID.
 launch() {
-  local name="aba-e2e-$1-$RANDOM$RANDOM"; shift
+  local name="vexward-e2e-$1-$RANDOM$RANDOM"; shift
   echo "$name" >> "$OUT/units"
   sudo systemd-run --quiet --collect --unit "$name" "${ASUSER[@]}" \
     --setenv HOME="$HOME" --setenv USER="$ME" --working-directory "$HOME" "${ENVX[@]}" "$@" || return 1
@@ -102,9 +102,9 @@ wait_alert() {
 wait_until() { local i; for i in $(seq 1 "$1"); do if "${@:2}"; then return 0; fi; sleep 0.2; done; return 1; }
 has_line() { grep -q "$1" "$2" 2>/dev/null; }
 field() { jq -r "$2" <<<"$1"; }
-# A command that changes settings (aba trust, aba bait add) signals the
+# A command that changes settings (vexward trust, vexward bait add) signals the
 # service and returns at once; the service takes the change in a moment
-# later. So: r=$(reloads); sudo aba trust ...; wait_reloaded "$r"
+# later. So: r=$(reloads); sudo vexward trust ...; wait_reloaded "$r"
 reloads() { sudo grep -c 'configuration reloaded' "$DATA/service.log" 2>/dev/null || true; }
 reloaded_since() { [ "$(reloads)" -gt "$1" ]; }
 wait_reloaded() { wait_until 75 reloaded_since "$1" || fail "the service didn't take in the new settings within 15 s"; }
@@ -135,7 +135,7 @@ expect_frozen() {
 # down what and why, and lets them go; an isolation of the machine that
 # outlasts its test by far is lifted too, so the runner can report. A guard
 # that had to step in fails the run. (CI prints its log after this step, too.)
-GUARD_LOG=/var/tmp/aba-e2e-guard.log
+GUARD_LOG=/var/tmp/vexward-e2e-guard.log
 GUARD='
 log=$1; shift; data=/var/lib/file-access-monitor; iso=0; n=0
 say() { echo "$(date -u +%T.%N | cut -c1-12) $*" >> "$log"; }
@@ -152,7 +152,7 @@ report() {
   tail -n 40 $data/service.log >> "$log" 2>/dev/null
 }
 release() {
-  /usr/local/bin/aba release >> "$log" 2>&1
+  /usr/local/bin/vexward release >> "$log" 2>&1
   for p in "$@"; do grep -q file-access-monitor "/proc/$p/cgroup" 2>/dev/null && echo "$p" > /sys/fs/cgroup/cgroup.procs; done
 }
 while :; do
@@ -175,12 +175,12 @@ done'
 start_guard() {
   local p=$$ up=()
   while [ "${p:-0}" -gt 1 ]; do up+=("$p"); p=$(awk '/^PPid:/{print $2}' "/proc/$p/status" 2>/dev/null); done
-  sudo systemctl stop aba-e2e-guard 2>/dev/null; sudo rm -f "$GUARD_LOG"
-  sudo systemd-run --quiet --collect --unit aba-e2e-guard /bin/bash -c "$GUARD" aba-e2e-guard "$GUARD_LOG" "${up[@]}" \
+  sudo systemctl stop vexward-e2e-guard 2>/dev/null; sudo rm -f "$GUARD_LOG"
+  sudo systemd-run --quiet --collect --unit vexward-e2e-guard /bin/bash -c "$GUARD" vexward-e2e-guard "$GUARD_LOG" "${up[@]}" \
     || { echo "couldn't start the runner's guard" >&2; exit 1; }
   note "the runner's guard watches pids ${up[*]}"
 }
-stop_guard() { sudo systemctl stop aba-e2e-guard 2>/dev/null; return 0; }
+stop_guard() { sudo systemctl stop vexward-e2e-guard 2>/dev/null; return 0; }
 guard_stepped_in() { sudo test -s "$GUARD_LOG"; }
 
 trap 'cleanup_units; stop_guard' EXIT
@@ -191,7 +191,7 @@ start_guard
 [ -e "/etc/systemd/system/$UNIT" ] && fail "VexWard is already installed on this machine: this test is for a throwaway one"
 command -v jq >/dev/null || fail "jq is needed"
 mkdir -p "$HOME/Documents" "$HOME/Downloads" "$HOME/Desktop"
-"$ABA_BIN" --version || fail "the binary doesn't run"
+"$VEXWARD_BIN" --version || fail "the binary doesn't run"
 
 # A browser that's really used, if there is one to run: VexWard should plant a
 # fake profile inside it, and the browser should never touch that profile.
@@ -227,41 +227,41 @@ printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key: VexWard end-to-e
 
 # =====================================================================
 say "Install"
-sudo "$ABA_BIN" install --yes --preset balanced --learning 0 --auto-update=false || fail "aba install"
+sudo "$VEXWARD_BIN" install --yes --preset balanced --learning 0 --auto-update=false || fail "vexward install"
 check "the service is running" test "$(systemctl is-active "$UNIT")" = active
-check "aba is on the PATH" test "$(readlink -f /usr/local/bin/aba)" = "$PROG/aba"
-check "vexward is on the PATH" test "$(readlink -f /usr/local/bin/vexward)" = "$PROG/aba"
+check "vexward is on the PATH" test "$(readlink -f /usr/local/bin/vexward)" = "$PROG/vexward"
+check "aba is on the PATH" test "$(readlink -f /usr/local/bin/aba)" = "$PROG/vexward"
 check "the program belongs to root" test "$(stat -c '%U %a' "$PROG/famsvc")" = "root 755"
 check "state can't be read without root" bash -c "! cat $DATA/state.json >/dev/null 2>&1"
 check "alerts can't be listed without root" bash -c "! ls $DATA/alerts >/dev/null 2>&1"
 check "the log can't be read without root" bash -c "! cat $DATA/service.log >/dev/null 2>&1"
 check "secrets are root's alone" test "$(sudo stat -c '%U %a' "$DATA/secrets.json")" = "root 600"
-wait_until 150 bash -c "aba status --once 2>/dev/null | grep -q Protected" || { aba status --once; fail "the dashboard (without root) doesn't say Protected"; }
+wait_until 150 bash -c "vexward status --once 2>/dev/null | grep -q Protected" || { vexward status --once; fail "the dashboard (without root) doesn't say Protected"; }
 ok "dashboard without root: Protected"
-aba status --once | sed 's/^/      /'
-sudo aba doctor | sed 's/^/      /'
-has "Watching baits  *on, all" sudo aba doctor || fail "aba doctor doesn't say every bait is watched"
+vexward status --once | sed 's/^/      /'
+sudo vexward doctor | sed 's/^/      /'
+has "Watching baits  *on, all" sudo vexward doctor || fail "vexward doctor doesn't say every bait is watched"
 if [ "${#SECTX[@]}" -gt 0 ]; then
   check "SELinux: the program is labelled bin_t" test "$(stat -c %C "$PROG/famsvc" | cut -d: -f3)" = bin_t
   check "SELinux: the service runs as an ordinary service" test "$(ps -o label= -p "$(systemctl show -p MainPID --value "$UNIT")" | cut -d: -f3)" = unconfined_service_t
 fi
-sudo aba status --once >/dev/null || fail "aba status as root"
+sudo vexward status --once >/dev/null || fail "vexward status as root"
 
 say "Phone alerts"
 # The phone is a stand-in on this machine: ntfy.sh has a daily quota per
 # address, and GitHub's runners share addresses. VexWard is pointed at it the way
 # a self-hosted ntfy server would be set up, in its (root-only) secrets file.
-sudo systemd-run --quiet --collect --unit "aba-e2e-phone" "${ASUSER[@]}" "${ENVX[@]}" "$GRABBER" -serve "$PHONE" -out "$OUT/phone" || fail "couldn't start the stand-in phone"
-echo aba-e2e-phone >> "$OUT/units"
-printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"aba-e2e"}},"canary":{}}' "$PHONE" | base64 -w0 | sudo tee "$DATA/secrets.json" >/dev/null
+sudo systemd-run --quiet --collect --unit "vexward-e2e-phone" "${ASUSER[@]}" "${ENVX[@]}" "$GRABBER" -serve "$PHONE" -out "$OUT/phone" || fail "couldn't start the stand-in phone"
+echo vexward-e2e-phone >> "$OUT/units"
+printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"vexward-e2e"}},"canary":{}}' "$PHONE" | base64 -w0 | sudo tee "$DATA/secrets.json" >/dev/null
 check "secrets are still root's alone" test "$(sudo stat -c '%U %a' "$DATA/secrets.json")" = "root 600"
 r=$(reloads); sudo systemctl kill -s HUP "$UNIT" || fail "couldn't tell the service to reload"; wait_reloaded "$r"
-sudo aba phone test || fail "aba phone test"
-wait_until 50 has_line 'POST /aba-e2e | VexWard test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
-ok "aba phone test reached the phone"
+sudo vexward phone test || fail "vexward phone test"
+wait_until 50 has_line 'POST /vexward-e2e | VexWard test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
+ok "vexward phone test reached the phone"
 
 say "Baits"
-sudo aba bait list | sed 's/^/      /'
+sudo vexward bait list | sed 's/^/      /'
 for id in home-passwords documents-passwords desktop-passwords backup-codes keepass vivaldi brave opera yandex metamask electrum exodus atomic telegram discord filezilla ssh-key git-credentials aws; do
   f=$(bait_file "$id"); [ -n "$f" ] && [ -f "$f" ] || fail "bait $id wasn't planted ($f)"
   [ "$(stat -c %U "$f")" = "$ME" ] || fail "bait $f belongs to $(stat -c %U "$f"), not $ME"
@@ -295,11 +295,11 @@ armed=$(state | jq -r '.health[] | select(.name=="Instant freeze") | .detail')
 note "watching: $armed"
 
 # =====================================================================
-say "aba test"
-sudo aba test > "$OUT/test.txt" 2>&1 || { cat "$OUT/test.txt"; fail "aba test"; }
+say "vexward test"
+sudo vexward test > "$OUT/test.txt" 2>&1 || { cat "$OUT/test.txt"; fail "vexward test"; }
 sed 's/^/      /' "$OUT/test.txt"
-grep -q "Frozen" "$OUT/test.txt" || fail "aba test didn't freeze the fake stealer"
-ok "aba test caught and froze its fake stealer"
+grep -q "Frozen" "$OUT/test.txt" || fail "vexward test didn't freeze the fake stealer"
+ok "vexward test caught and froze its fake stealer"
 
 # =====================================================================
 say "A fake stealer opens a bait"
@@ -316,17 +316,17 @@ sleep 1
 frozen "$pid" && ! has_line '^READ' "$OUT/s1" || fail "the stealer got going again"
 ok "still frozen after SIGCONT, and it never read the bait"
 wait_until 200 sudo grep -q "phone alert sent for $id" "$DATA/service.log" || fail "the phone alert for $id didn't go out"
-wait_until 25 has_line 'POST /aba-e2e | .*free-game' "$OUT/phone" || fail "the alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
+wait_until 25 has_line 'POST /vexward-e2e | .*free-game' "$OUT/phone" || fail "the alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
 ok "the phone got the alert: $(grep 'free-game' "$OUT/phone" | head -1 | cut -c1-150)"
-sudo aba alerts | sed 's/^/      /'
-sudo aba alerts show "$id" | sed 's/^/      /'
-has "frozen" aba status --once || fail "the dashboard doesn't show that something is frozen"
+sudo vexward alerts | sed 's/^/      /'
+sudo vexward alerts show "$id" | sed 's/^/      /'
+has "frozen" vexward status --once || fail "the dashboard doesn't show that something is frozen"
 
-say "aba kill"
-sudo aba kill "$id" || fail "aba kill"
+say "vexward kill"
+sudo vexward kill "$id" || fail "vexward kill"
 gone() { ! alive "$1"; }
-wait_until 25 gone "$pid" || fail "pid $pid survived aba kill"
-wait_until 25 gone "$child" || fail "the stealer's helper survived aba kill"
+wait_until 25 gone "$pid" || fail "pid $pid survived vexward kill"
+wait_until 25 gone "$child" || fail "the stealer's helper survived vexward kill"
 ok "the stealer and what it started are gone"
 
 # =====================================================================
@@ -361,11 +361,11 @@ catpid=$(field "$a" .process.pid); id=$(field "$a" .id)
 frozen "$catpid" || fail "cat (pid $catpid) wasn't frozen"
 [ -s "$OUT/collected" ] && fail "the script got the bait's contents"
 ok "frozen, and the script got nothing ($(field "$a" '.verdict.reasons[0]'))"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 rm -f "$HOME/e2e-collect.sh"
 
 # =====================================================================
-say "aba resume"
+say "vexward resume"
 pid=$(launch stealer "$HOME/Downloads/free-game" -wait 2000 -out "$OUT/s2" "$PASSWORDS") || fail "couldn't start the fake stealer"
 # Its program was cut off by the first catch: it's moved to the cut-off group
 # as it starts (inside its exec, or a moment later). Where it was then is
@@ -373,18 +373,18 @@ pid=$(launch stealer "$HOME/Downloads/free-game" -wait 2000 -out "$OUT/s2" "$PAS
 wait_until 10 incut "$pid" || true
 before=$(cat "/proc/$pid/cgroup")
 id=$(expect_frozen "$pid" "$OUT/s2" "fake stealer") || exit 1
-sudo aba resume "$id" || fail "aba resume"
+sudo vexward resume "$id" || fail "vexward resume"
 wait_until 50 has_line '^DONE' "$OUT/s2" || fail "the resumed program didn't carry on: $(cat "$OUT/s2" 2>/dev/null)"
 frozen "$pid" && fail "still in the frozen group after resume"
 check "it's back in the control group it came from" test "$(cat "/proc/$pid/cgroup")" = "$before"
 check "nothing is left on record as frozen" test "$(state | jq '.frozen | length')" = 0
 kill -9 "$pid" 2>/dev/null
 
-say "aba trust"
+say "vexward trust"
 pid=$(launch stealer "$HOME/Downloads/free-game" -out "$OUT/s3" "$PASSWORDS") || fail "couldn't start the fake stealer"
 id=$(expect_frozen "$pid" "$OUT/s3" "fake stealer") || exit 1
 r=$(reloads)
-sudo aba trust "$id" || fail "aba trust"
+sudo vexward trust "$id" || fail "vexward trust"
 wait_reloaded "$r"
 wait_until 50 has_line '^DONE' "$OUT/s3" || fail "the trusted program didn't carry on"
 kill -9 "$pid" 2>/dev/null
@@ -395,7 +395,7 @@ frozen "$pid" && fail "a trusted program was frozen again"
 sleep 1
 check "a trusted program reads that bait without a new alert" test "$(alerts | jq length)" = "$count"
 kill -9 "$pid" 2>/dev/null
-sudo aba ignore list | sed 's/^/      /'
+sudo vexward ignore list | sed 's/^/      /'
 
 say "A desktop notification, with the choices as buttons"
 if [ -x /usr/bin/pkexec ] && [ -d /etc/polkit-1/rules.d ]; then
@@ -403,7 +403,7 @@ if [ -x /usr/bin/pkexec ] && [ -d /etc/polkit-1/rules.d ]; then
   printf 'polkit.addRule(function(action, subject) {
   if (action.id == "org.freedesktop.policykit.exec" && subject.user == "%s") return polkit.Result.YES;
 });
-' "$ME" | sudo tee /etc/polkit-1/rules.d/49-aba-e2e.rules >/dev/null
+' "$ME" | sudo tee /etc/polkit-1/rules.d/49-vexward-e2e.rules >/dev/null
 fi
 # A stand-in desktop: the user's session bus, and a notification service on it
 # that presses "Kill it" the way a person would.
@@ -425,23 +425,23 @@ grep -q "| Kill it, It's mine, Decide later$" <<<"$line" || fail "the notificati
 ok "the notification asks, with Windows' three choices as buttons"
 wait_until 50 has_line '^PRESSED' "$OUT/desk" || fail "the stand-in desktop didn't press the button"
 if [ -x /usr/bin/pkexec ] && [ -d /etc/polkit-1/rules.d ]; then
-  wait_until 100 gone "$pid" || fail "pressing Kill it didn't end it: $(tail -3 "$OUT/desk"; sudo journalctl -n 30 --no-pager | grep -i -E 'pkexec|polkit|aba' | tail -8)"
+  wait_until 100 gone "$pid" || fail "pressing Kill it didn't end it: $(tail -3 "$OUT/desk"; sudo journalctl -n 30 --no-pager | grep -i -E 'pkexec|polkit|vexward' | tail -8)"
   ok "pressing Kill it asked for administrator rights (pkexec) and ended the stealer"
 else
   wait_until 100 has_line 'needs administrator rights' "$OUT/desk" || fail "no word on how to answer without pkexec"
   ok "without pkexec, a notification says what to type instead"
-  sudo aba kill "$id" >/dev/null
+  sudo vexward kill "$id" >/dev/null
 fi
-sudo systemctl stop 'aba-e2e-desk-*' 'aba-e2e-popup-*' 2>/dev/null  # the stand-in would press Kill it on every alert from here on
+sudo systemctl stop 'vexward-e2e-desk-*' 'vexward-e2e-popup-*' 2>/dev/null  # the stand-in would press Kill it on every alert from here on
 
-say "aba release"
+say "vexward release"
 cp "$GRABBER" "$HOME/Downloads/other-game"; echo "different file, different fingerprint" >> "$HOME/Downloads/other-game"; chmod 755 "$HOME/Downloads/other-game"
 p1=$(launch other "$HOME/Downloads/other-game" -out "$OUT/r1" "$PASSWORDS") || fail "couldn't start the fake stealer"
 expect_frozen "$p1" "$OUT/r1" "first" >/dev/null || exit 1
 p2=$(launch other "$HOME/Downloads/other-game" -out "$OUT/r2" "$(bait_file ssh-key)") || fail "couldn't start the fake stealer"
 expect_frozen "$p2" "$OUT/r2" "second" >/dev/null || exit 1
-sudo aba release || fail "aba release"
-wait_until 50 has_line '^DONE' "$OUT/r1" && wait_until 50 has_line '^DONE' "$OUT/r2" || fail "aba release didn't let both run again"
+sudo vexward release || fail "vexward release"
+wait_until 50 has_line '^DONE' "$OUT/r1" && wait_until 50 has_line '^DONE' "$OUT/r2" || fail "vexward release didn't let both run again"
 check "nothing is left on record as frozen" test "$(state | jq '.frozen | length')" = 0
 kill -9 "$p1" "$p2" 2>/dev/null
 ok "everything frozen runs again"
@@ -467,9 +467,9 @@ check "its own user can't take it out of the cut-off group" bash -c "! echo $p2 
 if command -v nft >/dev/null; then
   check "its own user can't remove the rules" bash -c "! nft delete table inet file_access_monitor 2>/dev/null"
 fi
-has "Network cut-off" sudo aba doctor || fail "aba doctor doesn't report on the network cut-off"
-sudo aba doctor | grep 'Network' | sed 's/^/      /'
-sudo aba status --once | grep -i -E 'block|cut|internet' | sed 's/^/      /' || true
+has "Network cut-off" sudo vexward doctor || fail "vexward doctor doesn't report on the network cut-off"
+sudo vexward doctor | grep 'Network' | sed 's/^/      /'
+sudo vexward status --once | grep -i -E 'block|cut|internet' | sed 's/^/      /' || true
 say "... and stays cut off when the service restarts"
 sudo systemctl restart "$UNIT" || fail "couldn't restart the service"
 before=$(cat "$OUT/n2.net")
@@ -477,10 +477,10 @@ wait_until 50 bash -c "[ \"\$(cat '$OUT/n2.net')\" != '$before' ]" || fail "the 
 sleep 1
 has_line '^NET FAIL' "$OUT/n2.net" || fail "after a service restart the program got through: $(cat "$OUT/n2.net")"
 ok "still cut off after a restart ($(cut -c1-60 "$OUT/n2.net"))"
-sudo aba release || fail "aba release"
-wait_until 50 has_line '^NET OK' "$OUT/n2.net" || fail "after aba release the program still can't connect: $(cat "$OUT/n2.net")"
-incut "$p2" && fail "after aba release it's still in the cut-off group"
-ok "after aba release it reaches the listener again"
+sudo vexward release || fail "vexward release"
+wait_until 50 has_line '^NET OK' "$OUT/n2.net" || fail "after vexward release the program still can't connect: $(cat "$OUT/n2.net")"
+incut "$p2" && fail "after vexward release it's still in the cut-off group"
+ok "after vexward release it reaches the listener again"
 if command -v nft >/dev/null; then
   check "and VexWard's firewall table is gone" bash -c "! sudo nft list table inet file_access_monitor >/dev/null 2>&1"
 fi
@@ -493,7 +493,7 @@ a=$(wait_alert ".process.pid == $pid and .tier == \"critical\"") || fail "a swee
 [ "$(field "$a" '.verdict.swept | length')" -ge 3 ] || fail "not reported as a sweep: $(field "$a" '.verdict | tostring')"
 frozen "$pid" || fail "the sweeping program wasn't frozen"
 ok "frozen at the third app's data ($(field "$a" '.verdict.swept | join(", ")'))"
-sudo aba kill "$(field "$a" .id)" >/dev/null || fail "aba kill"
+sudo vexward kill "$(field "$a" .id)" >/dev/null || fail "vexward kill"
 
 say "A scheduled backup, trusted by its exact command"
 # tar of several apps' data, started by the system (as a timer would): a
@@ -507,14 +507,14 @@ pid=$(launch backup /usr/bin/env PATH=/usr/bin:/bin "${BACKUP[@]}") || fail "cou
 a=$(wait_alert ".process.pid == $pid and .tier == \"critical\"") || fail "a backup-like sweep by tar wasn't caught"
 id=$(field "$a" .id)
 r=$(reloads)
-sudo aba trust "$id" > "$OUT/trust.txt" 2>&1 || { cat "$OUT/trust.txt"; fail "aba trust on the sweep"; }
+sudo vexward trust "$id" > "$OUT/trust.txt" 2>&1 || { cat "$OUT/trust.txt"; fail "vexward trust on the sweep"; }
 sed 's/^/      /' "$OUT/trust.txt"
 wait_reloaded "$r"
-sudo aba ignore list | grep -q "run in $HOME" || fail "the rule isn't pinned to the folder: $(sudo aba ignore list)"
+sudo vexward ignore list | grep -q "run in $HOME" || fail "the rule isn't pinned to the folder: $(sudo vexward ignore list)"
 count=$(alerts | jq length)
 rm -f "$OUT/backup.tar"
 timeout 60 sudo systemd-run --quiet --wait --collect "${ASUSER[@]}" --setenv HOME="$HOME" --setenv PATH=/usr/bin:/bin --working-directory "$HOME" "${BACKUP[@]}" \
-  || fail "the trusted backup was stopped: $(alerts | jq -c "last | {tier, reasons: .verdict.reasons, cmd: .process.commandLine, dir: .process.dir}"); rules: $(sudo aba ignore list); $(sudo grep "trust rule" $DATA/service.log | tail -3)"
+  || fail "the trusted backup was stopped: $(alerts | jq -c "last | {tier, reasons: .verdict.reasons, cmd: .process.commandLine, dir: .process.dir}"); rules: $(sudo vexward ignore list); $(sudo grep "trust rule" $DATA/service.log | tail -3)"
 test -s "$OUT/backup.tar" || fail "the trusted backup didn't write its archive"
 sleep 1
 check "the trusted backup ran without a new alert" test "$(alerts | jq length)" = "$count"
@@ -523,7 +523,7 @@ launch replay "$HOME/Downloads/replay.sh" >/dev/null || fail "couldn't start the
 a=$(wait_alert '((.process.image // "") | test("/tar$")) and .tier == "critical" and (.verdict.reasons | join(" ") | test("replay.sh"))') \
   || fail "the backup's exact words, run by a script from Downloads, weren't caught"
 ok "the same words from a script nobody vouches for: frozen ($(field "$a" '[.verdict.reasons[] | select(test("replay.sh"))][0]' | cut -c1-110))"
-sudo aba kill "$(field "$a" .id)" >/dev/null
+sudo vexward kill "$(field "$a" .id)" >/dev/null
 rm -f "$HOME/Downloads/replay.sh"
 
 
@@ -534,7 +534,7 @@ id=$(expect_frozen "$pid" "$HOME/Downloads/e2e-l1" "through a hard link") || exi
 a=$(alerts | jq -c "map(select(.id == \"$id\")) | last")
 [ "$(field "$a" .verdict.evasion)" = true ] || fail "the hard link wasn't recognised as a trick: $(field "$a" '.verdict | tostring')"
 ok "recognised as the bait, and as a trick ($(field "$a" '.verdict.reasons[0]'))"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 
 # =====================================================================
 if [ -n "$CHROME" ]; then
@@ -571,7 +571,7 @@ ok "put back within moments, and the alert names $(field "$a" '.process.image') 
 [ "$(field "$a" '[.actions[]? | select(.action=="freeze" and .ok)] | length')" -ge 1 ] || fail "the deleter wasn't frozen: $(field "$a" '.actions | tostring')"
 wait_until 25 frozen "$pid" || fail "the deleter (pid $pid) isn't in the frozen group: $(cat /proc/$pid/cgroup 2>/dev/null)"
 ok "and it was frozen: $(field "$a" '.verdict.reasons[0]')"
-sudo aba kill "$(field "$a" .id)" >/dev/null || fail "aba kill"
+sudo vexward kill "$(field "$a" .id)" >/dev/null || fail "vexward kill"
 rm -f "$HOME/Downloads/wiper"
 echo "not the bait" > "$HOME/.e2e-swap"; mv "$HOME/.e2e-swap" "$PASSWORDS" || fail "couldn't rename a file over the bait"
 wait_until 50 bash -c "[ \$(sudo sh -c 'cat $DATA/alerts/*.json' | jq -s '[.[] | select(.kind==\"delete\")] | length') -ge 2 ]" || fail "a bait replaced by a rename over it wasn't reported"
@@ -590,7 +590,7 @@ rm -rf "$HOME/.config/vivaldi-moved"
 pid=$(launch stealer "$HOME/Downloads/other-game" -out "$OUT/s5" "$PASSWORDS") || fail "couldn't start the fake stealer"
 id=$(expect_frozen "$pid" "$OUT/s5" "restored bait") || exit 1
 ok "the restored bait is watched"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 
 say "A script deleting one bait with rm: put back and told, not stopped with what started it"
 # rm is how a shell deletes a file (cmd and PowerShell do it themselves): one
@@ -608,7 +608,7 @@ if command -v strace >/dev/null; then
   [ "$(field "$a" '[.actions[]? | select(.action=="freeze")] | length')" = 0 ] || fail "a script's rm of one bait was stopped: $(field "$a" '.actions | tostring')"
   frozen "$spid" && fail "the script that ran rm is frozen"
   ok "put back, and told ($(field "$a" '.verdict.reasons[0]' | cut -c1-100)); nothing frozen"
-  sudo systemctl stop 'aba-e2e-tidy-*' 2>/dev/null; rm -f "$HOME/e2e-tidy.sh"
+  sudo systemctl stop 'vexward-e2e-tidy-*' 2>/dev/null; rm -f "$HOME/e2e-tidy.sh"
 else
   note "no strace on this machine: skipped"
 fi
@@ -642,16 +642,16 @@ EV="$DATA/evidence/$id"
 sudo test -f "$EV/README.txt" && sudo test -f "$EV/autopsy.json" || fail "no evidence folder: $(sudo ls -la "$EV" 2>&1)"
 sudo sh -c "ls '$EV/program/'*.sample" >/dev/null 2>&1 || fail "no copy of the program in the evidence"
 check "the evidence is root's alone" test "$(sudo stat -c '%U %a' "$EV")" = "root 700"
-sudo aba autopsy "$id" > "$OUT/autopsy.txt" 2>&1 || { cat "$OUT/autopsy.txt"; fail "aba autopsy"; }
+sudo vexward autopsy "$id" > "$OUT/autopsy.txt" 2>&1 || { cat "$OUT/autopsy.txt"; fail "vexward autopsy"; }
 sed 's/^/      /' "$OUT/autopsy.txt" | head -40
-grep -q "SSH keys" "$OUT/autopsy.txt" || fail "aba autopsy doesn't name the SSH keys"
-sudo aba export-ioc "$id" -o "$OUT/ioc.json" || fail "aba export-ioc"
+grep -q "SSH keys" "$OUT/autopsy.txt" || fail "vexward autopsy doesn't name the SSH keys"
+sudo vexward export-ioc "$id" -o "$OUT/ioc.json" || fail "vexward export-ioc"
 jq -e --arg t "$TOKEN" '(.file.sha256 | length) == 64 and ([.sendingTo[]?.value] | index($t)) != null' "$OUT/ioc.json" >/dev/null || fail "export-ioc: $(cat "$OUT/ioc.json")"
 grep -q "$HOME" "$OUT/ioc.json" && fail "the shareable file names the home folder: $(cat "$OUT/ioc.json")"
 grep -q "BEGIN OPENSSH" "$OUT/ioc.json" && fail "the shareable file holds the key"
 ok "export-ioc: the program's fingerprint and the bot token, nothing of yours"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
-check "the evidence is still there after aba kill" sudo test -f "$EV/autopsy.json"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
+check "the evidence is still there after vexward kill" sudo test -f "$EV/autopsy.json"
 
 say "The autopsy: a stealer that only touched the bait"
 pid=$(launch stealer-b "$HOME/Downloads/stealer-b" -out "$OUT/b1" "$ELECTRUM") || fail "couldn't start the fake stealer"
@@ -662,22 +662,22 @@ field "$a" .autopsy.headline | grep -q "^No sign it read anything real" || fail 
 [ "$(field "$a" '[.autopsy.watched[]? | select(.store=="ssh" and .watched)] | length')" = 1 ] || fail "the SSH keys weren't watched the whole time: $(field "$a" '.autopsy.watched | tostring')"
 ok "$(field "$a" .autopsy.headline)"
 note "$(field "$a" '.autopsy.summary[0]')"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 
 # =====================================================================
 say "Strict: isolating the machine, with the phone alert still getting out"
 # A phone that isn't on this machine's loopback (which isolation leaves
 # alone): a server in a network namespace of its own, over a veth pair.
-NS=aba-e2e-phone; PHONE2=10.203.0.2:18724
-sudo ip netns add "$NS" && sudo ip link add aba-e2e-h type veth peer name aba-e2e-p && sudo ip link set aba-e2e-p netns "$NS" \
-  && sudo ip addr add 10.203.0.1/24 dev aba-e2e-h && sudo ip link set aba-e2e-h up \
-  && sudo ip netns exec "$NS" ip addr add 10.203.0.2/24 dev aba-e2e-p && sudo ip netns exec "$NS" ip link set aba-e2e-p up \
+NS=vexward-e2e-phone; PHONE2=10.203.0.2:18724
+sudo ip netns add "$NS" && sudo ip link add vexward-e2e-h type veth peer name vexward-e2e-p && sudo ip link set vexward-e2e-p netns "$NS" \
+  && sudo ip addr add 10.203.0.1/24 dev vexward-e2e-h && sudo ip link set vexward-e2e-h up \
+  && sudo ip netns exec "$NS" ip addr add 10.203.0.2/24 dev vexward-e2e-p && sudo ip netns exec "$NS" ip link set vexward-e2e-p up \
   && sudo ip netns exec "$NS" ip link set lo up || fail "couldn't set up the network namespace for the second phone"
-sudo systemd-run --quiet --collect --unit aba-e2e-phone2 "${SECTX[@]}" "${ENVX[@]}" ip netns exec "$NS" "$GRABBER" -serve "$PHONE2" -out "$OUT/phone2" || fail "couldn't start the second phone"
-echo aba-e2e-phone2 >> "$OUT/units"
+sudo systemd-run --quiet --collect --unit vexward-e2e-phone2 "${SECTX[@]}" "${ENVX[@]}" ip netns exec "$NS" "$GRABBER" -serve "$PHONE2" -out "$OUT/phone2" || fail "couldn't start the second phone"
+echo vexward-e2e-phone2 >> "$OUT/units"
 reach2() { curl -s -m 2 -o /dev/null "http://$PHONE2/probe"; }
 wait_until 50 reach2 || fail "the second phone can't be reached before isolation"
-printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"aba-e2e"}},"canary":{}}' "$PHONE2" | base64 -w0 | sudo tee "$DATA/secrets.json" >/dev/null
+printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"vexward-e2e"}},"canary":{}}' "$PHONE2" | base64 -w0 | sudo tee "$DATA/secrets.json" >/dev/null
 sudo jq '.responses.critical = ["freeze","block-program","isolate"] | .preset = "strict"' "$DATA/config.json" | sudo tee "$DATA/config.json.new" >/dev/null \
   && sudo mv "$DATA/config.json.new" "$DATA/config.json" && sudo chmod 600 "$DATA/config.json" || fail "couldn't switch to strict"
 r=$(reloads); sudo systemctl kill -s HUP "$UNIT" || fail "couldn't tell the service to reload"; wait_reloaded "$r"
@@ -687,48 +687,48 @@ a=$(alerts | jq -c "map(select(.id == \"$id\")) | last")
 [ "$(field "$a" '[.actions[]? | select(.action=="isolate" and .ok)] | length')" = 1 ] || fail "the machine wasn't isolated: $(field "$a" '.actions | tostring')"
 ok "isolated by alert $id"
 # From here on new connections fail: release first if anything goes wrong.
-release_net() { sudo "$ABA_BIN" release >/dev/null 2>&1; sudo nft delete table inet file_access_monitor 2>/dev/null; return 0; }
-trap 'release_net; cleanup_units; stop_guard; sudo ip netns del aba-e2e-phone 2>/dev/null' EXIT
+release_net() { sudo "$VEXWARD_BIN" release >/dev/null 2>&1; sudo nft delete table inet file_access_monitor 2>/dev/null; return 0; }
+trap 'release_net; cleanup_units; stop_guard; sudo ip netns del vexward-e2e-phone 2>/dev/null' EXIT
 reach2 && { release_net; fail "a program of the user's reached the second phone while the machine is isolated"; }
 ok "a program of the user's can't open a connection out"
-wait_until 100 has_line "POST /aba-e2e | .*other-game" "$OUT/phone2" || { release_net; fail "the phone alert didn't get out of the isolated machine: $(cat "$OUT/phone2" 2>/dev/null)"; }
+wait_until 100 has_line "POST /vexward-e2e | .*other-game" "$OUT/phone2" || { release_net; fail "the phone alert didn't get out of the isolated machine: $(cat "$OUT/phone2" 2>/dev/null)"; }
 ok "but VexWard's own phone alert did: $(grep other-game "$OUT/phone2" | head -1 | cut -c1-120)"
-has "isolated" aba status --once || { release_net; fail "the dashboard doesn't say the machine is isolated"; }
-sudo aba doctor | grep -i -E 'isolat|network' | sed 's/^/      /'
+has "isolated" vexward status --once || { release_net; fail "the dashboard doesn't say the machine is isolated"; }
+sudo vexward doctor | grep -i -E 'isolat|network' | sed 's/^/      /'
 sudo systemctl restart "$UNIT" || { release_net; fail "couldn't restart the service"; }
 wait_until 75 bash -c "systemctl is-active -q $UNIT" || { release_net; fail "the service didn't come back"; }
 sleep 1
 reach2 && { release_net; fail "after a service restart the machine isn't isolated any more"; }
 ok "still isolated after the service restarted"
-sudo aba release || { release_net; fail "aba release"; }
-wait_until 50 reach2 || fail "after aba release the second phone still can't be reached"
-ok "aba release: the network is back"
+sudo vexward release || { release_net; fail "vexward release"; }
+wait_until 50 reach2 || fail "after vexward release the second phone still can't be reached"
+ok "vexward release: the network is back"
 trap 'cleanup_units; stop_guard' EXIT
 sudo ip netns del "$NS" 2>/dev/null
 
 # =====================================================================
 say "Updating in place, and rolling back a version that doesn't start"
-# What `aba update` and the automatic updates do once a signed release is
+# What `vexward update` and the automatic updates do once a signed release is
 # downloaded and checked: stop the service, swap the program, start it, and
 # put the old one back if the new one doesn't come up.
-aba update --check 2>&1 | sed 's/^/      /'
+vexward update --check 2>&1 | sed 's/^/      /'
 UPD=$PROG/updates
-sudo install -d -m 700 "$UPD" && sudo install -m 755 "$ABA_BIN" "$UPD/aba-vtest.exe" || fail "couldn't stage an update"
-sudo "$PROG/aba" update apply --file "$UPD/aba-vtest.exe" --from e2e || fail "aba update apply"
+sudo install -d -m 700 "$UPD" && sudo install -m 755 "$VEXWARD_BIN" "$UPD/vexward-vtest.exe" || fail "couldn't stage an update"
+sudo "$PROG/vexward" update apply --file "$UPD/vexward-vtest.exe" --from e2e || fail "vexward update apply"
 check "the service runs the updated program" test "$(systemctl is-active "$UNIT")" = active
-printf '#!/bin/sh\nexit 1\n' | sudo tee "$UPD/aba-broken.exe" >/dev/null && sudo chmod 755 "$UPD/aba-broken.exe"
-sudo "$PROG/aba" update apply --file "$UPD/aba-broken.exe" --from e2e 2>&1 | sed 's/^/      /'
+printf '#!/bin/sh\nexit 1\n' | sudo tee "$UPD/vexward-broken.exe" >/dev/null && sudo chmod 755 "$UPD/vexward-broken.exe"
+sudo "$PROG/vexward" update apply --file "$UPD/vexward-broken.exe" --from e2e 2>&1 | sed 's/^/      /'
 wait_until 100 bash -c "systemctl is-active -q $UNIT" || fail "after a failed update the service isn't running"
-check "the program that didn't start was rolled back" cmp -s "$PROG/famsvc" "$ABA_BIN"
-check "and the CLI too" cmp -s "$PROG/aba" "$ABA_BIN"
+check "the program that didn't start was rolled back" cmp -s "$PROG/famsvc" "$VEXWARD_BIN"
+check "and the CLI too" cmp -s "$PROG/vexward" "$VEXWARD_BIN"
 ok "a version that doesn't start was rolled back, and protection carried on"
 
 # =====================================================================
 say "Uninstall"
 cleanup_units
-sudo aba uninstall --yes --purge || fail "aba uninstall"
+sudo vexward uninstall --yes --purge || fail "vexward uninstall"
 left=()
-for p in "/etc/systemd/system/$UNIT" "$PROG" /usr/local/bin/aba /usr/local/bin/vexward "$DATA" /run/file-access-monitor "/sys/fs/cgroup/$FROZEN" /sys/fs/cgroup/file-access-monitor.blocked; do
+for p in "/etc/systemd/system/$UNIT" "$PROG" /usr/local/bin/vexward /usr/local/bin/aba "$DATA" /run/file-access-monitor "/sys/fs/cgroup/$FROZEN" /sys/fs/cgroup/file-access-monitor.blocked; do
   [ -e "$p" ] || [ -L "$p" ] && left+=("$p")
 done
 for f in "${BAIT_FILES[@]}" "${BAIT_DIRS[@]}"; do [ -e "$f" ] && left+=("$f"); done
@@ -740,7 +740,7 @@ check "folders that were yours before are still there" test -d "$HOME/Documents"
 if command -v nft >/dev/null; then sudo nft list table inet file_access_monitor >/dev/null 2>&1 && fail "VexWard's firewall table is still there after uninstall"; fi
 ok "nothing left behind"
 
-sudo rm -f /etc/polkit-1/rules.d/49-aba-e2e.rules
+sudo rm -f /etc/polkit-1/rules.d/49-vexward-e2e.rules
 check "the real-looking key was left as it was" grep -q "not a real key" "$REALKEY"
 guard_stepped_in && fail "VexWard froze or cut off this run or the runner above it at some point (the guard let them go)"
 ok "VexWard never froze or cut off this run or the runner above it"

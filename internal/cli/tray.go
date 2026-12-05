@@ -14,7 +14,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
-// ABA in the taskbar's corner, and its window as you sign in (Windows:
+// VexWard in the taskbar's corner, and its window as you sign in (Windows:
 // docs/tray.md). The service starts both in each person's session.
 
 // traySupported: only Windows has the icon for now (a macOS menu bar item
@@ -73,7 +73,7 @@ func onOffSetting(name, short, long string, get func(*config.Config) bool, set f
 				on = true
 			case "off":
 			default:
-				return exitf("use `aba %s on` or `aba %s off`", name, name)
+				return exitf("use `vexward %s on` or `vexward %s off`", name, name)
 			}
 			if get(cfg) != on {
 				set(cfg, on)

@@ -29,7 +29,7 @@ type defenderEvent struct {
 
 // ParseDefender reads one of Defender's events (its XML) for the changes in
 // it. Anything else, a change back (an exclusion removed, protection on
-// again), or one ABA doesn't watch: none.
+// again), or one VexWard doesn't watch: none.
 //
 // 5007, "Microsoft Defender Antivirus Configuration has changed": Old Value
 // and New Value are "HKLM\SOFTWARE\Microsoft\Windows Defender\<setting> =

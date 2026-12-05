@@ -26,7 +26,7 @@ package classify
 //   - Zed Industries Inc: Zed (Zed.exe, "Zed"; installer checked).
 //
 // Windows doesn't keep a chain of who started what the way macOS and Linux
-// let ABA see it, so this file walks the running ancestors of the reader
+// let VexWard see it, so this file walks the running ancestors of the reader
 // (Classifier.Ancestors) and checks each one's signature (Classifier.Verify).
 
 import (
@@ -291,7 +291,7 @@ func (l *winLink) shell() bool {
 // have put there.
 func (c *Classifier) scriptOK(script string, roots ...string) bool {
 	if script == "" || !filepath.IsAbs(script) {
-		return false // (relative to a folder ABA can't see here)
+		return false // (relative to a folder VexWard can't see here)
 	}
 	if c.Env.locate(script, 1) != locUserWritable {
 		return true
@@ -429,7 +429,7 @@ func (c *Classifier) winForeign(l *winLink) string {
 		if filepath.IsAbs(p) {
 			return filepath.Clean(p)
 		}
-		return `?\` + p // (relative to a folder ABA can't see here: not the agent's own)
+		return `?\` + p // (relative to a folder VexWard can't see here: not the agent's own)
 	}
 	return takeover(l.args, env, own, abs)
 }

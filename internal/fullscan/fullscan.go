@@ -1,4 +1,4 @@
-// Package fullscan is the monthly full scan of the computer. ABA doesn't
+// Package fullscan is the monthly full scan of the computer. VexWard doesn't
 // scan files itself (it catches programs at its baits): this asks the
 // scanner the system has to look at everything once a month, Microsoft
 // Defender on Windows and ClamAV on Linux where it's installed, and keeps
@@ -34,7 +34,7 @@ const (
 	MaxRun = 12 * time.Hour
 	// retryAfter: a scan that failed (or never ended) is tried again then.
 	retryAfter = 6 * time.Hour
-	// firstAfter: the first scan waits a day after ABA first sees it's
+	// firstAfter: the first scan waits a day after VexWard first sees it's
 	// due, not the minute it's installed.
 	firstAfter = 24 * time.Hour
 	// Scans start in the day (9:00 to 22:00), when the computer is on and

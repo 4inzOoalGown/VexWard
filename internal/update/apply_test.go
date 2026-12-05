@@ -27,7 +27,7 @@ func fakeInstall(t *testing.T, failStarts int) (updates string, log *[]string) {
 	var l []string
 	log = &l
 	dirOf = func() string { return updates }
-	cliTarget = func() string { return filepath.Join(prog, "aba.exe") }
+	cliTarget = func() string { return filepath.Join(prog, "vexward.exe") }
 	serviceTarget = func() string { return filepath.Join(prog, "famsvc.exe") }
 	poolsTarget = func() string { return filepath.Join(prog, "pools.txt") }
 	serviceStop = func() error { l = append(l, "stop"); return nil }
@@ -56,7 +56,7 @@ func read(t *testing.T, p string) string {
 
 // stage puts a verified download (and its app) in the updates folder.
 func stage(t *testing.T, updates string) string {
-	src := filepath.Join(updates, "aba-v9.9.9.exe")
+	src := filepath.Join(updates, "vexward-v9.9.9.exe")
 	os.WriteFile(src, []byte("new program"), 0o755)
 	os.WriteFile(AppBeside(src), []byte("new app"), 0o755)
 	return src
@@ -79,7 +79,7 @@ func TestApplyInstallsTheAppAfterTheProgram(t *testing.T) {
 		t.Errorf("order:\n got %s\nwant %s", got, want)
 	}
 	if read(t, target) != "new app" || read(t, cliTarget()) != "new program" {
-		t.Errorf("after the update: app %q, aba.exe %q", read(t, target), read(t, cliTarget()))
+		t.Errorf("after the update: app %q, vexward.exe %q", read(t, target), read(t, cliTarget()))
 	}
 	if got := read(t, filepath.Join(filepath.Dir(cliTarget()), "vexward.exe")); got != "new program" {
 		t.Errorf("vexward.exe after the update: %q", got)
@@ -119,7 +119,7 @@ func TestApplyWithoutAnAppLeavesItAlone(t *testing.T) {
 	target, installs := fakeApp(t, true)
 	updates, _ := fakeInstall(t, 1)
 	os.WriteFile(target, []byte("old app"), 0o755)
-	src := filepath.Join(updates, "aba-v9.9.9.exe")
+	src := filepath.Join(updates, "vexward-v9.9.9.exe")
 	os.WriteFile(src, []byte("new program"), 0o755) // a version from before the app
 	Apply(src, nil)
 	if *installs != 0 || read(t, target) != "old app" {

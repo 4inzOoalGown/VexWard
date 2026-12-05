@@ -1,8 +1,8 @@
 package engine
 
 const (
-	// disguiseWhy: a copy of ABA's own program read a bait without the rights
-	// ABA's tooling always has.
+	// disguiseWhy: a copy of VexWard's own program read a bait without the rights
+	// VexWard's tooling always has.
 	disguiseWhy = "it's a copy of VexWard's own program reading a bait without root: VexWard never does that, so something is using it as a disguise"
 	asAdmin     = " runs as root"
 	// instantJudgesAdmins: a program running as root got there through sudo

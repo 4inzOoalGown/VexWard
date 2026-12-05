@@ -27,7 +27,7 @@ const maxArg = 8 << 10
 
 var (
 	hex12Re = regexp.MustCompile(`^[0-9a-f]{12}$`)
-	// The bait wallet addresses ABA puts out (package clipbait's shapes).
+	// The bait wallet addresses VexWard puts out (package clipbait's shapes).
 	walletRes = []*regexp.Regexp{
 		regexp.MustCompile(`^1[1-9A-HJ-NP-Za-km-z]{25,34}$`),
 		regexp.MustCompile(`^bc1q[02-9ac-hj-np-z]{38}$`),
@@ -78,13 +78,13 @@ func noFlag(what, s string) error {
 }
 
 // protectedDirs are folders a bait must never be made in: Windows' and
-// programs' own, and ABA's.
+// programs' own, and VexWard's.
 var protectedDirs = []string{
 	`c:\windows`, `c:\program files`, `c:\program files (x86)`, `c:\programdata`,
 	`c:\$recycle.bin`, `c:\system volume information`, `c:\recovery`, `c:\boot`,
 }
 
-// machineDirs are this PC's own Windows, program and ABA folders, from
+// machineDirs are this PC's own Windows, program and VexWard folders, from
 // where only administrators can set them (sysenv), never the environment
 // (check_windows.go).
 var machineDirs func() []string

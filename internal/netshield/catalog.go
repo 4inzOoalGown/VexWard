@@ -1,12 +1,12 @@
-// Package netshield is NetShield: ABA's DNS filter. With it on, every name
-// lookup on the PC goes through a small resolver in ABA's service (on the
+// Package netshield is NetShield: VexWard's DNS filter. With it on, every name
+// lookup on the PC goes through a small resolver in VexWard's service (on the
 // miner trap's loopback address, Addr), which answers names on the block
 // lists the person switched on with 0.0.0.0 / :: and hands every other
 // question, unchanged, to the DNS servers the PC was already using.
 //
 // The block lists are public, well-maintained lists (catalog.go), fetched
 // over HTTPS from pinned addresses once a day and kept, as hashes only, in
-// ABA's admin-only data folder (store.go). They're never inside the program:
+// VexWard's admin-only data folder (store.go). They're never inside the program:
 // lists of malware names inside an exe are what antivirus engines look for
 // (the miner trap's lesson, v0.10.0).
 //
@@ -15,7 +15,7 @@
 // it): about 9 bytes a name, a microsecond a question.
 //
 // How the PC's lookups reach the resolver, and how they stop reaching it the
-// moment ABA isn't there to answer, is per system (system_*.go and
+// moment VexWard isn't there to answer, is per system (system_*.go and
 // docs/netshield.md): "fail open" is the rule everywhere. A NetShield that's
 // down means names resolve as if it had never been on, never that they stop
 // resolving.
@@ -81,7 +81,7 @@ func hagezi(file, name string, min, max int) Source {
 //
 // Every list is HaGeZi's (github.com/hagezi/dns-blocklists, GPL-3.0): one
 // maintainer, updated several times a day, with an allowlist process that
-// keeps false blocks rare, and all in the same plain format. ABA never ships
+// keeps false blocks rare, and all in the same plain format. VexWard never ships
 // or changes them: each PC fetches them itself, from the maintainer.
 var Categories = []Category{
 	{ID: "malware", Label: "Malware, phishing & scams", Default: true, Recommended: true,

@@ -12,7 +12,7 @@ import (
 // trayEvery is how often the service looks for new sign-ins.
 const trayEvery = 3 * time.Second
 
-// trayLoop starts ABA's icon and window in the sessions people sign in to
+// trayLoop starts VexWard's icon and window in the sessions people sign in to
 // (see tray.go), until ctx is done.
 func (s *server) trayLoop(ctx context.Context) {
 	k := newTrayKeeper()

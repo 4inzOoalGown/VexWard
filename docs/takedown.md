@@ -34,7 +34,7 @@ stealer runs on.
   is a slice of pieces joined at run time (`internal/takedown`: a constant
   expression would be folded into one literal by the compiler).
   `internal/config/avfp_test.go` checks the source, and
-  `TestNoWebhookAddressInTheBuild` builds aba.exe and aba-app.exe for Windows
+  `TestNoWebhookAddressInTheBuild` builds vexward.exe and vexward-app.exe for Windows
   and checks the programs themselves.
 - **What the autopsy found must be whole**: a webhook's token cut where a
   piece of memory ended, or read short, is dropped when the whole one was
@@ -42,9 +42,9 @@ stealer runs on.
   down).
 
 Tested against a fake Discord (Go tests: every answer, a timeout, nobody
-listening; and in VMs, the real `aba.exe` / `aba` against a local HTTPS
+listening; and in VMs, the real `vexward.exe` / `vexward` against a local HTTPS
 server answering for `discord.com` through the hosts file and a lab CA:
-`~/aba-vm-lab/app-extras/`). No real webhook was ever deleted in testing.
+`~/vexward-vm-lab/app-extras/`). No real webhook was ever deleted in testing.
 
 ## Telegram bots: "Report this bot"
 

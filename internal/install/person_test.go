@@ -56,7 +56,7 @@ func TestChoosePerson(t *testing.T) {
 	}
 
 	// An older version's re-run switched the settings to Sam; the baits are
-	// still Alex's: Alex is the one ABA protects.
+	// still Alex's: Alex is the one VexWard protects.
 	st := baitOf(alex)
 	st.BaitOwners = map[string]config.UserInfo{alex.SID: alex}
 	wrong := sam
@@ -75,7 +75,7 @@ func TestChoosePerson(t *testing.T) {
 	// Named outright: protection moves.
 	ch, err = choosePerson(kid, nil, &config.Config{User: alex}, baitOf(alex), true, exists, lookup)
 	if err != nil || ch.User.SID != kid.SID || !ch.Switched {
-		t.Fatalf("ABA_USER: %+v %v", ch, err)
+		t.Fatalf("VEXWARD_USER: %+v %v", ch, err)
 	}
 
 	// The protected account is gone: the person at the PC.
@@ -101,7 +101,7 @@ func TestChoosePerson(t *testing.T) {
 		t.Fatalf("switch, then kid: %+v %v", ch, err)
 	}
 
-	// Can't tell who's at the PC: whom ABA protects is still known.
+	// Can't tell who's at the PC: whom VexWard protects is still known.
 	ch, err = choosePerson(config.UserInfo{}, errors.New("nobody"), &config.Config{User: alex}, baitOf(alex), false, exists, lookup)
 	if err != nil || ch.User.SID != alex.SID {
 		t.Fatalf("no person found: %+v %v", ch, err)

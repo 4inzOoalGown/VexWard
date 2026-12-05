@@ -179,7 +179,7 @@ func TestRouteTLDsFromIndex(t *testing.T) {
 	}
 }
 
-// A copy kept from before ABA counted top-level domains is fetched again once.
+// A copy kept from before VexWard counted top-level domains is fetched again once.
 func TestDueWithoutTLDs(t *testing.T) {
 	now := time.Now()
 	st := SourceState{Count: 10, Fetched: now.Add(-time.Hour), LastTry: now.Add(-time.Hour)}

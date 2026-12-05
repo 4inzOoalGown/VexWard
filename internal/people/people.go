@@ -1,5 +1,5 @@
-// Package people finds the accounts ABA protects: the person using the
-// computer when ABA is set up (not the administrator whose password was
+// Package people finds the accounts VexWard protects: the person using the
+// computer when VexWard is set up (not the administrator whose password was
 // typed for them), an account's folders from its ID, and whose folder a
 // path is in.
 //
@@ -17,7 +17,7 @@
 //     as. An SSH login is its own login session: its account.
 //
 // An administrator can name the person outright: `vexward install --user <name>`
-// (Setup: /USER=), or on Linux and macOS ABA_USER in root's environment.
+// (Setup: /USER=), or on Linux and macOS VEXWARD_USER in root's environment.
 package people
 
 import (
@@ -54,10 +54,10 @@ var fallback string
 // administrator names outright (`vexward install --user`).
 func ByName(name string) (config.UserInfo, error) { return byName(cleanName(name)) }
 
-// Named reports whether the person was named outright with ABA_USER (Linux
+// Named reports whether the person was named outright with VEXWARD_USER (Linux
 // and macOS only, where it comes from root's own environment: sudo doesn't
 // pass on the person's).
-func Named() bool { return runtime.GOOS != "windows" && cleanName(os.Getenv("ABA_USER")) != "" }
+func Named() bool { return runtime.GOOS != "windows" && cleanName(os.Getenv("VEXWARD_USER")) != "" }
 
 // Lookup returns account id's folders (id: a SID on Windows, a numeric user
 // ID on Linux and macOS).
@@ -92,13 +92,13 @@ func Under(p string, u config.UserInfo) bool {
 	return false
 }
 
-// FillOwners marks the baits planted before ABA recorded whose they are
+// FillOwners marks the baits planted before VexWard recorded whose they are
 // with the person whose folder they're in, and keeps those people's folders
 // on record (State.BaitOwners), so every bait can be put right and taken
 // away through its own person's folders. cur is the protected person. It
 // reports whether it changed anything.
 //
-// (Baits in someone else's folder are what an older ABA left when it was set
+// (Baits in someone else's folder are what an older VexWard left when it was set
 // up again from another account: it switched the protected person and lost
 // track of the first one's baits.)
 func FillOwners(st *config.State, cur config.UserInfo) bool {
@@ -139,7 +139,7 @@ func FillOwners(st *config.State, cur config.UserInfo) bool {
 
 // Planter is the person whose baits are on record: the owner of the oldest
 // bait still in place ("" when there are none, or none is marked). That is
-// whom ABA was set up for, whatever an older version's re-run made of the
+// whom VexWard was set up for, whatever an older version's re-run made of the
 // settings since.
 func Planter(st *config.State) string {
 	who, first := "", int64(0)
@@ -171,7 +171,7 @@ func outermostPerson(pid uint32, parent func(uint32) uint32, account func(uint32
 	return found
 }
 
-// cleanName is a name as given in ABA_USER, without a stray domain prefix
+// cleanName is a name as given in VEXWARD_USER, without a stray domain prefix
 // separator at either end.
 func cleanName(s string) string { return strings.Trim(strings.TrimSpace(s), `\/`) }
 

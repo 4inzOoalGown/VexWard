@@ -1,18 +1,18 @@
 <#
 .SYNOPSIS
-  Installs ABA with VexWard-Setup.exe on a throwaway Windows machine, checks it,
+  Installs VexWard with VexWard-Setup.exe on a throwaway Windows machine, checks it,
   and uninstalls it again.
 
 .DESCRIPTION
-  The real thing, end to end: a silent install, then the service, `aba doctor`,
+  The real thing, end to end: a silent install, then the service, `vexward doctor`,
   the "Installed apps" entry, the Start menu shortcut, what's left for the
   app's welcome tour, a second run (settings must survive), an older installer
   (must be refused), and an uninstall through the command Windows itself would
   run, after which nothing may be left. Then two more installs: with no option
   (what a double-click installs) and with every tour option given.
 
-  DO NOT run this on a PC you care about: it installs ABA, plants baits and
-  removes ABA again, including an install that was already there. It is meant
+  DO NOT run this on a PC you care about: it installs VexWard, plants baits and
+  removes VexWard again, including an install that was already there. It is meant
   for CI runners (elevated, UAC off) and refuses to run anywhere else.
 #>
 param(
@@ -22,30 +22,30 @@ param(
     [Parameter(Mandatory)][string]$OldSetup,
     # The release's SHA256SUMS.txt.
     [Parameter(Mandatory)][string]$Sums,
-    # amd64 or arm64: the aba.exe this machine must end up with.
+    # amd64 or arm64: the vexward.exe this machine must end up with.
     [Parameter(Mandatory)][ValidateSet('amd64', 'arm64')][string]$Arch,
     [switch]$Force
 )
 
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -and -not $Force) {
-    throw 'This installs and uninstalls ABA for real. It only runs on a CI runner (or with -Force, on a machine you can throw away).'
+    throw 'This installs and uninstalls VexWard for real. It only runs on a CI runner (or with -Force, on a machine you can throw away).'
 }
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
 
 $Setup = (Resolve-Path $Setup).Path
 $OldSetup = (Resolve-Path $OldSetup).Path
 $installDir = Join-Path $env:ProgramFiles 'File Access Monitor'
-$aba = Join-Path $installDir 'aba.exe'
+$vexward = Join-Path $installDir 'vexward.exe'
 $data = Join-Path $env:ProgramData 'FileAccessMonitor'
 $appKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\FileAccessMonitor'
 $shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard dashboard.lnk'
-$appExe = Join-Path $installDir 'aba-app.exe'
+$appExe = Join-Path $installDir 'vexward-app.exe'
 $appShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard.lnk'
 $reportsShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard reports.lnk'
 # The app's WebView2 profile (internal/appsec WebViewDir): the person's, not admin-only.
-$webview = Join-Path $env:LOCALAPPDATA 'ABA\webview'
-$logDir = Join-Path ([IO.Path]::GetTempPath()) 'aba-setup-test'
+$webview = Join-Path $env:LOCALAPPDATA 'VexWard\webview'
+$logDir = Join-Path ([IO.Path]::GetTempPath()) 'vexward-setup-test'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 
 function Step($n) { Write-Host "`n=== $n ===" -ForegroundColor Cyan }
@@ -83,17 +83,17 @@ function Uninstall([string]$name) {
     $quiet = (Get-ItemProperty $appKey).QuietUninstallString
     $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"$quiet`"" -PassThru -NoNewWindow
     $null = $p.Handle
-    if (-not $p.WaitForExit(300000)) { $p.Kill(); Fail "${name}: aba uninstall was still running after 5 minutes" }
+    if (-not $p.WaitForExit(300000)) { $p.Kill(); Fail "${name}: vexward uninstall was still running after 5 minutes" }
     Check ($p.ExitCode -eq 0) "${name}: ran $quiet (exit code $($p.ExitCode))"
-    Check (WaitFor { -not (Test-Path $installDir) -and -not (Get-Service FileAccessMonitor -ErrorAction SilentlyContinue) } 60) "${name}: ABA is gone again"
+    Check (WaitFor { -not (Test-Path $installDir) -and -not (Get-Service FileAccessMonitor -ErrorAction SilentlyContinue) } 60) "${name}: VexWard is gone again"
 }
 function BaitCount { @((Get-Content "$data\state.json" -Raw | ConvertFrom-Json).baits.PSObject.Properties).Count }
-# Everything in Windows' lists of installed programs that looks like ABA or its installer.
+# Everything in Windows' lists of installed programs that looks like VexWard or its installer.
 function AppEntries {
     foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall') {
         if (-not (Test-Path $root)) { continue }
         Get-ChildItem $root | Where-Object {
-            $_.PSChildName -match 'FileAccessMonitor|ABA-Setup' -or "$($_.GetValue('DisplayName'))" -match 'Better Antivirus|VexWard|File Access Monitor'
+            $_.PSChildName -match 'FileAccessMonitor|VexWard-Setup' -or "$($_.GetValue('DisplayName'))" -match 'Better Antivirus|VexWard|File Access Monitor'
         }
     }
 }
@@ -110,19 +110,19 @@ function PoolLeadsToTrap {
 }
 function MachinePath { [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';' }
 
-# What this release says the aba.exe for this machine is.
+# What this release says the vexward.exe for this machine is.
 $expected = $null
 $expectedApp = $null
 foreach ($line in Get-Content $Sums) {
     $f = $line -split '\s+', 2
-    if ($f.Count -eq 2 -and $f[1].Trim() -match "^aba_v?[^_]+_windows_$Arch\.exe$") { $expected = $f[0].ToLower() }
-    if ($f.Count -eq 2 -and $f[1].Trim() -match "^aba-app_v?[^_]+_windows_$Arch\.exe$") { $expectedApp = $f[0].ToLower() }
+    if ($f.Count -eq 2 -and $f[1].Trim() -match "^vexward_v?[^_]+_windows_$Arch\.exe$") { $expected = $f[0].ToLower() }
+    if ($f.Count -eq 2 -and $f[1].Trim() -match "^vexward-app_v?[^_]+_windows_$Arch\.exe$") { $expectedApp = $f[0].ToLower() }
 }
-if (-not $expected) { throw "No aba_<tag>_windows_$Arch.exe in $Sums" }
-if (-not $expectedApp) { throw "No aba-app_<tag>_windows_$Arch.exe in $Sums" }
+if (-not $expected) { throw "No vexward_<tag>_windows_$Arch.exe in $Sums" }
+if (-not $expectedApp) { throw "No vexward-app_<tag>_windows_$Arch.exe in $Sums" }
 
 # ---------------------------------------------------------------- a clean machine
-Step 'Before: ABA is not on this machine'
+Step 'Before: VexWard is not on this machine'
 $native = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment').PROCESSOR_ARCHITECTURE
 Check (($native -eq 'ARM64') -eq ($Arch -eq 'arm64')) "this machine's processor is $native, testing the $Arch build"
 Check (-not (Get-Service FileAccessMonitor -ErrorAction SilentlyContinue)) 'no service'
@@ -142,72 +142,72 @@ Check (-not (Test-Path $installDir)) 'and nothing was installed'
 
 # ---------------------------------------------------------------- install
 Step 'Silent install, with phone alerts and the miner trap on, automatic updates off'
-$topic = 'aba-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+$topic = 'vexward-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
 $code = Run-Setup $Setup 'install' @("/NTFYTOPIC=$topic", '/AUTOUPDATE=0', '/MINERS=1')
 Check ($code -eq 0) 'the installer reported success (exit code 0)'
 
-Step 'ABA is installed and healthy'
-Check (Test-Path $aba) "aba.exe is in $installDir"
-Check ((Sha $aba) -eq $expected) "it is the $Arch build, byte for byte the aba_<tag>_windows_$Arch.exe of this release"
-Check ((Sha (Join-Path $installDir 'vexward.exe')) -eq $expected) 'and so is vexward.exe, the second name for the command'
+Step 'VexWard is installed and healthy'
+Check (Test-Path $vexward) "vexward.exe is in $installDir"
+Check ((Sha $vexward) -eq $expected) "it is the $Arch build, byte for byte the vexward_<tag>_windows_$Arch.exe of this release"
+Check ((Sha (Join-Path $installDir 'aba.exe')) -eq $expected) 'and so is aba.exe, the second name for the command'
 Check ((Sha (Join-Path $installDir 'famsvc.exe')) -eq $expected) 'and so is the copy the service runs'
 $svc = Get-Service FileAccessMonitor -ErrorAction SilentlyContinue
 Check ($svc -and $svc.Status -eq 'Running') 'the service is running'
 Check ($svc.StartType -eq 'Automatic') 'and starts with Windows'
-$version = ((& $aba --version) -split ' ')[-1]
-Check ($version -match '^v\d') "aba --version says $version"
+$version = ((& $vexward --version) -split ' ')[-1]
+Check ($version -match '^v\d') "vexward --version says $version"
 # People find famsvc.exe in Task Manager and wonder what it is: its file
 # properties say, with this release's version.
-foreach ($exe in $aba, (Join-Path $installDir 'famsvc.exe')) {
+foreach ($exe in $vexward, (Join-Path $installDir 'famsvc.exe')) {
     $vi = (Get-Item $exe).VersionInfo
-    Check ($vi.ProductName -eq 'VexWard' -and $vi.CompanyName -eq '4inzOoalGown' -and $vi.OriginalFilename -eq 'aba.exe') "$(Split-Path $exe -Leaf)'s file properties say what it is: $($vi.FileDescription)"
+    Check ($vi.ProductName -eq 'VexWard' -and $vi.CompanyName -eq '4inzOoalGown' -and $vi.OriginalFilename -eq 'vexward.exe') "$(Split-Path $exe -Leaf)'s file properties say what it is: $($vi.FileDescription)"
     Check ($vi.ProductVersion.StartsWith($version.TrimStart('v')) -and $vi.Comments.Contains('github.com/4inzOoalGown/VexWard')) "and give version $($vi.ProductVersion) and where it comes from"
 }
-$doctor = (& $aba doctor 2>&1 | Out-String)
+$doctor = (& $vexward doctor 2>&1 | Out-String)
 Write-Host $doctor
-Check ($LASTEXITCODE -eq 0 -and $doctor -match 'Installed' -and -not $doctor.Contains([string][char]0x2717)) 'aba doctor finds no problem'
+Check ($LASTEXITCODE -eq 0 -and $doctor -match 'Installed' -and -not $doctor.Contains([string][char]0x2717)) 'vexward doctor finds no problem'
 $cfg = Config
 Check ($cfg.autoUpdate -eq $false) 'automatic updates are off, as asked'
 Check ($cfg.preset -eq 'balanced') 'the response is Balanced'
 $baits = BaitCount
 Check ($baits -ge 10) "$baits baits planted"
-Check ((SetupLog 'install') -match 'Sending a test to your phone') 'a phone test was sent (the ntfy topic reached ABA)'
+Check ((SetupLog 'install') -match 'Sending a test to your phone') 'a phone test was sent (the ntfy topic reached VexWard)'
 Check ($cfg.minerTrap -eq $true) 'the miner trap is on, as asked'
 Check (-not $cfg.clipboardBait) 'the clipboard bait is off: a silent install never switches a trap on by itself'
 Check (-not $cfg.netshield.on) 'NetShield is off: not asked for'
 Check (WaitFor { @(TrapRules).Count -gt 0 } 60) "the miner trap's name rules are in place ($(@(TrapRules).Count))"
 Check (WaitFor { PoolLeadsToTrap } 60) 'a mining pool''s name leads to the trap'
 $poolsFile = Join-Path $installDir 'miner-pools.txt'
-Check ((Test-Path $poolsFile) -and (Get-FileHash $poolsFile).Hash -eq (Get-FileHash (Join-Path $PSScriptRoot '..\internal\minertrap\miner-pools.txt')).Hash) 'the list of mining pools is installed next to aba.exe, as published'
+Check ((Test-Path $poolsFile) -and (Get-FileHash $poolsFile).Hash -eq (Get-FileHash (Join-Path $PSScriptRoot '..\internal\minertrap\miner-pools.txt')).Hash) 'the list of mining pools is installed next to vexward.exe, as published'
 Check ((MachinePath) -contains $installDir) 'the program folder is on PATH'
 # Setup asks nothing: the app's welcome tour asks what no option decided.
 Check ((TourLeft) -eq 'clipboard,netshield') "the app's welcome tour is left the clipboard bait and NetShield, not what the options decided; never ransomware undo, which is only turned on in Settings ($(TourLeft))"
 Check (-not $cfg.undo.on) 'ransomware undo is off until someone chooses it'
-Check ((SetupLog 'install') -match 'Optional extras') 'aba install said so'
+Check ((SetupLog 'install') -match 'Optional extras') 'vexward install said so'
 # What Setup ran, it ran from a folder of its own in Program Files (checked
 # against the hashes it was built with), and took that folder away after.
-Check ((SetupLog 'install') -match "Setup's own folder: .*\\ABA Setup \d+") 'Setup ran ABA from a folder of its own in Program Files'
-Check (@(Get-ChildItem $env:ProgramFiles -Directory -Filter 'ABA Setup *' -EA SilentlyContinue).Count -eq 0) 'and that folder is gone'
+Check ((SetupLog 'install') -match "Setup's own folder: .*\\VexWard Setup \d+") 'Setup ran VexWard from a folder of its own in Program Files'
+Check (@(Get-ChildItem $env:ProgramFiles -Directory -Filter 'VexWard Setup *' -EA SilentlyContinue).Count -eq 0) 'and that folder is gone'
 
 Step 'Installed apps and the Start menu'
-Check (Test-Path $appKey) 'ABA has an entry in Installed apps'
+Check (Test-Path $appKey) 'VexWard has an entry in Installed apps'
 $app = Get-ItemProperty $appKey
 Check ($app.DisplayName -eq 'VexWard') "it is called '$($app.DisplayName)'"
 Check ("v$($app.DisplayVersion)" -eq $version) "it shows version $($app.DisplayVersion)"
-Check ($app.UninstallString -eq "`"$aba`" uninstall --elevated-pause") "Uninstall runs: $($app.UninstallString)"
-Check ($app.QuietUninstallString -eq "`"$aba`" uninstall --yes") "the quiet form is: $($app.QuietUninstallString)"
+Check ($app.UninstallString -eq "`"$vexward`" uninstall --elevated-pause") "Uninstall runs: $($app.UninstallString)"
+Check ($app.QuietUninstallString -eq "`"$vexward`" uninstall --yes") "the quiet form is: $($app.QuietUninstallString)"
 $entries = @(AppEntries)
 Check ($entries.Count -eq 1) "it is the only entry: the installer registered no uninstaller of its own ($($entries.PSChildName -join ', '))"
-# With the app, its "ABA" is the one entry (no terminal dashboard, no reports in the browser).
+# With the app, its "VexWard" is the one entry (no terminal dashboard, no reports in the browser).
 Check (-not (Test-Path $shortcut)) 'the Start menu has no VexWard dashboard (terminal) shortcut'
-Check (-not (Test-Path $reportsShortcut)) 'the Start menu has no ABA reports shortcut'
+Check (-not (Test-Path $reportsShortcut)) 'the Start menu has no VexWard reports shortcut'
 
-Step 'The ABA app'
-Check (Test-Path $appExe) "aba-app.exe is in $installDir"
-Check ((Sha $appExe) -eq $expectedApp) "it is the $Arch build, byte for byte the aba-app_<tag>_windows_$Arch.exe of this release"
+Step 'The VexWard app'
+Check (Test-Path $appExe) "vexward-app.exe is in $installDir"
+Check ((Sha $appExe) -eq $expectedApp) "it is the $Arch build, byte for byte the vexward-app_<tag>_windows_$Arch.exe of this release"
 $vi = (Get-Item $appExe).VersionInfo
-Check ($vi.ProductName -eq 'VexWard' -and $vi.OriginalFilename -eq 'aba-app.exe' -and $vi.ProductVersion.StartsWith($version.TrimStart('v'))) "its file properties say what it is: $($vi.FileDescription) $($vi.ProductVersion)"
-Check (Test-Path $appShortcut) 'the Start menu has an ABA shortcut'
+Check ($vi.ProductName -eq 'VexWard' -and $vi.OriginalFilename -eq 'vexward-app.exe' -and $vi.ProductVersion.StartsWith($version.TrimStart('v'))) "its file properties say what it is: $($vi.FileDescription) $($vi.ProductVersion)"
+Check (Test-Path $appShortcut) 'the Start menu has an VexWard shortcut'
 $target = (New-Object -ComObject WScript.Shell).CreateShortcut($appShortcut).TargetPath
 Check ($target -eq $appExe) "it opens $target"
 Check ((SetupLog 'install') -match 'WebView2 runtime: machine-wide "\d') 'Setup found the machine-wide WebView2 runtime (so it offered nothing)'
@@ -228,7 +228,7 @@ Check (WaitFor { Test-Path $webview } 10) "it keeps its WebView2 profile in $web
 Step 'Running the installer again keeps every setting'
 $code = Run-Setup $Setup 'again' @('/AUTOUPDATE=1', '/PRESET=strict', '/MINERS=0', '/CLIPPERS=1')
 Check ($code -eq 0) 'the installer reported success (exit code 0)'
-Check ((SetupLog 'again') -match 'Already set up: yes') 'it saw that ABA was already set up'
+Check ((SetupLog 'again') -match 'Already set up: yes') 'it saw that VexWard was already set up'
 $cfg = Config
 Check ($cfg.autoUpdate -eq $false) 'automatic updates are still off'
 Check ($cfg.preset -eq 'balanced') 'the response is still Balanced'
@@ -237,7 +237,7 @@ Check ((BaitCount) -eq $baits) "still $baits baits"
 Check ((TourLeft) -eq 'clipboard,netshield') "what's left for the tour is as it was ($(TourLeft))"
 Check ((Get-Service FileAccessMonitor).Status -eq 'Running') 'the service is running again'
 Check (@(AppEntries).Count -eq 1) 'still one entry in Installed apps'
-Check ((Test-Path $appShortcut) -and -not (Test-Path $shortcut) -and -not (Test-Path $reportsShortcut)) 'the Start menu still has just ABA'
+Check ((Test-Path $appShortcut) -and -not (Test-Path $shortcut) -and -not (Test-Path $reportsShortcut)) 'the Start menu still has just VexWard'
 
 # ---------------------------------------------------------------- no downgrade
 Step 'An installer with an older version is refused'
@@ -245,7 +245,7 @@ Check ($version -ne 'v0.0.0') "the installed version ($version) is newer than v0
 $code = Run-Setup $OldSetup 'older'
 Check ($code -ne 0) "the older installer stopped (exit code $code)"
 Check ((SetupLog 'older') -match 'the installed version is newer') 'because the installed version is newer'
-Check ((Sha $aba) -eq $expected) 'aba.exe was not replaced'
+Check ((Sha $vexward) -eq $expected) 'vexward.exe was not replaced'
 Check ((Get-Service FileAccessMonitor).Status -eq 'Running') 'the service is still running'
 
 # ---------------------------------------------------------------- uninstall
@@ -253,22 +253,22 @@ Step 'Uninstall, the way Windows does it from Installed apps'
 $quiet = (Get-ItemProperty $appKey).QuietUninstallString
 $p = Start-Process -FilePath $env:ComSpec -ArgumentList "/d /s /c `"$quiet`"" -PassThru -NoNewWindow
 $null = $p.Handle
-if (-not $p.WaitForExit(300000)) { $p.Kill(); Fail 'aba uninstall was still running after 5 minutes' }
+if (-not $p.WaitForExit(300000)) { $p.Kill(); Fail 'vexward uninstall was still running after 5 minutes' }
 Check ($p.ExitCode -eq 0) "ran $quiet (exit code $($p.ExitCode))"
 
 Step 'Nothing is left'
 Check (-not (Get-Service FileAccessMonitor -ErrorAction SilentlyContinue)) 'the service is gone'
 Check (-not @(AppEntries).Count) 'the Installed apps entry is gone'
 Check (-not (Test-Path $shortcut)) 'the Start menu shortcut is gone'
-Check (-not (Test-Path $appShortcut)) 'the ABA shortcut is gone'
-Check (-not (Test-Path $reportsShortcut)) 'the ABA reports shortcut is gone'
+Check (-not (Test-Path $appShortcut)) 'the VexWard shortcut is gone'
+Check (-not (Test-Path $reportsShortcut)) 'the VexWard reports shortcut is gone'
 Check (-not (Test-Path $webview)) 'the app''s WebView2 profile is gone'
 Check (-not ((MachinePath) -contains $installDir)) 'the program folder is off PATH'
 Check (-not (Test-Path "$data\config.json")) 'the settings are gone'
 Check (-not (Test-Path $tourFile)) 'and what was left for the welcome tour'
 Check (-not @(TrapRules).Count) 'the miner trap''s name rules are gone'
 Check (-not (PoolLeadsToTrap)) 'mining pools'' names resolve normally again'
-# aba.exe can't delete its own folder while it runs; a helper does it right after.
+# vexward.exe can't delete its own folder while it runs; a helper does it right after.
 Check (WaitFor { -not (Test-Path $installDir) } 60) 'the program folder is gone'
 
 # ---------------------------------------------------------------- no options at all

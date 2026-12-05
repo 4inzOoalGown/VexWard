@@ -18,16 +18,16 @@ import (
 
 // TestLab drives every action of PARITY.md the way the app's bridge does
 // (Actor with the installed CLI, the read models from disk), on a lab PC
-// with ABA installed: ABA_PARITY_LAB=1, as an administrator. Never on a
+// with VexWard installed: VEXWARD_PARITY_LAB=1, as an administrator. Never on a
 // real PC: it changes the settings, plants and removes baits, runs the
-// tests and ends by uninstalling ABA. Nothing goes to a real phone service:
+// tests and ends by uninstalling VexWard. Nothing goes to a real phone service:
 // ntfy goes to a fake server here, and the lab's hosts file points
 // discord.com, api.pushover.net and canarytokens.org at nothing.
 func TestLab(t *testing.T) {
-	if os.Getenv("ABA_PARITY_LAB") != "1" {
-		t.Skip("lab only (ABA_PARITY_LAB=1)")
+	if os.Getenv("VEXWARD_PARITY_LAB") != "1" {
+		t.Skip("lab only (VEXWARD_PARITY_LAB=1)")
 	}
-	out := os.Getenv("ABA_PARITY_OUT")
+	out := os.Getenv("VEXWARD_PARITY_OUT")
 	if out == "" {
 		out = t.TempDir()
 	}
@@ -129,28 +129,28 @@ func TestLab(t *testing.T) {
 	go srv.Serve(ln)
 	defer srv.Close()
 	server := "http://" + ln.Addr().String()
-	r := act(ActPhoneSet, "", `{"kind":"ntfy","ntfy":{"server":"`+server+`","topic":"aba-lab-parity42","token":"tk_labtoken"},"minTier":"warn"}`, true)
+	r := act(ActPhoneSet, "", `{"kind":"ntfy","ntfy":{"server":"`+server+`","topic":"vexward-lab-parity42","token":"tk_labtoken"},"minTier":"warn"}`, true)
 	var tested struct {
 		Tested    bool
 		TestError string
 	}
 	details(r, &tested)
 	mu.Lock()
-	if !tested.Tested || len(got) == 0 || !strings.Contains(got[0], "/aba-lab-parity42") || !strings.Contains(got[0], "tk_labtoken") {
+	if !tested.Tested || len(got) == 0 || !strings.Contains(got[0], "/vexward-lab-parity42") || !strings.Contains(got[0], "tk_labtoken") {
 		t.Errorf("ntfy test: %+v %q", tested, got)
 	}
 	mu.Unlock()
 	st = src().Settings()
 	save("settings-ntfy", st)
-	if st.Phone.Ntfy == nil || st.Phone.Ntfy.Topic == "aba-lab-parity42" || !st.Phone.Ntfy.HasToken {
+	if st.Phone.Ntfy == nil || st.Phone.Ntfy.Topic == "vexward-lab-parity42" || !st.Phone.Ntfy.HasToken {
 		t.Errorf("phone view: %+v", st.Phone)
 	}
 	b, _ := json.Marshal(st)
-	if strings.Contains(string(b), "aba-lab-parity42") || strings.Contains(string(b), "tk_labtoken") {
+	if strings.Contains(string(b), "vexward-lab-parity42") || strings.Contains(string(b), "tk_labtoken") {
 		t.Error("a secret in Settings")
 	}
 	// Saved again without the token: kept.
-	act(ActPhoneSet, "", `{"kind":"ntfy","ntfy":{"server":"`+server+`","topic":"aba-lab-parity42"},"minTier":"critical"}`, true)
+	act(ActPhoneSet, "", `{"kind":"ntfy","ntfy":{"server":"`+server+`","topic":"vexward-lab-parity42"},"minTier":"critical"}`, true)
 	if sec, _ := config.LoadSecrets(); sec.Phone.Ntfy.Token != "tk_labtoken" {
 		t.Error("token not kept")
 	}
@@ -158,7 +158,7 @@ func TestLab(t *testing.T) {
 		t.Error("minTier not set")
 	}
 	r = act(ActPhoneReveal, "", "", true)
-	if r.Private == nil || !strings.Contains(r.Private.Text, "aba-lab-parity42") || strings.Contains(r.Message, "aba-lab-parity42") {
+	if r.Private == nil || !strings.Contains(r.Private.Text, "vexward-lab-parity42") || strings.Contains(r.Message, "vexward-lab-parity42") {
 		t.Errorf("reveal: %+v", r)
 	}
 	act(ActPhoneTest, "", "", true)
@@ -316,11 +316,11 @@ func TestLab(t *testing.T) {
 	save("settings-end", src().Settings())
 }
 
-// TestLabUninstall is the last step of the lab run (ABA_PARITY_UNINSTALL=1):
+// TestLabUninstall is the last step of the lab run (VEXWARD_PARITY_UNINSTALL=1):
 // uninstall with --purge through the app's action.
 func TestLabUninstall(t *testing.T) {
-	if os.Getenv("ABA_PARITY_UNINSTALL") != "1" {
-		t.Skip("lab only (ABA_PARITY_UNINSTALL=1)")
+	if os.Getenv("VEXWARD_PARITY_UNINSTALL") != "1" {
+		t.Skip("lab only (VEXWARD_PARITY_UNINSTALL=1)")
 	}
 	a := &Actor{CLI: paths.InstalledCLI(), Exists: DiskExists, Run: RunCLI, Secrets: config.LoadSecrets}
 	if r := a.Act(ActUninstall, "", "everything"); r.OK {

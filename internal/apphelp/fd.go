@@ -57,7 +57,7 @@ func readAll(c *net.UnixConn, max int) ([]byte, *os.File, error) {
 						unix.CloseOnExec(fd)
 						if file == nil {
 							pollable(fd)
-							file = os.NewFile(uintptr(fd), "aba-output")
+							file = os.NewFile(uintptr(fd), "vexward-output")
 						} else {
 							unix.Close(fd)
 						}

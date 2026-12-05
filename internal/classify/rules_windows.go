@@ -17,7 +17,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/sysenv"
 )
 
-// systemCritical are the Windows processes ABA never suspends or kills:
+// systemCritical are the Windows processes VexWard never suspends or kills:
 // doing so would hang or crash Windows or the desktop.
 var systemCritical = set(
 	"csrss.exe", "lsass.exe", "wininit.exe", "winlogon.exe", "services.exe", "smss.exe", "svchost.exe",
@@ -27,7 +27,7 @@ var systemCritical = set(
 // kernelNames are processes without an executable on disk.
 var kernelNames = set("system", "registry", "memory compression", "secure system")
 
-// ProtectedProcess reports whether image is one of the Windows processes ABA
+// ProtectedProcess reports whether image is one of the Windows processes VexWard
 // must never freeze. The name alone doesn't count: a stealer calling itself
 // svchost.exe in your Temp folder would otherwise be untouchable. It has to be
 // the real file, in the folder Windows keeps it in (which only administrators
@@ -256,7 +256,7 @@ func (c *Classifier) byLocation(image, name string, pid uint32, loc location, si
 		}
 		if sig == nil || sig.NotItsDoing() {
 			// (Not checked yet, or couldn't be for reasons that say nothing
-			// about the file: a slow disk after an update, ABA too busy.
+			// about the file: a slow disk after an update, VexWard too busy.
 			// Where only administrators can put a program, that's not held
 			// against it.)
 			return Verdict{Tier: config.TierWarn, Reasons: []string{"program inside the Windows folder", sigNote}}
@@ -415,7 +415,7 @@ const maxGoBetweens = 4
 // (its launcher: the first one up its chain that isn't a go-between): one
 // with no valid signature in a folder you can write to makes the read
 // critical. Anything less clear-cut says nothing (false): the launcher
-// can't be told (it has exited and ABA's record of what started what can't
+// can't be told (it has exited and VexWard's record of what started what can't
 // say for sure, see Ancestors), it's signed, it's in Program Files or the
 // Windows folder (only an administrator can have put it there), it's a
 // script launcher pip or uv made, or one of your rules trusts it.
@@ -456,7 +456,7 @@ func (c *Classifier) byLauncher(name string, pid uint32, bait Bait, sigNote stri
 		}
 		return c.judgeLauncher(name, a, loc, sig, through, runtimePIDs, bait, sigNote)
 	}
-	return Verdict{}, false // started by something that has exited, or by nothing ABA can see
+	return Verdict{}, false // started by something that has exited, or by nothing VexWard can see
 }
 
 // skipPrompt are the parts of Windows that run a program as administrator
@@ -507,7 +507,7 @@ func surrogateHosts(cmdline string) string {
 // runtimes on the way). The surrogate must be Windows' own (System32 or
 // SysWOW64, signed by Microsoft), and what it hosts known: from its command
 // line, read while it ran (procinfo.Ancestor.CmdLine). Not known (it
-// couldn't be read in time, or an older ABA's record): nothing is assumed.
+// couldn't be read in time, or an older VexWard's record): nothing is assumed.
 func (c *Classifier) bySkipPrompt(name string, a procinfo.Ancestor, n string, loc location, through []string, sigNote string) (Verdict, bool) {
 	if n != "dllhost.exe" || loc != locSystem || a.CmdLine == "" {
 		return Verdict{}, false

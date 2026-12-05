@@ -105,7 +105,7 @@ func TestHostProgramPayloadAndModules(t *testing.T) {
 	}
 }
 
-// What a host program was told to run that is one of ABA's baits (by its
+// What a host program was told to run that is one of VexWard's baits (by its
 // file, whatever the name) is named, never read.
 func TestHostProgramPayloadIsABait(t *testing.T) {
 	e, f := setup("balanced")

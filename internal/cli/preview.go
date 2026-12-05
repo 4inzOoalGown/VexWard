@@ -83,9 +83,9 @@ func Previews() []Screen {
 	steps[6].Detail = "how VexWard sees who opens a bait"
 	steps[7].Detail = "17 in place"
 	steps[8].Detail = `"File Access Monitor", starts with Windows`
-	steps[10].Detail = "sent via ntfy (https://ntfy.sh/aba-k3…): check your phone"
+	steps[10].Detail = "sent via ntfy (https://ntfy.sh/vexward-k3…): check your phone"
 	add("21-install-done", header+ui.PreviewSteps("Setting up VexWard", steps, 6300*time.Millisecond)+"\n"+
-		renderDoneCard(sampleConfig(), sampleState(), &config.Secrets{Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "aba-k3m9xq2p7d"}}}, true))
+		renderDoneCard(sampleConfig(), sampleState(), &config.Secrets{Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "vexward-k3m9xq2p7d"}}}, true))
 
 	d := ui.StatusData{Cfg: sampleConfig(), State: sampleState(), Service: svcctl.Running, At: time.Now(),
 		Alerts: []*alerts.Alert{sampleAlert(), infoAlert()}}

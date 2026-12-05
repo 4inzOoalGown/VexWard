@@ -7,7 +7,7 @@ import (
 	"syscall"
 )
 
-// sameAs gives dst (a file or folder ABA just made) src's owner and
+// sameAs gives dst (a file or folder VexWard just made) src's owner and
 // permissions (and on a Mac its extended attributes: Finder tags and the
 // like), through the open files, never the paths.
 func sameAs(dst, src *os.File, _ string) error {

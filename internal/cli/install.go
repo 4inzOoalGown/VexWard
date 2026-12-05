@@ -120,7 +120,7 @@ func runInstall(reconfigure bool, f installFlags) error {
 	if err := requireAdmin(); err != nil {
 		return err
 	}
-	// Whom it protects (the person at this computer, or whom ABA protects
+	// Whom it protects (the person at this computer, or whom VexWard protects
 	// already: see install.Person), so the questions fit their folders.
 	ch, err := install.Person(f.user)
 	if err != nil {

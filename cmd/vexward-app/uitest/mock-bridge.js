@@ -154,7 +154,7 @@
       // ---- the rest of the CLI (PARITY.md) ----
       case 'alert-json': await wait(200); if (!a) break; return { ok: true, message: '', details: clone(a) };
       case 'autopsy-now': await wait(1500); if (!a) break; if (!a.frozenNow) return { ok: false, message: 'It is no longer frozen: there is nothing to look into.' }; return { ok: true, message: 'Looked into it again. The report is up to date.' };
-      case 'export-ioc': { await wait(600); if (!a) break; const n = (exported[id] = (exported[id] || 0) + 1); const path = 'C:\\Users\\sam\\Downloads\\aba-ioc-' + id + (n > 1 ? ` (${n})` : '') + '.json';
+      case 'export-ioc': { await wait(600); if (!a) break; const n = (exported[id] = (exported[id] || 0) + 1); const path = 'C:\\Users\\sam\\Downloads\\vexward-ioc-' + id + (n > 1 ? ` (${n})` : '') + '.json';
         return { ok: true, message: 'Saved to ' + path + '.', details: { path, ioc: { alert: id, program: a.program ? a.program.name : '', sha256: a.program ? a.program.sha256 : '', addresses: a.report ? a.report.addresses.map(x => x.value) : [] } } }; }
       case 'doctor': case 'doctor-fix': {
         await wait(kind === 'doctor' ? 1200 : 2000);
@@ -304,7 +304,7 @@
   };
   window.go = { main: { API } };
   window.runtime = { WindowMinimise: () => calls.push(['min']), WindowToggleMaximise: () => calls.push(['max']), Quit: () => calls.push(['quit']) };
-  window.__abaDev = {
+  window.__vexwardDev = {
     tier: Q.get('tier') || undefined, reduced: Q.has('reduced') ? true : (Q.has('motion') ? false : undefined), manual: Q.has('manual'),
     screen: Q.get('screen') || '', stageH: Number(Q.get('stageh')) || 0, alert: pick && !Q.has('open') ? pick.id : '', fixedNow: !Q.has('realnow'), calls,
     // a catch while the app is open: the alert goes into the snapshot and the open request
@@ -319,5 +319,5 @@
     secretsSent,
   };
   // ?catchin=5: a stealer is caught 5 seconds after the page opens (for a screen reader to hear it arrive)
-  if (Number(Q.get('catchin')) > 0) setTimeout(() => window.__abaDev.catchNow(), Number(Q.get('catchin')) * 1000);
+  if (Number(Q.get('catchin')) > 0) setTimeout(() => window.__vexwardDev.catchNow(), Number(Q.get('catchin')) * 1000);
 })();

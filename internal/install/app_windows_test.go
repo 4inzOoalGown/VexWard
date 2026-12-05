@@ -15,7 +15,7 @@ import (
 func withApp(t *testing.T) appEntry {
 	t.Helper()
 	e := testEntry(t)
-	e.app = filepath.Join(e.dir, "aba-app.exe")
+	e.app = filepath.Join(e.dir, "vexward-app.exe")
 	if err := os.WriteFile(e.app, []byte("app"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestRegisterWithoutTheAppHasNoAppShortcut(t *testing.T) {
 	if err := e.register("v1.0.0"); err != nil {
 		t.Fatal(err)
 	}
-	// Left out afterwards (install.ps1 with ABA_NO_APP): a repair takes the
+	// Left out afterwards (install.ps1 with VEXWARD_NO_APP): a repair takes the
 	// entry away instead of leaving one that opens nothing.
 	os.Remove(e.app)
 	if err := e.register("v1.0.0"); err != nil {
@@ -83,7 +83,7 @@ func TestRefreshAddsTheAppShortcutOnce(t *testing.T) {
 	if exists(e.appShortcut()) {
 		t.Fatal("an VexWard shortcut before there was an app")
 	}
-	e.app = filepath.Join(e.dir, "aba-app.exe")
+	e.app = filepath.Join(e.dir, "vexward-app.exe")
 	if err := e.appShortcutOnce(); err != nil { // what InstallApp does: no app yet, nothing
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestRefreshAddsTheAppShortcutOnce(t *testing.T) {
 }
 
 func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
-	// Updated by a version from before the app: the update listed ABA with
+	// Updated by a version from before the app: the update listed VexWard with
 	// the two terminal shortcuts, then the service fetched the app
 	// (update.KeepApp -> InstallApp -> appShortcutOnce).
 	e := testEntry(t)
@@ -124,7 +124,7 @@ func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
 	if !exists(e.shortcut()) || !exists(e.reportsShortcut()) {
 		t.Fatal("no terminal shortcuts without the app")
 	}
-	e.app = filepath.Join(e.dir, "aba-app.exe")
+	e.app = filepath.Join(e.dir, "vexward-app.exe")
 	os.WriteFile(e.app, []byte("app"), 0o644)
 	if err := e.appShortcutOnce(); err != nil {
 		t.Fatal(err)
@@ -149,7 +149,7 @@ func TestAppArrivingLaterTidiesTheStartMenu(t *testing.T) {
 }
 
 func TestAppShortcutOnceBeforeTheListing(t *testing.T) {
-	// A first install copies the app before ABA is listed: no shortcut yet
+	// A first install copies the app before VexWard is listed: no shortcut yet
 	// (and no error); the listing right after makes it.
 	e := withApp(t)
 	if err := e.appShortcutOnce(); err != nil {
@@ -162,7 +162,7 @@ func TestAppShortcutOnceBeforeTheListing(t *testing.T) {
 
 func TestRemoveWebViewProfile(t *testing.T) {
 	lad := t.TempDir()
-	profile := filepath.Join(lad, "ABA", "webview", "EBWebView", "Default")
+	profile := filepath.Join(lad, "VexWard", "webview", "EBWebView", "Default")
 	if err := os.MkdirAll(profile, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -171,7 +171,7 @@ func TestRemoveWebViewProfile(t *testing.T) {
 	if err != nil || !removed {
 		t.Fatalf("removed %v, %v", removed, err)
 	}
-	if exists(filepath.Join(lad, "ABA")) {
+	if exists(filepath.Join(lad, "VexWard")) {
 		t.Error("VexWard's empty folder is still there")
 	}
 	// Nothing there: nothing to do, no error.
@@ -185,12 +185,12 @@ func TestRemoveWebViewProfile(t *testing.T) {
 
 func TestRemoveWebViewProfileKeepsOtherFiles(t *testing.T) {
 	lad := t.TempDir()
-	os.MkdirAll(filepath.Join(lad, "ABA", "webview"), 0o755)
-	os.WriteFile(filepath.Join(lad, "ABA", "notes.txt"), []byte("mine"), 0o644)
+	os.MkdirAll(filepath.Join(lad, "VexWard", "webview"), 0o755)
+	os.WriteFile(filepath.Join(lad, "VexWard", "notes.txt"), []byte("mine"), 0o644)
 	if _, err := removeWebViewProfile(lu(lad)); err != nil {
 		t.Fatal(err)
 	}
-	if !exists(filepath.Join(lad, "ABA", "notes.txt")) {
+	if !exists(filepath.Join(lad, "VexWard", "notes.txt")) {
 		t.Error("deleted a file that isn't the WebView2 profile")
 	}
 }
@@ -204,7 +204,7 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 	if err := os.WriteFile(keep, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	webview := filepath.Join(lad, "ABA", "webview")
+	webview := filepath.Join(lad, "VexWard", "webview")
 	if err := os.MkdirAll(webview, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -218,8 +218,8 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 	}
 
 	lad2 := t.TempDir()
-	os.MkdirAll(filepath.Join(lad2, "ABA"), 0o755)
-	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, "ABA", "webview"), victim).CombinedOutput(); err != nil {
+	os.MkdirAll(filepath.Join(lad2, "VexWard"), 0o755)
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, "VexWard", "webview"), victim).CombinedOutput(); err != nil {
 		t.Fatalf("mklink: %v %s", err, out)
 	}
 	removeWebViewProfile(lu(lad2))
@@ -232,11 +232,11 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 func lu(dir string) config.UserInfo { return config.UserInfo{Profile: dir, LocalAppData: dir} }
 
 // A junction on the way to the profile (AppData\Local itself made one, to a
-// folder that has an ABA\webview of its own) must not be followed either.
+// folder that has an VexWard\webview of its own) must not be followed either.
 func TestRemoveWebViewProfileRefusesJunctionOnTheWay(t *testing.T) {
 	prof := t.TempDir()
 	victim := t.TempDir()
-	keep := filepath.Join(victim, "ABA", "webview", "important.txt")
+	keep := filepath.Join(victim, "VexWard", "webview", "important.txt")
 	os.MkdirAll(filepath.Dir(keep), 0o755)
 	if err := os.WriteFile(keep, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
@@ -258,12 +258,12 @@ func TestRemoveWebViewProfileRefusesJunctionOnTheWay(t *testing.T) {
 func TestIsApp(t *testing.T) {
 	dir := paths.InstallDir()
 	for img, want := range map[string]bool{
-		filepath.Join(dir, "aba-app.exe"):                 true,
-		filepath.Join(dir, "ABA-APP.EXE"):                 true,
-		filepath.Join(dir, "aba-app.exe.old-17958626938"): true, // moved aside by an update while open
-		filepath.Join(dir, "aba.exe"):                     false,
-		filepath.Join(dir, "updates", "aba-app.exe"):      false,
-		`C:\Users\x\Downloads\aba-app.exe`:                false,
+		filepath.Join(dir, "vexward-app.exe"):                 true,
+		filepath.Join(dir, "VexWard-APP.EXE"):                 true,
+		filepath.Join(dir, "vexward-app.exe.old-17958626938"): true, // moved aside by an update while open
+		filepath.Join(dir, "vexward.exe"):                     false,
+		filepath.Join(dir, "updates", "vexward-app.exe"):      false,
+		`C:\Users\x\Downloads\vexward-app.exe`:                false,
 	} {
 		if got := isApp(img); got != want {
 			t.Errorf("isApp(%s) = %v, want %v", img, got, want)
@@ -271,9 +271,9 @@ func TestIsApp(t *testing.T) {
 	}
 }
 
-// Left out (install.ps1 with ABA_NO_APP), then wanted again (aba-app.off
-// deleted, so update.KeepApp installs it): the app gets its "ABA" entry back,
-// and the Start menu is never left with no ABA entry at all.
+// Left out (install.ps1 with VEXWARD_NO_APP), then wanted again (vexward-app.off
+// deleted, so update.KeepApp installs it): the app gets its "VexWard" entry back,
+// and the Start menu is never left with no VexWard entry at all.
 func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 	e := withApp(t)
 	if err := e.register("v1.0.0"); err != nil {
@@ -304,8 +304,8 @@ func TestAppLeftOutThenBackGetsItsShortcut(t *testing.T) {
 	}
 }
 
-// The owner deleted "ABA" (ABA remembers it made it): an update keeps the
-// terminal shortcuts rather than leave the Start menu with no ABA at all.
+// The owner deleted "VexWard" (VexWard remembers it made it): an update keeps the
+// terminal shortcuts rather than leave the Start menu with no VexWard at all.
 func TestDeletedAppShortcutKeepsTheOthers(t *testing.T) {
 	e := withApp(t)
 	if err := e.register("v1.0.0"); err != nil {
@@ -327,8 +327,8 @@ func TestDeletedAppShortcutKeepsTheOthers(t *testing.T) {
 	}
 }
 
-// What's next to aba.exe when it installs is only installed if it is the
-// release's own app (the digest aba.exe carries): a program dropped into the
+// What's next to vexward.exe when it installs is only installed if it is the
+// release's own app (the digest vexward.exe carries): a program dropped into the
 // download folder while Windows asked for permission is refused.
 func TestCheckedAppOnlyTakesTheReleasesApp(t *testing.T) {
 	self, err := os.Executable()
@@ -344,7 +344,7 @@ func TestCheckedAppOnlyTakesTheReleasesApp(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	app := filepath.Join(dir, "aba-app.exe")
+	app := filepath.Join(dir, "vexward-app.exe")
 	os.WriteFile(app, b, 0o644)
 	planted := filepath.Join(dir, "planted.exe")
 	evil := append([]byte{}, b...)

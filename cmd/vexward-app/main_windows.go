@@ -1,19 +1,19 @@
-// Command aba-app is ABA's desktop app: a WebView2 window hosted by Wails v2
+// Command vexward-app is VexWard's desktop app: a WebView2 window hosted by Wails v2
 // used as a library, its page built in, and a small bridge (bridge_windows.go)
-// to ABA's data and actions (package appapi).
+// to VexWard's data and actions (package appapi).
 //
 // Elevated (the normal case: started from the Start menu with a UAC prompt,
 // or by the service on a catch with the person's elevated token), it shows
 // everything; without administrator rights it shows only a locked view
 // whose one button asks Windows to start it again elevated.
 //
-//	aba-app.exe [--elevate] [--alert <id> [--from-service [--game]]] [--selftest [--selftest-out <file>]] [--probe] [--debug-log <file>]
+//	vexward-app.exe [--elevate] [--alert <id> [--from-service [--game]]] [--selftest [--selftest-out <file>]] [--probe] [--debug-log <file>]
 //
-// --elevate (what the Start menu's "ABA" passes) asks Windows straight away
+// --elevate (what the Start menu's "VexWard" passes) asks Windows straight away
 // for administrator rights: the UAC prompt comes before any window, and the
 // copy that gets them is started without --elevate (so it can't ask again).
 // Declined, or not possible: this copy goes on to the locked view, whose
-// "Open ABA" asks again.
+// "Open VexWard" asks again.
 //
 // --alert opens on that alert. --from-service: the service started it for a
 // catch, and shows the popup instead if this copy can't open (so it ends at
@@ -190,7 +190,7 @@ type App struct {
 	done     chan int // the self-test's exit code
 	finished bool
 	logLines []string
-	// uninstalled: ABA was uninstalled from here; the app's own WebView2
+	// uninstalled: VexWard was uninstalled from here; the app's own WebView2
 	// profile goes as it closes (the uninstall couldn't, with it open).
 	uninstalled atomic.Bool
 	// looks: the theme, language and text size (Settings › Display).
@@ -476,7 +476,7 @@ type Info struct {
 	WhatsNew []whatsnew.Item `json:"whatsNew"`
 	// Prefs: the theme, language and text size picked in Settings ›
 	// Display; Lang the language the app speaks now (the picked one, or
-	// the system's if ABA has it).
+	// the system's if VexWard has it).
 	Prefs Prefs  `json:"prefs"`
 	Lang  string `json:"lang"`
 	// SystemTheme: the system's light or dark where the page can't tell
@@ -511,7 +511,7 @@ func (p *API) SetPrefs(theme, lang string, zoom int) PrefsResult {
 	return p.a.looks.set(theme, lang, zoom, p.a.mode == "full")
 }
 
-// OpenElevated (locked view's "Open ABA") starts the app again with
+// OpenElevated (locked view's "Open VexWard") starts the app again with
 // administrator rights and closes this one. It returns a message for the
 // page when that didn't happen.
 func (p *API) OpenElevated() string {

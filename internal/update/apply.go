@@ -85,7 +85,7 @@ func Apply(src string, logf func(string, ...any)) error {
 			logf("update: the list of mining pools wasn't installed: %v", err)
 		}
 	}
-	// SELinux: an install from before ABA labelled its program files (or a
+	// SELinux: an install from before VexWard labelled its program files (or a
 	// system relabelled since) gets them labelled now, so that the new
 	// service runs as an ordinary service and can watch the baits.
 	if how, err := labelProgram(); err != nil {
@@ -126,9 +126,12 @@ func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
 // Cleanup removes old downloads, keeping keep (the file in use, if any, with
 // what came with it) and the rollback copies.
 func Cleanup(keep string) {
-	files, _ := filepath.Glob(filepath.Join(Dir(), "aba-*.exe*"))
-	lists, _ := filepath.Glob(filepath.Join(Dir(), "aba-*.pools.txt*"))
-	for _, f := range append(files, lists...) {
+	var all []string
+	for _, pattern := range []string{"vexward-*.exe*", "vexward-*.pools.txt*", "aba-*.exe*", "aba-*.pools.txt*"} {
+		found, _ := filepath.Glob(filepath.Join(Dir(), pattern))
+		all = append(all, found...)
+	}
+	for _, f := range all {
 		if keep != "" && (paths.Same(f, keep) || paths.Same(f, PoolsBeside(keep)) || paths.Same(f, AppBeside(keep))) {
 			continue
 		}

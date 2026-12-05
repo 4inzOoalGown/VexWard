@@ -1,6 +1,6 @@
 package paths
 
-// Where ABA lives on Linux. The names are the neutral ones the Windows install
+// Where VexWard lives on Linux. The names are the neutral ones the Windows install
 // uses ("File Access Monitor"), in the places Linux keeps such things: all of
 // them belong to root, so nothing running as you can change the program the
 // service runs or read what it knows.
@@ -15,13 +15,18 @@ import (
 )
 
 const (
-	CLIExe     = "aba"     // what people type; /usr/local/bin/aba links to it
-	ServiceExe = "famsvc"  // identical copy the service runs from
-	AppExe     = "aba-app" // the desktop app (cmd/vexward-app; optional, docs/app-unix.md)
+	CLIExe     = "vexward"     // what people type; /usr/local/bin/vexward links to it
+	ServiceExe = "famsvc"      // identical copy the service runs from
+	AppExe     = "vexward-app" // the desktop app (cmd/vexward-app; optional, docs/app-unix.md)
 
 	// AppOffName, in the program folder, says the app was left out on
-	// purpose (ABA_NO_APP=1 at install): updates don't bring it back.
-	AppOffName = "aba-app.off"
+	// purpose (VEXWARD_NO_APP=1 at install): updates don't bring it back.
+	AppOffName = "vexward-app.off"
+
+	// The names before v0.12.4 (install.Migrate moves them over).
+	LegacyCLIExe     = "aba"
+	LegacyAppExe     = "aba-app"
+	LegacyAppOffName = "aba-app.off"
 
 	// Linux file systems tell File.txt and file.txt apart.
 	foldCase = false
@@ -38,8 +43,8 @@ func AppOffFile() string { return filepath.Join(InstallDir(), AppOffName) }
 
 // AppDesktopEntry is the app's entry in the desktop's list of applications,
 // and AppIcon its icon (both root's, beside the program in /usr/local).
-func AppDesktopEntry() string { return "/usr/local/share/applications/aba.desktop" }
-func AppIcon() string         { return "/usr/local/share/icons/hicolor/256x256/apps/aba.png" }
+func AppDesktopEntry() string { return "/usr/local/share/applications/vexward.desktop" }
+func AppIcon() string         { return "/usr/local/share/icons/hicolor/256x256/apps/vexward.png" }
 
 // AppSocketDir holds the service's socket for the desktop app (root's;
 // docs/app-unix.md).
@@ -47,18 +52,29 @@ func AppSocketDir() string { return "/run/file-access-monitor-app" }
 
 // AppGrantProgram is what the app runs through pkexec (an administrator's
 // password) to get its ticket: a tiny program of its own that does only
-// that (`vexward app grant`), so polkit's action for it, with ABA's own words,
+// that (`vexward app grant`), so polkit's action for it, with VexWard's own words,
 // covers nothing else.
-func AppGrantProgram() string { return filepath.Join(InstallDir(), "aba-grant") }
+func AppGrantProgram() string { return filepath.Join(InstallDir(), "vexward-grant") }
 
-// PolkitAction is ABA's entry in polkit's list of actions: what the
-// administrator prompt says when the app (or a popup's answer) runs aba
+// PolkitAction is VexWard's entry in polkit's list of actions: what the
+// administrator prompt says when the app (or a popup's answer) runs vexward
 // through pkexec. polkit reads only /usr/share/polkit-1/actions.
-func PolkitAction() string { return "/usr/share/polkit-1/actions/com.fileaccessmonitor.aba.policy" }
+func PolkitAction() string { return "/usr/share/polkit-1/actions/com.fileaccessmonitor.vexward.policy" }
 
 // PackagedApp is where the .deb and .rpm put the app; `vexward install` copies
 // it into the program folder.
-func PackagedApp() string { return "/usr/lib/a-better-antivirus/aba-app" }
+func PackagedApp() string { return "/usr/lib/vexward/vexward-app" }
+
+// LegacyAppFiles are the app's files under their names before v0.12.4
+// (install.Migrate takes them away).
+func LegacyAppFiles() []string {
+	return []string{
+		"/usr/local/share/applications/aba.desktop",
+		"/usr/local/share/icons/hicolor/256x256/apps/aba.png",
+		filepath.Join(InstallDir(), "aba-grant"),
+		"/usr/share/polkit-1/actions/com.fileaccessmonitor.aba.policy",
+	}
+}
 
 // DataDir holds config, state, alerts and the log. Only root can read them:
 // they list every bait and every program you trusted, which is exactly what a
@@ -90,7 +106,7 @@ func FileID(p string) (string, bool) {
 const NetShieldDropIn = "/run/systemd/resolved.conf.d/aba-netshield.conf"
 
 // OpenRegular opens the ordinary file at p for reading, and nothing else:
-// not a device, a pipe or a socket, wherever links on the way lead. ABA runs
+// not a device, a pipe or a socket, wherever links on the way lead. VexWard runs
 // as root, and a name in your folders can be made to lead to /dev/watchdog
 // (opening it restarts some machines) or to a pipe that never answers. The
 // file is looked at first without being opened (O_PATH), and only then

@@ -130,7 +130,7 @@ func (t SysThread) NeverRan() bool {
 // CreatedSuspended reports whether pid's first thread was created suspended
 // and has never run: it's suspended (see NeverRan) and still sits where every
 // thread starts, with the context Windows gave it when it was created. A
-// process ABA (or anything else) suspended after it had run is somewhere in
+// process VexWard (or anything else) suspended after it had run is somewhere in
 // its own code by then.
 func CreatedSuspended(pid uint32) (bool, error) {
 	ps, err := SystemProcesses(func(p uint32) bool { return p == pid })

@@ -2,7 +2,7 @@ package notify
 
 // What a desktop alert says and what each answer does is the same everywhere
 // (this file). Putting a notification and a question on the screen, and
-// running aba with administrator rights when the answer needs it, is up to
+// running vexward with administrator rights when the answer needs it, is up to
 // the operating system: desktop_<os>.go.
 
 import (
@@ -86,7 +86,7 @@ func ToastAlert(a *alerts.Alert) *alerts.Alert {
 	if wreck(a) {
 		t.Verdict.Reasons = []string{" different folders within "}
 	}
-	// What ABA did, without its details (they can name other programs):
+	// What VexWard did, without its details (they can name other programs):
 	// the toast says "frozen" in the person's language from this.
 	for _, r := range a.Actions {
 		t.Actions = append(t.Actions, alerts.ActionResult{Action: r.Action, OK: r.OK, Time: r.Time})
@@ -241,7 +241,7 @@ func Details(a *alerts.Alert) string {
 }
 
 // ShowPopup displays the alert and acts on the user's choice. cli is the
-// installed aba.exe used for privileged follow-ups.
+// installed vexward.exe used for privileged follow-ups.
 func ShowPopup(a *alerts.Alert, cli string) {
 	title := popupTitle(a)
 	body := Details(a)
@@ -434,7 +434,7 @@ func ShowPopup(a *alerts.Alert, cli string) {
 }
 
 // browserPopup is the popup about a genuine browser that went through a fake
-// profile (classify.Verdict Host): the text, the buttons, and the aba
+// profile (classify.Verdict Host): the text, the buttons, and the vexward
 // command each answer runs (nil: none). It's never "It's mine: trust it":
 // one click would let every later stealer running its code inside the same
 // browser through.
@@ -484,7 +484,7 @@ func browserPopup(a *alerts.Alert, body string) (text string, flags uint32, yes,
 		text = body + "\n" + check + isoNote
 		return text, mbOK | mbIconError, nil, nil
 	}
-	// Gone before ABA could look, or nothing was configured to stop it.
+	// Gone before VexWard could look, or nothing was configured to stop it.
 	what := tr("Your settings don't freeze programs, so that %s (it isn't the one you're using) is still running.", b)
 	if a.Process != nil && a.Process.Exited {
 		what = tr("Nothing of that %s is left to stop now.", b)

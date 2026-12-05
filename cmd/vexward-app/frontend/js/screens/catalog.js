@@ -1,4 +1,4 @@
-// Add a bait: every bait ABA knows, as a shop window by kind (`vexward bait
+// Add a bait: every bait VexWard knows, as a shop window by kind (`vexward bait
 // catalog`), each with what it is, why it's opt-in, and whether it fits this
 // PC. "Add" plants it (`vexward bait add`), "Remove" takes it away; "Your own
 // file" makes any file a bait (`vexward bait add --file`).
@@ -12,7 +12,7 @@ const CAT_ICON = { Files: ['doc', COLORS.teal], Browsers: ['chrome', COLORS.ambe
 const KIND = { decoy: 'eye', file: 'hook', canary: 'bird' };
 const catName = n => has('cat.' + n) ? t('cat.' + n) : goT(n);
 
-// The page's own check of a path for "Your own file" (ABA checks it again).
+// The page's own check of a path for "Your own file" (VexWard checks it again).
 export function filePathProblem(v) {
   if (!v) return t('path.typeFile');
   if (unix()) return unixFileProblem(v);

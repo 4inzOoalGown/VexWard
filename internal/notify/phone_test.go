@@ -56,8 +56,8 @@ func TestDialCacheFallback(t *testing.T) {
 	defer srv.Close()
 	_, port, _ := strings.Cut(strings.TrimPrefix(srv.URL, "http://"), ":")
 	// An unresolvable name that's in the cache must still connect.
-	c := NewDialCache(map[string][]string{"aba-cached.invalid": {"127.0.0.1"}})
-	conn, err := c.DialContext(context.Background(), "tcp", "aba-cached.invalid:"+port)
+	c := NewDialCache(map[string][]string{"vexward-cached.invalid": {"127.0.0.1"}})
+	conn, err := c.DialContext(context.Background(), "tcp", "vexward-cached.invalid:"+port)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestFromAlertNamesTheMachineAndTheDownload(t *testing.T) {
 // A send that fails says why, never the channel's secrets: the app shows the
 // error (phone set's testError, phone test's message) on its page.
 func TestFailedSendHidesSecrets(t *testing.T) {
-	const topic, token = "aba-secret-topic-7f3k", "tk_9s8d7f6g5h4j3k2l"
+	const topic, token = "vexward-secret-topic-7f3k", "tk_9s8d7f6g5h4j3k2l"
 	const hookID, hookToken = "123456789012345678", "AbCdEf-GhIjKlMnOpQrStUvWxYz_0123456789abcdefghijklmnopqrstuvwxyzAB"
 	// A server that echoes the request back in its error, and one that isn't there.
 	echo := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

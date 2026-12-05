@@ -7,7 +7,7 @@
 //
 // FILE gets one line per file ("READ path bytes" or "ERR path error") and
 // "DONE" at the end; FILE.pid holds its PID, and FILE.child the PID of the
-// helper process it starts with -child (to check that ABA freezes what a
+// helper process it starts with -child (to check that VexWard freezes what a
 // stealer started, too). With -link each file is read through a hard link
 // made next to FILE instead of by its own name. With -connect it then tries to
 // reach HOST:PORT every 200 ms, the way an upload would start, and FILE.net
@@ -16,7 +16,7 @@
 // With -beacon TEXT it keeps TEXT in memory while it runs, the way a stealer
 // keeps the address it sends to (the autopsy looks for it there).
 //
-// With -serve it's the phone instead: a web server that takes what ABA would
+// With -serve it's the phone instead: a web server that takes what VexWard would
 // post to ntfy and writes each message to FILE as "POST path | title | text",
 // so the test doesn't depend on a service on the internet.
 package main

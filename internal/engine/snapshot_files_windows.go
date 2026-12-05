@@ -22,7 +22,7 @@ func born(fi os.FileInfo) time.Time {
 func procStart(ct int64) time.Time { return fileTime(ct) }
 
 // fileFacts looks at path for its attributes only (which neither waits on
-// nor breaks an oplock, ABA's own on a bait included) the safe way: a local
+// nor breaks an oplock, VexWard's own on a bait included) the safe way: a local
 // drive, through links in the folders on the way only to other local
 // folders, never a link at its end (safefile.FileAttrs). Not ok for
 // anything but a plain file.

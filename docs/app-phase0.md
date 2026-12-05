@@ -16,7 +16,7 @@ ordinary medium-integrity program against the app open elevated):
 
 | What a program running as the person tried | Result |
 |---|---|
-| OpenProcess(PROCESS_VM_READ) on `aba-app.exe` (elevated host) | denied (error 5) |
+| OpenProcess(PROCESS_VM_READ) on `vexward-app.exe` (elevated host) | denied (error 5) |
 | OpenProcess + ReadProcessMemory on WebView2 browser, GPU, renderer | **succeeded** (the renderer holds the whole page) |
 | UI Automation: find the page's button and Invoke it | **succeeded** (click reached the page) |
 | SendInput: click the button, type keys | blocked (0 reached; an elevated control got 1 click + 3 keys) |
@@ -31,7 +31,7 @@ message is a lower program asking an administrator's process to act.
 What still holds: the host process itself, its native dialogs, and the UAC
 prompt are out of reach: no program running as the person can *answer* them.
 They can still be *read*, though (probed 2026-11-28 for PR #57, evidence in
-`~/aba-vm-lab/app-parity/review-fixes/`): with a MessageBox shown exactly as
+`~/vexward-vm-lab/app-parity/review-fixes/`): with a MessageBox shown exactly as
 the app's `showPrivate` does (elevated process, `MessageBoxW` with
 MB_OK|MB_ICONINFORMATION|MB_TOPMOST|MB_SETFOREGROUND), an ordinary
 medium-integrity PowerShell found it by its title and got its whole text
@@ -146,7 +146,7 @@ there. No real Windows 10 client was available.
 
 ## Numbers
 
-- Sizes (stripped, `-s -w`): aba-app.exe amd64 14.2 MB, arm64 13.3 MB,
+- Sizes (stripped, `-s -w`): vexward-app.exe amd64 14.2 MB, arm64 13.3 MB,
   including 2.2 MB of embedded assets (three.js 2.1 MB unminified).
 - VirusTotal, unsigned amd64 build
   (sha256 7a87157aa1d0948311b76073aaf7f712bca289ea1a2051f05766e78419683fad):

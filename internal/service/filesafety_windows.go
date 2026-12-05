@@ -2,15 +2,15 @@ package service
 
 // The caught program's own files, looked at before the alert (to judge it)
 // on Windows: its signature, its fingerprint (for trust rules pinned to
-// one file, and to know ABA's own program), the DLLs it loaded from its
+// one file, and to know VexWard's own program), the DLLs it loaded from its
 // own folder. They're the program's choice, so they're looked at the way
 // package safefile does (no links followed, nothing on another computer,
 // never waiting on an oplock it holds) and every look is bounded in time.
 // What can't be looked at is never trusted for it: a fingerprint that
 // couldn't be read matches no rule, a file that couldn't be read isn't
-// ABA's own. A signature the program kept ABA from checking (holding the
+// VexWard's own. A signature the program kept VexWard from checking (holding the
 // file, a link, a stream) counts as none; one that couldn't be checked for
-// a reason it had no hand in (too slow, ABA too busy) is Unknown, and only
+// a reason it had no hand in (too slow, VexWard too busy) is Unknown, and only
 // a slow one can earn an administrator's program a pass (see engine).
 // One look per file at a time (see once).
 
@@ -231,7 +231,7 @@ func (s *server) hashFile(p string) string {
 	return lf.SHA256
 }
 
-// self is what ABA's own programs are: learnt once it could be (a first
+// self is what VexWard's own programs are: learnt once it could be (a first
 // try that fails is tried again next time).
 var self struct {
 	sync.Mutex
@@ -249,7 +249,7 @@ func (s *server) ownFiles() (selfID, cliID string, selfSize, cliSize int64, self
 		self.of, self.known = of, false
 	}
 	if !self.known {
-		// (ABA's own install paths, by the plain route: see safefile.Own.)
+		// (VexWard's own install paths, by the plain route: see safefile.Own.)
 		own := func(p string) safefile.Facts {
 			if p == "" {
 				return safefile.Facts{}
@@ -268,8 +268,8 @@ func (s *server) ownFiles() (selfID, cliID string, selfSize, cliSize int64, self
 // or a copy of either (the same size, then the same SHA-256: `vexward test`'s
 // reader is a copy in Temp). A file of another size is never read, so a
 // huge padded program costs nothing here; one that can't be looked at
-// safely in time isn't ABA's. Never kept: a copy could be rewritten in
-// place (reading a file of ABA's size is quick).
+// safely in time isn't VexWard's. Never kept: a copy could be rewritten in
+// place (reading a file of VexWard's size is quick).
 func (s *server) isSelf(image string) bool {
 	selfID, cliID, selfSize, cliSize, selfHash, cliHash := s.ownFiles()
 	st, skip := statOf(image)
@@ -292,11 +292,11 @@ func (s *server) isSelf(image string) bool {
 // checked safely, within d in all.
 //
 // dll is the first one held against it, why says why: not signed, a
-// signature that doesn't check out, one the program kept ABA from checking
+// signature that doesn't check out, one the program kept VexWard from checking
 // (held, a link, a stream, gone, padded too big to check, its contents not
-// on this PC), or one with no signature of its own that ABA ran out of time
+// on this PC), or one with no signature of its own that VexWard ran out of time
 // before checking. unsure says what couldn't be told for reasons it had no
-// hand in (a slow check, ABA too busy, a list it couldn't finish): that's
+// hand in (a slow check, VexWard too busy, a list it couldn't finish): that's
 // said, not held against it (a genuine app on a slow PC reading its own
 // decoy).
 func (s *server) sideLoaded(pid uint32, image string, d time.Duration) (dll, why, unsure string) {

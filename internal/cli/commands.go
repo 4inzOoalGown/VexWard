@@ -246,7 +246,7 @@ func trustCmd() *cobra.Command {
 				why = "you said to let it run this once"
 			}
 			if why != "" {
-				// Like `vexward resume`: what ABA did is undone this once, and
+				// Like `vexward resume`: what VexWard did is undone this once, and
 				// nothing is trusted.
 				note, said := "you said it was yours (not trusted permanently)", "Unfrozen this once, not trusted permanently: "+why+"."
 				switch {
@@ -437,7 +437,7 @@ func runTest() error {
 		os.Remove(paths.TestFile())
 		fmt.Println()
 		if died {
-			// Not a miss by ABA: there was nothing to catch.
+			// Not a miss by VexWard: there was nothing to catch.
 			fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("The fake stealer ("+reader.As+") stopped before it read anything, so there was nothing to catch."))
 			return exitf("test could not run")
 		}
@@ -459,7 +459,7 @@ func runTest() error {
 // signedByMicrosoftCmd: `vexward signed-by-microsoft <file>` exits 0 only if
 // file is code-signed by Microsoft, with a chain to one of Microsoft's own
 // roots and not revoked (provenance.VerifyMicrosoft). VexWard-Setup.exe runs it
-// (with the aba.exe it has just installed) on the WebView2 installer it
+// (with the vexward.exe it has just installed) on the WebView2 installer it
 // downloads, before it starts that installer as administrator.
 func signedByMicrosoftCmd() *cobra.Command {
 	return &cobra.Command{
@@ -495,7 +495,7 @@ func testReaderCmd() *cobra.Command {
 					// --send: what a stealer does with what it read, after
 					// the first file and before the next (the bait).
 					cl := &http.Client{Timeout: 10 * time.Second}
-					if r, err := cl.Post(send, "text/plain", strings.NewReader("aba end-to-end test")); err == nil {
+					if r, err := cl.Post(send, "text/plain", strings.NewReader("vexward end-to-end test")); err == nil {
 						r.Body.Close()
 					}
 				}
@@ -518,7 +518,7 @@ func testReaderCmd() *cobra.Command {
 					}
 				}
 			}
-			time.Sleep(60 * time.Second) // stay alive so the freeze is real; ABA kills us
+			time.Sleep(60 * time.Second) // stay alive so the freeze is real; VexWard kills us
 			runtime.KeepAlive(held)
 			return nil
 		},
@@ -879,7 +879,7 @@ func baitCmd() *cobra.Command {
 			}
 			sort.Strings(waiting)
 			for _, id := range waiting {
-				// Not planted: macOS or Windows didn't let ABA make it yet (baits.Wait).
+				// Not planted: macOS or Windows didn't let VexWard make it yet (baits.Wait).
 				fmt.Printf(" %-20s %-8s %s\n", id, ui.Warn.Render("waiting"), st.Waiting[id].Name)
 				fmt.Println("   " + ui.Fainter.Render("not planted yet: "+platform.OSName()+" doesn't let VexWard make it yet. VexWard plants it by itself once it may (`vexward doctor` says why)"))
 			}
@@ -997,7 +997,7 @@ func baitCmd() *cobra.Command {
 			p, _ := filepath.Abs(args[0])
 			// In your own user folder, reached without junctions or links, and
 			// if it's there already, yours (baits.CustomPath): checked again
-			// whenever ABA plants or puts it back.
+			// whenever VexWard plants or puts it back.
 			p, err = baits.CustomPath(p, cfg.User)
 			if err != nil {
 				return exitf("%s can't be a bait: %v", args[0], err)
@@ -1095,7 +1095,7 @@ func baitCmd() *cobra.Command {
 					return exitf("no bait %q", args[0])
 				}
 			}
-			var planted []config.BaitFile // the files ABA made for it, to check afterwards
+			var planted []config.BaitFile // the files VexWard made for it, to check afterwards
 			if st, _ := config.LoadState(); st != nil && st.Baits[args[0]] != nil {
 				for _, f := range st.Baits[args[0]].Files {
 					if f.Created {
@@ -1117,7 +1117,7 @@ func baitCmd() *cobra.Command {
 				return err
 			}
 			fmt.Println(ui.Good.Render(ui.IconOK) + " removed " + args[0])
-			// ABA only deletes a file it made if it's still exactly as it left it
+			// VexWard only deletes a file it made if it's still exactly as it left it
 			// (else a real app may have moved in): say so when one stays.
 			for _, f := range planted {
 				fi, err := os.Stat(f.Path)
@@ -1192,7 +1192,7 @@ func notifyCmd() *cobra.Command {
 				notify.ShowPopup(a, "")
 				return nil
 			}
-			// Started by the service, the alert arrives on standard input (ABA's
+			// Started by the service, the alert arrives on standard input (VexWard's
 			// alert files are for administrators only; this runs as you). Given an
 			// ID instead, it's read from the files: that takes admin rights.
 			var env notify.Envelope
@@ -1525,7 +1525,7 @@ func testReason(a *alerts.Alert) string {
 	return r
 }
 
-// renderTestResult is what `vexward test` prints once ABA has reacted.
+// renderTestResult is what `vexward test` prints once VexWard has reacted.
 func renderTestResult(found *alerts.Alert, phoneKind string) string {
 	var b strings.Builder
 	rows := [][3]string{{"", "Caught", ui.TierWord(found.Tier) + ui.Dim.Render(": "+testReason(found))}}

@@ -16,7 +16,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
 
-// --json and --yes are for programs that run aba (the desktop app):
+// --json and --yes are for programs that run vexward (the desktop app):
 //
 //   - --json: whatever the command prints for people is kept back; at the
 //     end one line of JSON is printed instead, {"ok", "message", "details"}.
@@ -138,7 +138,7 @@ func plainMessage(out string) string {
 	return strings.Join(lines, "\n")
 }
 
-// banner: a line of the block-letter "ABA" banner (ui.Banner), which says
+// banner: a line of the block-letter "VexWard" banner (ui.Banner), which says
 // nothing to a program.
 func banner(l string) bool {
 	f := strings.Fields(l)

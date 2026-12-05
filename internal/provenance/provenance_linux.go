@@ -577,7 +577,7 @@ func apkOwner(dbFile string, names []string) string {
 	return ""
 }
 
-// rpmOwner asks rpm, whose database isn't a format ABA reads itself.
+// rpmOwner asks rpm, whose database isn't a format VexWard reads itself.
 func rpmOwner(path string) string {
 	rpm := ""
 	for _, p := range []string{"/usr/bin/rpm", "/bin/rpm"} {

@@ -1,6 +1,6 @@
 // Package integration holds tests that need administrator rights: real audit
 // rules, the real Security log, real WFP filters. They run in CI (GitHub's
-// Windows runners are admin) when ABA_INTEGRATION=1.
+// Windows runners are admin) when VEXWARD_INTEGRATION=1.
 package integration
 
 import (
@@ -19,8 +19,8 @@ import (
 
 func requireAdmin(t *testing.T) {
 	t.Helper()
-	if os.Getenv("ABA_INTEGRATION") != "1" {
-		t.Skip("set ABA_INTEGRATION=1 (admin) to run")
+	if os.Getenv("VEXWARD_INTEGRATION") != "1" {
+		t.Skip("set VEXWARD_INTEGRATION=1 (admin) to run")
 	}
 	if !winsec.IsElevated() {
 		t.Fatal("integration tests need an elevated shell")
@@ -96,7 +96,7 @@ func TestBlockProgram(t *testing.T) {
 	if err != nil {
 		t.Skip("no curl.exe")
 	}
-	curl := filepath.Join(t.TempDir(), "aba-curl.exe")
+	curl := filepath.Join(t.TempDir(), "vexward-curl.exe")
 	os.WriteFile(curl, b, 0o755)
 	get := func() error {
 		return exec.Command(curl, "-sS", "-o", "NUL", "--max-time", "8", "https://www.microsoft.com").Run()

@@ -33,7 +33,7 @@ func FullScanFoundIn(lang string, st config.FullScanState, pc string) (title, bo
 }
 
 // CatchScanFoundIn is the phone message, in lang, when the scanner found
-// something in a program ABA caught, or in the folder it came from.
+// something in a program VexWard caught, or in the folder it came from.
 func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body string) {
 	inLang(lang, func() {
 		title = titled(tr("%s confirms: %s is malware", sc.Scanner, exe))
@@ -56,7 +56,7 @@ func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body
 	return title, body
 }
 
-// SelfTestMissedIn is the phone message, in lang, when ABA didn't react to
+// SelfTestMissedIn is the phone message, in lang, when VexWard didn't react to
 // its own weekly self-test.
 func SelfTestMissedIn(lang, pc string) (title, body string) {
 	inLang(lang, func() {

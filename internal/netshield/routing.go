@@ -250,7 +250,7 @@ const wsaeAccess = syscall.Errno(10013)
 // (WireGuard's, OpenVPN's block-outside-dns) is a Windows Filtering
 // Platform rule that blocks DNS to every server but the VPN's, loopback
 // addresses included, for every program but the VPN's own. Found in the
-// lab: with the rule in place, every lookup waited about a second on ABA's
+// lab: with the rule in place, every lookup waited about a second on VexWard's
 // blocked address, then went to the VPN's server unfiltered, and nothing
 // said so. reach is Reach: any answer counts, a SERVFAIL included (the
 // resolver busy while the network's servers are slow isn't blocked). Asked

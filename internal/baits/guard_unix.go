@@ -159,7 +159,7 @@ func busy(err error) bool { return !errors.Is(err, ErrRedirect) }
 
 // WriteNewFile makes file p with data, never over something that's there
 // already (os.ErrExist), with the person's own rights, never root's (see
-// asPerson): ABA runs as root, the folder is theirs, so a link on the way
+// asPerson): VexWard runs as root, the folder is theirs, so a link on the way
 // leads nowhere they couldn't write anyway, and the file is theirs.
 // (Windows: see guard_windows.go.)
 func WriteNewFile(u config.UserInfo, p string, data []byte) error {
@@ -227,7 +227,7 @@ func personIDs(u config.UserInfo, path string) (uid, gid uint32) {
 
 // OpenUserFile opens the ordinary file at p in someone's folders, to read
 // it: with the rights of whoever controls the place (see asOwner), never a
-// device or a pipe (see paths.OpenRegular), wherever links lead. ABA runs as
+// device or a pipe (see paths.OpenRegular), wherever links lead. VexWard runs as
 // root, and the names in your folders are yours to point anywhere.
 func OpenUserFile(p string) (*os.File, error) {
 	var f *os.File

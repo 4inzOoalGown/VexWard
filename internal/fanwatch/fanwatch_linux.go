@@ -1,9 +1,9 @@
 // Package fanwatch notices a bait being opened on Linux, with fanotify
 // permission events.
 //
-// ABA marks each bait file and asks for FAN_OPEN_PERM. From then on, whenever
+// VexWard marks each bait file and asks for FAN_OPEN_PERM. From then on, whenever
 // any program opens that file, the kernel stops it inside the open(), tells
-// ABA which process it is, and waits for "allow" or "deny". That is the
+// VexWard which process it is, and waits for "allow" or "deny". That is the
 // "opener is held" case of package detect, without any guessing: Windows
 // needs an oplock and a hunt through thread states to get the same thing.
 //
@@ -146,7 +146,7 @@ func (w *Watcher) Held() bool { return w.held }
 // policy refusing them (see Denied).
 func (w *Watcher) HoldErr() error { return w.holdErr }
 
-// Denied reports whether err is the system refusing ABA something it could
+// Denied reports whether err is the system refusing VexWard something it could
 // otherwise do (EACCES, EPERM): on Fedora and the like, SELinux, when the
 // service doesn't run in the domain of an ordinary service (see package
 // selinux). Not the kernel lacking the feature.
@@ -404,7 +404,7 @@ func (w *Watcher) event(fd, pid int32, mask uint64, own bool) {
 			return
 		}
 	}
-	// ABA's own open, a file that isn't a bait (any more), or an opener the
+	// VexWard's own open, a file that isn't a bait (any more), or an opener the
 	// kernel can't name (another PID namespace's kernel thread): let it go.
 	w.answer(fd, mask, false)
 	unix.Close(int(fd))

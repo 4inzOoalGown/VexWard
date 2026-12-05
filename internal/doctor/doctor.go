@@ -1,4 +1,4 @@
-// Package doctor diagnoses a ABA installation and fixes what it can.
+// Package doctor diagnoses a VexWard installation and fixes what it can.
 //
 // The checks are the same on every operating system, except the one for what
 // the OS needs switched on to notice bait reads, and the list of sync and
@@ -140,7 +140,7 @@ func Run() []Result {
 			}
 			add(OK, "Baits", d, "")
 		}
-		// Baits macOS or Windows didn't let ABA plant yet (baits.Wait): not
+		// Baits macOS or Windows didn't let VexWard plant yet (baits.Wait): not
 		// counted above, they don't exist. A warning when the person can do
 		// something about it (its fix is only shown then).
 		if names := baits.WaitingNames(st); len(names) > 0 {
@@ -360,7 +360,7 @@ func Fix() []string {
 			}
 		}
 	}
-	// The "ABA isn't running" warning: only for an installed service (after
+	// The "VexWard isn't running" warning: only for an installed service (after
 	// an uninstall that kept the data, it isn't to come back).
 	if st, _ := svcctl.Status(); st != svcctl.NotInstalled {
 		if changed, err := watchdog.Ensure(); err != nil {
@@ -376,8 +376,8 @@ func Fix() []string {
 			did = append(did, "took out the DNS setting NetShield left")
 		}
 	}
-	// The service set to run something other than ABA's own program (only an
-	// administrator can do that): put ABA's back, then restart it on it.
+	// The service set to run something other than VexWard's own program (only an
+	// administrator can do that): put VexWard's back, then restart it on it.
 	if s, _ := svcctl.Status(); s != svcctl.NotInstalled {
 		if prog, err := svcctl.Program(); err == nil && prog != "" && !paths.Same(prog, paths.InstalledService()) {
 			if _, err := os.Stat(paths.InstalledService()); err != nil {

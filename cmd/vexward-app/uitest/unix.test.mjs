@@ -25,19 +25,19 @@ async function open(query) {
   page.on('dialog', d => { problems.push('dialog: ' + d.message()); d.dismiss(); });
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   await page.goto(srv.url + '?manual=1&fast=1&tier=light&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   const settle = async (from = 0, to = 9) => {
-    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__aba.frame(t); }, [from, to]);
+    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__vexward.frame(t); }, [from, to]);
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   await settle();
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
-  const acts = () => page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
+  const acts = () => page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
   return { page, settle, done, acts };
 }
 const text = (page, sel) => page.evaluate(s => document.querySelector(s).innerText, sel);
@@ -52,7 +52,7 @@ for (const [os, word, home] of [['darwin', 'Mac', '/Users/you/'], ['linux', 'com
       await o.page.locator(`.s-tabs button[data-tab=${tab}]`).click(); await o.settle(9, 11);
       seen.push(await text(o.page, '#settings'));
     }
-    await o.page.evaluate(() => window.__aba.go('home')); await o.settle(9, 12);
+    await o.page.evaluate(() => window.__vexward.go('home')); await o.settle(9, 12);
     seen.push(await text(o.page, '.screen.on'));
     // What the fixtures (Windows' data, from Go) say may say "PC"; nothing
     // of the page's own may.
@@ -82,7 +82,7 @@ for (const [os, word, home] of [['darwin', 'Mac', '/Users/you/'], ['linux', 'com
     }
     await own.fill(home + 'Desktop/bank logins.txt'); await o.page.locator('.cc.own .btn').click();
     await toast(o.page, /bank logins\.txt is a bait/);
-    await o.page.evaluate(() => window.__aba.go('trusted')); await o.settle(9, 12);
+    await o.page.evaluate(() => window.__vexward.go('trusted')); await o.settle(9, 12);
     await o.page.locator('#trusted .hd-btns .btn').click();
     const path = o.page.locator('.dlg label.fl', { hasText: 'The program' }).locator('input');
     assert.ok((await path.getAttribute('placeholder')).startsWith('/'), 'program placeholder');

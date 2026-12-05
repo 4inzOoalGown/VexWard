@@ -14,26 +14,26 @@
   seconds and changes system settings. It's meant for CI runners.
 #>
 param(
-    [string]$Aba = (Join-Path $PSScriptRoot '..\dist\aba.exe'),
+    [string]$VexWard = (Join-Path $PSScriptRoot '..\dist\vexward.exe'),
     [string]$Medium = (Join-Path $PSScriptRoot '..\dist\medium.exe'),
     [string]$Ghost = (Join-Path $PSScriptRoot '..\dist\ghost.exe')
 )
 
 $ErrorActionPreference = 'Stop'
-$Aba  = (Resolve-Path $Aba).Path
+$VexWard  = (Resolve-Path $VexWard).Path
 $Medium = (Resolve-Path $Medium).Path
 $Ghost = (Resolve-Path $Ghost).Path
 $data = Join-Path $env:ProgramData 'FileAccessMonitor'
 $installDir = Join-Path $env:ProgramFiles 'File Access Monitor'
 $fsGuid = '{0CCE921D-69AE-11D9-BED3-505054503030}'
-$topic = 'aba-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
+$topic = 'vexward-ci-' + [guid]::NewGuid().ToString('N').Substring(0, 16)
 $started = Get-Date
 $script:failures = 0
 
 # Live progress outside the machine: if the runner becomes unreachable (it has,
 # twice, with no log), the last steps and service log lines are still readable
 # at https://ntfy.sh/<progress topic>. Test output only; nothing secret.
-$progress = if ($env:GITHUB_RUN_ID) { "aba-ci-progress-$($env:GITHUB_RUN_ID)" } else { $null }
+$progress = if ($env:GITHUB_RUN_ID) { "vexward-ci-progress-$($env:GITHUB_RUN_ID)" } else { $null }
 function Report([string]$m) {
     if (-not $progress) { return }
     try { Invoke-RestMethod -Method Post -Uri "https://ntfy.sh/$progress" -Body $m -TimeoutSec 5 | Out-Null } catch {}
@@ -74,7 +74,7 @@ function Fail($m) {
     EndLeftovers
     # Never leave the runner isolated or anything frozen: it would go offline
     # and GitHub could neither cancel the job nor show its log.
-    $r = Start-Process -FilePath $Aba -ArgumentList 'release' -NoNewWindow -PassThru
+    $r = Start-Process -FilePath $VexWard -ArgumentList 'release' -NoNewWindow -PassThru
     if (-not $r.WaitForExit(60000)) { $r.Kill() }
     if (Test-Path "$data\service.log") { Write-Host '--- service.log (tail) ---'; Get-Content "$data\service.log" -Tail 120 }
     if (Test-Path "$data\crash.log") {
@@ -97,14 +97,14 @@ function Fail($m) {
 }
 
 # Safety net while the machine is isolated: a separate process that runs
-# `aba release` after $seconds even if this script dies or hangs.
+# `vexward release` after $seconds even if this script dies or hangs.
 function ReleaseWatchdog([int]$seconds) {
     $topicArg = if ($progress) { $progress } else { '' }
     $script = @"
 Start-Sleep $seconds
 function Say(`$m) { if ('$topicArg') { try { Invoke-RestMethod -Method Post -Uri 'https://ntfy.sh/$topicArg' -Body ('WATCHDOG ' + `$m) -TimeoutSec 5 | Out-Null } catch {} } }
 for (`$i = 1; `$i -le 4; `$i++) {
-  `$out = & '$Aba' release 2>&1 | Out-String
+  `$out = & '$VexWard' release 2>&1 | Out-String
   & curl.exe -s -o NUL --max-time 8 https://www.microsoft.com
   if (`$LASTEXITCODE -eq 0) { Say "release attempt `$i restored the network: `$out"; exit }
   if (`$i -eq 2) { sc.exe stop FileAccessMonitor | Out-Null; Start-Sleep 5 }
@@ -115,18 +115,18 @@ Say 'could not restore the network'
     Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', $script -PassThru
 }
 function Check($cond, $m) { if ($cond) { Ok $m } else { Fail $m } }
-# Every aba call gets a deadline: a hang fails fast with the service log.
-function Aba {
+# Every vexward call gets a deadline: a hang fails fast with the service log.
+function VexWard {
     $argline = ($args | ForEach-Object { if ("$_" -match '\s') { '"' + $_ + '"' } else { "$_" } }) -join ' '
-    $p = Start-Process -FilePath $Aba -ArgumentList $argline -NoNewWindow -PassThru
+    $p = Start-Process -FilePath $VexWard -ArgumentList $argline -NoNewWindow -PassThru
     $null = $p.Handle
     if (-not $p.WaitForExit(120000)) {
-        Write-Host "  aba $argline is still running after 2 minutes; frozen processes:" -ForegroundColor Red
+        Write-Host "  vexward $argline is still running after 2 minutes; frozen processes:" -ForegroundColor Red
         if (Test-Path "$data\state.json") { (Get-Content "$data\state.json" -Raw | ConvertFrom-Json).frozen | Format-Table | Out-Host }
         $p.Kill()
-        Fail "aba $argline hung"
+        Fail "vexward $argline hung"
     }
-    if ($p.ExitCode) { Fail "aba $argline exited $($p.ExitCode)" }
+    if ($p.ExitCode) { Fail "vexward $argline exited $($p.ExitCode)" }
 }
 
 function Alerts { if (Test-Path "$data\alerts") { Get-ChildItem "$data\alerts\*.json" | Sort-Object Name | ForEach-Object { Get-Content $_ -Raw | ConvertFrom-Json } } }
@@ -151,14 +151,14 @@ function State { Get-Content "$data\state.json" -Raw | ConvertFrom-Json }
 # A command that changes settings tells the service to re-read them and returns
 # at once; the service takes them in a moment later (about a second here). A
 # step that depends on the new settings waits for that, or it races the service:
-#   $reloads = Reloads; Aba trust ...; WaitReloaded $reloads
+#   $reloads = Reloads; VexWard trust ...; WaitReloaded $reloads
 function Reloads { @(Select-String -Path "$data\service.log" -Pattern 'configuration reloaded' -ErrorAction SilentlyContinue).Count }
 function WaitReloaded([int]$since) {
     if (-not (WaitFor { (Reloads) -gt $since } 15)) { Fail 'the service did not take in the new settings within 15 s' }
 }
 function Did($alert, $action) { [bool]($alert.actions | Where-Object { $_.action -eq $action -and $_.ok }) }
 
-# A fake stealer: a copy of aba.exe in Temp (unsigned, user-writable -> critical)
+# A fake stealer: a copy of vexward.exe in Temp (unsigned, user-writable -> critical)
 # that reads a bait and then waits around.
 # Like real stealers it runs as the normal user at medium integrity (not admin;
 # scripts/medium does that from the elevated runner), and a few random bytes
@@ -168,7 +168,7 @@ function Stealer([string]$name, [string]$bait, [switch]$Again) {
     if (-not $Again) {   # -Again: run the same file again (same fingerprint)
         # A previous copy may still be exiting (Stop-Process doesn't wait).
         for ($i = 0; ; $i++) {
-            try { Copy-Item $Aba $exe -Force -ErrorAction Stop; break }
+            try { Copy-Item $VexWard $exe -Force -ErrorAction Stop; break }
             catch { if ($i -ge 30) { throw }; Start-Sleep -Milliseconds 300 }
         }
         [IO.File]::AppendAllText($exe, [guid]::NewGuid().ToString())
@@ -281,7 +281,7 @@ if ($hostBrowser) {
 }
 
 Step 'Install (balanced, no learning, ntfy phone alerts)'
-Aba install --yes --preset balanced --learning 0 --ntfy-topic $topic
+VexWard install --yes --preset balanced --learning 0 --ntfy-topic $topic
 Check ((Get-Service FileAccessMonitor).Status -eq 'Running') 'service running'
 $st = State
 $desktopBait = ($st.baits.'desktop-passwords'.files | Select-Object -First 1).path
@@ -292,14 +292,14 @@ $cfg = Get-Content (Join-Path $data 'config.json') -Raw | ConvertFrom-Json
 Check ($cfg.autoUpdate -eq $true) 'auto-update on by default'
 Check (-not $cfg.clipboardBait -and -not $cfg.minerTrap) 'a silent install leaves both traps off'
 Check ($cfg.version -ge 2) 'config is version 2'
-Aba update --check
-Aba doctor
-Aba phone test
+VexWard update --check
+VexWard doctor
+VexWard phone test
 
 Step 'A program without admin rights can''t read where the baits are'
 # state.json lists every bait, config.json every program you trusted: reading
 # them was the cheapest way around VexWard. -lua: no administrator membership.
-$peek = Join-Path $env:TEMP 'aba-peek.txt'
+$peek = Join-Path $env:TEMP 'vexward-peek.txt'
 foreach ($f in 'state.json', 'config.json', 'service.log') {
     Remove-Item $peek -ErrorAction SilentlyContinue
     & $Medium -lua -raw "$env:SystemRoot\System32\cmd.exe" "cmd /c type '$data\$f' > '$peek' 2>&1" | Out-Null
@@ -322,15 +322,15 @@ Remove-Item $peek -ErrorAction SilentlyContinue
 & $Medium -lua -raw "$env:SystemRoot\System32\cmd.exe" "cmd /c sc.exe control FileAccessMonitor 128 > '$peek' 2>&1" | Out-Null
 Check (WaitFor { (Test-Path $peek) -and (Select-String -Path $peek -Pattern 'FAILED 5|denied' -Quiet) } 10) "a program without admin rights can't send the service commands"
 Check (-not ((sc.exe qdescription FileAccessMonitor | Out-String) -match 'decoy|Antivirus')) "the service's description doesn't say what it's for"
-& $Aba status --once | Out-Null
+& $VexWard status --once | Out-Null
 Check (WaitFor { NtfyMessages | Where-Object title -match 'test alert' } 60) 'phone test alert arrived on ntfy'
 
 Step 'Built-in safe test'
-Aba test
+VexWard test
 
 Step 'Clipboard bait: a fake clipper is caught, and the clipboard put back'
 $reloads = Reloads
-Aba clipboard on
+VexWard clipboard on
 WaitReloaded $reloads
 Check (WaitFor { Select-String -Path "$data\service.log" -Pattern 'clipboard bait: guarding session' -Quiet } 90) 'a clipboard guard runs in the desktop session'
 $copied = $null
@@ -339,14 +339,14 @@ $copied = $null
 cmd /c 'echo text the test copied| clip'
 if ($LASTEXITCODE -eq 0) { $copied = 'text the test copied' } else { Write-Host '  (no clipboard here)' }
 Snap
-Aba clipboard test
+VexWard clipboard test
 $clip = Fresh | Where-Object { $_.test -and $_.baits -and $_.baits[0].access -eq 'swap' } | Select-Object -Last 1
 Check $clip 'the fake clipper was caught swapping the fake wallet address'
 if ($copied) {
     Check (WaitFor { "$(Get-Clipboard)".Trim() -eq $copied } 15) 'the clipboard was put back afterwards'
 }
 $reloads = Reloads
-Aba clipboard off
+VexWard clipboard off
 WaitReloaded $reloads
 Start-Sleep -Seconds 3   # let the guard go, and everything settle, before the next fake stealer
 
@@ -355,7 +355,7 @@ $poolBefore = Resolves 'pool.supportxmr.com'
 Check (-not ($poolBefore -contains $trapIP)) "trap off: a pool's name resolves normally ($($poolBefore -join ', '))"
 Check (-not @(TrapRules).Count) 'trap off: no name rules'
 $reloads = Reloads
-Aba miners on
+VexWard miners on
 WaitReloaded $reloads
 Check (WaitFor { @(TrapRules).Count -gt 0 } 60) "the name rules are in place ($(@(TrapRules).Count))"
 Check (WaitFor { (Resolves 'pool.supportxmr.com') -contains $trapIP } 60) 'pool.supportxmr.com leads to the trap'
@@ -367,11 +367,11 @@ foreach ($n in 'www.microsoft.com', 'github.com', 'f2pool.com', 'ntfy.sh') {
 }
 Check (Online) 'the internet still works'
 Snap
-Aba miners test
+VexWard miners test
 $mine = Fresh | Where-Object { $_.test -and $_.baits -and $_.baits[0].access -eq 'mine' } | Select-Object -Last 1
 Check $mine "the fake miner was caught logging in at the fake pool ($($mine.title))"
 Check (Did $mine 'freeze') 'it was frozen'
-Check (($mine.verdict.reasons -join ' ') -match 'ABA-TEST-not-a-real-wallet') 'the alert names the wallet it mines for'
+Check (($mine.verdict.reasons -join ' ') -match 'VexWard-TEST-not-a-real-wallet') 'the alert names the wallet it mines for'
 # A browser opening a pool's website gets a page saying why, and isn't caught.
 # (Over HTTPS: port 80 can be held by Windows' own web server, as on CI
 # runners, and the trap then does without it. -k: the trap's certificate is
@@ -382,7 +382,7 @@ Check ($page -match 'miner trap') 'a pool''s website explains why it doesn''t op
 Start-Sleep -Seconds 2
 Check (-not @(Fresh | Where-Object { $_.baits -and $_.baits[0].access -eq 'mine' }).Count) 'and opening it isn''t taken for mining'
 $reloads = Reloads
-Aba miners off
+VexWard miners off
 WaitReloaded $reloads
 Check (-not @(TrapRules).Count) 'off: no name rules are left'
 Check (WaitFor { $r = Resolves 'pool.supportxmr.com'; $r.Count -gt 0 -and -not ($r -contains $trapIP) } 30) 'off: pool names resolve normally again'
@@ -406,12 +406,12 @@ if ($sess -eq 0) {
     Check ($a1.instant -eq $true) "instant freeze: caught the moment it opened the bait (frozen $($a1.latencyMs) ms after the open)"
 }
 $tree = @($s1.Id) + @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($s1.Id)" | ForEach-Object ProcessId)
-# Only processes that still exist count (the `aba test` reader is killed by design).
+# Only processes that still exist count (the `vexward test` reader is killed by design).
 $innocent = @((State).frozen | Where-Object { $tree -notcontains $_.pid -and (Get-Process -Id $_.pid -ErrorAction SilentlyContinue) })
 Check ($innocent.Count -eq 0) "no innocent process frozen (frozen: $(((State).frozen.image) -join ', '))"
 Select-String -Path "$data\service.log" -Pattern 'instant' | ForEach-Object { "  log: " + $_.Line } | Out-Host
-Aba alerts show $a1.id
-Aba kill $a1.id
+VexWard alerts show $a1.id
+VexWard kill $a1.id
 Check (WaitFor { -not (Get-Process -Id $s1.Id -ErrorAction SilentlyContinue) } 10) 'killed'
 Check (WaitFor { NtfyMessages | Where-Object { $_.message -match $a1.id } } 60) 'critical alert reached the phone (ntfy)'
 
@@ -421,7 +421,7 @@ Step 'Stealer running as administrator: frozen the moment it opens the bait'
 # program running as administrator through, so they were only caught by the
 # event log, a second later. This one keeps the runner's admin token.
 $exe = Join-Path $env:TEMP 'stealer-admin.exe'
-Copy-Item $Aba $exe -Force
+Copy-Item $VexWard $exe -Force
 [IO.File]::AppendAllText($exe, [guid]::NewGuid().ToString())
 Snap
 $sa = Start-Process -FilePath $exe -ArgumentList 'test-reader', "`"$desktopBait`"" -PassThru -WindowStyle Hidden
@@ -433,7 +433,7 @@ if ($sess -eq 0) {
     Check ($aa.instant -eq $true) "running as administrator, still caught the moment it opened the bait (frozen $($aa.latencyMs) ms after the open)"
 }
 Select-String -Path "$data\service.log" -Pattern "pid $($sa.Id)\b" | ForEach-Object { "  log: " + $_.Line } | Out-Host
-if ($aa) { Aba kill $aa.id }
+if ($aa) { VexWard kill $aa.id }
 Check (WaitFor { -not (Get-Process -Id $sa.Id -ErrorAction SilentlyContinue) } 10) 'killed'
 Start-Sleep -Seconds 2
 
@@ -443,11 +443,11 @@ Step 'Autopsy: a stealer that read a real key before the bait'
 if (-not (WaitFor { (RecorderRule $sshDir).Count -eq 1 } 30)) { RecorderRuleReport $sshDir }
 Check ((RecorderRule $sshDir).Count -eq 1) 'the flight recorder''s audit rule is on the .ssh folder'
 $token = '7134567890:AAHk3n2Lq9xZr8Yv6Tt5Ww4Uu3Ss2Rr1Qq0'
-# Readers: copies of aba.exe (unsigned, in Temp) running test-reader, which
+# Readers: copies of vexward.exe (unsigned, in Temp) running test-reader, which
 # reads each file it's given in turn, then waits to be frozen.
 function Reader([string]$name, [string[]]$files, [string]$beacon, [string]$do, [string]$send) {
     $exe = Join-Path $env:TEMP "$name.exe"
-    Copy-Item $Aba $exe -Force
+    Copy-Item $VexWard $exe -Force
     [IO.File]::AppendAllText($exe, [guid]::NewGuid().ToString())
     Snap
     $readerArgs = @($exe, 'test-reader')
@@ -474,15 +474,15 @@ Check ($aa.autopsy.headline -match 'nothing left this' -and -not $aa.autopsy.ste
 Check (@($aa.autopsy.addresses | Where-Object { $_.kind -eq 'telegram-bot' -and $_.value -eq $token }).Count -eq 1) "the bot token in its memory was found ($($aa.autopsy.memoryScanned) bytes looked through) $($aa.autopsy.notes -join ' ')"
 $ev = Join-Path $data "evidence\$($aa.id)"
 Check ((Test-Path "$ev\README.txt") -and (Test-Path "$ev\autopsy.json") -and @(Get-ChildItem "$ev\program\*.sample").Count -eq 1) "evidence saved to $ev"
-Aba autopsy $aa.id
-$ioc = Join-Path $env:TEMP 'aba-ioc.json'
-Aba export-ioc $aa.id -o $ioc
+VexWard autopsy $aa.id
+$ioc = Join-Path $env:TEMP 'vexward-ioc.json'
+VexWard export-ioc $aa.id -o $ioc
 $iocText = Get-Content $ioc -Raw
 $iocJson = $iocText | ConvertFrom-Json
 Check ($iocJson.file.sha256.Length -eq 64 -and $iocJson.sendingTo.value -contains $token) 'export-ioc: the fingerprint and the bot token'
 Check (-not $iocText.Contains($env:USERPROFILE) -and -not $iocText.Contains($env:USERPROFILE.Replace('\', '\\')) -and -not $iocText.Contains('BEGIN OPENSSH')) 'and nothing of yours'
-Aba kill $aa.id
-Check (Test-Path "$ev\autopsy.json") 'the evidence outlives aba kill'
+VexWard kill $aa.id
+Check (Test-Path "$ev\autopsy.json") 'the evidence outlives vexward kill'
 
 Step 'Autopsy: a stealer that sent something after reading a real key'
 # It reads the real key, posts to example.com, then opens the bait: answer 2,
@@ -496,21 +496,21 @@ Check ($ac.autopsy.answer -eq 'read' -and $ac.autopsy.sent -eq 'sent') "it read 
 Check (@($ac.autopsy.sends | Where-Object { $_.after -and $_.to -match ':80$' }).Count -ge 1) "the send to example.com is listed: $(($ac.autopsy.sends | ForEach-Object { "$($_.name) $($_.to) $($_.bytesAfter) B" }) -join ', ')"
 Check ($ac.autopsy.headline -match 'connected to' -and $ac.autopsy.headline -match 'Act on it now') "the headline says where it connected: $($ac.autopsy.headline)"
 Check ($ac.autopsy.steps[0] -match 'SSH') "the first thing to do is about the SSH keys: $($ac.autopsy.steps[0])"
-Aba autopsy $ac.id
+VexWard autopsy $ac.id
 
 Step 'The full report opens as a page, once, and leaves no copy behind'
-# `aba report` hands the page to the browser from 127.0.0.1, once, at a random
+# `vexward report` hands the page to the browser from 127.0.0.1, once, at a random
 # address; --no-browser prints the address instead (this runner has no one at
 # its screen). The report names bait files, so no copy may be left anywhere
 # a program running as the user could read it.
 $tempDirs = @($env:TEMP, (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:SystemRoot 'Temp')) | Select-Object -Unique
 function PageFiles { foreach ($d in $tempDirs) { Get-ChildItem -LiteralPath $d -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^\.(html?|mht)$' } | ForEach-Object FullName } }
 function ReportPage([string[]]$cmd) {
-    $out = Join-Path $env:TEMP ("aba-report-out-" + [guid]::NewGuid().ToString('N') + '.txt')
-    $p = Start-Process -FilePath $Aba -ArgumentList (($cmd + '--no-browser') -join ' ') -RedirectStandardOutput $out -NoNewWindow -PassThru
+    $out = Join-Path $env:TEMP ("vexward-report-out-" + [guid]::NewGuid().ToString('N') + '.txt')
+    $p = Start-Process -FilePath $VexWard -ArgumentList (($cmd + '--no-browser') -join ' ') -RedirectStandardOutput $out -NoNewWindow -PassThru
     $null = $p.Handle
     $url = WaitFor { if (Test-Path $out) { (Get-Content $out -ErrorAction SilentlyContinue | Where-Object { $_ -match '^http://127\.0\.0\.1:\d+/[0-9a-f]{32}$' } | Select-Object -First 1) } } 30
-    if (-not $url) { Get-Content $out -ErrorAction SilentlyContinue | Out-Host; $p.Kill(); Fail "aba $($cmd -join ' ') printed no address" }
+    if (-not $url) { Get-Content $out -ErrorAction SilentlyContinue | Out-Host; $p.Kill(); Fail "vexward $($cmd -join ' ') printed no address" }
     $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 20
     $again = $null
     try { $again = (Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10).StatusCode } catch { $again = 'gone' }
@@ -522,7 +522,7 @@ function ReportPage([string[]]$cmd) {
 }
 $pagesBefore = @(PageFiles)
 $rp = ReportPage @('report', $ac.id)
-Check ($rp.Status -eq 200 -and $rp.Page.Contains($ac.autopsy.headline)) "aba report $($ac.id): the page has the headline ($($rp.Url))"
+Check ($rp.Status -eq 200 -and $rp.Page.Contains($ac.autopsy.headline)) "vexward report $($ac.id): the page has the headline ($($rp.Url))"
 Check ($rp.Page.Contains('What it sent over the network') -and $rp.Page.Contains("vexward kill $(($ac.id -split '-')[-1])")) 'and the rest of the report: where it sent, and how to end it'
 # Only markup counts: the report's text quotes addresses the stealer used
 # (escaped, never loaded), which may well end in .png or .js.
@@ -530,9 +530,9 @@ $loads = [regex]::Matches($rp.Raw, '(?i)<(script|iframe|object|embed)\b|@import|
 Check (-not $loads) "the page runs no script and loads nothing from anywhere$(if ($loads) { ': ' + ($loads -join ', ') })"
 Check ($rp.CacheControl -match 'no-store') 'the browser is told not to keep a copy (no-store)'
 Check ($rp.Again -ne 200) "the address works once: a second load gets nothing ($($rp.Again))"
-Check ($rp.Ended -and $rp.ExitCode -eq 0) 'aba report ends once the page was loaded'
+Check ($rp.Ended -and $rp.ExitCode -eq 0) 'vexward report ends once the page was loaded'
 $ri = ReportPage @('reports')
-Check ($ri.Status -eq 200 -and $ri.Page.Contains($ac.id) -and $ri.Page.Contains($aa.id)) 'aba reports lists the reports (this one and the first stealer''s)'
+Check ($ri.Status -eq 200 -and $ri.Page.Contains($ac.id) -and $ri.Page.Contains($aa.id)) 'vexward reports lists the reports (this one and the first stealer''s)'
 Check ($ri.Again -ne 200 -and $ri.Ended) 'and works once too'
 $leftover = @(PageFiles | Where-Object { $pagesBefore -notcontains $_ })
 Check ($leftover.Count -eq 0) "no copy of a report page left in a temp folder $($leftover -join ', ')"
@@ -542,7 +542,7 @@ $lasting = @(foreach ($d in @([Environment]::GetFolderPath('Desktop'), [Environm
     Get-ChildItem -LiteralPath $d -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -gt $nowAt.AddMinutes(-3) -and $_.Extension -match '^\.(html?|mht)$' } | ForEach-Object FullName
 })
 Check ($lasting.Count -eq 0) "nor on the Desktop, in Documents or Downloads $($lasting -join ', ')"
-Aba kill $ac.id
+VexWard kill $ac.id
 
 Step 'Autopsy: a stealer that only touched the bait'
 $pb = Reader 'stealer-b' @($desktopBait) ''
@@ -560,7 +560,7 @@ if ($ab.autopsy.answer -eq 'no-sign') {
     # is the honest answer, as long as it isn't about what was watched.
     Check ($ab.autopsy.answer -eq 'cannot-tell' -and -not (($ab.autopsy.unsure -join ' ') -match 'SSH')) "can't tell, for reasons that aren't the SSH keys: $($ab.autopsy.unsure -join ' | ')"
 }
-Aba kill $ab.id
+VexWard kill $ab.id
 
 Step 'Ransomware: a program that goes to overwrite a bait is stopped'
 # It opens the bait only to write to it: nothing to steal that way, and what
@@ -574,8 +574,8 @@ Check ($aw -and $aw.tier -eq 'critical' -and (Did $aw 'freeze')) "caught and fro
 # open, and the alert says what it did once the event log does.
 $aw = WaitFor { Alerts | Where-Object { $_.id -eq $aw.id -and $_.kind -eq 'write' } } 20
 Check ($aw) "the alert says it overwrote the bait: $($aw.title)"
-Aba kill $aw.id
-Aba doctor --fix
+VexWard kill $aw.id
+VexWard doctor --fix
 
 Step 'Wiper: a program that deletes a bait is stopped, and the bait put back'
 Check (WaitFor { Test-Path $docBait } 10) 'the bait is there'
@@ -584,8 +584,8 @@ $ad = AlertFor $pd
 Check ($ad -and $ad.tier -eq 'critical' -and (Did $ad 'freeze')) "caught and frozen ($($ad.id)): $($ad.title)"
 $ad = WaitFor { Alerts | Where-Object { $_.id -eq $ad.id -and $_.kind -eq 'delete' } } 20
 Check ($ad) "the alert says it deleted the bait: $($ad.title)"
-Aba kill $ad.id
-Aba doctor --fix
+VexWard kill $ad.id
+VexWard doctor --fix
 Check (WaitFor { Test-Path $docBait } 30) 'the deleted bait was put back'
 
 Step 'A signed, legit program reading a bait is let through'
@@ -613,10 +613,10 @@ $s2 = Stealer 'mytool' $desktopBait
 $a2 = AlertFor $s2.Id
 Check ($a2 -and (Did $a2 'freeze')) 'second reader frozen'
 $reloads = Reloads
-Aba resume $a2.id --ignore
+VexWard resume $a2.id --ignore
 WaitReloaded $reloads
 Check (WaitFor { -not (IsSuspended $s2.Id) } 5) 'resumed'
-Check ((& $Aba ignore list | Out-String) -match 'mytool') 'ignore rule added'
+Check ((& $VexWard ignore list | Out-String) -match 'mytool') 'ignore rule added'
 Stop-Process -Id $s2.Id -Force -ErrorAction SilentlyContinue
 $before = @(Alerts).Count
 $s2b = Stealer 'mytool' $desktopBait -Again
@@ -629,19 +629,19 @@ Stop-Process -Id $s2b.Id -Force -ErrorAction SilentlyContinue
 $s2c = Stealer 'mytool' $desktopBait
 $a2c = AlertFor $s2c.Id
 Check ($a2c -and $a2c.tier -eq 'critical' -and (Did $a2c 'freeze')) 'a different file at the trusted path is still caught'
-Aba kill $a2c.id
-Aba ignore remove 1
+VexWard kill $a2c.id
+VexWard ignore remove 1
 
 Step 'Learning mode still stops critical; one-click trust (the popup''s "It''s mine")'
-Aba install --yes --preset balanced --learning 3 --ntfy-topic $topic
+VexWard install --yes --preset balanced --learning 3 --ntfy-topic $topic
 $s5 = Stealer 'devtool' $desktopBait
 $a5 = AlertFor $s5.Id
 Check ($a5 -and (Did $a5 'freeze')) 'critical reader frozen during learning mode'
 $reloads = Reloads
-Aba trust $a5.id
+VexWard trust $a5.id
 WaitReloaded $reloads
 Check (WaitFor { -not (IsSuspended $s5.Id) } 5) 'trust unfroze it'
-Check ((& $Aba ignore list | Out-String) -match 'devtool') 'trust added an ignore rule'
+Check ((& $VexWard ignore list | Out-String) -match 'devtool') 'trust added an ignore rule'
 Stop-Process -Id $s5.Id -Force -ErrorAction SilentlyContinue
 $before = @(Alerts).Count
 $s5b = Stealer 'devtool' $desktopBait -Again
@@ -653,10 +653,10 @@ $discordBait = ($st.baits.discord.files | Where-Object audit | Select-Object -Fi
 $s5c = Stealer 'devtool' $discordBait -Again
 $a5c = AlertFor $s5c.Id
 Check ($a5c -and (Did $a5c 'freeze')) 'the trusted program going after a different bait is still frozen'
-Aba kill $a5c.id
-Aba ignore remove 1
+VexWard kill $a5c.id
+VexWard ignore remove 1
 $starts = @(Select-String -Path "$data\service.log" -Pattern 'watching Security log for bait access' -ErrorAction SilentlyContinue).Count
-Aba install --yes --preset balanced --learning 0 --ntfy-topic $topic
+VexWard install --yes --preset balanced --learning 0 --ntfy-topic $topic
 # The reinstall restarted the service. A sweep is judged from the Security
 # log too, and reads made before its watcher has subscribed are never seen:
 # wait for the new service to say it's watching, and a moment more.
@@ -676,7 +676,7 @@ Check ($a6) "find.exe sweeping 3 apps' baits is critical: $($a6.summary)"
 Check (@($a6.verdict.swept).Count -ge 3) "swept: $($a6.verdict.swept -join ', ')"
 if ((Get-Process -Id ([int]$fp) -ErrorAction SilentlyContinue).SessionId -gt 0) {
     Check ((Did $a6 'freeze') -and (WaitFor { IsSuspended ([int]$fp) } 5)) 'frozen before it could read the third'
-    Aba kill $a6.id
+    VexWard kill $a6.id
 }
 Check (Did $a6 'block-program') 'its internet is cut'
 
@@ -729,8 +729,8 @@ if (-not $hostBait) {
     $blockedNow = @((State).blocked | ForEach-Object { $_.path })
     Check (-not ($blockedNow | Where-Object { $_ -eq $bexe })) "$bname's own program isn't blocked (your own windows of it keep their internet)"
     Check ($blockedNow | Where-Object { $_ -eq $Ghost }) 'ghost''s internet is cut'
-    Aba kill $ah.id
-    Check (WaitFor { -not (Get-Process -Id $bp -ErrorAction SilentlyContinue) -and -not (Get-Process -Id $gp -ErrorAction SilentlyContinue) } 10) "aba kill ended that $bname and ghost"
+    VexWard kill $ah.id
+    Check (WaitFor { -not (Get-Process -Id $bp -ErrorAction SilentlyContinue) -and -not (Get-Process -Id $gp -ErrorAction SilentlyContinue) } 10) "vexward kill ended that $bname and ghost"
     $script:leftovers = @()
 
     # The browser you're using: only on a machine with a desktop someone is
@@ -788,8 +788,8 @@ if (-not $hostBait) {
                 Check (Did $ak 'block-program') "its internet is cut instead"
                 Check ((State).blocked | Where-Object { $_.path -eq $bexe }) "$bname's program is on the blocked list"
                 Check ((WfpRules) -gt $rulesBefore) 'a WFP rule for it is in place'
-                Aba resume $ak.id
-                Check (-not ((State).blocked | Where-Object { $_.path -eq $bexe })) 'aba resume gave it its internet back'
+                VexWard resume $ak.id
+                Check (-not ((State).blocked | Where-Object { $_.path -eq $bexe })) 'vexward resume gave it its internet back'
                 Check ((WfpRules) -eq $rulesBefore) 'and its WFP rule is gone'
             }
         }
@@ -798,13 +798,13 @@ if (-not $hostBait) {
 }
 
 Step 'Release everything'
-Aba release
+VexWard release
 $st = State
 Check ((-not $st.frozen) -and (-not $st.blocked)) "nothing frozen or blocked (frozen=$($st.frozen | ConvertTo-Json -Compress) blocked=$($st.blocked | ConvertTo-Json -Compress))"
 Check ((WfpRules) -eq 0) 'all WFP rules gone'
 
 Step 'Strict mode: isolation, with the phone alert sent while isolated'
-Aba install --yes --preset strict --learning 0 --ntfy-topic $topic
+VexWard install --yes --preset strict --learning 0 --ntfy-topic $topic
 $watchdog = ReleaseWatchdog 90   # network comes back even if this script dies
 $s3 = Stealer 'stealer3' $desktopBait
 $a3 = AlertFor $s3.Id
@@ -812,24 +812,24 @@ Check ($a3 -and (Did $a3 'isolate')) 'PC isolated'
 Check ((State).isolation) 'state shows isolation'
 Check (-not (Online)) 'other programs are offline'
 Start-Sleep -Seconds 4   # let the service push the phone alert through the isolation
-Aba release
+VexWard release
 Check (WaitFor { Online } 60) 'back online after release'
 Stop-Process -Id $watchdog.Id -Force -ErrorAction SilentlyContinue
 Check (WaitFor { NtfyMessages | Where-Object { $_.message -match $a3.id } } 90) 'phone alert got out while isolated'
 Stop-Process -Id $s3.Id -Force -ErrorAction SilentlyContinue
 
 Step 'Back to balanced; deleted bait gets repaired'
-Aba install --yes --preset balanced --learning 0 --ntfy-topic $topic
+VexWard install --yes --preset balanced --learning 0 --ntfy-topic $topic
 Remove-Item $desktopBait -Force
 Check (WaitFor { Alerts | Where-Object { $_.kind -eq 'delete' -and $_.baits.path -contains $desktopBait } } 20) 'deletion alerted'
-Aba doctor --fix
+VexWard doctor --fix
 Check (WaitFor { Test-Path $desktopBait } 30) 'bait recreated'
 
 Step 'Evasion: tricks for reading a bait unseen are caught, and count against the reader'
 # An unsigned program in Program Files reading one bait is only "suspicious"
 # (not frozen on balanced). The same program using a trick to dodge detection
 # is critical: frozen, and marked as evading.
-$toolDir = Join-Path $env:ProgramFiles 'AbaE2E'
+$toolDir = Join-Path $env:ProgramFiles 'VexWardE2E'
 New-Item -ItemType Directory -Force $toolDir | Out-Null
 $tool = Join-Path $toolDir 'tool.exe'
 Copy-Item $Ghost $tool -Force
@@ -857,7 +857,7 @@ foreach ($mode in 'ghost', 'map') {
     & $Medium $Ghost resume $e | Out-Null
     Start-Sleep -Seconds 2
     Check (IsSuspended $e) "${mode}: another program can't un-freeze it"
-    Aba kill $a.id
+    VexWard kill $a.id
 }
 foreach ($mode in 'link', 'linkgone') {
     $e = Evader $mode $discordBait
@@ -873,7 +873,7 @@ foreach ($mode in 'link', 'linkgone') {
     Check ($a) "${mode}: a read through a hard link is noticed: $($a.summary)"
     if ($a.tier -eq 'critical') {
         Check ($a.verdict.evasion -eq $true) "${mode}: recognised as evasion"
-        Aba kill $a.id
+        VexWard kill $a.id
     } else {
         Ok "${mode}: Windows logged the bait's own name, so it was handled as an ordinary read ($($a.tier))"
         Stop-Process -Id $e -Force -ErrorAction SilentlyContinue
@@ -881,7 +881,7 @@ foreach ($mode in 'link', 'linkgone') {
 }
 Get-ChildItem $env:TEMP -Filter 'cache-*.dat' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 Remove-Item $toolDir -Recurse -Force -ErrorAction SilentlyContinue
-Aba release
+VexWard release
 
 Step 'A fake "app installed" marker doesn''t get a decoy retired'
 # Most of these apps install into your own profile, so anything running as you
@@ -899,7 +899,7 @@ if ($decoy) {
     $m = $markers[$decoy]
     New-Item -ItemType Directory -Force (Split-Path $m) | Out-Null
     Set-Content $m 'pretend app' -Encoding ascii
-    Aba doctor --fix
+    VexWard doctor --fix
     Check (WaitFor { Alerts | Where-Object { $_.kind -eq 'tamper' -and $_.summary -match [regex]::Escape((Split-Path $m -Leaf)) } } 30) 'the fake app is reported as an attempt to switch a bait off'
     Check ((State).baits.$decoy.status -eq 'ok') "$decoy decoy kept"
     $first = ((State).baits.$decoy.files | Select-Object -First 1).path
@@ -910,7 +910,7 @@ if ($decoy) {
 Step 'Custom bait'
 $custom = Join-Path $env:USERPROFILE 'Documents\bank logins.txt'
 $reloads = Reloads
-Aba bait add $custom
+VexWard bait add $custom
 WaitReloaded $reloads # or the stealer below may read it before the service watches it
 Check (Test-Path $custom) 'custom bait created'
 $cid = ((State).baits.PSObject.Properties | Where-Object { $_.Value.files[0].path -eq $custom }).Name
@@ -918,16 +918,16 @@ Check ($cid) "registered as $cid"
 if ($decoy) { Check ((State).baits.$decoy.status -eq 'ok') "$decoy decoy still there after changing baits" }
 $s4 = Stealer 'stealer4' $custom
 Check (AlertFor $s4.Id) 'reading the custom bait alerts'
-Aba release
+VexWard release
 Stop-Process -Id $s4.Id -Force -ErrorAction SilentlyContinue
 # What VexWard has on record about the file (it only deletes what's unchanged).
 $rec = (State).baits.$cid.files | Select-Object -First 1
 $fi = Get-Item $custom -ErrorAction SilentlyContinue
 Write-Host "  on record: created=$($rec.created) size=$($rec.size) modTime=$($rec.modTime); on disk: size=$($fi.Length) written=$($fi.LastWriteTimeUtc.ToString('o'))"
-Aba bait remove $cid
+VexWard bait remove $cid
 # The file's name stays visible until every handle on it is closed. The service
 # lets go of its guard when it next re-reads its settings, which can take a few
-# seconds when it is busy; `aba bait remove` itself only waits one.
+# seconds when it is busy; `vexward bait remove` itself only waits one.
 $gone = WaitFor { -not (Test-Path $custom) } 15
 if (-not $gone) {
     # Still there: deleted but held open by something, or never deleted?
@@ -938,35 +938,35 @@ Check $gone 'custom bait removed'
 
 Step 'Read-only commands'
 $before = @(Alerts).Count
-Aba bait show desktop-passwords
+VexWard bait show desktop-passwords
 Start-Sleep -Seconds 3
 Check (@(Alerts).Count -eq $before) '`bait show` prints the bait without tripping it'
-Aba bait list
-Aba bait catalog
-Aba alerts
-Aba status --once
-Aba learn --stop
-Aba doctor
+VexWard bait list
+VexWard bait catalog
+VexWard alerts
+VexWard status --once
+VexWard learn --stop
+VexWard doctor
 
 Step 'Turn auto-update off, and the miner trap on, unattended'
-Aba install --yes --preset balanced --learning 0 --auto-update=false --miners
+VexWard install --yes --preset balanced --learning 0 --auto-update=false --miners
 $cfg = Get-Content (Join-Path $data 'config.json') -Raw | ConvertFrom-Json
 Check ($cfg.autoUpdate -eq $false) '--auto-update=false turns it off'
 Check ($cfg.minerTrap -eq $true -and -not $cfg.clipboardBait) '--miners turns the miner trap on, and nothing else'
 Check (WaitFor { (Resolves 'pool.supportxmr.com') -contains $trapIP } 60) 'pool names lead to the trap'
-Aba install --yes --keep-settings
+VexWard install --yes --keep-settings
 Check ((Get-Content (Join-Path $data 'config.json') -Raw | ConvertFrom-Json).minerTrap -eq $true) '--keep-settings keeps it'
 # (Here, not earlier: doctor opens every bait to check it, which lifts instant
 # freeze off each for a moment, and no fake stealer follows from here on.)
-$doc = (& $Aba doctor 2>&1 | Out-String)
-Check ($doc -match 'Miner trap\s+on: \d+ mining pools') "aba doctor shows the miner trap on: $(($doc -split "`n" | Select-String 'Miner trap') -join '')"
+$doc = (& $VexWard doctor 2>&1 | Out-String)
+Check ($doc -match 'Miner trap\s+on: \d+ mining pools') "vexward doctor shows the miner trap on: $(($doc -split "`n" | Select-String 'Miner trap') -join '')"
 # The pools' names are data next to the program, never inside it: compiled
 # in, they made antivirus engines take VexWard for a crypto miner.
 $poolsFile = Join-Path $env:ProgramFiles 'File Access Monitor\miner-pools.txt'
-Check (Test-Path $poolsFile) 'the list of mining pools is installed next to aba.exe'
-$exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $env:ProgramFiles 'File Access Monitor\aba.exe')))
+Check (Test-Path $poolsFile) 'the list of mining pools is installed next to vexward.exe'
+$exeText = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $env:ProgramFiles 'File Access Monitor\vexward.exe')))
 $inside = @(Get-Content $poolsFile | ForEach-Object { ($_ -replace '#.*', '').Trim() } | Where-Object { $_ -and $exeText.Contains($_) })
-Check (-not $inside.Count) "no pool's name is inside aba.exe ($($inside -join ', '))"
+Check (-not $inside.Count) "no pool's name is inside vexward.exe ($($inside -join ', '))"
 
 Step 'What the flight recorder cost'
 # Informational, for deciding between audit rules and other ways of watching:
@@ -983,7 +983,7 @@ $log = Get-WinEvent -ListLog Security
 Ok "Security log: $([int]($log.FileSize / 1MB)) of $([int]($log.MaximumSizeInBytes / 1MB)) MB used"
 
 Step 'Uninstall'
-Aba uninstall --yes --purge
+VexWard uninstall --yes --purge
 Check (-not (Get-Service FileAccessMonitor -ErrorAction SilentlyContinue)) 'service removed'
 Check (-not (Test-Path $desktopBait)) 'baits removed'
 Check (-not (Test-Path "$env:APPDATA\Opera Software")) 'fake app folders removed'

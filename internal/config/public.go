@@ -9,7 +9,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// What ABA knows is worth more to a stealer than to anyone else: state.json
+// What VexWard knows is worth more to a stealer than to anyone else: state.json
 // lists every bait, config.json says which programs you trusted with which
 // bait, the alerts and the log name baits too. Anything running as you could
 // once read all of it, and simply walk around every tripwire.
@@ -19,7 +19,7 @@ import (
 // something frozen) goes in a separate file anyone may read: Public.
 
 // Public is what the dashboard shows without admin rights. No paths, no bait
-// names, no program names, no alert contents. And not how ABA is set to
+// names, no program names, no alert contents. And not how VexWard is set to
 // respond: "alerts only" or "still learning" tells a stealer it can read
 // what it likes and will only be reported, not stopped.
 type Public struct {
@@ -46,7 +46,7 @@ type Public struct {
 	// (alerts.Answers; a test waits for nothing). Absent before v0.11.
 	Waiting *int `json:"waiting,omitempty"`
 	// Latest is the newest alert that wasn't only noted (a catch, a
-	// warning, ABA's safe test): when, whether it was the test, whether it's
+	// warning, VexWard's safe test): when, whether it was the test, whether it's
 	// still open. Only that: no name, path or ID. For the icon in the
 	// taskbar's corner (package tray). Absent: none, or a service from
 	// before it.

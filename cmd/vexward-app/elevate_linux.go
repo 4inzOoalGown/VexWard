@@ -28,10 +28,10 @@ func askTicket() (string, error) {
 		}
 	}
 	if pk == "" {
-		return "", errors.New("pkexec isn't installed: in a terminal, sudo aba shows everything")
+		return "", errors.New("pkexec isn't installed: in a terminal, sudo vexward shows everything")
 	}
-	// The grant program does only that (polkit's action with ABA's words is
-	// for it alone); an install from before it has only aba itself.
+	// The grant program does only that (polkit's action with VexWard's words is
+	// for it alone); an install from before it has only vexward itself.
 	cmd := exec.Command(pk, paths.AppGrantProgram())
 	if _, err := os.Stat(paths.AppGrantProgram()); err != nil {
 		cmd = exec.Command(pk, paths.InstalledCLI(), "app", "grant", "--uid", strconv.Itoa(os.Getuid()))

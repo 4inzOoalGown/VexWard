@@ -1,4 +1,4 @@
-// Package update finds, verifies and installs new ABA releases.
+// Package update finds, verifies and installs new VexWard releases.
 //
 // Trust chain: a release's SHA256SUMS.txt must carry a valid ed25519
 // signature (SHA256SUMS.txt.sig) from the release key whose public half is
@@ -30,19 +30,19 @@ import (
 
 const (
 	Repo      = "4inzOoalGown/VexWard"
-	userAgent = "aba-updater"
+	userAgent = "vexward-updater"
 	maxExe    = 200 << 20
 	maxSmall  = 1 << 20
 )
 
 // PublicKey verifies release signatures (base64 ed25519). The private half
-// signs SHA256SUMS.txt in the release workflow (the ABA_SIGNING_KEY secret
+// signs SHA256SUMS.txt in the release workflow (the VEXWARD_SIGNING_KEY secret
 // of the repository above). This build takes only VexWard's own releases:
 // not the original project's, whose key isn't trusted here.
 var PublicKey = "gll+7fLGt7Kp3NvkyN+lDk1Fb/vQGMWcDtqH1tJRUK4="
 
 // NextKeys are release keys accepted besides PublicKey: the public halves of
-// keys made ahead of time and kept offline, so that ABA can move to one of
+// keys made ahead of time and kept offline, so that VexWard can move to one of
 // them if PublicKey is lost or stolen. A version that ships with a next key
 // already trusts releases signed by it; the release that rotates makes that
 // key PublicKey and puts the old one in RevokedKeys (docs/release-security.md).
@@ -111,9 +111,9 @@ func (r *Release) asset(name string) (Asset, bool) {
 }
 
 // AssetName is the release file for this PC's operating system and
-// architecture: aba_v1.2.3_windows_amd64.exe.
+// architecture: vexward_v1.2.3_windows_amd64.exe.
 func AssetName(tag string) string {
-	name := fmt.Sprintf("aba_%s_%s_%s", tag, runtime.GOOS, runtime.GOARCH)
+	name := fmt.Sprintf("vexward_%s_%s_%s", tag, runtime.GOOS, runtime.GOARCH)
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -121,17 +121,44 @@ func AssetName(tag string) string {
 }
 
 // AppAssetName is the desktop app's release file for this PC
-// (aba-app_v1.2.3_windows_amd64.exe, aba-app_v1.2.3_linux_arm64), or ""
+// (vexward-app_v1.2.3_windows_amd64.exe, vexward-app_v1.2.3_linux_arm64), or ""
 // where there is no app.
 func AppAssetName(tag string) string {
 	if !hasApp {
 		return ""
 	}
-	name := fmt.Sprintf("aba-app_%s_%s_%s", tag, runtime.GOOS, runtime.GOARCH)
+	name := fmt.Sprintf("vexward-app_%s_%s_%s", tag, runtime.GOOS, runtime.GOARCH)
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
 	return name
+}
+
+// legacyName is a release file's name before v0.12.4 (aba_…, aba-app_…):
+// what an older release has in place of name.
+func legacyName(name string) string { return strings.Replace(name, "vexward", "aba", 1) }
+
+// programAsset is the name of r's program for this PC: VexWard's, or in a
+// release from before v0.12.4, the old one.
+func (r *Release) programAsset() (string, bool) {
+	for _, name := range []string{AssetName(r.Tag), legacyName(AssetName(r.Tag))} {
+		if _, ok := r.asset(name); ok {
+			return name, true
+		}
+	}
+	return "", false
+}
+
+// listed is name, or its name before v0.12.4, whichever sums lists.
+func listed(sums []byte, name string) (string, error) {
+	_, err := lookup(sums, name)
+	if err == nil {
+		return name, nil
+	}
+	if _, e := lookup(sums, legacyName(name)); e == nil {
+		return legacyName(name), nil
+	}
+	return "", err
 }
 
 // AppBeside is where Download puts the desktop app that goes with the
@@ -183,9 +210,9 @@ func Download(ctx context.Context, r *Release, dir, channel string) (string, err
 	if err := Allowed(channel, r); err != nil {
 		return "", err
 	}
-	name := AssetName(r.Tag)
-	if _, ok := r.asset(name); !ok {
-		return "", fmt.Errorf("release %s has no %s", r.Tag, name)
+	name, ok := r.programAsset()
+	if !ok {
+		return "", fmt.Errorf("release %s has no %s", r.Tag, AssetName(r.Tag))
 	}
 	sums, err := signedSums(ctx, r)
 	if err != nil {
@@ -202,7 +229,7 @@ func Download(ctx context.Context, r *Release, dir, channel string) (string, err
 		}
 	}
 	if appName := AppAssetName(r.Tag); appName != "" && appWanted() {
-		if _, err := lookup(sums, appName); err == nil { // a release with the app
+		if appName, err := listed(sums, appName); err == nil { // a release with the app
 			if app, err = fetchListed(ctx, r, sums, appName, maxExe); err != nil {
 				return "", err
 			}
@@ -211,7 +238,7 @@ func Download(ctx context.Context, r *Release, dir, channel string) (string, err
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	out := filepath.Join(dir, "aba-"+r.Tag+".exe")
+	out := filepath.Join(dir, "vexward-"+r.Tag+".exe")
 	if err := writeFile(out, body, 0o755); err != nil {
 		return "", err
 	}

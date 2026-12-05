@@ -8,7 +8,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// Status is ransomware undo at a glance, from ABA's files alone (no call to
+// Status is ransomware undo at a glance, from VexWard's files alone (no call to
 // the system): for `vexward undo`, the app, doctor and the health list.
 type Status struct {
 	Supported  bool              `json:"supported"`

@@ -12,8 +12,8 @@ import (
 )
 
 // RecordFile is the list of every bait address handed out, with what its key
-// is made from, in ABA's data folder (dir): one line each, "time coin index
-// address". It holds no keys (those take the seed, which is with ABA's
+// is made from, in VexWard's data folder (dir): one line each, "time coin index
+// address". It holds no keys (those take the seed, which is with VexWard's
 // encrypted secrets), only what's needed to find one again.
 func RecordFile(dir string) string { return filepath.Join(dir, "clipboard-baits.txt") }
 

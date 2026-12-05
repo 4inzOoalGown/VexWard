@@ -1,38 +1,38 @@
 {
- "aba-vs-antivirus/index.html": {
-  "sha256": "eb6b05df2f79afa3a4d5efde63edfa92461b725bd4938697150e2abe5fe01d10",
-  "date": "2026-12-05"
- },
  "canary-files/index.html": {
-  "sha256": "2720a3d8ef2442aa26589ec060988373aee615a43a8cddf2c9fc1a202185f470",
+  "sha256": "ca4eccbc25c5f8921c2a3bc63aec071b7af46b445407bddac0f7808a8b005686",
   "date": "2026-12-05"
  },
  "check-for-infostealers/index.html": {
-  "sha256": "ff63e691173dadb099958f1d1b31194e9d9c8951743508c4ef227594e3ba40b7",
+  "sha256": "251635f0ab33672f8f98ceadf38be3b6053ad800014913e995c9b427443e811b",
   "date": "2026-12-05"
  },
  "de/index.html": {
-  "sha256": "e11cabdd9491b971a316588bc43432a2774c3735cb0660adb20b1c57f08078c4",
+  "sha256": "9502831b96ff248605fcb2c3e054adbe81e306a9f076d2f9af22d957788fe815",
   "date": "2026-12-05"
  },
  "es/index.html": {
-  "sha256": "adaeeeace817e4dc278a10d4a96ade51ae333f0a041d6573936cb7ea44fb2ac0",
+  "sha256": "7f809845fb67c5f5b14f7518b5ba6a2bd2c5fc7aa5c402bd76bf98444268c372",
   "date": "2026-12-05"
  },
  "fr/index.html": {
-  "sha256": "6a773bf894192245257802e64518cc2772234e25e569d5c3641c103f9698a352",
+  "sha256": "086d581ea88eb828f1a3189e244db4c30d29574bc17e15358984b27a0e4af63e",
   "date": "2026-12-05"
  },
  "index.html": {
-  "sha256": "f36648a3e37b9b36e917d74602cbe8be3abec51d5378bd32d4745074064f85fa",
+  "sha256": "c63a3e95814753ef5e92d7e62633504e5b7deaa8a81ad09bcd4513b5dbe1c819",
   "date": "2026-12-05"
  },
  "pt-br/index.html": {
-  "sha256": "8de6812d20dbd01f113569c344b6e4a36818b4f7f14965aecdb368c58ef22790",
+  "sha256": "4e0ebdebb0595fccd0977e86b101b76d51b2af96b32068cfea015b6eec3077ef",
+  "date": "2026-12-05"
+ },
+ "vexward-vs-antivirus/index.html": {
+  "sha256": "5d69458117f434a0e5dc6e2e2eb2e25eff3d8b80c65c4ef715efd939f9a71c79",
   "date": "2026-12-05"
  },
  "what-is-an-infostealer/index.html": {
-  "sha256": "cda3347cde870998ef94678933b129af3fa3e6f353443f0d005fe72ea3366fe4",
+  "sha256": "fbedf9fe89a66612b9d9f44fd900f4bb21b99e675049de77cda95236d9adc28f",
   "date": "2026-12-05"
  }
 }

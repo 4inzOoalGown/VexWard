@@ -149,7 +149,7 @@ func TestRunFindsAStagedCopyOfTheRealFile(t *testing.T) {
 		t.Errorf("autopsy.json: %s", b)
 	}
 	// On Windows the mode bits say nothing: the folder is kept to SYSTEM and
-	// Administrators by the access list it inherits from ABA's data folder
+	// Administrators by the access list it inherits from VexWard's data folder
 	// (config.LockDataDir).
 	if fi, _ := os.Stat(a.Evidence); runtime.GOOS != "windows" && fi.Mode().Perm()&0o077 != 0 {
 		t.Errorf("evidence folder is %v", fi.Mode().Perm())

@@ -11,7 +11,7 @@ get in each other's way.
 
 ### What is famsvc.exe ("File Access Monitor")?
 
-VexWard's background service. `famsvc.exe` is an exact copy of `aba.exe` that Windows runs as the service **File Access
+VexWard's background service. `famsvc.exe` is an exact copy of `vexward.exe` that Windows runs as the service **File Access
 Monitor**, from `C:\Program Files\File Access Monitor`. The plain name is on purpose: a stealer that lists services
 doesn't see "antivirus" there. Installed apps and the Start menu still show it as VexWard.
 

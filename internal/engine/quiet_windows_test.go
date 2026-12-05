@@ -10,7 +10,7 @@ import (
 )
 
 // Edge reads the password list on the Desktop by itself after every start.
-// ABA rates that "looks legitimate" (info): it's noted, in the history, but
+// VexWard rates that "looks legitimate" (info): it's noted, in the history, but
 // nobody is interrupted for it, the first time or any time after.
 func TestLegitimateReadIsNotedQuietly(t *testing.T) {
 	e, f := setup("balanced")
@@ -101,14 +101,14 @@ func TestOnlyLegitimateReadsAreQuiet(t *testing.T) {
 	// `vexward test`.
 	e, f = setup("balanced")
 	f.test = &TestRequest{PID: 100}
-	e.HandleAccess(ev(100, `C:\Users\bob\AppData\Local\Temp\aba-test-1.exe`, desktopBait, 1))
+	e.HandleAccess(ev(100, `C:\Users\bob\AppData\Local\Temp\vexward-test-1.exe`, desktopBait, 1))
 	if len(f.desktop) != 1 {
 		t.Fatalf("test: popups %v", f.desktop)
 	}
 }
 
 // OneDrive backs up the Desktop, Documents and Pictures: it uploads the
-// documents ABA put there too. That's noted, never frozen, even on Strict
+// documents VexWard put there too. That's noted, never frozen, even on Strict
 // (where a suspicious reader is frozen); a copy of it that isn't Microsoft's
 // still is.
 func TestOneDriveUploadingYourFoldersIsNotFrozen(t *testing.T) {

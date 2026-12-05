@@ -2,12 +2,12 @@
 //
 // How it works, without a kernel driver:
 //
-//  1. ABA holds an exclusive opportunistic lock (oplock) on every bait file.
+//  1. VexWard holds an exclusive opportunistic lock (oplock) on every bait file.
 //  2. When another program opens the bait, Windows pauses that program inside
-//     its "open file" call and tells ABA immediately (an oplock break).
-//  3. Windows doesn't say who opened it, so ABA notes the threads whose kernel
+//     its "open file" call and tells VexWard immediately (an oplock break).
+//  3. Windows doesn't say who opened it, so VexWard notes the threads whose kernel
 //     wait began at that moment and are still stuck a few ms later.
-//  4. ABA lets go. The opener wakes at that exact instant; an innocent thread
+//  4. VexWard lets go. The opener wakes at that exact instant; an innocent thread
 //     that happened to get stuck at the same time (e.g. reading a pipe) does
 //     not. Whoever woke is the opener, identified precisely.
 //  5. The service applies the usual verdict and freezes it a few ms after it
@@ -21,7 +21,7 @@
 // That open does leave a handle behind, though, and Windows will say which
 // programs hold a file open. So when nobody wakes, whoever newly holds the
 // bait is the opener ("ghost open"). It can't read through that handle until
-// ABA lets go, and asking not to be paused is itself a sign of evasion.
+// VexWard lets go, and asking not to be paused is itself a sign of evasion.
 //
 // The regular audit-log detection keeps running as a backup in case the
 // opener couldn't be pinpointed.
@@ -86,7 +86,7 @@ func Arm(path string) (*Guard, error) {
 	}
 	// Backup semantics: with the backup privilege (the service has it) the open
 	// succeeds whatever the file's permissions say, so a program running as you
-	// can't lock ABA out of a bait by rewriting them.
+	// can't lock VexWard out of a bait by rewriting them.
 	h, err := windows.CreateFile(p, windows.GENERIC_READ,
 		windows.FILE_SHARE_READ|windows.FILE_SHARE_WRITE|windows.FILE_SHARE_DELETE,
 		nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OVERLAPPED|windows.FILE_FLAG_BACKUP_SEMANTICS, 0)
@@ -155,7 +155,7 @@ func (g *Guard) Users() []uint32 {
 }
 
 // NewUsers are the programs holding the file open now that weren't when the
-// guard was armed, leaving out self (ABA).
+// guard was armed, leaving out self (VexWard).
 func (g *Guard) NewUsers(self uint32) []uint32 {
 	var out []uint32
 	for _, pid := range g.Users() {
@@ -302,12 +302,12 @@ func selfIn(stuck []Thread, self uint32) bool {
 // Watcher keeps a guard on every bait and reports openers while they're paused.
 type Watcher struct {
 	// OnOpen gets the program(s) that opened the bait, identified by waking up
-	// exactly when ABA let go. It runs a few ms after the open.
+	// exactly when VexWard let go. It runs a few ms after the open.
 	// intent is what the open asked for (see Intent).
 	OnOpen func(path string, at time.Time, intent Intent, pids []uint32)
 	// OnGhost gets the program(s) that opened the bait without letting Windows
 	// pause them (see the package comment): found by who holds the file, not by
-	// who woke. When ahead is true it runs before ABA lets go, so they haven't
+	// who woke. When ahead is true it runs before VexWard lets go, so they haven't
 	// read through that handle yet.
 	OnGhost func(path string, at time.Time, intent Intent, pids []uint32, ahead bool)
 	// OnOther runs for opens that neither read the contents nor change or
@@ -515,7 +515,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		// Windows takes tens of ms, so it runs alongside the wait below.)
 		hc := make(chan []uint32, 1)
 		go func() { hc <- g.NewUsers(w.Self) }()
-		// ABA's own threads are included on purpose: when ABA itself reads a
+		// VexWard's own threads are included on purpose: when VexWard itself reads a
 		// bait (health check, repair), its stuck thread is the opener. Leaving it
 		// out made any program that happened to wake at that instant look like
 		// the opener, and get frozen for a read it never made.
@@ -563,7 +563,7 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 		case len(holders) > 0:
 			// Either the program that woke already held the bait (its open had
 			// returned; it was waiting in a read), or threads were stuck but none
-			// woke when ABA let go, so none was the opener: it's whoever holds the file.
+			// woke when VexWard let go, so none was the opener: it's whoever holds the file.
 			w.logf("instant: %s opened by %v without being paused (ghost open)", path, holders)
 			w.ghost(path, at, intent, holders, false)
 			pids = nil

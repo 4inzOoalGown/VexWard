@@ -261,7 +261,7 @@ func restoreOne(r, src *os.Root, rel string, it Item, keptAs, person string, d *
 	// Into a temporary file next to it first.
 	tmp := ""
 	for i := 1; i < 1000 && tmp == ""; i++ {
-		t := filepath.Join(dir, fmt.Sprintf(".%s.aba-restore-%d", name, i))
+		t := filepath.Join(dir, fmt.Sprintf(".%s.vexward-restore-%d", name, i))
 		if _, err := r.Lstat(t); errors.Is(err, fs.ErrNotExist) {
 			tmp = t
 		}

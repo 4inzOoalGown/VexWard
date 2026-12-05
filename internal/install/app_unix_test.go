@@ -11,7 +11,7 @@ import (
 func TestRootOnly(t *testing.T) {
 	// A file of this test's own (not root's), and a folder anyone may write to.
 	dir := t.TempDir()
-	p := filepath.Join(dir, "aba-app")
+	p := filepath.Join(dir, "vexward-app")
 	os.WriteFile(p, []byte("x"), 0o755)
 	if os.Geteuid() != 0 {
 		if err := RootOnly(p); err == nil {

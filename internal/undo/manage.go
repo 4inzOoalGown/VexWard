@@ -51,10 +51,10 @@ func contains(l []string, s string) bool {
 	return false
 }
 
-// Copies is ABA's copies on record.
+// Copies is VexWard's copies on record.
 func Copies() []config.UndoCopy { return ownCopies() }
 
-// ABA's state, read and changed (tests use their own).
+// VexWard's state, read and changed (tests use their own).
 var (
 	loadState   = config.LoadState
 	updateState = config.UpdateState
@@ -68,8 +68,8 @@ func ownCopies() []config.UndoCopy {
 	return st.Undo.Copies
 }
 
-// update changes the undo part of ABA's state. A write that fails (the file
-// held for a moment by a scanner) is tried again: what ABA knows of its own
+// update changes the undo part of VexWard's state. A write that fails (the file
+// held for a moment by a scanner) is tried again: what VexWard knows of its own
 // copies must not be lost.
 func update(fn func(u *config.UndoState)) error {
 	return updateErr(func(u *config.UndoState) error { fn(u); return nil })
@@ -103,7 +103,7 @@ func updateErr(fn func(u *config.UndoState) error) error {
 }
 
 // Take makes a copy of each of the person's disks that has room for one,
-// and records it as ABA's. why is for the log ("scheduled", "after a catch").
+// and records it as VexWard's. why is for the log ("scheduled", "after a catch").
 func Take(sys System, cfg *config.Config, now time.Time) (made []Copy, skipped []string, err error) {
 	if err := sys.Supported(); err != nil {
 		return nil, nil, err
@@ -129,12 +129,12 @@ func Take(sys System, cfg *config.Config, now time.Time) (made []Copy, skipped [
 		}
 		if n >= p.MaxCopies {
 			// (Windows keeps 64 a disk and drops the oldest past that,
-			// System Restore points too: ABA stays well under.)
+			// System Restore points too: VexWard stays well under.)
 			skipped = append(skipped, fmt.Sprintf("VexWard already has %d copies of this disk", n))
 			continue
 		}
 		if n == 0 {
-			// What everyone else's copies take now: ABA's cap counts the rest.
+			// What everyone else's copies take now: VexWard's cap counts the rest.
 			setBaseline(v, sp.Used)
 		}
 		sp.Others = baseline(v)
@@ -188,7 +188,7 @@ func Take(sys System, cfg *config.Config, now time.Time) (made []Copy, skipped [
 	return made, skipped, nil
 }
 
-// baseline is what others' copies took on volume when ABA had none there.
+// baseline is what others' copies took on volume when VexWard had none there.
 func baseline(v string) int64 {
 	if st, err := loadState(); err == nil && st.Undo != nil {
 		return st.Undo.Baselines[strings.ToLower(v)]
@@ -206,7 +206,7 @@ func setBaseline(v string, used int64) {
 }
 
 // NoteDisks records each of the person's disks' room (for the app and
-// `vexward undo`, which read it from ABA's state).
+// `vexward undo`, which read it from VexWard's state).
 func NoteDisks(sys System, cfg *config.Config) {
 	vols, err := Volumes(sys, cfg.User)
 	if err != nil {
@@ -223,30 +223,30 @@ func NoteDisks(sys System, cfg *config.Config) {
 	update(func(u *config.UndoState) { u.Disks = disks })
 }
 
-// FitLimit is what Windows' shadow storage maximum should become for ABA's
-// cap (want bytes: ABA's own share), given the space now and ABA's record of
+// FitLimit is what Windows' shadow storage maximum should become for VexWard's
+// cap (want bytes: VexWard's own share), given the space now and VexWard's record of
 // it (rec, nil: the first look). All shadow copies of a disk, System
 // Restore's too, share that one maximum, and when it's full Windows deletes
-// the oldest, whoever's they are. So ABA never makes it smaller than what
+// the oldest, whoever's they are. So VexWard never makes it smaller than what
 // the person, System Restore or Windows had set:
 //
 //   - first look, a maximum there already (System Restore's, or one an
-//     administrator set): raised by ABA's cap, so ABA's copies get their
+//     administrator set): raised by VexWard's cap, so VexWard's copies get their
 //     own room on top and never push System Restore's points out; what it
-//     was is remembered (put back when undo is off and ABA's copies are
+//     was is remembered (put back when undo is off and VexWard's copies are
 //     gone, or at uninstall);
 //   - unlimited (or half the disk or more): left alone, and remembered as
-//     it is. ABA's own share is still kept under its cap by ABA letting go
+//     it is. VexWard's own share is still kept under its cap by VexWard letting go
 //     of its oldest copies (Prune);
-//   - none before ABA's first copy (Windows makes one then, with its own
-//     default: rec.Created): ABA's, so it's set to the cap;
+//   - none before VexWard's first copy (Windows makes one then, with its own
+//     default: rec.Created): VexWard's, so it's set to the cap;
 //   - after that it follows the cap (Before plus the cap, or the cap where
-//     ABA created it), up at once, down only while what the copies hold
+//     VexWard created it), up at once, down only while what the copies hold
 //     now is well under the new maximum (a resize below the used space
 //     makes Windows delete copies at once, System Restore's too); until
 //     then it stays as it is and the next check tries again;
-//   - one someone changed since ABA set it or looked (an administrator in
-//     System Protection) is theirs: ABA marks it so and never changes it
+//   - one someone changed since VexWard set it or looked (an administrator in
+//     System Protection) is theirs: VexWard marks it so and never changes it
 //     again.
 //
 // change false: leave it; newRec is the record to keep.
@@ -287,8 +287,8 @@ func FitLimit(rec *config.UndoStorage, sp Space, want int64) (target int64, chan
 	return target, true, &nr
 }
 
-// huge: a maximum ABA leaves alone, unlimited or half the disk or more
-// (there's room for ABA's copies, and raising it further means nothing).
+// huge: a maximum VexWard leaves alone, unlimited or half the disk or more
+// (there's room for VexWard's copies, and raising it further means nothing).
 func huge(max, total int64) bool {
 	return max == Unlimited || (total > 0 && max >= total/2)
 }
@@ -298,11 +298,11 @@ func huge(max, total int64) bool {
 // deletes copies the moment they don't fit.
 func shrinkMargin(total int64) int64 { return total / 200 }
 
-// LimitBack says whether a maximum ABA changed can go back to what it was
+// LimitBack says whether a maximum VexWard changed can go back to what it was
 // (ok), and if not, why (ErrStorageGrew: the copies hold too much for it,
 // with the same margin a lowered maximum needs, so Windows would delete
 // some, System Restore's too; nil: nothing to put back, or someone changed
-// it since: theirs). The caller makes sure none of ABA's copies are left on
+// it since: theirs). The caller makes sure none of VexWard's copies are left on
 // that disk first (PutLimitsBack).
 func LimitBack(rec config.UndoStorage, sp Space) (ok bool, why error) {
 	switch {
@@ -315,12 +315,12 @@ func LimitBack(rec config.UndoStorage, sp Space) (ok bool, why error) {
 }
 
 // fitLimit applies FitLimit to volume and records it. created: there was
-// no shadow storage before ABA's first copy.
+// no shadow storage before VexWard's first copy.
 //
 // The record is read, decided on and saved in one go, before the limit is
-// changed: if ABA's state can't be read (a scanner holding the file) or
+// changed: if VexWard's state can't be read (a scanner holding the file) or
 // saved, nothing changes. Taking an unreadable record for a first look
-// would make the limit ABA set its "before", lose the person's own for
+// would make the limit VexWard set its "before", lose the person's own for
 // good, and raise it again at every check. If Windows then refuses the
 // change, the record goes back as it was.
 func fitLimit(sys System, v string, sp Space, want int64, created bool) error {
@@ -422,7 +422,7 @@ func Refit(sys System, cfg *config.Config) error {
 }
 
 // PruneNow deletes the copies Prune picks, and forgets copies that are gone.
-// While undo is off, ABA's copies are only let go of as they age out (and
+// While undo is off, VexWard's copies are only let go of as they age out (and
 // the limit isn't fitted any more).
 func PruneNow(sys System, cfg *config.Config, now time.Time) ([]Drop, error) {
 	if cfg.Undo.On {
@@ -460,7 +460,7 @@ func copyOf(c config.UndoCopy) Copy {
 	return Copy{ID: c.ID, Volume: c.Volume, Device: c.Device, Created: c.Created, Ours: true, Kind: "VexWard"}
 }
 
-// Logf, when set, hears what happens to ABA's copies (the service's log).
+// Logf, when set, hears what happens to VexWard's copies (the service's log).
 var Logf = func(format string, args ...any) {}
 
 func forget(ids ...string) error {
@@ -480,7 +480,7 @@ func forget(ids ...string) error {
 	})
 }
 
-// Vanished is ABA's copies that no longer exist (looked for cheaply), now
+// Vanished is VexWard's copies that no longer exist (looked for cheaply), now
 // forgotten. evicted: Windows dropped them itself to make room (the oldest
 // went while the storage was full or the disk low), which is no alarm.
 func Vanished(sys System, cfg *config.Config) (gone []config.UndoCopy, evicted bool) {
@@ -585,7 +585,7 @@ func Vanished(sys System, cfg *config.Config) (gone []config.UndoCopy, evicted b
 }
 
 // HoldCopies keeps the copy a catch's restore would use on each disk (see
-// Hold): ABA's newest from before it started.
+// Hold): VexWard's newest from before it started.
 func HoldCopies(a *alerts.Alert, now time.Time) {
 	from, _, _, _ := Window(a, now)
 	update(func(u *config.UndoState) { u.Copies = Hold(u.Copies, from, a.ID, now.Add(HoldFor)) })
@@ -597,12 +597,12 @@ func ReleaseFor(alertID string) {
 }
 
 // Off is undo turned off (from the app, `vexward undo off`, Setup's /UNDO=0):
-// no new copies, and ABA's copies stay until they're older than "keep",
+// no new copies, and VexWard's copies stay until they're older than "keep",
 // when the service lets them go (so something that turns undo off can't
 // take the copies with it). The shadow storage limits stay as they are
-// while those copies are there (putting them back now would leave ABA's
+// while those copies are there (putting them back now would leave VexWard's
 // copies to push System Restore's points out): the service puts them back
-// once ABA's last copy is gone. It says what it did, in lines.
+// once VexWard's last copy is gone. It says what it did, in lines.
 func Off(sys System) []string {
 	n := len(ownCopies())
 	var lines []string
@@ -616,8 +616,8 @@ func Off(sys System) []string {
 	return lines
 }
 
-// PutLimitsBack puts each shadow storage limit ABA changed back as it was,
-// on each disk where none of ABA's copies are left and Windows wouldn't
+// PutLimitsBack puts each shadow storage limit VexWard changed back as it was,
+// on each disk where none of VexWard's copies are left and Windows wouldn't
 // have to delete copies to fit (see LimitBack); the records of those it
 // can't are kept for later (the service tries again while undo is off).
 func PutLimitsBack(sys System) []string {
@@ -633,7 +633,7 @@ func PutLimitsBack(sys System) []string {
 	}
 	for _, s := range st.Undo.Storage {
 		if mine[strings.ToLower(s.Volume)] {
-			keep = append(keep, s) // ABA's copies are still there: when they're gone
+			keep = append(keep, s) // VexWard's copies are still there: when they're gone
 			continue
 		}
 		sp, err := sys.Space(s.Volume)
@@ -644,7 +644,7 @@ func PutLimitsBack(sys System) []string {
 			keep = append(keep, s)
 			lines = append(lines, "Windows' shadow storage limit "+why.Error())
 		case !ok:
-			// nothing to put back (ABA left it alone, or it's someone else's now)
+			// nothing to put back (VexWard left it alone, or it's someone else's now)
 		default:
 			if err := sys.Resize(s.Volume, s.Before); err != nil {
 				keep = append(keep, s)
@@ -658,7 +658,7 @@ func PutLimitsBack(sys System) []string {
 	return lines
 }
 
-// TurnOff deletes all of ABA's copies and puts the shadow storage limits
+// TurnOff deletes all of VexWard's copies and puts the shadow storage limits
 // back (where nobody else has come to rely on them since). It says what it
 // did, in lines.
 func TurnOff(sys System) ([]string, error) {
@@ -667,7 +667,7 @@ func TurnOff(sys System) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Any copy only the journal still knows is ABA's goes too.
+	// Any copy only the journal still knows is VexWard's goes too.
 	if Reconcile(sys) != nil {
 		if st, err = loadState(); err != nil {
 			return nil, err
@@ -676,8 +676,8 @@ func TurnOff(sys System) ([]string, error) {
 	if st.Undo == nil {
 		return []string{"there were none"}, nil
 	}
-	// Off ABA's record first, then deleted: the service's tripwire must
-	// never see one of them go while it's still on record as ABA's.
+	// Off VexWard's record first, then deleted: the service's tripwire must
+	// never see one of them go while it's still on record as VexWard's.
 	copies := st.Undo.Copies
 	Logf("ransomware undo: turning off, deleting VexWard's %d copies", len(copies))
 	update(func(u *config.UndoState) { u.Copies = nil })
@@ -718,7 +718,7 @@ func plural(n int, one, more string) string {
 	return more
 }
 
-// All is every copy of the person's disks, ABA's marked as such, newest first.
+// All is every copy of the person's disks, VexWard's marked as such, newest first.
 func All(sys System, u config.UserInfo) ([]Copy, error) {
 	vols, err := Volumes(sys, u)
 	if err != nil {
@@ -746,7 +746,7 @@ func All(sys System, u config.UserInfo) ([]Copy, error) {
 }
 
 // Window is when an alert's program ran: from its start to when it was
-// stopped. known: ABA knows when it started.
+// stopped. known: VexWard knows when it started.
 func Window(a *alerts.Alert, now time.Time) (from, to time.Time, stopped, known bool) {
 	if a.Autopsy != nil && !a.Autopsy.ProcessStart.IsZero() {
 		from, known = a.Autopsy.ProcessStart, true
@@ -760,7 +760,7 @@ func Window(a *alerts.Alert, now time.Time) (from, to time.Time, stopped, known 
 		}
 	}
 	if !stopped && a.Process != nil && a.Process.Exited {
-		// It had finished when ABA looked: nothing of it runs on.
+		// It had finished when VexWard looked: nothing of it runs on.
 		to, stopped = a.Time, true
 		for _, b := range a.Baits {
 			if b.Time.After(to) {
@@ -804,7 +804,7 @@ func Offer(a *alerts.Alert) bool {
 }
 
 // Choose is the copy to restore volume from: the newest taken before
-// "before" (ABA's or the system's). ok false: none.
+// "before" (VexWard's or the system's). ok false: none.
 func Choose(copies []Copy, volume string, before time.Time) (Copy, bool) {
 	var best Copy
 	ok := false
@@ -894,7 +894,7 @@ func PlanFor(sys System, cfg *config.Config, st *config.State, req Request) (*Pl
 		if pick == nil {
 			// The newest copy from before it started; if it started before
 			// every copy (it ran for long before it struck), the newest from
-			// before ABA caught it, and everything since that copy counts.
+			// before VexWard caught it, and everything since that copy counts.
 			pick = func(vol string) (Copy, bool) {
 				if c, ok := Choose(all, vol, from); ok {
 					return c, true
@@ -969,8 +969,8 @@ func PlanFor(sys System, cfg *config.Config, st *config.State, req Request) (*Pl
 	return p, op, nil
 }
 
-// BaitTest says whether a path is one of ABA's baits (or inside a folder
-// ABA made for one).
+// BaitTest says whether a path is one of VexWard's baits (or inside a folder
+// VexWard made for one).
 func BaitTest(st *config.State) func(string) bool {
 	files := map[string]bool{}
 	var dirs []string
@@ -1042,7 +1042,7 @@ func BaitPaths(st *config.State) []string {
 	return out
 }
 
-// Record writes what a restore did to ABA's data folder (undo/).
+// Record writes what a restore did to VexWard's data folder (undo/).
 func Record(o *Outcome) {
 	dir := filepath.Join(paths.DataDir(), "undo")
 	if os.MkdirAll(dir, 0o700) != nil {

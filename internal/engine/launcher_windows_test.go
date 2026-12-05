@@ -12,7 +12,7 @@ import (
 // Issue #101: a fake movie app installed in AppData (HappnMovie.exe,
 // unsigned, three copies running) had a bundled, validly signed javaw.exe
 // run its jar, and that read the browser and wallet baits. At the default
-// level ABA only told: a signed runtime running a script from AppData was a
+// level VexWard only told: a signed runtime running a script from AppData was a
 // warning. Now what started it decides: frozen the moment it opens the bait,
 // with the app that started it and the app's other copies.
 func TestRuntimeStartedByAnUnsignedAppIsFrozen(t *testing.T) {
@@ -81,7 +81,7 @@ func TestRuntimeWhoseLauncherIsGoneStaysAWarning(t *testing.T) {
 
 // Issue #101 again (BigoApp, v0.11.2): the fake app starts javaw.exe
 // detached and closes, so when Java reads the bait nothing running says who
-// started it, and ABA only warned. ABA's record of what started what still
+// started it, and VexWard only warned. VexWard's record of what started what still
 // knows: the Java is frozen the moment it opens the bait, the app's file is
 // cut off from the internet, and its other copies still running are frozen.
 // The app itself, gone, is never touched by its old PID.

@@ -5,7 +5,7 @@ package winsec
 // policy value (event 4657), and on the browsers' install folders, so it
 // names the program that makes or changes a file there (event 4663). Both
 // only log changes, only successes, and only by their exact shape are they
-// ABA's: they're added to whatever audit rules there are, and removing them
+// VexWard's: they're added to whatever audit rules there are, and removing them
 // takes only them.
 
 import (
@@ -16,7 +16,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// A rule ABA adds: its mask and inheritance, which together say it's ABA's.
+// A rule VexWard adds: its mask and inheritance, which together say it's VexWard's.
 type AuditRule struct {
 	Type    windows.SE_OBJECT_TYPE
 	Mask    uint32

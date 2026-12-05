@@ -1,4 +1,4 @@
-// The theme: ABA's own dark look, a light one, or whichever the system uses
+// The theme: VexWard's own dark look, a light one, or whichever the system uses
 // (Settings › Display; Info().prefs.theme). The page's colours are tokens in
 // style.css (:root and :root[data-theme=light]); what the code paints itself
 // (the 3D icons, a tile's glow, a chart's bars) goes through shade(), which

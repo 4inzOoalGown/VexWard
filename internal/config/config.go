@@ -1,4 +1,4 @@
-// Package config defines ABA's persistent configuration, runtime state and
+// Package config defines VexWard's persistent configuration, runtime state and
 // secrets, and how they are read and written safely by the service (SYSTEM) and
 // the elevated CLI at the same time.
 package config
@@ -51,18 +51,18 @@ const (
 	ActionFreeze          Action = "freeze"           // suspend the reader + its children
 	ActionBlockProgram    Action = "block-program"    // WFP block for that executable
 	ActionKill            Action = "kill"             // terminate the reader tree
-	ActionIsolate         Action = "isolate"          // WFP block everything (except ABA's own alerts)
+	ActionIsolate         Action = "isolate"          // WFP block everything (except VexWard's own alerts)
 	ActionDisableAdapters Action = "disable-adapters" // fallback isolation: turn adapters off
 )
 
 var AllActions = []Action{ActionFreeze, ActionBlockProgram, ActionKill, ActionIsolate, ActionDisableAdapters}
 
-// ActionLeftRunning isn't a response you choose: it's on record when ABA
+// ActionLeftRunning isn't a response you choose: it's on record when VexWard
 // would have frozen a program but didn't, because it's the browser you're
 // using (its internet is cut instead, where that's configured).
 const ActionLeftRunning Action = "left-running"
 
-// ActionPutBack isn't a response you choose either: it's on record when ABA
+// ActionPutBack isn't a response you choose either: it's on record when VexWard
 // undid what a program it caught changed (a Defender exclusion it added, a
 // browser protection it switched off, a file it put in a browser's
 // folder: package defblind). The detail says what was put back.
@@ -275,7 +275,7 @@ type Config struct {
 	// Undo is ransomware undo (package undo): off unless switched on.
 	Undo Undo `json:"undo,omitzero"`
 
-	// NoRecorder switches the flight recorder off (package recorder): ABA
+	// NoRecorder switches the flight recorder off (package recorder): VexWard
 	// then doesn't note who opens your real passwords, cookies and keys, and
 	// after a catch can't say whether the program had been at them. On
 	// unless switched off.
@@ -288,12 +288,12 @@ type Config struct {
 	WeeklySummary bool      `json:"weeklySummary,omitempty"`
 	WeeklySince   time.Time `json:"weeklySince,omitzero"`
 
-	// TrayOff takes ABA out of the taskbar's corner (Windows: the
+	// TrayOff takes VexWard out of the taskbar's corner (Windows: the
 	// notification area, see docs/tray.md). The icon is there unless
 	// switched off: a first install and an update from before it both get
 	// it, since a config without the field has it on.
 	TrayOff bool `json:"trayOff,omitempty"`
-	// OpenAtStartup opens ABA's window as someone signs in to Windows (the
+	// OpenAtStartup opens VexWard's window as someone signs in to Windows (the
 	// usual way: Windows asks for administrator rights). Off unless
 	// switched on.
 	OpenAtStartup bool `json:"openAtStartup,omitempty"`
@@ -314,17 +314,17 @@ type Config struct {
 	// it's installed). On unless switched off, where there's a scanner.
 	FullScanOff bool `json:"fullScanOff,omitempty"`
 	// SelfTestOff: no weekly self-test (a harmless fake stealer reads a
-	// bait, quietly, and the weekly summary says whether ABA caught it).
+	// bait, quietly, and the weekly summary says whether VexWard caught it).
 	// On unless switched off.
 	SelfTestOff bool `json:"selfTestOff,omitempty"`
-	// HideBaits: the documents ABA plants in your folders are hidden in
+	// HideBaits: the documents VexWard plants in your folders are hidden in
 	// Explorer (Windows), so they aren't opened by mistake. Programs that
 	// list the folder still see them, but a stealer that skips hidden files
 	// doesn't. Off unless switched on.
 	HideBaits bool `json:"hideBaits,omitempty"`
 }
 
-// TrayOn reports whether ABA shows in the taskbar's corner (see TrayOff).
+// TrayOn reports whether VexWard shows in the taskbar's corner (see TrayOff).
 func (c *Config) TrayOn() bool { return c != nil && !c.TrayOff }
 
 // The sounds the notification at a catch can make (Config.AlertSound).
@@ -338,7 +338,7 @@ const (
 var Sounds = []string{SoundAlarm, SoundChime, SoundOff}
 
 // Sound is the notification's sound at a catch: AlertSound, or the alarm
-// when it's unset or not one ABA knows (a config from a newer version).
+// when it's unset or not one VexWard knows (a config from a newer version).
 func (c *Config) Sound() string {
 	if c != nil && (c.AlertSound == SoundChime || c.AlertSound == SoundOff) {
 		return c.AlertSound
@@ -382,7 +382,7 @@ type Undo struct {
 	On         bool `json:"on,omitempty"`
 	EveryHours int  `json:"everyHours,omitempty"` // a copy every (UndoEvery)
 	KeepDays   int  `json:"keepDays,omitempty"`   // copies kept for (UndoKeep)
-	CapPercent int  `json:"capPercent,omitempty"` // ABA's copies at most this % of the disk, Windows (UndoCap)
+	CapPercent int  `json:"capPercent,omitempty"` // VexWard's copies at most this % of the disk, Windows (UndoCap)
 	// OnSince: when it was last turned on.
 	OnSince time.Time `json:"onSince,omitzero"`
 }
@@ -420,8 +420,8 @@ func (u Undo) Keep() time.Duration {
 	return time.Duration(pick(u.KeepDays, UndoKeep)) * 24 * time.Hour
 }
 
-// Cap is the most of a disk ABA's copies may take, in percent (Windows: a
-// Mac has no cap of ABA's, macOS thins its snapshots itself).
+// Cap is the most of a disk VexWard's copies may take, in percent (Windows: a
+// Mac has no cap of VexWard's, macOS thins its snapshots itself).
 func (u Undo) Cap() int {
 	if slices.Contains(undoCapEarlier, u.CapPercent) {
 		return u.CapPercent

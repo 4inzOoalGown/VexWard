@@ -1,4 +1,4 @@
-// Package ui holds ABA's terminal look: colours, layout helpers, the
+// Package ui holds VexWard's terminal look: colours, layout helpers, the
 // install wizard, the live status dashboard and the step runner.
 //
 // One palette everywhere: green for "protected / yes / go", red for danger,
@@ -298,7 +298,7 @@ const Tagline = "it's not an antivirus. it's a better one."
 
 // ---- forms ----
 
-// Theme is the look of every question ABA asks (huh forms), in ABA's palette.
+// Theme is the look of every question VexWard asks (huh forms), in VexWard's palette.
 func Theme() *huh.Theme {
 	t := huh.ThemeBase()
 	button := lipgloss.NewStyle().Padding(0, 2).MarginRight(1)

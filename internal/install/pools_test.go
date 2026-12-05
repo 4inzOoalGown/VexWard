@@ -8,7 +8,7 @@ import (
 )
 
 // Only the list of mining pools this version ships is installed from next to
-// aba.exe: one of anyone else's making could send any name to the trap.
+// vexward.exe: one of anyone else's making could send any name to the trap.
 func TestOurPools(t *testing.T) {
 	real, err := os.ReadFile(filepath.Join("..", "minertrap", "miner-pools.txt"))
 	if err != nil {

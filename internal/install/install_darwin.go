@@ -31,7 +31,7 @@ func CurrentUser() (config.UserInfo, error) { return people.Current() }
 // program ("aba") inside the app bundle.
 func cleanupSteps() []Step {
 	return []Step{{Name: "Tidying the app", Soft: true, Run: func() (string, error) {
-		old := filepath.Join(paths.InstallDir(), paths.CommandName)
+		old := filepath.Join(paths.InstallDir(), paths.LegacyCommand)
 		if _, err := os.Lstat(old); err != nil {
 			return "", nil
 		}
@@ -42,7 +42,7 @@ func cleanupSteps() []Step {
 	}}}
 }
 
-// detectionSteps check that this Mac can run what ABA watches baits with.
+// detectionSteps check that this Mac can run what VexWard watches baits with.
 // Nothing has to be switched on in the system (Full Disk Access is asked for
 // once the service runs: permissionSteps).
 func detectionSteps() []Step {
@@ -87,7 +87,7 @@ func permissionSteps() []Step {
 		}
 		// From the .pkg installer: the window is open, and the alert that
 		// follows says it again if it stays off. The installer doesn't wait.
-		if os.Getenv("ABA_NO_WAIT") == "1" {
+		if os.Getenv("VEXWARD_NO_WAIT") == "1" {
 			deadline = time.Now().Add(3 * time.Second)
 		}
 		for time.Now().Before(deadline) {
@@ -105,11 +105,11 @@ func permissionSteps() []Step {
 // everyone's PATH, to the installed program.
 const pathLink = "/usr/local/bin/" + paths.CommandName
 
-// ours: the link goes to ABA's program (or to where the first version put a
+// ours: the link goes to VexWard's program (or to where the first version put a
 // second copy of it, "aba" next to the service's).
 func ours(dir string) bool {
 	target, err := os.Readlink(pathLink)
-	return err == nil && (target == filepath.Join(dir, paths.CLIExe) || target == filepath.Join(dir, paths.CommandName))
+	return err == nil && (target == filepath.Join(dir, paths.CLIExe) || target == filepath.Join(dir, paths.LegacyCommand))
 }
 
 func current(dir string) bool {
@@ -117,7 +117,7 @@ func current(dir string) bool {
 	return err == nil && target == filepath.Join(dir, paths.CLIExe)
 }
 
-// addCommandLink makes `aba` in dir something people can type in a terminal.
+// addCommandLink makes `vexward` in dir something people can type in a terminal.
 func addCommandLink(dir string) error {
 	if current(dir) {
 		return nil
@@ -143,7 +143,7 @@ func removeCommandLink(dir string) error {
 }
 
 // deleteProgramFiles removes the app on uninstall (a running program can be
-// deleted on macOS, the one doing the uninstalling included), and ABA's
+// deleted on macOS, the one doing the uninstalling included), and VexWard's
 // folder if nothing else is left in it.
 func deleteProgramFiles() (string, error) {
 	if err := os.RemoveAll(paths.AppBundle()); err != nil {

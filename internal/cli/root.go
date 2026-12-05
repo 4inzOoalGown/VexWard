@@ -1,4 +1,4 @@
-// Package cli implements the aba command line.
+// Package cli implements the vexward command line.
 package cli
 
 import (
@@ -180,7 +180,7 @@ func statusCmd() *cobra.Command {
 	var once bool
 	c := &cobra.Command{
 		Use:   "status",
-		Short: "Live dashboard (same as plain aba)",
+		Short: "Live dashboard (same as plain vexward)",
 		RunE:  func(cmd *cobra.Command, args []string) error { return ui.RunDashboard(once) },
 	}
 	c.Flags().BoolVar(&once, "once", false, "print once instead of a live view")

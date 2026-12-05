@@ -202,7 +202,7 @@ func (p PhoneConfig) Check(partial bool) error {
 		} else if !ValidTelegramToken(tg.BotToken) {
 			return errors.New("that isn't a Telegram bot's token (@BotFather gives it: 123456789:AA…)")
 		}
-		// (No chat yet: ABA finds yours once you've written to the bot.)
+		// (No chat yet: VexWard finds yours once you've written to the bot.)
 		if tg.ChatID != "" && !ValidTelegramChat(tg.ChatID) {
 			return errors.New("a Telegram chat ID is a number")
 		}

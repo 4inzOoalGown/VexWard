@@ -66,7 +66,7 @@ func program(t *testing.T, dir, name string, cred *syscall.Credential) string {
 func connector(t *testing.T, exe string, cred *syscall.Credential, addr, marker string) *exec.Cmd {
 	t.Helper()
 	cmd := exec.Command(exe)
-	cmd.Env = []string{"ABA_HELPER=connect", "ABA_ADDR=" + addr, "ABA_MARKER=" + marker}
+	cmd.Env = []string{"VEXWARD_HELPER=connect", "VEXWARD_ADDR=" + addr, "VEXWARD_MARKER=" + marker}
 	cmd.SysProcAttr = &syscall.SysProcAttr{Credential: cred, Setsid: true}
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)

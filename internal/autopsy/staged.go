@@ -27,7 +27,7 @@ const (
 )
 
 // findStaged lists regular files under dirs that appeared at or after
-// since, skipping skip (the baits) and ABA's own evidence folder. where is
+// since, skipping skip (the baits) and VexWard's own evidence folder. where is
 // the list of folders actually looked through. Files own says are the
 // program's own (its unpacked code, see ownCode) aren't listed, only counted
 // by folder in mine, so a program that unpacks thousands of files can't push

@@ -2,7 +2,7 @@
 
 The Windows app (docs/app-phase0.md, `cmd/vexward-app`) is one elevated
 program: a WebView2 window whose host reads VexWard's admin-only files itself
-and runs `aba.exe … --json --yes` for every action. On macOS and Linux the
+and runs `vexward.exe … --json --yes` for every action. On macOS and Linux the
 same page and the same bridge methods are used, but the privilege model
 can't be copied: a browser engine has no business running as root there.
 This is the design, then what was built and tested.
@@ -76,7 +76,7 @@ within 2 seconds.
   a root-only file for it; macOS: a pipe from the service), never on a
   command line;
 - from the launcher, the app asks for an administrator's password (Linux:
-  `pkexec /usr/local/lib/file-access-monitor/aba-grant`, a root-owned
+  `pkexec /usr/local/lib/file-access-monitor/vexward-grant`, a root-owned
   script that only runs `vexward app grant` for the person pkexec says asked;
   polkit's action with VexWard's own words is for that program alone, so
   `pkexec vexward <anything else>` gets polkit's generic prompt; macOS: an
@@ -157,7 +157,7 @@ app's process could read them while they're shown.
   (`@/tmp/.X11-unix/XN`, which can't be taken from a running server)
   answered by the controller, or by root's own X server for the display
   logind names. The service tells the app which process its screen must be
-  (`ABA_DISPLAY_PID`); before it uses the ticket, the app connects itself,
+  (`VEXWARD_DISPLAY_PID`); before it uses the ticket, the app connects itself,
   checks who answers, and on Wayland hands GTK that very connection
   (`WAYLAND_SOCKET`), so nothing can be swapped in between; if it doesn't
   match, the app ends at once and the popup shows. A screen that can't be
@@ -205,19 +205,19 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
   amd64 with `clang -arch`, minimum macOS 14, like the release) and on Linux
   runners of each architecture (Ubuntu 22.04: glibc 2.35, so it runs on
   Ubuntu 22.04+, Debian 12+, Fedora 39+). No cross-compiling.
-- Release files: `aba-app_<tag>_linux_<arch>` and
-  `aba-app_<tag>_darwin_<arch>`, in the signed `SHA256SUMS-linux.txt` /
+- Release files: `vexward-app_<tag>_linux_<arch>` and
+  `vexward-app_<tag>_darwin_<arch>`, in the signed `SHA256SUMS-linux.txt` /
   `SHA256SUMS-macos.txt`, like the Windows app in `SHA256SUMS.txt`.
 - Linux: the .deb/.rpm and the tarball carry the app
-  (`/usr/lib/a-better-antivirus/aba-app` in the packages) and recommend
+  (`/usr/lib/vexward/vexward-app` in the packages) and recommend
   WebKitGTK (`libwebkit2gtk-4.1-0` / `webkit2gtk4.1`), so a server without a
   desktop doesn't pull GTK in. `vexward install` copies it to
-  `/usr/local/lib/file-access-monitor/aba-app` (only a copy root put there:
+  `/usr/local/lib/file-access-monitor/vexward-app` (only a copy root put there:
   every folder on the way root's alone; otherwise it fetches the release's,
   checked against the signed list), and writes the launcher entry
-  (`/usr/local/share/applications/aba.desktop`) and icon
-  (`/usr/local/share/icons/hicolor/256x256/apps/aba.png`).
-- macOS: the .pkg puts `ABA.app` in `/Applications` (root's, so the person
+  (`/usr/local/share/applications/vexward.desktop`) and icon
+  (`/usr/local/share/icons/hicolor/256x256/apps/vexward.png`).
+- macOS: the .pkg puts `VexWard.app` in `/Applications` (root's, so the person
   can't change what's inside; the service also checks the bundle is root's
   before starting it). `vexward install`, updates and uninstall make or take
   apart the bundle in VexWard's root-only folder on the same volume and swap it
@@ -226,10 +226,10 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
   with the Developer ID certificates.
 - Updates bring the app with the program (update.Download/Apply, as on
   Windows); an install without it gets its version's (KeepApp).
-  `aba-app.off` next to the program, or `ABA_NO_APP=1` at install, leaves it
+  `vexward-app.off` next to the program, or `VEXWARD_NO_APP=1` at install, leaves it
   out.
 - `vexward uninstall` removes the app, the launcher entry and icon (Linux) or
-  `/Applications/ABA.app` (macOS).
+  `/Applications/VexWard.app` (macOS).
 
 ## Status (2026-11-30)
 
@@ -245,11 +245,11 @@ files and packages (`.goreleaser-linux.yaml`, `scripts/release-macos.sh`,
 for darwin arm64+amd64 and linux amd64+arm64, unit tests, the self-test
 under Xvfb and on a Mac, the unsigned .pkg).
 
-Tested for real (screenshots in `~/aba-vm-lab/app-unix/`):
+Tested for real (screenshots in `~/vexward-vm-lab/app-unix/`):
 
 | | Ubuntu 24.04, GNOME (Wayland and X11) | macOS 26.6 |
 |---|---|---|
-| installed from the package (.deb / .pkg), launcher entry / ABA.app | yes | yes |
+| installed from the package (.deb / .pkg), launcher entry / VexWard.app | yes | yes |
 | opened from the launcher: admin password, then the welcome tour | yes (polkit) | yes (Spotlight, macOS prompt) |
 | `vexward test` and a fake stealer: the service opens the app on the catch, full view, no password | yes (both sessions) | yes |
 | already open: the catch goes to the open window | yes | yes |
@@ -268,7 +268,7 @@ apps from Launchpad/Spotlight without arguments (that now means
 with the page.
 
 Security review of PR #72, re-tested in the same VMs (screenshots
-`~/aba-vm-lab/app-unix/linux/r*.png`, `mac/r10-mac-full.png`):
+`~/vexward-vm-lab/app-unix/linux/r*.png`, `mac/r10-mac-full.png`):
 
 - GNOME Wayland: a catch vouches for gnome-shell (logind's controller) and
   opens the full view through the very connection the app checked. With
@@ -281,12 +281,12 @@ Security review of PR #72, re-tested in the same VMs (screenshots
   start.
 - GNOME on Xorg: Xorg (the controller) vouched for through its abstract
   socket; a planted `DISPLAY=:99` ignored.
-- polkit: `pkexec …/aba doctor` gets polkit's generic prompt; the launcher
-  (`aba-grant`) gets VexWard's, and gives the full view.
+- polkit: `pkexec …/vexward doctor` gets polkit's generic prompt; the launcher
+  (`vexward-grant`) gets VexWard's, and gives the full view.
 - Socket: one account flooding it holds at most 4 connections, dropped
   after 2 s; root's `vexward app grant` still answered.
 - macOS: the catch opens the full view (audit-token pid, proc_pidpath,
-  root-owned program on binding); an update swaps a new ABA.app in from the
+  root-owned program on binding); an update swaps a new VexWard.app in from the
   root-only folder (new inode, valid signature, staging folder empty, the
   open app keeps running); uninstall leaves nothing, folders included.
 - Residual (documented above): a program of the person's can still drive
@@ -303,7 +303,7 @@ Not done yet:
 - The popup's "Show full report" opening the app on Linux/macOS (written,
   not tried in a VM). On macOS an alert that comes while the welcome tour is
   open waits until the tour is closed (the same on every system).
-- Signing and notarization of ABA.app (with the Developer ID certificates:
+- Signing and notarization of VexWard.app (with the Developer ID certificates:
   `scripts/release-macos.sh` signs it when they're there; the update path
   re-seals the bundle ad hoc only when the program isn't signed).
 - `ci.yml` (packages job) and `release.yml` changes run only on a pull

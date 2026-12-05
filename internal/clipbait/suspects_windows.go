@@ -23,7 +23,7 @@ import (
 // In: programs nobody vouches for (unsigned, or a broken signature), then
 // Windows' own programs (malware likes to run inside one). Out: programs
 // signed by anyone else, games among them, whose anti-cheat would object to
-// being looked inside; the processes Windows can't run without; ABA.
+// being looked inside; the processes Windows can't run without; VexWard.
 func Suspects() []uint32 {
 	snap, err := procinfo.Snapshot()
 	if err != nil {

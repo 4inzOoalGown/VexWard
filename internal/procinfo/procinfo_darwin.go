@@ -8,7 +8,7 @@ package procinfo
 // to it, and the process's own user can't call pid_resume. Measured on macOS
 // 15 and 26: 20 of 20 test programs stayed frozen through their own user's
 // SIGCONT. It also outlives the service: a program frozen this way stays
-// frozen if ABA's service stops, until `vexward resume` or `vexward kill`.
+// frozen if VexWard's service stops, until `vexward resume` or `vexward kill`.
 
 import (
 	"bytes"
@@ -157,7 +157,7 @@ func Args(pid uint32) ([]string, error) {
 }
 
 // parseProcArgs reads kern.procargs2: argc, the executable's path, padding,
-// then argc strings (and the environment, which ABA doesn't read).
+// then argc strings (and the environment, which VexWard doesn't read).
 func parseProcArgs(b []byte) ([]string, error) {
 	if len(b) < 4 {
 		return nil, errors.New("short procargs")
@@ -292,7 +292,7 @@ func BaseName(p string) string {
 	return filepath.Base(p)
 }
 
-// systemPID reports whether pid is one ABA must never touch whatever it is:
+// systemPID reports whether pid is one VexWard must never touch whatever it is:
 // the kernel (0) and launchd (1).
 func systemPID(pid uint32) bool { return pid <= 1 }
 
@@ -310,7 +310,7 @@ func uidOf(pid uint32) (uint32, error) {
 func SelfElevated() bool { return os.Geteuid() == 0 }
 
 // Elevated reports whether pid runs with root's rights (its effective user is
-// root). When it can't tell it says yes: ABA is careful with those.
+// root). When it can't tell it says yes: VexWard is careful with those.
 func Elevated(pid uint32) bool {
 	k, err := kinfo(pid)
 	if err != nil {
@@ -667,7 +667,7 @@ func parseLsof(s string) []Conn {
 // InjectedCode would look inside a running process for code that isn't from
 // any file on disk. macOS enforces code signatures on what's mapped
 // executable in hardened programs, and looking inside another process needs
-// rights ABA doesn't ask for: not done on macOS.
+// rights VexWard doesn't ask for: not done on macOS.
 func InjectedCode(pid uint32) (detail string, found bool) { return "", false }
 
 // SideLoaded would look for a library nobody vouches for, loaded from the

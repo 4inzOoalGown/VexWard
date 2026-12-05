@@ -2,7 +2,7 @@ package baits
 
 import "testing"
 
-// TestDamagedStoreListFailsSafe: with storelist.bin unreadable, ABA says so
+// TestDamagedStoreListFailsSafe: with storelist.bin unreadable, VexWard says so
 // and still works out the stores from the baits' own files.
 func TestDamagedStoreListFailsSafe(t *testing.T) {
 	bad := storeListBinFile(t)

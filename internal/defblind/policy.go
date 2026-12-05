@@ -7,7 +7,7 @@ import (
 )
 
 // PoliciesKey is where policies live (under HKLM): Defender's and the
-// browsers'. ABA watches all of it with one change notice.
+// browsers'. VexWard watches all of it with one change notice.
 const PoliciesKey = `SOFTWARE\Policies`
 
 // DefenderPolicy is Defender's policy key, under HKLM.
@@ -101,7 +101,7 @@ func splitPath(path string) (key, name string) {
 	return path[:i], path[i+1:]
 }
 
-// Diff is what changed from old to now that ABA reports: values set to
+// Diff is what changed from old to now that VexWard reports: values set to
 // something that blinds Defender or a browser, which weren't so before. In
 // a stable order.
 func Diff(old, now Values, at time.Time) []Change {
@@ -133,7 +133,7 @@ func Diff(old, now Values, at time.Time) []Change {
 func Bad(values Values) []Change { return Diff(nil, values, time.Now()) }
 
 // policyChange is the change the policy value at path set to v makes, if
-// it's one ABA reports.
+// it's one VexWard reports.
 func policyChange(path, v string, at time.Time) (Change, bool) {
 	key, name := splitPath(path)
 	lowKey := strings.ToLower(key)

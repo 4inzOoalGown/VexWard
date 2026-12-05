@@ -9,7 +9,7 @@ with the common legitimate hook users (AutoHotkey, PowerToys, Discord
 push-to-talk, OBS hotkeys, games, accessibility tools, IMEs).
 
 **Decision: NO-GO.** Nothing was built into VexWard. The lab kit is kept in
-`~/aba-vm-lab/traps-wave-b/keylog/` in case the question comes back.
+`~/vexward-vm-lab/traps-wave-b/keylog/` in case the question comes back.
 
 ## The signals
 
@@ -28,7 +28,7 @@ needed.
 
 Everything ran as the desktop user. Fake text was typed into Notepad with
 `WScript.Shell.SendKeys` while the event trace was on. Evidence:
-`~/aba-vm-lab/traps-wave-b/arm/a1/kl.txt` and `arm/a1/kb/events.csv`.
+`~/vexward-vm-lab/traps-wave-b/arm/a1/kl.txt` and `arm/a1/kb/events.csv`.
 
 ### Public keyloggers
 
@@ -97,5 +97,5 @@ Not recommended now.
 
 The lab kit (`kb.ps1` = the event trace + per-program summary, `kl.ps1` = the
 whole run, `kbclass` = VexWard's verdict for running processes) is in
-`~/aba-vm-lab/traps-wave-b/keylog/`. The keylogger builds are quarantined in
-`~/aba-vm-lab/traps-wave-b/quarantine/` (password `infected`).
+`~/vexward-vm-lab/traps-wave-b/keylog/`. The keylogger builds are quarantined in
+`~/vexward-vm-lab/traps-wave-b/quarantine/` (password `infected`).

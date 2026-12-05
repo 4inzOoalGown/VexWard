@@ -16,14 +16,14 @@
   const WORDS = {
     en: {
       copied: 'Copied', selectIt: 'Select it', copy: 'Copy',
-      frameTitle: 'ABA app demo (simulation, made-up data)',
+      frameTitle: 'VexWard app demo (simulation, made-up data)',
       noStart: "The live demo didn't start in this browser. The picture above is what it looks like.",
       watching: 'Watching…', watch: 'Watch a stealer get caught', again: 'Watch it again',
       sayCatching: 'A program called NitroGen-Free.exe is going through the files.',
-      sayCaught: 'Frozen. NitroGen-Free.exe opened the Discord login bait and ABA froze it 0.12 seconds later. Kill it is on the screen.',
+      sayCaught: 'Frozen. NitroGen-Free.exe opened the Discord login bait and VexWard froze it 0.12 seconds later. Kill it is on the screen.',
       sayKilled: 'Killed. The evidence is saved.',
       saveData: 'Press the button to load the live demo (about 300 KB).',
-      calmAlt: "The ABA app's map of baits, all armed (green).",
+      calmAlt: "The VexWard app's map of baits, all armed (green).",
       frozenAt: 'Frozen 0.12 s after it opened the Discord login bait.',
       kill: 'Kill it', killing: 'Killing…', frozen: 'Frozen.', killed: 'Killed.',
       started: 'NitroGen-Free.exe just started. It’s going through your files…',
@@ -31,14 +31,14 @@
     },
     es: {
       copied: 'Copiado', selectIt: 'Selecciónalo', copy: 'Copiar',
-      frameTitle: 'Demo de la app ABA (simulación, datos inventados)',
+      frameTitle: 'Demo de la app VexWard (simulación, datos inventados)',
       noStart: 'La demo en vivo no arrancó en este navegador. La imagen de arriba muestra cómo se ve.',
       watching: 'Mirando…', watch: 'Ver cómo atrapa a un ladrón de datos', again: 'Verlo otra vez',
       sayCatching: 'Un programa llamado NitroGen-Free.exe está revisando los archivos.',
-      sayCaught: 'Congelado. NitroGen-Free.exe abrió el cebo de inicio de sesión de Discord y ABA lo congeló 0,12 segundos después. En pantalla aparece Finalizarlo.',
+      sayCaught: 'Congelado. NitroGen-Free.exe abrió el cebo de inicio de sesión de Discord y VexWard lo congeló 0,12 segundos después. En pantalla aparece Finalizarlo.',
       sayKilled: 'Finalizado. Las pruebas quedan guardadas.',
       saveData: 'Pulsa el botón para cargar la demo en vivo (unos 300 KB).',
-      calmAlt: 'El mapa de cebos de la app ABA, todos armados (en verde).',
+      calmAlt: 'El mapa de cebos de la app VexWard, todos armados (en verde).',
       frozenAt: 'Congelado 0,12 s después de abrir el cebo de inicio de sesión de Discord.',
       kill: 'Finalizarlo', killing: 'Finalizando…', frozen: 'Congelado.', killed: 'Finalizado.',
       started: 'NitroGen-Free.exe acaba de arrancar. Está revisando tus archivos…',
@@ -46,14 +46,14 @@
     },
     'pt-BR': {
       copied: 'Copiado', selectIt: 'Selecione', copy: 'Copiar',
-      frameTitle: 'Demonstração do app ABA (simulação, dados inventados)',
+      frameTitle: 'Demonstração do app VexWard (simulação, dados inventados)',
       noStart: 'A demonstração ao vivo não abriu neste navegador. A imagem acima mostra como ela é.',
       watching: 'Assistindo…', watch: 'Ver um ladrão de dados ser pego', again: 'Ver de novo',
       sayCatching: 'Um programa chamado NitroGen-Free.exe está vasculhando os arquivos.',
-      sayCaught: 'Congelado. O NitroGen-Free.exe abriu a isca de login do Discord e o ABA o congelou 0,12 segundo depois. Encerrar está na tela.',
+      sayCaught: 'Congelado. O NitroGen-Free.exe abriu a isca de login do Discord e o VexWard o congelou 0,12 segundo depois. Encerrar está na tela.',
       sayKilled: 'Encerrado. As evidências estão salvas.',
       saveData: 'Toque no botão para carregar a demonstração ao vivo (cerca de 300 KB).',
-      calmAlt: 'O mapa de iscas do app ABA, todas armadas (em verde).',
+      calmAlt: 'O mapa de iscas do app VexWard, todas armadas (em verde).',
       frozenAt: 'Congelado 0,12 s depois de abrir a isca de login do Discord.',
       kill: 'Encerrar', killing: 'Encerrando…', frozen: 'Congelado.', killed: 'Encerrado.',
       started: 'O NitroGen-Free.exe acabou de começar. Ele está vasculhando seus arquivos…',
@@ -61,14 +61,14 @@
     },
     fr: {
       copied: 'Copié', selectIt: 'Sélectionnez-le', copy: 'Copier',
-      frameTitle: 'Démo de l’app ABA (simulation, données inventées)',
+      frameTitle: 'Démo de l’app VexWard (simulation, données inventées)',
       noStart: 'La démo en direct n’a pas démarré dans ce navigateur. L’image ci-dessus montre à quoi elle ressemble.',
       watching: 'En cours…', watch: 'Voir un voleur de données se faire prendre', again: 'Revoir',
       sayCatching: 'Un programme nommé NitroGen-Free.exe fouille les fichiers.',
-      sayCaught: 'Gelé. NitroGen-Free.exe a ouvert l’appât de connexion Discord et ABA l’a gelé 0,12\u00a0seconde plus tard. Le bouton L’arrêter est à l’écran.',
+      sayCaught: 'Gelé. NitroGen-Free.exe a ouvert l’appât de connexion Discord et VexWard l’a gelé 0,12\u00a0seconde plus tard. Le bouton L’arrêter est à l’écran.',
       sayKilled: 'Arrêté. Les preuves sont enregistrées.',
       saveData: 'Appuyez sur le bouton pour charger la démo en direct (environ 300\u00a0Ko).',
-      calmAlt: 'La carte des appâts de l’app ABA, tous armés (en vert).',
+      calmAlt: 'La carte des appâts de l’app VexWard, tous armés (en vert).',
       frozenAt: 'Gelé 0,12\u00a0s après avoir ouvert l’appât de connexion Discord.',
       kill: 'L’arrêter', killing: 'Arrêt…', frozen: 'Gelé.', killed: 'Arrêté.',
       started: 'NitroGen-Free.exe vient de démarrer. Il fouille vos fichiers…',
@@ -76,14 +76,14 @@
     },
     de: {
       copied: 'Kopiert', selectIt: 'Markieren', copy: 'Kopieren',
-      frameTitle: 'Demo der ABA-App (Simulation, erfundene Daten)',
+      frameTitle: 'Demo der VexWard-App (Simulation, erfundene Daten)',
       noStart: 'Die Live-Demo ist in diesem Browser nicht gestartet. Das Bild oben zeigt, wie sie aussieht.',
       watching: 'Läuft …', watch: 'Zusehen, wie ein Datendieb erwischt wird', again: 'Noch einmal ansehen',
       sayCatching: 'Ein Programm namens NitroGen-Free.exe durchsucht die Dateien.',
-      sayCaught: 'Eingefroren. NitroGen-Free.exe hat den Köder „Discord-Anmeldung“ geöffnet, und ABA hat es 0,12 Sekunden später eingefroren. Beenden steht auf dem Bildschirm.',
+      sayCaught: 'Eingefroren. NitroGen-Free.exe hat den Köder „Discord-Anmeldung“ geöffnet, und VexWard hat es 0,12 Sekunden später eingefroren. Beenden steht auf dem Bildschirm.',
       sayKilled: 'Beendet. Die Beweise sind gespeichert.',
       saveData: 'Drücken Sie den Knopf, um die Live-Demo zu laden (etwa 300 KB).',
-      calmAlt: 'Die Köderkarte der ABA-App, alle scharf (grün).',
+      calmAlt: 'Die Köderkarte der VexWard-App, alle scharf (grün).',
       frozenAt: '0,12 s nach dem Öffnen des Köders „Discord-Anmeldung“ eingefroren.',
       kill: 'Beenden', killing: 'Wird beendet …', frozen: 'Eingefroren.', killed: 'Beendet.',
       started: 'NitroGen-Free.exe ist gerade gestartet. Es durchsucht Ihre Dateien …',
@@ -116,7 +116,7 @@
       want = x.startsWith('pt') ? 'pt-BR' : HINT[x.slice(0, 2)] ? x.slice(0, 2) : null;
       if (want) break;
     }
-    let closed = false; try { closed = localStorage.getItem('aba.langHint') === 'closed'; } catch {}
+    let closed = false; try { closed = localStorage.getItem('vexward.langHint') === 'closed'; } catch {}
     if (want && !closed) {
       const [text, go, href, close] = HINT[want];
       const bar = document.createElement('div'); bar.className = 'lang-hint'; bar.lang = want;
@@ -124,7 +124,7 @@
       const p = document.createElement('p'); p.textContent = text + ' ';
       const a = document.createElement('a'); a.href = href; a.hreflang = want; a.textContent = go; p.append(a);
       const x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', close); x.textContent = '×';
-      x.addEventListener('click', () => { bar.remove(); try { localStorage.setItem('aba.langHint', 'closed'); } catch {} });
+      x.addEventListener('click', () => { bar.remove(); try { localStorage.setItem('vexward.langHint', 'closed'); } catch {} });
       wrap.append(p, x); bar.append(wrap);
       const top = $('header.top'); if (top) top.after(bar);
     }
@@ -184,7 +184,7 @@
     const scale = () => holder.clientWidth / FW;
     const fit = () => { if (frame) frame.style.transform = `scale(${scale()})`; };
     const win = () => frame && frame.contentWindow;
-    const aba = () => { try { return win() && win().__aba; } catch { return null; } };
+    const vexward = () => { try { return win() && win().__vexward; } catch { return null; } };
 
     function load() {
       if (ready) return ready;
@@ -198,7 +198,7 @@
       ready = new Promise(resolve => {
         const t0 = Date.now();
         const check = () => {
-          if (win() && win().__abaReady) return resolve(true);
+          if (win() && win().__vexwardReady) return resolve(true);
           if (Date.now() - t0 > 20000) return resolve(false);
           setTimeout(check, 150);
         };
@@ -211,13 +211,13 @@
       return ready;
     }
     // A frame never has focus, so the app would stop moving: keep it awake while it's on screen.
-    function awake() { const a = aba(); if (a && a.scene && a.scene()) a.scene().setKeepAwake(visible && !document.hidden); }
+    function awake() { const a = vexward(); if (a && a.scene && a.scene()) a.scene().setKeepAwake(visible && !document.hidden); }
 
     // Follow the app: is the stealer crawling, frozen, killed?
     function watch() {
       clearInterval(timer);
       timer = setInterval(() => {
-        const a = aba(); if (!a) return;
+        const a = vexward(); if (!a) return;
         let now = state;
         const sc = a.scene && a.scene(), screen = a.S.screen, al = a.S.alert;
         if (sc && sc.catching) now = 'catching';
@@ -229,7 +229,7 @@
         say.textContent = { catching: W.sayCatching, caught: W.sayCaught, killed: W.sayKilled }[now] || '';
       }, 200);
     }
-    function play() { const a = aba(), w = win(); if (a && w.__demoCatch) a.present(w.__demoCatch()); }
+    function play() { const a = vexward(), w = win(); if (a && w.__demoCatch) a.present(w.__demoCatch()); }
     function again() { // a fresh app, then the catch
       clearInterval(timer); stage.classList.remove('live');
       if (frame) frame.remove(); frame = null; ready = null; state = 'idle';

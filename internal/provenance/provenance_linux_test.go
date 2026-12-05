@@ -108,7 +108,7 @@ func TestUserFoldersAreNotRootOnly(t *testing.T) {
 }
 
 // The system's own shell: root-only, and (on a system with a package manager
-// ABA knows) owned by a package.
+// VexWard knows) owned by a package.
 func TestSystemShell(t *testing.T) {
 	sh, err := filepath.EvalSymlinks("/bin/sh")
 	if err != nil {

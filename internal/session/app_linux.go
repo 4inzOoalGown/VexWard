@@ -264,7 +264,7 @@ func LaunchAppFor(p AppPerson, exe string, input []byte, args ...string) (*AppLa
 		return nil, err
 	}
 	time.AfterFunc(time.Minute, func() { os.Remove(in) }) // systemd opened it long before
-	unit := fmt.Sprintf("aba-app-%d-%d", p.UID, time.Now().UnixNano())
+	unit := fmt.Sprintf("vexward-app-%d-%d", p.UID, time.Now().UnixNano())
 	rt := filepath.Join("/run/user", u.Uid)
 	cmd := []string{run, "--quiet", "--collect", "--no-ask-password", "--wait", "--unit=" + unit,
 		"--uid=" + u.Uid, "--gid=" + u.Gid,

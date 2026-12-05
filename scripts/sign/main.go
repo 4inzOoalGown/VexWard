@@ -1,12 +1,12 @@
 // Command sign signs a release's SHA256SUMS.txt with the release key.
 //
-//	ABA_SIGNING_KEY=<base64 ed25519 seed> go run ./scripts/sign SHA256SUMS.txt SHA256SUMS.txt.sig
+//	VEXWARD_SIGNING_KEY=<base64 ed25519 seed> go run ./scripts/sign SHA256SUMS.txt SHA256SUMS.txt.sig
 //
-// It refuses to sign with a key ABA doesn't trust (update.TrustedKeys: the
+// It refuses to sign with a key VexWard doesn't trust (update.TrustedKeys: the
 // current key or a next key, never a revoked one), so a wrong or revoked
 // secret fails the release instead of shipping updates nobody can install.
 //
-// The seed can also come from a file (ABA_SIGNING_KEY_FILE), for signing
+// The seed can also come from a file (VEXWARD_SIGNING_KEY_FILE), for signing
 // on the maintainer's own machine instead of in CI (docs/release-security.md).
 package main
 
@@ -24,8 +24,8 @@ func main() {
 	if len(os.Args) != 3 {
 		fail("usage: sign <file> <signature-out>")
 	}
-	secret := os.Getenv("ABA_SIGNING_KEY")
-	if f := os.Getenv("ABA_SIGNING_KEY_FILE"); f != "" && secret == "" {
+	secret := os.Getenv("VEXWARD_SIGNING_KEY")
+	if f := os.Getenv("VEXWARD_SIGNING_KEY_FILE"); f != "" && secret == "" {
 		b, err := os.ReadFile(f)
 		if err != nil {
 			fail(err.Error())
@@ -34,7 +34,7 @@ func main() {
 	}
 	seed, err := base64.StdEncoding.DecodeString(strings.TrimSpace(secret))
 	if err != nil || len(seed) != ed25519.SeedSize {
-		fail("ABA_SIGNING_KEY is missing or not a base64 ed25519 seed")
+		fail("VEXWARD_SIGNING_KEY is missing or not a base64 ed25519 seed")
 	}
 	priv := ed25519.NewKeyFromSeed(seed)
 	pub := priv.Public().(ed25519.PublicKey)
@@ -43,7 +43,7 @@ func main() {
 		trusted = trusted || k.Equal(pub)
 	}
 	if !trusted {
-		fail("ABA_SIGNING_KEY is not a release key built into ABA (internal/update: PublicKey or NextKeys, and not revoked)")
+		fail("VEXWARD_SIGNING_KEY is not a release key built into VexWard (internal/update: PublicKey or NextKeys, and not revoked)")
 	}
 	msg, err := os.ReadFile(os.Args[1])
 	if err != nil {

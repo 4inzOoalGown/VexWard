@@ -15,7 +15,7 @@ import (
 //go:embed appicon.png
 var appIcon []byte
 
-// appSources: where an app to install may be: next to this aba (a tarball
+// appSources: where an app to install may be: next to this vexward (a tarball
 // unpacked by root, a test machine) and where the .deb and .rpm put it.
 func appSources(self string) []string {
 	return []string{filepath.Join(filepath.Dir(self), paths.AppExe), paths.PackagedApp()}
@@ -49,7 +49,7 @@ func InstallApp(src string) error {
 
 // desktopEntry is the app in the desktop's list of applications. It asks
 // for an administrator's password as it opens (--elevate), as the Start
-// menu's ABA asks Windows for administrator rights.
+// menu's VexWard asks Windows for administrator rights.
 func desktopEntry() string {
 	return "[Desktop Entry]\n" +
 		"Type=Application\n" +
@@ -58,11 +58,11 @@ func desktopEntry() string {
 		"Comment=Whether you're protected, and anything VexWard caught\n" +
 		"Exec=" + paths.InstalledApp() + " --elevate\n" +
 		"TryExec=" + paths.InstalledApp() + "\n" +
-		"Icon=aba\n" +
+		"Icon=vexward\n" +
 		"Terminal=false\n" +
 		"Categories=System;Security;\n" +
 		"Keywords=antivirus;security;stealer;\n" +
-		"StartupWMClass=aba-app\n"
+		"StartupWMClass=vexward-app\n"
 }
 
 // grantProgram is paths.AppGrantProgram: it takes no arguments and does one
@@ -76,8 +76,8 @@ func grantProgram() string {
 
 // polkitPolicy names the app's grant program for pkexec, so its password
 // prompt says "A Better Antivirus needs an administrator's password"
-// instead of "…to run /usr/local/lib/file-access-monitor/aba-grant as the
-// super user". Only that program: pkexec running aba itself, with any
+// instead of "…to run /usr/local/lib/file-access-monitor/vexward-grant as the
+// super user". Only that program: pkexec running vexward itself, with any
 // arguments, gets polkit's own words. Administrators only, every time.
 func polkitPolicy() string {
 	return `<?xml version="1.0" encoding="UTF-8"?>
@@ -86,8 +86,8 @@ func polkitPolicy() string {
 <policyconfig>
   <vendor>VexWard</vendor>
   <vendor_url>https://github.com/4inzOoalGown/VexWard</vendor_url>
-  <icon_name>aba</icon_name>
-  <action id="com.fileaccessmonitor.aba">
+  <icon_name>vexward</icon_name>
+  <action id="com.fileaccessmonitor.vexward">
     <description>Open VexWard</description>
     <message>VexWard needs an administrator's password to open.</message>
     <defaults>
@@ -136,7 +136,7 @@ func appInPlace() error {
 		return err
 	}
 	if wroteGrant {
-		if _, err := LabelProgramFiles(); err != nil { // SELinux: a program, like aba
+		if _, err := LabelProgramFiles(); err != nil { // SELinux: a program, like vexward
 			return err
 		}
 	}
@@ -159,14 +159,14 @@ func refreshDesktop() {
 func removeApp() error {
 	closeApps()
 	var errs []error
-	for _, p := range []string{paths.InstalledApp(), paths.AppGrantProgram(), paths.AppDesktopEntry(), paths.AppIcon(), paths.PolkitAction()} {
+	for _, p := range append([]string{paths.InstalledApp(), paths.AppGrantProgram(), paths.AppDesktopEntry(), paths.AppIcon(), paths.PolkitAction()}, paths.LegacyAppFiles()...) {
 		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
 			errs = append(errs, err)
 		}
 	}
 	refreshDesktop()
 	if cfg, err := config.LoadConfig(); err == nil {
-		errs = append(errs, removeAppData(cfg.User.Profile, ".local/share/aba-app", ".cache/aba-app"))
+		errs = append(errs, removeAppData(cfg.User.Profile, ".local/share/vexward-app", ".cache/vexward-app", ".local/share/aba-app", ".cache/aba-app"))
 	}
 	return errors.Join(errs...)
 }

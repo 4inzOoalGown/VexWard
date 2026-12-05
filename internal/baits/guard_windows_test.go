@@ -15,9 +15,9 @@ import (
 )
 
 // What a program running as you can do to the folders an administrator's
-// ABA works in, and must get nowhere with: junctions (no privilege needed),
+// VexWard works in, and must get nowhere with: junctions (no privilege needed),
 // hard links, short names, device names. Each test has a profile ("bob") and
-// a folder outside it standing for Program Files or ABA's own data.
+// a folder outside it standing for Program Files or VexWard's own data.
 
 func guardSetup(t *testing.T) (u config.UserInfo, outside string) {
 	t.Helper()
@@ -67,7 +67,7 @@ func TestBaitsDontFollowJunctions(t *testing.T) {
 		t.Errorf("Create through a junction: %v, want refused", err)
 	}
 	empty(t, outside)
-	// Deeper: the folders ABA would make start below the junction.
+	// Deeper: the folders VexWard would make start below the junction.
 	if _, err := Create(CustomSpec("custom-j2", filepath.Join(link, "sub", "x.dll")), u, NewGen()); err == nil {
 		t.Error("Create below a junction worked")
 	}
@@ -80,7 +80,7 @@ func TestBaitsDontFollowJunctions(t *testing.T) {
 
 // A bait planted the honest way, whose folder is swapped for a junction
 // afterwards: putting it back (the service's Repair) and removing it (and
-// the folders ABA made) must not reach where the junction leads.
+// the folders VexWard made) must not reach where the junction leads.
 func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	u, outside := guardSetup(t)
 	app := filepath.Join(u.Profile, "AppData", "Roaming", "Wallet")
@@ -93,7 +93,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	if len(bs.CreatedDirs) == 0 || !strings.EqualFold(bs.CreatedDirs[0], filepath.Join(u.Profile, "AppData")) {
 		t.Fatalf("CreatedDirs = %v", bs.CreatedDirs)
 	}
-	// Swap the folder ABA made for a junction to the protected one, which has
+	// Swap the folder VexWard made for a junction to the protected one, which has
 	// an empty folder of its own (what the "delete a folder" trick needs).
 	victim := filepath.Join(outside, "Config.Msi")
 	os.MkdirAll(victim, 0o755)
@@ -114,7 +114,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	if _, err := os.Lstat(filepath.Join(outside, "wallet.dat")); err == nil {
 		t.Fatal("Repair wrote the bait into the protected folder")
 	}
-	// The record says ABA made the AppData tree; the junction inside it leads
+	// The record says VexWard made the AppData tree; the junction inside it leads
 	// to the protected folder. (The first try refuses the file, the second
 	// has only the folders left to do.)
 	if err := Remove(bs, u); !errors.Is(err, ErrRedirect) {
@@ -124,7 +124,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	if _, err := os.Stat(victim); err != nil {
 		t.Fatalf("Remove deleted a folder through a junction: %v", err)
 	}
-	// And the junction at the very folder ABA made.
+	// And the junction at the very folder VexWard made.
 	os.Remove(app)
 	os.Remove(filepath.Join(u.Profile, "AppData", "Roaming"))
 	os.Remove(filepath.Join(u.Profile, "AppData"))
@@ -243,13 +243,13 @@ func TestWriteNewFileInDownloads(t *testing.T) {
 		t.Fatalf("Downloads = %s, want the one in the profile", d)
 	}
 	junction(t, d, outside)
-	if err := WriteNewFile(u, filepath.Join(d, "aba-ioc-x.json"), []byte("{}")); !errors.Is(err, ErrRedirect) {
+	if err := WriteNewFile(u, filepath.Join(d, "vexward-ioc-x.json"), []byte("{}")); !errors.Is(err, ErrRedirect) {
 		t.Errorf("WriteNewFile through a junction: %v", err)
 	}
 	empty(t, outside)
 	os.Remove(d)
 	os.Mkdir(d, 0o755)
-	p := filepath.Join(d, "aba-ioc-x.json")
+	p := filepath.Join(d, "vexward-ioc-x.json")
 	if err := WriteNewFile(u, p, []byte("{}")); err != nil {
 		t.Fatal(err)
 	}

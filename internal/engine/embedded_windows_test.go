@@ -12,13 +12,13 @@ import (
 )
 
 // chromeUser sets the engine up for someone who really uses Chrome, with
-// ABA's fake profile ("Profile 23") inside Chrome's data. It returns the
+// VexWard's fake profile ("Profile 23") inside Chrome's data. It returns the
 // bait's path and Chrome's Local State file.
 func chromeUser(t *testing.T, e *Engine) (bait, localState string) {
 	t.Helper()
 	// (The temporary folder by its long name: on a CI runner it's an 8.3
 	// name, C:\Users\RUNNER~1\…, which only resolves for files that exist.
-	// ABA indexes a bait by its long name, so a bait indexed before its file
+	// VexWard indexes a bait by its long name, so a bait indexed before its file
 	// was made would otherwise not match the read of it.)
 	local := filepath.Join(paths.Long(t.TempDir()), "AppData", "Local")
 	ud := filepath.Join(local, `Google\Chrome\User Data`)

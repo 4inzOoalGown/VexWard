@@ -89,7 +89,7 @@ func TestWriteNewFileAsOwner(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("needs root")
 	}
-	home, err := os.MkdirTemp("", "aba-home") // (t.TempDir's parent is root's alone)
+	home, err := os.MkdirTemp("", "vexward-home") // (t.TempDir's parent is root's alone)
 	if err != nil {
 		t.Fatal(err)
 	}

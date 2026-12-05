@@ -9,7 +9,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// A stop ABA makes itself (an update, a reinstall, an uninstall, a repair)
+// A stop VexWard makes itself (an update, a reinstall, an uninstall, a repair)
 // is announced in a file of the data folder, where only administrators can
 // write, before the service is stopped: the service warns the phone about
 // any other stop (see package service), and stays quiet about these.

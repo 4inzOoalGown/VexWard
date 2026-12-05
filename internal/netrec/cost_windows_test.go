@@ -11,12 +11,12 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// ABA_NET_COST=<seconds>: run the record that long and say what it cost
+// VEXWARD_NET_COST=<seconds>: run the record that long and say what it cost
 // (drive traffic meanwhile).
 func TestCost(t *testing.T) {
-	secs, _ := strconv.Atoi(os.Getenv("ABA_NET_COST"))
+	secs, _ := strconv.Atoi(os.Getenv("VEXWARD_NET_COST"))
 	if secs == 0 {
-		t.Skip("ABA_NET_COST=<seconds>")
+		t.Skip("VEXWARD_NET_COST=<seconds>")
 	}
 	sessionName = SessionName + " (test)"
 	r := New()

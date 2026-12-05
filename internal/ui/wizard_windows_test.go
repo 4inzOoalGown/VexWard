@@ -170,7 +170,7 @@ func TestSetupGoBackAndChangeYourMind(t *testing.T) {
 }
 
 // `vexward install --yes --keep-settings` (what the setup program runs on a PC
-// that already has ABA): the same result as choosing "Keep my settings", with
+// that already has VexWard): the same result as choosing "Keep my settings", with
 // no form shown.
 func TestKeepOptionsChangesNothing(t *testing.T) {
 	in := wizardInput()
@@ -182,14 +182,14 @@ func TestKeepOptionsChangesNothing(t *testing.T) {
 	ex.Version = config.CurrentConfigVersion
 	ex.Baits = []config.BaitConfig{{ID: "desktop-passwords"}, {ID: "discord"}, {ID: "custom-1234", Path: `D:\secret.txt`}}
 	in.Existing = ex
-	in.Secrets = &config.Secrets{Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "aba-keepme"}}}
+	in.Secrets = &config.Secrets{Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "vexward-keepme"}}}
 	in.Secrets.Canary.Email = "me@example.com"
 
 	o := KeepOptions(in)
 	if o.Preset != "strict" || o.AutoUpdate || o.CleanRecent || o.PhoneMinTier != config.TierCritical || !o.KeepLearning {
 		t.Fatalf("settings changed: %+v", o)
 	}
-	if o.Phone.Ntfy.Topic != "aba-keepme" || o.CanaryEmail != "me@example.com" {
+	if o.Phone.Ntfy.Topic != "vexward-keepme" || o.CanaryEmail != "me@example.com" {
 		t.Fatalf("phone alerts or canary tokens changed: %+v", o)
 	}
 	if len(o.Baits) != 2 || len(o.CustomBaits) != 1 || o.CustomBaits[0] != `D:\secret.txt` {
@@ -313,7 +313,7 @@ func TestSetupNetShieldLists(t *testing.T) {
 	}
 }
 
-// The setup program on a PC that has ABA never switches NetShield on.
+// The setup program on a PC that has VexWard never switches NetShield on.
 func TestKeepOptionsLeavesNetShieldAlone(t *testing.T) {
 	in := wizardInput()
 	ex := config.Default()
@@ -324,7 +324,7 @@ func TestKeepOptionsLeavesNetShieldAlone(t *testing.T) {
 	}
 }
 
-// The setup program on a PC that has ABA (and `vexward install --yes
+// The setup program on a PC that has VexWard (and `vexward install --yes
 // --keep-settings`): never switches a trap on, asked or not.
 func TestKeepOptionsLeavesTrapsAlone(t *testing.T) {
 	in := wizardInput()

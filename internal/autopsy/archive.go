@@ -28,7 +28,7 @@ import (
 const maxEntries = 500
 
 // archiveKind says what kind of archive a file is, from its first bytes
-// ("" if none ABA can read; "7z" and "rar" are recognised but not read).
+// ("" if none VexWard can read; "7z" and "rar" are recognised but not read).
 func archiveKind(p string) string {
 	f, err := baits.OpenCaughtFile(p)
 	if err != nil {

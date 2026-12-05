@@ -1,10 +1,10 @@
-// Package netrec is ABA's network record: a small note, kept in memory, of
+// Package netrec is VexWard's network record: a small note, kept in memory, of
 // which programs sent something over the network, where to, when and roughly
 // how much.
 //
 // Like the flight recorder (package recorder) it never raises an alert and
 // never acts, and it isn't detection: it's read only after a catch, by the
-// autopsy (package autopsy), to answer "did anything leave this PC before ABA
+// autopsy (package autopsy), to answer "did anything leave this PC before VexWard
 // froze it?". That answer is only worth something if the record was running
 // the whole time that matters and lost nothing, so it keeps track of that
 // too: when it began, and every moment it may have missed something.

@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// `vexward doctor` shows the program the unit runs: the one ABA wrote there.
+// `vexward doctor` shows the program the unit runs: the one VexWard wrote there.
 func TestProgramOfTheUnit(t *testing.T) {
 	exe := "/usr/lib/file access monitor/famsvc"
 	if got, err := execStart(unitText(exe)); err != nil || got != exe {

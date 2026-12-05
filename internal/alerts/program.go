@@ -79,7 +79,7 @@ func (h *Hosted) Noun() string {
 	return "File"
 }
 
-// Note says why ABA didn't look at h's file, or what it is ("" when it
+// Note says why VexWard didn't look at h's file, or what it is ("" when it
 // looked at it).
 func (h *Hosted) Note() string {
 	switch {
@@ -144,13 +144,13 @@ func (h *Hosted) aside() string {
 }
 
 // LinkedBeforeWord says that dir, a folder Windows searches first, is a
-// link ABA didn't follow.
+// link VexWard didn't follow.
 func LinkedBeforeWord(dir string) string {
 	return "Windows looks in " + dir + " first, a link VexWard didn't follow: the DLL it ran may be one there instead"
 }
 
 // Short is h in a few words for a phone alert: the file's name, never its
-// folder (a bait's path names where ABA hides its baits), at most about
+// folder (a bait's path names where VexWard hides its baits), at most about
 // 120 characters.
 func (h *Hosted) Short() string {
 	var l string
@@ -191,7 +191,7 @@ func SignatureWord(sig *provenance.Result) string {
 }
 
 // ModuleLine is one loaded add-on in a line: its file and who signed it
-// (or why ABA didn't look at it).
+// (or why VexWard didn't look at it).
 func ModuleLine(m Module, show func(string) string) string {
 	if show == nil {
 		show = Visible
@@ -203,7 +203,7 @@ func ModuleLine(m Module, show func(string) string) string {
 // couldn't be finished.
 const ModulesIncompleteWord = "VexWard couldn't finish listing what it had loaded (it took too long, or there was too much): this list may not be all of it"
 
-// ModuleWord is who signed an add-on, or why ABA didn't look at it.
+// ModuleWord is who signed an add-on, or why VexWard didn't look at it.
 func ModuleWord(m Module) string {
 	if m.Skip != "" {
 		return "not looked at: " + m.Skip
@@ -282,7 +282,7 @@ const SecurityJudge = "Security programs sometimes open files like this while th
 // SecurityNotes say when a security company vouches for the caught program,
 // what it ran, or a program that started it: security programs sometimes
 // open files this way while they scan them. It's for the person to judge:
-// ABA trusts nothing for it.
+// VexWard trusts nothing for it.
 func SecurityNotes(p *Process) []SecurityNote {
 	if p == nil {
 		return nil

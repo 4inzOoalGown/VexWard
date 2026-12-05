@@ -154,7 +154,7 @@ var protected = set(
 )
 
 // ProtectedProcess reports whether image is one of the system's processes
-// that ABA must never freeze, because the desktop or the system would go
+// that VexWard must never freeze, because the desktop or the system would go
 // down with it. The name alone doesn't count: it has to be the real thing,
 // owned by a package, where only root can have put it.
 func (c *Classifier) ProtectedProcess(image string) bool {

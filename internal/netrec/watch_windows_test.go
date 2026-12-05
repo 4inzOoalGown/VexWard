@@ -19,10 +19,10 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 )
 
-// Needs an elevated shell and the internet: ABA_INTEGRATION=1.
+// Needs an elevated shell and the internet: VEXWARD_INTEGRATION=1.
 func TestWatchSeesWhatLeaves(t *testing.T) {
-	if os.Getenv("ABA_INTEGRATION") == "" {
-		t.Skip("set ABA_INTEGRATION=1 (elevated, online)")
+	if os.Getenv("VEXWARD_INTEGRATION") == "" {
+		t.Skip("set VEXWARD_INTEGRATION=1 (elevated, online)")
 	}
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("needs an elevated shell")
@@ -135,10 +135,10 @@ func TestWatchSeesWhatLeaves(t *testing.T) {
 // What a launcher that has exited started is still tied to it, by its full
 // path (issue #101: a fake app starts Java detached and closes). Here cmd.exe
 // starts ping.exe on its own ("start /b") and exits. Needs an elevated
-// shell (no internet): ABA_INTEGRATION=1.
+// shell (no internet): VEXWARD_INTEGRATION=1.
 func TestWatchKeepsWhoStartedWhat(t *testing.T) {
-	if os.Getenv("ABA_INTEGRATION") == "" {
-		t.Skip("set ABA_INTEGRATION=1 (elevated)")
+	if os.Getenv("VEXWARD_INTEGRATION") == "" {
+		t.Skip("set VEXWARD_INTEGRATION=1 (elevated)")
 	}
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("needs an elevated shell")
@@ -194,8 +194,8 @@ func TestWatchKeepsWhoStartedWhat(t *testing.T) {
 // (see commandLineOf), for one heard starting and for one running when the
 // record began. Stood in for here by cmd.exe and this test itself.
 func TestWatchKeepsACommandLine(t *testing.T) {
-	if os.Getenv("ABA_INTEGRATION") == "" {
-		t.Skip("set ABA_INTEGRATION=1 (elevated)")
+	if os.Getenv("VEXWARD_INTEGRATION") == "" {
+		t.Skip("set VEXWARD_INTEGRATION=1 (elevated)")
 	}
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("needs an elevated shell")

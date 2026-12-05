@@ -184,7 +184,7 @@ func TestInstallScriptParses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(src), `"aba-app_${tag}_windows_$arch.exe"`) || AppAssetName("vX") != "aba-app_vX_windows_"+runtime.GOARCH+".exe" {
+	if !strings.Contains(string(src), `"vexward-app_${tag}_windows_$arch.exe"`) || AppAssetName("vX") != "vexward-app_vX_windows_"+runtime.GOARCH+".exe" {
 		t.Error("install.ps1 and AppAssetName don't agree on the app's release file name")
 	}
 	check := `$e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($args[0], [ref]$null, [ref]$e); $e | ForEach-Object { "$($_.Extent.StartLineNumber): $($_.Message)" }`

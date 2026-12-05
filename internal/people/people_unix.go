@@ -18,15 +18,15 @@ import (
 )
 
 // noPerson is what an install says when it can't tell whose files to protect.
-const noPerson = "couldn't tell whose files to protect: run it with sudo from that person's account, or name them with ABA_USER=<name>"
+const noPerson = "couldn't tell whose files to protect: run it with sudo from that person's account, or name them with VEXWARD_USER=<name>"
 
 // pickUser goes through the ways of knowing who the person is, in order
 // (see current_<os>.go), and returns the first that names a person.
 func pickUser(ids ...func() string) (*user.User, error) {
-	if name := cleanName(os.Getenv("ABA_USER")); name != "" {
+	if name := cleanName(os.Getenv("VEXWARD_USER")); name != "" {
 		u, err := lookupUser(name)
 		if err != nil {
-			return nil, fmt.Errorf("ABA_USER=%s: %w", name, err)
+			return nil, fmt.Errorf("VEXWARD_USER=%s: %w", name, err)
 		}
 		return u, nil
 	}

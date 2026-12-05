@@ -13,7 +13,7 @@
 //   - Where the engine is loaded from: only the machine-wide Evergreen
 //     runtime under Program Files, in admin-owned folders nobody else may
 //     write to (ValidateRuntimeDir, and the ACL checks in the _windows file).
-//   - The engine's profile folder: in ABA's admin-only data folder, never in
+//   - The engine's profile folder: in VexWard's admin-only data folder, never in
 //     the person's AppData.
 //
 // The pure parts (here) are tested on every system; the Windows calls are
@@ -122,7 +122,7 @@ func cleanWinPath(p string) error {
 }
 
 // Well-known accounts trusted to own and write the runtime's folders and
-// ABA's data folder.
+// VexWard's data folder.
 const (
 	SIDSystem           = "S-1-5-18"
 	SIDAdministrators   = "S-1-5-32-544"

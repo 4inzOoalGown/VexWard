@@ -1,8 +1,8 @@
-// Command ghost reads one file in a way that used to get past ABA, then
+// Command ghost reads one file in a way that used to get past VexWard, then
 // waits around (so the end-to-end test can see it frozen).
 //
 // CI-only helper, like scripts/medium: the e2e test points it at a bait to
-// check that each of these is caught. Not part of ABA.
+// check that each of these is caught. Not part of VexWard.
 //
 //	ghost plain    <file>   an ordinary read, for comparison
 //	ghost ghost    <file>   open without letting Windows pause the open, then read
@@ -196,7 +196,7 @@ func browser(mode, target, file, status string) error {
 		return err
 	}
 	note("its thread read %d bytes of %s (-1: it hadn't finished)", got, file)
-	// Like the real thing: done with it, end it. (A stealer that ABA froze
+	// Like the real thing: done with it, end it. (A stealer that VexWard froze
 	// never gets here.)
 	time.Sleep(3 * time.Second)
 	windows.TerminateProcess(pi.Process, 0)
@@ -246,7 +246,7 @@ func main() {
 		}
 	}
 	note("started as pid %d", os.Getpid())
-	time.Sleep(700 * time.Millisecond) // like `aba test-reader`: let the test note our PID first
+	time.Sleep(700 * time.Millisecond) // like `vexward test-reader`: let the test note our PID first
 	var h windows.Handle
 	var err error
 	got := 0

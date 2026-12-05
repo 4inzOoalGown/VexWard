@@ -12,7 +12,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// ABA's notifications show "ABA" and its gem as who they're from, not
+// VexWard's notifications show "VexWard" and its gem as who they're from, not
 // "Windows PowerShell" (the toast is shown by a fixed PowerShell script, see
 // package notify): Windows takes the name and icon of a notification's app
 // ID from HKLM\SOFTWARE\Classes\AppUserModelId\<ID> for a program that isn't
@@ -23,13 +23,13 @@ import (
 // toastKeyPath is the app ID's key under HKLM.
 const toastKeyPath = `SOFTWARE\Classes\AppUserModelId\` + paths.ToastAppID
 
-// ToastIconName is the gem next to aba.exe, for the notifications.
-const ToastIconName = "aba-icon.png"
+// ToastIconName is the gem next to vexward.exe, for the notifications.
+const ToastIconName = "vexward-icon.png"
 
 //go:embed toast-icon.png
 var toastIcon []byte
 
-// registerToast puts the icon in the program folder and names ABA's
+// registerToast puts the icon in the program folder and names VexWard's
 // notification app ID. Safe to repeat.
 func (e appEntry) registerToast() error {
 	if e.toastKey == "" {

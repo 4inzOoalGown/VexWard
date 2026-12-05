@@ -34,14 +34,14 @@ jobs:
       # audit rules, the Security log and WFP filters.
       - name: Integration tests (admin)
         env:
-          ABA_INTEGRATION: "1"
+          VEXWARD_INTEGRATION: "1"
         run: go test -count=1 -v ./internal/integration/
 
       # The network record against Windows' real event tracing: a request
       # of its own and one by a program it starts, by name.
       - name: Network record (admin)
         env:
-          ABA_INTEGRATION: "1"
+          VEXWARD_INTEGRATION: "1"
         run: go test -count=1 -v -run 'TestWatch|TestLayouts' ./internal/netrec/ ./internal/etw/
 
       # The clipboard bait's guard the way the service runs it: as SYSTEM in
@@ -49,21 +49,21 @@ jobs:
       # logged on (inside a private window station: no real clipboard).
       - name: Clipboard guard as SYSTEM (admin)
         env:
-          ABA_CLIPBAIT_SYSTEM: "1"
+          VEXWARD_CLIPBAIT_SYSTEM: "1"
         run: go test -count=1 -v -run TestSystemGuard ./internal/clipbait/
 
       # Ransomware undo against Windows' real Volume Shadow Copy service: a
       # copy made, read and deleted through vssapi, nobody else's touched.
       - name: Ransomware undo (admin)
         env:
-          ABA_UNDO_LAB: "1"
+          VEXWARD_UNDO_LAB: "1"
         run: go test -count=1 -v -run TestLabShadowCopies ./internal/undo/
 
       - name: Build
         run: |
           go run ./scripts/winres # file properties, as a release has them
-          go build -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o dist/aba.exe ./cmd/vexward
-          # The miner trap's list of mining pools goes next to aba.exe, as in a release.
+          go build -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o dist/vexward.exe ./cmd/vexward
+          # The miner trap's list of mining pools goes next to vexward.exe, as in a release.
           Copy-Item internal/minertrap/miner-pools.txt dist/
           go build -o dist/medium.exe ./scripts/medium
           go build -o dist/ghost.exe ./scripts/ghost
@@ -72,12 +72,12 @@ jobs:
       # block, kill, resume+ignore, release, strict-mode isolation with a phone
       # alert sent while isolated, bait repair, evasion tricks, uninstall.
       # (A time limit of the step's own: the runner enforces it itself, so a
-      # run that hangs while ABA has the machine isolated still ends with its
+      # run that hangs while VexWard has the machine isolated still ends with its
       # log, instead of the whole job running out of time unreported.)
       - name: End-to-end
         shell: pwsh
         timeout-minutes: 12
-        run: ./scripts/e2e.ps1 -Aba ./dist/aba.exe -Medium ./dist/medium.exe -Ghost ./dist/ghost.exe
+        run: ./scripts/e2e.ps1 -VexWard ./dist/vexward.exe -Medium ./dist/medium.exe -Ghost ./dist/ghost.exe
 
       # A run cut short while the machine was isolated would leave it so, and
       # the runner unable to send the log: let it go.
@@ -86,13 +86,13 @@ jobs:
         shell: pwsh
         timeout-minutes: 2
         run: |
-          $aba = "$env:ProgramFiles\File Access Monitor\aba.exe"
-          if (Test-Path $aba) { & $aba release; & $aba status --once }
+          $vexward = "$env:ProgramFiles\File Access Monitor\vexward.exe"
+          if (Test-Path $vexward) { & $vexward release; & $vexward status --once }
 
   # Linux and macOS: everything that builds there, then the real thing, like
   # the Windows job. GitHub's Linux runners have passwordless sudo, a real
   # kernel and systemd; its macOS runners have passwordless sudo and System
-  # Integrity Protection off, so ABA can be given Full Disk Access there
+  # Integrity Protection off, so VexWard can be given Full Disk Access there
   # without a person clicking. CGO stays off on Linux, like in the release
   # builds; on macOS it's on, like in theirs (package machmem).
   test-unix:
@@ -125,21 +125,21 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo loginctl enable-linger "$USER" || true
-          # The nft program only to look at what ABA puts in place (ABA itself talks
+          # The nft program only to look at what VexWard puts in place (VexWard itself talks
           # to the kernel directly).
           command -v nft >/dev/null || sudo apt-get install -y -qq nftables >/dev/null
           go test -c -o dist/integration.test ./internal/integration
           go test -c -o dist/baits.test ./internal/baits
-          sudo env ABA_INTEGRATION=1 ABA_TEST_USER="$USER" ./dist/integration.test -test.v -test.count=1
-          sudo env ABA_INTEGRATION=1 ABA_TEST_USER="$USER" ./dist/baits.test -test.v -test.count=1 -test.run 'Linux|Planting'
+          sudo env VEXWARD_INTEGRATION=1 VEXWARD_TEST_USER="$USER" ./dist/integration.test -test.v -test.count=1
+          sudo env VEXWARD_INTEGRATION=1 VEXWARD_TEST_USER="$USER" ./dist/baits.test -test.v -test.count=1 -test.run 'Linux|Planting'
 
       - name: Build
-        run: go build -o dist/aba ./cmd/vexward
+        run: go build -o dist/vexward ./cmd/vexward
 
       - name: Build for the end-to-end run
         if: runner.os == 'Linux'
         run: |
-          go build -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o dist/aba ./cmd/vexward
+          go build -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o dist/vexward ./cmd/vexward
           go build -o dist/grabber ./scripts/grabber
           go build -o dist/notifyd ./scripts/notifyd
           # pkexec, for answering a desktop notification with administrator rights.
@@ -152,7 +152,7 @@ jobs:
       # through, resume, trust, release, a sweep, a hard-link trick, bait
       # repair, uninstall, and nothing left behind.
       # The script runs a guard beside itself (see "the runner's guard" in
-      # it): if ABA ever freezes or cuts off the runner, the guard lets it go
+      # it): if VexWard ever freezes or cuts off the runner, the guard lets it go
       # and the run fails with what happened, instead of hanging until the
       # job's time is up with its log lost. The step's own time limit is the
       # runner's to enforce: it ends a hang even while the runner can't reach
@@ -160,20 +160,20 @@ jobs:
       - name: End-to-end
         if: runner.os == 'Linux'
         timeout-minutes: 12
-        run: bash scripts/e2e-linux.sh ./dist/aba ./dist/grabber ./dist/notifyd
+        run: bash scripts/e2e-linux.sh ./dist/vexward ./dist/grabber ./dist/notifyd
       - name: End-to-end (the runner guard's log)
         if: always() && runner.os == 'Linux'
         timeout-minutes: 2
         run: |
-          sudo systemctl stop aba-e2e-guard 2>/dev/null || true
-          if sudo test -s /var/tmp/aba-e2e-guard.log; then
-            echo "::error::ABA froze or cut off the runner during the end-to-end run; the guard let it go"
-            sudo cat /var/tmp/aba-e2e-guard.log
+          sudo systemctl stop vexward-e2e-guard 2>/dev/null || true
+          if sudo test -s /var/tmp/vexward-e2e-guard.log; then
+            echo "::error::VexWard froze or cut off the runner during the end-to-end run; the guard let it go"
+            sudo cat /var/tmp/vexward-e2e-guard.log
           else
             echo "the guard never had to step in"
           fi
           # A run cut short while the machine was isolated: let it go.
-          if [ -x /usr/local/bin/aba ]; then sudo /usr/local/bin/aba release || true; fi
+          if [ -x /usr/local/bin/vexward ]; then sudo /usr/local/bin/vexward release || true; fi
 
       # The Linux files a release publishes (.goreleaser-linux.yaml), built the
       # way the release workflow builds them, short of signing and publishing;
@@ -186,9 +186,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y -qq libgtk-3-dev libwebkit2gtk-4.1-dev >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq libgtk-3-dev libwebkit2gtk-4.1-dev >/dev/null; }
-          (cd cmd/vexward-app && CGO_ENABLED=1 go build -trimpath -tags desktop,production,webkit2_41 -ldflags "-s -w -X main.version=ci" -o ../../dist-app/aba-app_linux_amd64 .)
-          printf 'arm64 stand-in\n' > dist-app/aba-app_linux_arm64
-          chmod 755 dist-app/aba-app_linux_*
+          (cd cmd/vexward-app && CGO_ENABLED=1 go build -trimpath -tags desktop,production,webkit2_41 -ldflags "-s -w -X main.version=ci" -o ../../dist-app/vexward-app_linux_amd64 .)
+          printf 'arm64 stand-in\n' > dist-app/vexward-app_linux_arm64
+          chmod 755 dist-app/vexward-app_linux_*
       - name: Build the Linux release files
         if: runner.os == 'Linux'
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
@@ -202,7 +202,7 @@ jobs:
       - name: Build for the end-to-end run (macOS)
         if: runner.os == 'macOS'
         run: |
-          go build -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o dist/aba ./cmd/vexward
+          go build -ldflags "-s -w -X main.version=ci-${{ github.sha }}" -o dist/vexward ./cmd/vexward
           go build -o dist/grabber ./scripts/grabber
 
       # Every feature on a throwaway Mac: install as a launchd daemon with Full
@@ -212,7 +212,7 @@ jobs:
       - name: End-to-end (macOS)
         if: runner.os == 'macOS'
         timeout-minutes: 15
-        run: bash scripts/e2e-macos.sh ./dist/aba ./dist/grabber
+        run: bash scripts/e2e-macos.sh ./dist/vexward ./dist/grabber
 
       # The release files as the release workflow makes them, unsigned (no
       # certificates here), and the package installed, checked and removed.
@@ -225,10 +225,10 @@ jobs:
           APP="/Library/Application Support/File Access Monitor/File Access Monitor.app"
           sudo cat "/Library/Application Support/File Access Monitor/install.log" | tail -25
           test "$(ls "$APP/Contents/MacOS")" = famsvc
-          test "$(readlink /usr/local/bin/aba)" = "$APP/Contents/MacOS/famsvc"
+          test "$(readlink /usr/local/bin/vexward)" = "$APP/Contents/MacOS/famsvc"
           launchctl print system/com.fileaccessmonitor.service | grep -E '^\s*(state|pid) ='
-          aba --version | grep -q v0.0.0-ci
-          sudo aba uninstall --purge
+          vexward --version | grep -q v0.0.0-ci
+          sudo vexward uninstall --purge
           test ! -e "$APP"
 
       - name: Service log (after a failure, macOS)

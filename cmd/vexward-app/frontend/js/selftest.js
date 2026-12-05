@@ -67,6 +67,6 @@ export async function selftest(info, scene) {
   report.light = scene ? scene.light : null;
   report.attacks = await attacks();
   report.cspViolations = violations;
-  report.errors = window.__abaErrors;
+  report.errors = window.__vexwardErrors;
   await bridge.selftestDone(JSON.stringify(report));
 }

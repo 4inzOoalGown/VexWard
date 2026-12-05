@@ -1,6 +1,6 @@
 // The locked view: what anyone may see when the app runs without
 // administrator rights. One button, which asks for an administrator's
-// password (UAC on Windows) to open ABA properly.
+// password (UAC on Windows) to open VexWard properly.
 import { h, $, fill } from '../dom.js';
 import { glyph as line } from '../glyphs.js';
 import { t, goT } from '../i18n.js';
@@ -8,7 +8,7 @@ import { t, goT } from '../i18n.js';
 export function createLocked(app) {
   const el = $('#locked');
   const title = h('h1'), text = h('p.lk-text'), facts = h('ul.lk-facts'), err = h('p.hint', { role: 'alert' });
-  const open = h('button.btn.primary#openAba', { type: 'button' }, line('shield'), h('span', t('locked.open')));
+  const open = h('button.btn.primary#openVexWard', { type: 'button' }, line('shield'), h('span', t('locked.open')));
   open.addEventListener('click', async () => {
     open.disabled = true; err.textContent = '';
     const msg = await app.bridge.openElevated();
@@ -19,7 +19,7 @@ export function createLocked(app) {
 
   function update(l, alertId) {
     // (opened for an alert that waits for no answer: a notice, or a catch
-    // ABA already dealt with; this view can't read which, so it says neither.
+    // VexWard already dealt with; this view can't read which, so it says neither.
     // Without the status yet, it's a catch until the status says otherwise.)
     const frozen = !!(l && l.somethingFrozen), waiting = frozen || (l ? l.openAlerts > 0 : !!alertId), told = !!alertId && !waiting;
     el.dataset.state = l ? l.state : 'unknown';

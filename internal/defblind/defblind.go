@@ -16,7 +16,7 @@
 //     only lets the browser's own folder in).
 //
 // Defender doesn't tell you about any of these on a home PC: exclusions
-// aren't covered by Tamper Protection, and the rest happens quietly. So ABA
+// aren't covered by Tamper Protection, and the rest happens quietly. So VexWard
 // watches for them, finds the program that made the change, and the engine
 // judges that program (package classify, Changer): one nothing vouches for
 // is frozen and the change is undone; one that looks like you or a signed
@@ -29,7 +29,7 @@
 //     Defender logs them as itself; the program that asked is the WMI client
 //     that called MSFT_MpPreference (Add-MpPreference, Set-MpPreference and
 //     WMI directly all go that way), which Windows' WMI-Activity event
-//     tracing names with its process ID and start time (event 11; ABA's one
+//     tracing names with its process ID and start time (event 11; VexWard's one
 //     tracing session, package netrec, carries it).
 //   - Policies (Defender's and the browsers'): a change notice on
 //     HKLM\SOFTWARE\Policies, and an audit rule on that key, so the Security
@@ -54,7 +54,7 @@ const (
 	KindBrowserFile Kind = "browser-file" // a program that isn't the browser maker's, in its install folder
 )
 
-// Change is one change ABA saw.
+// Change is one change VexWard saw.
 type Change struct {
 	Kind Kind
 	At   time.Time
@@ -74,7 +74,7 @@ type Change struct {
 	// didn't take effect. The attempt is still the evidence.
 	Blocked bool
 	// Policy: made through a policy value (HKLM\SOFTWARE\Policies), which
-	// ABA undoes by deleting that value. Otherwise through Defender's own
+	// VexWard undoes by deleting that value. Otherwise through Defender's own
 	// settings (MSFT_MpPreference), or a file.
 	Policy bool
 	// ExclusionType is which list an exclusion is on: "Path", "Process",
@@ -88,7 +88,7 @@ type Change struct {
 
 // Strong reports whether nothing legitimate on a home PC makes this change
 // (switching a browser's App-Bound Encryption off, putting a file nothing
-// vouches for into its install folder): a change ABA can't tie to a program
+// vouches for into its install folder): a change VexWard can't tie to a program
 // is still a critical alert. An exclusion or a protection switch is
 // something people and some apps do on purpose.
 func (c Change) Strong() bool { return c.Kind == KindABE || c.Kind == KindBrowserFile }

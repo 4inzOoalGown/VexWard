@@ -15,7 +15,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/svcctl"
 )
 
-// Without admin rights ABA's own files can't be read (they list every bait).
+// Without admin rights VexWard's own files can't be read (they list every bait).
 // The dashboard must still say whether you're protected, from the summary the
 // service publishes, and must not show what it can't know.
 func TestDashboardWithoutAdminRights(t *testing.T) {

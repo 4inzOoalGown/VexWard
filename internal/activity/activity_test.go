@@ -78,7 +78,7 @@ func TestSeedFromHistory(t *testing.T) {
 		{Time: now.Add(-time.Hour), Status: "open", Baits: []alerts.BaitHit{{ID: "a"}, {ID: "b"}}},
 		{Time: now.AddDate(0, 0, -2), Status: alerts.StatusNoted, Baits: []alerts.BaitHit{{ID: "a"}}},
 		{Time: now.AddDate(0, 0, -2), Status: "open", Test: true, Baits: []alerts.BaitHit{{ID: "a"}}},
-		{Time: now.AddDate(0, 0, -1), Status: "open"}, // about ABA itself
+		{Time: now.AddDate(0, 0, -1), Status: "open"}, // about VexWard itself
 		{Time: now.AddDate(0, 0, -50), Status: "open", Baits: []alerts.BaitHit{{ID: "a"}}},
 	}
 	l := Seed(list, now)

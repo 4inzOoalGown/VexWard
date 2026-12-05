@@ -21,7 +21,7 @@ func TestTourLeft(t *testing.T) {
 		want []string
 	}{
 		{"nothing given (Setup clicked through)", installFlags{}, all, tour.Items},
-		{"phone given", installFlags{ntfyTopic: "aba-x"}, all, []string{tour.Clipboard, tour.Miners, tour.NetShield, tour.Updates}},
+		{"phone given", installFlags{ntfyTopic: "vexward-x"}, all, []string{tour.Clipboard, tour.Miners, tour.NetShield, tour.Updates}},
 		{"one trap given", installFlags{setMiners: true}, all, []string{tour.Phone, tour.Clipboard, tour.NetShield, tour.Updates}},
 		{"traps off is a decision too", installFlags{setClippers: true, setMiners: true, clippers: false}, all, []string{tour.Phone, tour.NetShield, tour.Updates}},
 		// Ransomware undo is never asked: turned on in Settings › Undo (or --undo).
@@ -29,7 +29,7 @@ func TestTourLeft(t *testing.T) {
 		{"undo given changes nothing to ask", installFlags{setUndo: true, undo: true}, all, []string{tour.Phone, tour.Clipboard, tour.Miners, tour.NetShield, tour.Updates}},
 		{"netshield off is a decision", installFlags{netshield: "off"}, all, []string{tour.Phone, tour.Clipboard, tour.Miners, tour.Updates}},
 		{"updates given", installFlags{setUpdate: true}, all, []string{tour.Phone, tour.Clipboard, tour.Miners, tour.NetShield}},
-		{"everything given", installFlags{ntfyTopic: "aba-x", setClippers: true, setMiners: true, setUndo: true, netshield: "default", setUpdate: true}, all, nil},
+		{"everything given", installFlags{ntfyTopic: "vexward-x", setClippers: true, setMiners: true, setUndo: true, netshield: "default", setUpdate: true}, all, nil},
 		{"what this system lacks isn't asked", installFlags{}, support{}, []string{tour.Phone, tour.Updates}},
 	} {
 		if got := tourLeft(c.f, c.has); !slices.Equal(got, c.want) {
@@ -48,7 +48,7 @@ func TestInstallFlagsDecide(t *testing.T) {
 		want []string
 	}{
 		{[]string{"--yes", "--keep-settings", "--preset", "balanced", "--learning", "0"}, tour.Items},
-		{[]string{"--yes", "--keep-settings", "--preset", "balanced", "--learning", "0", "--auto-update=false", "--ntfy-topic", "aba-ci", "--miners=true"},
+		{[]string{"--yes", "--keep-settings", "--preset", "balanced", "--learning", "0", "--auto-update=false", "--ntfy-topic", "vexward-ci", "--miners=true"},
 			[]string{tour.Clipboard, tour.NetShield}},
 		{[]string{"--yes", "--clippers=false", "--miners=false", "--undo=false", "--netshield=off", "--auto-update=true", "--ntfy-topic", "x"}, nil},
 	} {
@@ -66,7 +66,7 @@ func TestInstallFlagsDecide(t *testing.T) {
 }
 
 // Every flag VexWard-Setup.exe passes to `vexward install` (installer/vexward.iss,
-// AbaArguments: literal " --flag" and OnOffArgument('flag', ...)) is one
+// VexWardArguments: literal " --flag" and OnOffArgument('flag', ...)) is one
 // `vexward install` has: a renamed flag would fail every Setup.
 func TestSetupFlagsExist(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", "installer", "vexward.iss"))
@@ -74,9 +74,9 @@ func TestSetupFlagsExist(t *testing.T) {
 		t.Skip(err)
 	}
 	src := string(b)
-	i := regexp.MustCompile(`(?m)^function AbaArguments`).FindStringIndex(src)
+	i := regexp.MustCompile(`(?m)^function VexWardArguments`).FindStringIndex(src)
 	if i == nil {
-		t.Fatal("vexward.iss has no AbaArguments")
+		t.Fatal("vexward.iss has no VexWardArguments")
 	}
 	body := src[i[0]:]
 	body = body[:regexp.MustCompile(`(?m)^end;`).FindStringIndex(body)[1]]
@@ -86,7 +86,7 @@ func TestSetupFlagsExist(t *testing.T) {
 	}
 	for _, want := range []string{"yes", "keep-settings", "preset", "learning", "auto-update", "ntfy-topic", "clippers", "miners", "netshield", "canary-email", "baits", "user"} {
 		if !slices.Contains(flags, want) {
-			t.Errorf("AbaArguments doesn't pass --%s any more (found %v): update this test", want, flags)
+			t.Errorf("VexWardArguments doesn't pass --%s any more (found %v): update this test", want, flags)
 		}
 	}
 	cmd := newInstallCmd(func(installFlags) error { return nil })

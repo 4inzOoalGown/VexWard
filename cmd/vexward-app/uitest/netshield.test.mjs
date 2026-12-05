@@ -27,20 +27,20 @@ async function open(query, { width = 1440, height = 900 } = {}) {
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   page.on('popup', () => problems.push('popup'));
   await page.goto(srv.url + '?manual=1&fast=1&tier=light&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   const settle = async (from = 0, to = 9) => {
-    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__aba.frame(t); }, [from, to]);
+    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__vexward.frame(t); }, [from, to]);
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   await settle();
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
-  const acts = () => page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
+  const acts = () => page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
   const tab = async t => { await page.locator(`.s-tabs button[data-tab=${t}]`).click(); await settle(9, 11); };
   return { page, settle, done, acts, tab };
 }

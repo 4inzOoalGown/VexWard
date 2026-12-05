@@ -140,7 +140,7 @@ type Input struct {
 	Person string
 	Moved  func(root string) bool
 	Skip   func(path string) bool // outside the scope (apps' data)
-	Bait   func(path string) bool // ABA's bait: never read or written
+	Bait   func(path string) bool // VexWard's bait: never read or written
 	// BaitIDs: the files that are baits whatever they're called now (a bait
 	// renamed or moved by the attack, a hard link to one): never read or
 	// written either. Filled in by MakePlan from Bait and FormerIDs.

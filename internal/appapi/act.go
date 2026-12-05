@@ -15,7 +15,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// The actions the page may ask for. Each runs the installed CLI (aba.exe)
+// The actions the page may ask for. Each runs the installed CLI (vexward.exe)
 // as a child of the (elevated) app, with --json --yes: what freezes, kills
 // and cuts off stays in the CLI, and the app only reads its one-line result.
 // Nothing the page sends reaches a command line unless it is one of a few
@@ -81,7 +81,7 @@ const (
 	ActNetShieldForget  = "netshield-forget"  // clear the recent blocks
 
 	// Ransomware undo (docs/ransomware-undo.md).
-	ActUndo        = "undo"         // arg on/off (off deletes ABA's copies)
+	ActUndo        = "undo"         // arg on/off (off deletes VexWard's copies)
 	ActUndoNow     = "undo-now"     // take a copy now
 	ActUndoEvery   = "undo-every"   // arg: hours (2, 4, 8, 24)
 	ActUndoKeep    = "undo-keep"    // arg: days (1, 3, 7)
@@ -95,7 +95,7 @@ const (
 	ActStepUndo      = "step-undo"      // id: alert, arg: a step's ID
 	ActBaitReplant   = "bait-replant"   // id: bait
 	ActWeeklySummary = "weekly-summary" // arg on/off
-	// ABA in the taskbar's corner and its window at sign-in (Windows, docs/tray.md).
+	// VexWard in the taskbar's corner and its window at sign-in (Windows, docs/tray.md).
 	ActTray          = "tray"            // arg on/off
 	ActOpenAtStartup = "open-at-startup" // arg on/off
 	// How a catch gets your attention (the notification's sound; the screen flashing, Windows).
@@ -176,7 +176,7 @@ func Prepare(kind, id, arg string, ex Exists) (Invocation, error) {
 	switch kind {
 	case ActTrust:
 		// arg "once": the app said "It's mine" lets it run this once
-		// (trustForGood false): `vexward trust --once`, whatever ABA has
+		// (trustForGood false): `vexward trust --once`, whatever VexWard has
 		// learnt about the program since.
 		switch err = alert(); {
 		case err != nil:
@@ -300,7 +300,7 @@ type Runner func(ctx context.Context, exe string, args []string, stdin []byte, l
 
 // Actor runs actions, one at a time.
 type Actor struct {
-	CLI    string // the installed aba.exe
+	CLI    string // the installed vexward.exe
 	Exists Exists
 	Run    Runner
 	// Secrets reads the secrets file (for phone-reveal, which needs no CLI).

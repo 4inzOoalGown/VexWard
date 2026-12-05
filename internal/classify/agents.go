@@ -6,7 +6,7 @@ package classify
 // Antigravity's…) reads and searches your files, and has the shells and
 // tools it starts do the same: grep through a folder, cat a file, list a
 // home folder. Seen from here that looks like a stealer going through your
-// baits, so a developer would be alerted, and on Strict frozen, all day. ABA
+// baits, so a developer would be alerted, and on Strict frozen, all day. VexWard
 // trusts them, narrowly:
 //
 //   - The agent itself is known by who signed it and which of their programs
@@ -200,7 +200,7 @@ func takeover(args, env []string, own func(string) bool, abs func(string) string
 }
 
 // agentNote is what's said about a read by a coding agent (or something it
-// started) that ABA trusts.
+// started) that VexWard trusts.
 func agentNote(reader, agent, program, signer string) string {
 	if reader == program {
 		return program + " is part of " + agent + ", a coding agent (" + signer + "): reading and searching your files is its job, so VexWard only notes it and never stops it"

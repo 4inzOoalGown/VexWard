@@ -22,7 +22,7 @@ func fakeApp(t *testing.T, wanted bool) (target string, installs *int) {
 		hasApp, appTarget, appWanted, appInstall, appRestore = oldHas, oldTarget, oldWanted, oldInstall, oldRestore
 	})
 	appRestore = func(backup string) error { return install.CopyFile(backup, appTarget()) }
-	target = filepath.Join(t.TempDir(), "aba-app.exe")
+	target = filepath.Join(t.TempDir(), "vexward-app.exe")
 	n := 0
 	hasApp = true
 	appTarget = func() string { return target }
@@ -40,14 +40,14 @@ func fakeApp(t *testing.T, wanted bool) (target string, installs *int) {
 
 func TestAppAssetName(t *testing.T) {
 	fakeApp(t, true)
-	if got := AppAssetName("v1.2.3"); !strings.HasPrefix(got, "aba-app_v1.2.3_") || strings.HasSuffix(got, ".exe") != (runtime.GOOS == "windows") {
+	if got := AppAssetName("v1.2.3"); !strings.HasPrefix(got, "vexward-app_v1.2.3_") || strings.HasSuffix(got, ".exe") != (runtime.GOOS == "windows") {
 		t.Errorf("AppAssetName = %q", got)
 	}
 	hasApp = false
 	if got := AppAssetName("v1.2.3"); got != "" {
 		t.Errorf("no app here, but AppAssetName = %q", got)
 	}
-	if got := AppBeside(`C:\x\aba-v1.2.3.exe`); got != `C:\x\aba-v1.2.3.app.exe` {
+	if got := AppBeside(`C:\x\vexward-v1.2.3.exe`); got != `C:\x\vexward-v1.2.3.app.exe` {
 		t.Errorf("AppBeside = %q", got)
 	}
 }
@@ -57,7 +57,7 @@ func TestDownloadBringsTheApp(t *testing.T) {
 	_, rel := fakeReleases(t, map[string][]byte{AssetName("v9.9.9"): []byte("new program"), AppAssetName("v9.9.9"): []byte("new app")}, "")
 	dir := t.TempDir()
 	// A leftover from an earlier download of the same version mustn't count.
-	os.WriteFile(AppBeside(filepath.Join(dir, "aba-v9.9.9.exe")), []byte("stale"), 0o644)
+	os.WriteFile(AppBeside(filepath.Join(dir, "vexward-v9.9.9.exe")), []byte("stale"), 0o644)
 	out, err := Download(context.Background(), rel, dir, Stable)
 	if err != nil {
 		t.Fatal(err)
@@ -214,7 +214,7 @@ func TestKeepAppBacksOff(t *testing.T) {
 	}
 }
 
-// Left out while the download ran (aba-app.off appeared): not installed.
+// Left out while the download ran (vexward-app.off appeared): not installed.
 func TestEnsureAppChecksAgainBeforeInstalling(t *testing.T) {
 	target, installs := fakeApp(t, true)
 	fakeReleases(t, map[string][]byte{AssetName("v9.9.9"): []byte("program"), AppAssetName("v9.9.9"): []byte("the app")}, "")
@@ -228,7 +228,7 @@ func TestEnsureAppChecksAgainBeforeInstalling(t *testing.T) {
 	}
 }
 
-// AppArrives: the "ABA has an app now" notification is owed only when an
+// AppArrives: the "VexWard has an app now" notification is owed only when an
 // update brings the app to a PC that should have it and doesn't.
 func TestAppArrives(t *testing.T) {
 	target, _ := fakeApp(t, true)
@@ -242,7 +242,7 @@ func TestAppArrives(t *testing.T) {
 	os.Remove(target)
 	appWanted = func() bool { return false }
 	if AppArrives() {
-		t.Error("left out (aba-app.off): nothing arrives")
+		t.Error("left out (vexward-app.off): nothing arrives")
 	}
 	appWanted = func() bool { return true }
 	hasApp = false

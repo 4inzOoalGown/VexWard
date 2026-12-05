@@ -196,7 +196,7 @@ func TestPythonScript(t *testing.T) {
 
 // The launcher may have exited by the time its runtime reads the bait (issue
 // #101, BigoApp: the fake app starts javaw.exe detached and closes; the jar
-// may restart Java as administrator and leave). ABA's record of what started
+// may restart Java as administrator and leave). VexWard's record of what started
 // what still names it (Exited), and it's judged by its file as before.
 func TestRuntimeJudgedByALauncherThatHasExited(t *testing.T) {
 	const (

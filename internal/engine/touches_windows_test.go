@@ -9,7 +9,7 @@ import (
 
 // Every bait touch is counted for the 30-day chart (package activity):
 // quietly ignored ones (Defender, a program you trust), quiet notes, and
-// alerts; never ABA itself, files that aren't baits, or a safe test.
+// alerts; never VexWard itself, files that aren't baits, or a safe test.
 func TestTouchesAreCounted(t *testing.T) {
 	e, f := setup("balanced")
 	var quiet, loud int
@@ -48,7 +48,7 @@ func TestTouchesAreCounted(t *testing.T) {
 		t.Fatalf("after a stealer: quiet %d, alerts %d", quiet, loud)
 	}
 	f.test = &TestRequest{PID: 500}
-	e.HandleAccess(ev(500, `C:\Users\bob\AppData\Local\Temp\aba-test-reader.exe`, desktopBait, 1))
+	e.HandleAccess(ev(500, `C:\Users\bob\AppData\Local\Temp\vexward-test-reader.exe`, desktopBait, 1))
 	if quiet != 2 || loud != 2 {
 		t.Fatalf("a test was counted: quiet %d, alerts %d", quiet, loud)
 	}

@@ -4,8 +4,8 @@ package notify
 // answer in English, once, and the alert keeps those words (the terminal,
 // the app and whoever helps read them). Here they're said again in Lang,
 // from what the autopsy found (which stores it opened, what it sent, what
-// ABA did): the headline, the lines that explain it and the steps. What
-// the structure can't say (why ABA can't tell, a step for a store ABA
+// VexWard did): the headline, the lines that explain it and the steps. What
+// the structure can't say (why VexWard can't tell, a step for a store VexWard
 // doesn't know) stays as the autopsy wrote it.
 
 import (
@@ -27,7 +27,7 @@ func AutopsyHeadline(a *alerts.Alert) string {
 	return h
 }
 
-// AutopsyHeadlines is the autopsy's headline in the language ABA's popups
+// AutopsyHeadlines is the autopsy's headline in the language VexWard's popups
 // speak (PhoneLang), by its code ("de", "pt-BR"…), for the app, which shows
 // it when that's its language too. Empty in English, or when the autopsy
 // can't be said again in that language.
@@ -337,7 +337,7 @@ func amountWords(n int64) string {
 	return fmt.Sprintf("%d KB", n>>10)
 }
 
-// howWords is how ABA knows it opened a store's file, in Lang.
+// howWords is how VexWard knows it opened a store's file, in Lang.
 func howWords(how string) string {
 	switch {
 	case how == "the flight recorder saw it open it":
@@ -478,7 +478,7 @@ func storeName(name string) string {
 
 // stepIn is one of the autopsy's steps in Lang: decide's advice for the
 // store it's about (it starts with the store's name), or the step as the
-// autopsy wrote it when it's about none ABA can name.
+// autopsy wrote it when it's about none VexWard can name.
 func stepIn(ap *alerts.Autopsy, step string) string {
 	for _, r := range ap.Reads {
 		if strings.HasPrefix(step, sentence(r.Name)+": ") {
@@ -539,7 +539,7 @@ func FromAutopsyIn(lang string, a *alerts.Alert) (m Message) {
 			m = FromAutopsy(a)
 			return
 		}
-		// (The app on the phone already says it's ABA: see fromAlertLocalized.)
+		// (The app on the phone already says it's VexWard: see fromAlertLocalized.)
 		title := AutopsyTitle(a)
 		if rest, ok := strings.CutPrefix(title, "VexWard"); ok {
 			title = sentence(strings.TrimLeft(rest, ": \u00a0\u202f"))

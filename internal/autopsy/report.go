@@ -26,7 +26,7 @@ func Short(ap *alerts.Autopsy) string {
 }
 
 // Tone is how the answer should look: "bad" (it read your data and may
-// have sent it), "warn" (it read your data but nothing left, or ABA can't
+// have sent it), "warn" (it read your data but nothing left, or VexWard can't
 // tell) or "good" (no sign it read anything of yours).
 func Tone(ap *alerts.Autopsy) string {
 	switch {
@@ -45,17 +45,17 @@ func Tone(ap *alerts.Autopsy) string {
 const (
 	SecAnswer    = "answer"    // the headline, then the lines that explain it
 	SecSteps     = "steps"     // what to do now
-	SecUnsure    = "unsure"    // why ABA can't be sure
+	SecUnsure    = "unsure"    // why VexWard can't be sure
 	SecLeads     = "leads"     // things that point to a theft without proving it
 	SecSent      = "sent"      // what left the PC
 	SecReads     = "reads"     // the real data it opened
-	SecWatched   = "watched"   // what ABA was watching
+	SecWatched   = "watched"   // what VexWard was watching
 	SecOpen      = "open"      // files it has open
 	SecStaged    = "staged"    // files that appeared while it ran
 	SecLeft      = "left"      // what will start it again
 	SecAddresses = "addresses" // where it was sending: its webhook, bot, addresses
 	SecProgram   = "program"   // the program itself
-	SecDid       = "did"       // what ABA did, and what's left to do
+	SecDid       = "did"       // what VexWard did, and what's left to do
 	SecEvidence  = "evidence"  // where the evidence is
 	SecNotes     = "notes"     // what couldn't be looked at
 )
@@ -488,7 +488,7 @@ func programLines(a *alerts.Alert) []string {
 	return out
 }
 
-// didLines are what ABA did about the program, and the commands left to
+// didLines are what VexWard did about the program, and the commands left to
 // answer it with.
 func didLines(a *alerts.Alert) []string {
 	var out []string

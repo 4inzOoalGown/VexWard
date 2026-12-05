@@ -14,7 +14,7 @@ import (
 // the way, a file of yours: baits.CustomPath).
 
 // unixSystemDirs are folders a bait never goes in: the system's, programs'
-// and ABA's own (whatever links the system has between them).
+// and VexWard's own (whatever links the system has between them).
 var unixSystemDirs = []string{
 	"/bin", "/boot", "/dev", "/etc", "/lib", "/lib32", "/lib64", "/libx32", "/proc", "/run", "/sbin", "/sys", "/usr", "/var",
 	"/opt", "/snap", "/srv", "/root", "/lost+found", "/tmp",

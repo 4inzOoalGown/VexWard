@@ -27,7 +27,7 @@ import (
 //     installer): Windows at work. A signed program: an app that does this
 //     on purpose (a developer tool excluding its projects). Told, never
 //     stopped.
-//   - It can't be told (it exited and ABA's record of what started what
+//   - It can't be told (it exited and VexWard's record of what started what
 //     can't say for sure): told, unless strong (nothing legitimate does it
 //     at all), which is critical anyway.
 

@@ -10,7 +10,7 @@ import (
 )
 
 // Due reports whether a new scheduled copy of volume is due at now: none of
-// ABA's is newer than the interval.
+// VexWard's is newer than the interval.
 func Due(p Policy, copies []config.UndoCopy, volume string, now time.Time) bool {
 	newest := time.Time{}
 	for _, c := range copies {
@@ -30,7 +30,7 @@ func Room(p Policy, sp Space) string {
 	if sp.Free*100 < sp.Total*int64(p.FloorPercent) {
 		return fmt.Sprintf("less than %d%% of the disk is free", p.FloorPercent)
 	}
-	if sp.Known && sp.abaUsed()*100 >= sp.Total*int64(p.CapPercent) {
+	if sp.Known && sp.vexwardUsed()*100 >= sp.Total*int64(p.CapPercent) {
 		return fmt.Sprintf("VexWard's copies already take %d%% of the disk, its limit", p.CapPercent)
 	}
 	return ""
@@ -42,10 +42,10 @@ type Drop struct {
 	Why  string
 }
 
-// Prune is which of ABA's copies of volume to delete at now: older than
+// Prune is which of VexWard's copies of volume to delete at now: older than
 // keep (unless held), more than MaxCopies, and (oldest first, unless held)
 // while the copies take more than the cap or the disk is below the floor.
-// It never picks a copy that isn't in copies (ABA's own).
+// It never picks a copy that isn't in copies (VexWard's own).
 func Prune(p Policy, copies []config.UndoCopy, volume string, sp Space, now time.Time) []Drop {
 	var mine []config.UndoCopy
 	for _, c := range copies {
@@ -93,13 +93,13 @@ func Prune(p Policy, copies []config.UndoCopy, volume string, sp Space, now time
 		drop(l[i], fmt.Sprintf("more than %d copies", p.MaxCopies))
 	}
 	// Over the cap, or under the floor: let go of the oldest, but keep the
-	// newest (a copy is what the space is for) and anything held. ABA can't
+	// newest (a copy is what the space is for) and anything held. VexWard can't
 	// tell what each copy takes; each one let go frees what only it held.
 	// The service prunes again at its next check, with fresh numbers: one
 	// at a time is enough.
 	if sp.Total > 0 {
 		low := sp.Free*100 < sp.Total*int64(p.FloorPercent)
-		over := sp.Known && sp.abaUsed()*100 > sp.Total*int64(p.CapPercent)
+		over := sp.Known && sp.vexwardUsed()*100 > sp.Total*int64(p.CapPercent)
 		if low || over {
 			l := left()
 			for i := 0; i+1 < len(l); i++ {
@@ -131,7 +131,7 @@ func days(d time.Duration) string {
 	return fmt.Sprintf("%d hours", n)
 }
 
-// Hold marks the copy a catch's restore would use on each disk (ABA's
+// Hold marks the copy a catch's restore would use on each disk (VexWard's
 // newest taken before "before", when it started) as held until until, for
 // alertID: only that one, so catches can't pile held copies up. Pruning
 // leaves held copies alone.

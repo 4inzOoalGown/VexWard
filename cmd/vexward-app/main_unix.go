@@ -1,16 +1,16 @@
 //go:build linux || darwin
 
-// Command aba-app on macOS and Linux (docs/app-unix.md): the same page as
+// Command vexward-app on macOS and Linux (docs/app-unix.md): the same page as
 // on Windows, in WKWebView or WebKitGTK, hosted by Wails v2. Unlike on
 // Windows the app never runs as an administrator: its window runs as the
-// person at the screen, and everything that needs root (ABA's data, every
+// person at the screen, and everything that needs root (VexWard's data, every
 // action) it asks of the service over its socket (package apphelp), which
 // checks each request. The full view needs a grant: a ticket the service
 // hands the app it opens on a catch (on its standard input, --from-service),
 // or that `vexward app grant` gets for it after an administrator's password
-// (--elevate, what the launcher passes; the locked view's "Open ABA").
+// (--elevate, what the launcher passes; the locked view's "Open VexWard").
 //
-//	aba-app [--elevate] [--alert <id> [--from-service]] [--selftest [--selftest-out <file>]] [--debug-log <file>]
+//	vexward-app [--elevate] [--alert <id> [--from-service]] [--selftest [--selftest-out <file>]] [--debug-log <file>]
 package main
 
 import (
@@ -73,7 +73,7 @@ func main() {
 		guard: newGuard(), done: make(chan int, 1), client: &apphelp.Client{}, looks: newLooks()}
 	if *alert != "" {
 		if !appapi.ValidAlertID(*alert) {
-			fmt.Fprintf(os.Stderr, "aba-app: not an alert ID: %q\n", *alert)
+			fmt.Fprintf(os.Stderr, "vexward-app: not an alert ID: %q\n", *alert)
 			os.Exit(1)
 		}
 		a.alert = *alert
@@ -85,7 +85,7 @@ func main() {
 			// The full view only on the screen the service vouched for.
 			if err := pinDisplay(); err != nil {
 				trace("screen not as the service said: %v", err)
-				fmt.Fprintln(os.Stderr, "aba-app: not opening on this screen:", err)
+				fmt.Fprintln(os.Stderr, "vexward-app: not opening on this screen:", err)
 				os.Exit(3) // the service shows the popup instead
 			}
 		}
@@ -234,7 +234,7 @@ func (a *App) run() int {
 		EnableDefaultContextMenu: false,
 		DragAndDrop:              &options.DragAndDrop{EnableFileDrop: false, DisableWebViewDrop: true},
 		Linux: &linux.Options{
-			ProgramName:      "aba-app",
+			ProgramName:      "vexward-app",
 			Icon:             appIcon,
 			WebviewGpuPolicy: linux.WebviewGpuPolicyOnDemand,
 		},
@@ -264,7 +264,7 @@ func (a *App) run() int {
 	}
 }
 
-// second: ABA was opened again while this copy is open (the launcher, the
+// second: VexWard was opened again while this copy is open (the launcher, the
 // popup): this one comes forward, with the alert it was asked for.
 func (a *App) second(d options.SecondInstanceData) {
 	trace("second start: %q", d.Args)

@@ -133,7 +133,7 @@ func hasAttr(n *html.Node, k string) bool {
 }
 
 // checkLD: the structured data parses, says only what the page says, and has
-// no ratings or reviews (ABA has none to show).
+// no ratings or reviews (VexWard has none to show).
 func checkLD(t *testing.T, where string, doc *html.Node, in info) {
 	if len(in.jsonLD) == 0 {
 		t.Errorf("%s: no structured data (JSON-LD)", where)
@@ -149,7 +149,7 @@ func checkLD(t *testing.T, where string, doc *html.Node, in info) {
 		}
 		for _, banned := range []string{`"aggregateRating"`, `"review"`, `"reviewRating"`, `"ratingValue"`} {
 			if strings.Contains(raw, banned) {
-				t.Errorf("%s: JSON-LD has %s: ABA has no ratings or reviews to show", where, banned)
+				t.Errorf("%s: JSON-LD has %s: VexWard has no ratings or reviews to show", where, banned)
 			}
 		}
 		graph, _ := v["@graph"].([]any)

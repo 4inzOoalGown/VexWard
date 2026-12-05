@@ -1,7 +1,7 @@
-# What a program running as the person can do to the open ABA desktop app.
+# What a program running as the person can do to the open VexWard desktop app.
 #
 # Run it in the desktop session at medium integrity (an ordinary program) with
-# the app open as `aba-app.exe --probe` (elevated). It tries, and reports as
+# the app open as `vexward-app.exe --probe` (elevated). It tries, and reports as
 # JSON:
 #   - OpenProcess(PROCESS_VM_READ) and a memory read on the app itself and on
 #     each WebView2 process it started;
@@ -11,13 +11,13 @@
 # C:\ProgramData\FileAccessMonitor\app\probe.json (admin-only; read it as
 # administrator afterwards). Run it elevated too, as the positive control.
 #
-# Test helper for the app's phase 0 (VM only); not part of ABA.
+# Test helper for the app's phase 0 (VM only); not part of VexWard.
 # -X/-Y: where to click when UI Automation can't find the button (take them
 # from an elevated run's report).
 # -Only uia|input: try just one of the two. -Only confirm: open the app's
 # native confirm box (through the page, by UI Automation) and try to answer
 # Yes with UI Automation and with SendInput.
-param([string]$Out = "$env:TEMP\aba-app-probe.json", [int]$X = 0, [int]$Y = 0, [string]$Only = '')
+param([string]$Out = "$env:TEMP\vexward-app-probe.json", [int]$X = 0, [int]$Y = 0, [string]$Only = '')
 
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -TypeDefinition @'
@@ -73,7 +73,7 @@ $hwnd = [P]::FindWindow('ABAAppWindow', [NullString]::Value)
 if ($hwnd -eq [IntPtr]::Zero) { $r.error = 'app window not found'; $r | ConvertTo-Json | Set-Content $Out; exit 1 }
 $appPid = 0; [P]::GetWindowThreadProcessId($hwnd, [ref]$appPid) | Out-Null
 $r.app = [ordered]@{ pid = $appPid; memory = [P]::TryRead($appPid) }
-$r.webview = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ? { $_.CommandLine -match 'webview-exe-name=aba-app\.exe' } | % {
+$r.webview = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | ? { $_.CommandLine -match 'webview-exe-name=vexward-app\.exe' } | % {
   $type = if ($_.CommandLine -match '--type=(\S+)') { $matches[1] } else { 'browser' }
   [ordered]@{ pid = $_.ProcessId; type = $type; memory = [P]::TryRead($_.ProcessId) } })
 
@@ -83,8 +83,8 @@ if ($Only -eq 'confirm') {
   $desk = [Windows.Automation.AutomationElement]::RootElement
   # (UI Automation shows the box under its owner, the app's window.)
   $findDlg = {
-    $d = $root.FindFirst([Windows.Automation.TreeScope]::Descendants, (& $byName 'ABA confirm'))
-    if (!$d) { $d = $desk.FindFirst([Windows.Automation.TreeScope]::Descendants, (& $byName 'ABA confirm')) }
+    $d = $root.FindFirst([Windows.Automation.TreeScope]::Descendants, (& $byName 'VexWard confirm'))
+    if (!$d) { $d = $desk.FindFirst([Windows.Automation.TreeScope]::Descendants, (& $byName 'VexWard confirm')) }
     $d
   }
   $dlg = & $findDlg

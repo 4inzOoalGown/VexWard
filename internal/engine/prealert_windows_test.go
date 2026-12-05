@@ -14,7 +14,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/safefile"
 )
 
-// A signed program in a user folder whose loaded DLLs ABA couldn't all
+// A signed program in a user folder whose loaded DLLs VexWard couldn't all
 // check (a slow laptop, a cold cache) keeps its verdict, with the reason
 // said: a genuine app reading its own decoy isn't frozen for that.
 func TestSideloadUnsureIsSaidNotHeldAgainst(t *testing.T) {
@@ -110,7 +110,7 @@ func TestUnknownSignatureInAdminFolderNotFrozenOnTheSpot(t *testing.T) {
 }
 
 // No pass for what the program caused itself (holding its own file, a
-// link: taken as unsigned), nor for ABA being too busy to look, nor in the
+// link: taken as unsigned), nor for VexWard being too busy to look, nor in the
 // Windows folders anyone can write to: frozen on the spot, as before the
 // checks were bounded.
 func TestNoPassForWhatTheProgramCaused(t *testing.T) {

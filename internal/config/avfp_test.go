@@ -9,12 +9,12 @@ import (
 )
 
 // A whole Discord webhook address (scheme, host and /api/webhooks/) written
-// out anywhere in aba.exe or aba-app.exe makes BitDefender's engine (and the
+// out anywhere in vexward.exe or vexward-app.exe makes BitDefender's engine (and the
 // six others that license it: eScan, ALYac, Arcabit, VIPRE, Emsisoft, GData)
-// call ABA "Generic.GoDiscorder", a Go Discord stealer: ABA also carries the
+// call VexWard "Generic.GoDiscorder", a Go Discord stealer: VexWard also carries the
 // Discord token-store paths of its baits, and a stealer is a program with
 // both. Measured on VirusTotal in 2026-11: one such string (a help example,
-// an error message, a placeholder in the app) took aba.exe from 0 to 8 of 68
+// an error message, a placeholder in the app) took vexward.exe from 0 to 8 of 68
 // engines. So the messages and examples describe the address in words
 // instead; the checks themselves (discordHosts, discordPath, the app's own
 // pattern) keep the host and the path apart and are fine.

@@ -1,7 +1,7 @@
 {
-  "name": "aba-app-uitest",
+  "name": "vexward-app-uitest",
   "private": true,
-  "description": "Development server (mock bridge) and Playwright tests for the ABA desktop app's page. Not shipped.",
+  "description": "Development server (mock bridge) and Playwright tests for the VexWard desktop app's page. Not shipped.",
   "type": "module",
   "scripts": {
     "serve": "node server.mjs",

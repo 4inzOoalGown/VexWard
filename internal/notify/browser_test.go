@@ -75,7 +75,7 @@ func TestPopupForAFrozenBrowser(t *testing.T) {
 		t.Log("\n" + text)
 	}
 
-	// Gone before ABA could look: nothing to answer.
+	// Gone before VexWard could look: nothing to answer.
 	a = browserAlert(classify.Verdict{Host: true}, "Chrome opened a fake profile and had already exited")
 	a.Process.Exited = true
 	if text, flags, yes, _ := browserPopup(a, Details(a)); flags&0xF != mbOK || yes != nil || !strings.Contains(text, "left to stop") {

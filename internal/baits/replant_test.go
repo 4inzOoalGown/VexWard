@@ -10,8 +10,8 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// Replant writes over a bait's files only when every one is ABA's and still
-// exactly as ABA left it; decided from metadata alone.
+// Replant writes over a bait's files only when every one is VexWard's and still
+// exactly as VexWard left it; decided from metadata alone.
 func TestReplantable(t *testing.T) {
 	dir := t.TempDir()
 	mk := func(name, text string) config.BaitFile {
@@ -68,7 +68,7 @@ func TestReplantable(t *testing.T) {
 	}
 }
 
-// A file of yours made a bait that ABA kept no copy of (too big to) isn't
+// A file of yours made a bait that VexWard kept no copy of (too big to) isn't
 // put back with fake passwords under your file's name when it goes missing.
 func TestRepairLeavesYourBigFileMissing(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "notes.txt")

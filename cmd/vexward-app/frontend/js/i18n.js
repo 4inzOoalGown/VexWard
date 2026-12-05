@@ -143,7 +143,7 @@ export const longDay = d => fmt({ weekday: 'long', month: 'long', day: 'numeric'
 // "Mon" (the calendar's rows)
 export const weekdayShort = d => fmt({ weekday: 'short' }).format(d).replace(/\.$/, '');
 
-/* ---------------- what ABA's service and CLI wrote ---------------- */
+/* ---------------- what VexWard's service and CLI wrote ---------------- */
 // goT(s): a sentence or name that came from Go (the service, the CLI), in
 // English: the language's words for it when the catalog has them (the key
 // is "go:" and the English, exactly), else as it is.

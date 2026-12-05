@@ -23,7 +23,7 @@ import (
 )
 
 // testWallet is what the fake miner says it mines for: plainly not a wallet.
-const testWallet = "ABA-TEST-not-a-real-wallet"
+const testWallet = "VexWard-TEST-not-a-real-wallet"
 
 func minerCmds() []*cobra.Command {
 	return []*cobra.Command{{

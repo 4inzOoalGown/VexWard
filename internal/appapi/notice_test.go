@@ -7,10 +7,10 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// An alert with no program is ABA telling you something about itself
+// An alert with no program is VexWard telling you something about itself
 // (ransomware undo switched off, file auditing off, a decoy retired, restore
 // copies gone): the app calls it a notice, never a catch. Turning undo off
-// in the app showed "Caught." and "ABA caught A program." (0.11 release
+// in the app showed "Caught." and "VexWard caught A program." (0.11 release
 // test). A miner or clipper the trap saw without telling which program it
 // was is still a catch.
 func TestNoticeIsAnAlertWithoutAProgram(t *testing.T) {

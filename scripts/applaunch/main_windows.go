@@ -3,9 +3,9 @@
 // <app.exe> <args...> in every active session with session.LaunchApp, the
 // person's elevated token and no UAC prompt. It prints what it did as JSON.
 //
-//	applaunch.exe "C:\Program Files\File Access Monitor\aba-app.exe" --alert <id>
+//	applaunch.exe "C:\Program Files\File Access Monitor\vexward-app.exe" --alert <id>
 //
-// Test helper for the app's launch path (VM and CI); not part of ABA.
+// Test helper for the app's launch path (VM and CI); not part of VexWard.
 package main
 
 import (

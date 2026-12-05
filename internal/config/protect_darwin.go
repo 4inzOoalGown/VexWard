@@ -1,6 +1,6 @@
 package config
 
-// How macOS keeps ABA's data to itself: everything belongs to root and only
+// How macOS keeps VexWard's data to itself: everything belongs to root and only
 // root may read it, and a lock file serialises the service and the CLI. The
 // same as on Linux.
 
@@ -72,7 +72,7 @@ func lockDir(dir, public string) error {
 			return nil
 		}
 		if d.Type()&os.ModeSymlink != 0 {
-			return nil // nothing of ABA's is a link; never follow one
+			return nil // nothing of VexWard's is a link; never follow one
 		}
 		own(p)
 		inPublic := p == public || paths.Under(p, public)

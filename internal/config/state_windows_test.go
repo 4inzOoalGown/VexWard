@@ -12,7 +12,7 @@ import (
 // once: it must be exclusive, and never get stuck.
 func TestStateLockIsExclusiveAcrossGoroutines(t *testing.T) {
 	old := stateLockName
-	stateLockName = fmt.Sprintf(`Local\ABATestLock-%d`, time.Now().UnixNano())
+	stateLockName = fmt.Sprintf(`Local\VexWardTestLock-%d`, time.Now().UnixNano())
 	defer func() { stateLockName = old }()
 
 	var inside, maxInside int32

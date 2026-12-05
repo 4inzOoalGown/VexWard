@@ -1,18 +1,18 @@
 // Command apphash builds the desktop app (cmd/vexward-app) for both Windows
 // architectures exactly as .goreleaser.yaml does, and prints what the
-// release build of aba.exe needs to know about them, as environment
+// release build of vexward.exe needs to know about them, as environment
 // variable lines for $GITHUB_ENV:
 //
 //	GORELEASER_CURRENT_TAG=v1.2.3
-//	ABA_APP_SHA256_AMD64=<pehash digest>
-//	ABA_APP_SHA256_ARM64=<pehash digest>
+//	VEXWARD_APP_SHA256_AMD64=<pehash digest>
+//	VEXWARD_APP_SHA256_ARM64=<pehash digest>
 //
-// aba.exe carries both digests (install.appSHA256, set by the ldflags in
-// .goreleaser.yaml) and installs only an aba-app.exe that matches: whatever
+// vexward.exe carries both digests (install.appSHA256, set by the ldflags in
+// .goreleaser.yaml) and installs only an vexward-app.exe that matches: whatever
 // else is next to it (a program dropped into the download folder while
 // Windows asked for permission) is refused. Go builds are reproducible, so
 // GoReleaser's own build of the app comes out the same; installer/build
-// checks that it did (a release fails rather than ship an aba.exe that
+// checks that it did (a release fails rather than ship an vexward.exe that
 // refuses its own app).
 //
 //	go run ./scripts/apphash [-tag v1.2.3] >> $GITHUB_ENV
@@ -66,8 +66,8 @@ func run(tag string) error {
 	defer os.RemoveAll(tmp)
 	lines := []string{"GORELEASER_CURRENT_TAG=" + tag}
 	for _, arch := range []string{"amd64", "arm64"} {
-		exe := filepath.Join(tmp, "aba-app-"+arch+".exe")
-		// The same as the aba-app build in .goreleaser.yaml.
+		exe := filepath.Join(tmp, "vexward-app-"+arch+".exe")
+		// The same as the vexward-app build in .goreleaser.yaml.
 		cmd := exec.Command("go", "build", "-trimpath", "-tags", "desktop,production",
 			"-ldflags", "-s -w -H=windowsgui -X main.version="+tag, "-o", exe, ".")
 		cmd.Dir = filepath.Join("cmd", "vexward-app")
@@ -84,7 +84,7 @@ func run(tag string) error {
 		if err != nil {
 			return err
 		}
-		lines = append(lines, "ABA_APP_SHA256_"+strings.ToUpper(arch)+"="+d)
+		lines = append(lines, "VEXWARD_APP_SHA256_"+strings.ToUpper(arch)+"="+d)
 	}
 	fmt.Println(strings.Join(lines, "\n"))
 	return nil

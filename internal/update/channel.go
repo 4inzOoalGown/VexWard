@@ -153,7 +153,10 @@ func offers(channel string, r *Release) bool {
 // release still being published (the Linux and macOS files come last), or
 // a beta made without this system's files, isn't one this PC can take.
 func complete(r *Release) bool {
-	for _, name := range []string{AssetName(r.Tag), sumsName, sumsName + ".sig"} {
+	if _, ok := r.programAsset(); !ok {
+		return false
+	}
+	for _, name := range []string{sumsName, sumsName + ".sig"} {
 		if _, ok := r.asset(name); !ok {
 			return false
 		}

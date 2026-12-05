@@ -300,7 +300,7 @@ func updateChannelCmd() *cobra.Command {
 
 // updateChannel is the channel this PC is on. The config is for
 // administrators only, so without admin rights it comes from the status
-// file the service writes; a PC where ABA isn't set up is on stable. If
+// file the service writes; a PC where VexWard isn't set up is on stable. If
 // neither says, it's an error rather than a guess: a beta PC checked
 // against releases only would say it's up to date when it isn't.
 func updateChannel() (string, error) { return channelFrom(config.LoadConfig, config.LoadPublic) }

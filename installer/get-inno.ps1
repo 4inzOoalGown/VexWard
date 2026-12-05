@@ -21,7 +21,7 @@
 #>
 param(
     # Where to unpack. A folder that only this script uses.
-    [string]$Dir = (Join-Path ([IO.Path]::GetTempPath()) 'aba-inno-setup')
+    [string]$Dir = (Join-Path ([IO.Path]::GetTempPath()) 'vexward-inno-setup')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,7 @@ $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup
 $sha256 = 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c'
 
 $iscc = Join-Path $Dir 'ISCC.exe'
-$marker = Join-Path $Dir 'aba-inno-version.txt'
+$marker = Join-Path $Dir 'vexward-inno-version.txt'
 
 # Already unpacked by an earlier run of this script, in this version?
 $have = (Test-Path $iscc) -and (Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $sha256)

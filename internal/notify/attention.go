@@ -15,7 +15,7 @@ var (
 )
 
 // UseAttention sets this process's sound and flash (Envelope.Sound and
-// Flash). A sound ABA doesn't know is the alarm.
+// Flash). A sound VexWard doesn't know is the alarm.
 func UseAttention(sound string, flash bool) {
 	alertSound = (&config.Config{AlertSound: sound}).Sound()
 	alertFlash = flash

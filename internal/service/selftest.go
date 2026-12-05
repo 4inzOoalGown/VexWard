@@ -17,7 +17,7 @@ var selfTesting atomic.Bool
 const selfTestEvery = 7 * 24 * time.Hour
 
 // selfTestDue: a week since the last try, in the day (9:00 to 22:00, when
-// the computer is likely on), and not on the first day ABA sees it.
+// the computer is likely on), and not on the first day VexWard sees it.
 func selfTestDue(now time.Time, st config.SelfTestState) bool {
 	if h := now.Local().Hour(); h < 9 || h >= 22 || st.Tried.IsZero() {
 		return false
@@ -33,7 +33,7 @@ func selfTestDue(now time.Time, st config.SelfTestState) bool {
 
 // selfTestCheck runs the weekly self-test when it's due: `vexward test
 // --self-test`, the safe test with nobody told. Its result is in the
-// weekly summary; one where ABA didn't react goes to the phone at once.
+// weekly summary; one where VexWard didn't react goes to the phone at once.
 func (s *server) selfTestCheck(ctx context.Context) {
 	s.mu.Lock()
 	cfg := s.cfg

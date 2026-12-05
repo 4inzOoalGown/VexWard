@@ -11,7 +11,7 @@ import (
 )
 
 // Prefs is how the app looks: its theme, its language and its text size
-// (Settings › Display). Nothing in it changes what ABA does. Where it's kept
+// (Settings › Display). Nothing in it changes what VexWard does. Where it's kept
 // is the system's business (prefsFile): on Windows the app's admin-only
 // folder (the full view runs as an administrator: it never writes where
 // the person's programs could point it elsewhere), on macOS and Linux the
@@ -19,7 +19,7 @@ import (
 type Prefs struct {
 	// Theme: "system" (follow the system's light or dark), "dark", "light".
 	Theme string `json:"theme"`
-	// Lang: "system" (the system's language, if ABA has it) or one of
+	// Lang: "system" (the system's language, if VexWard has it) or one of
 	// i18n.Languages.
 	Lang string `json:"lang"`
 	// Zoom: the text size, in percent (100 to 200).

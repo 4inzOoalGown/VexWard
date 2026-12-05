@@ -36,16 +36,16 @@ async function open(query, { manual = true, width = 1440, height = 900, init } =
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   page.on('popup', () => problems.push('popup'));
   await page.goto(srv.url + '?' + (manual ? 'manual=1&fast=1&' : '') + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   const settle = async (from = 0, to = 9) => {
-    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__aba.frame(t); }, [from, to]);
+    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__vexward.frame(t); }, [from, to]);
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   if (manual) await settle();
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
@@ -93,7 +93,7 @@ for (const home of ['protected', 'frozen']) {
     for (const c of baits.checks) assert.ok(t.includes(c.name));
     assert.equal(await o.page.locator('#tags .btag.show').count(), baits.items.length, 'every bait has its label');
     for (const it of baits.items) { // each bait's details
-      await o.page.evaluate(id => window.__aba.screens.baits.select(id), it.id);
+      await o.page.evaluate(id => window.__vexward.screens.baits.select(id), it.id);
       const d = await text(o.page, '.b-detail');
       assert.ok(d.includes(it.label) && d.includes(it.description), it.id);
       assert.equal(await o.page.locator('.bd-btns button', { hasText: "See what's inside" }).count(), it.hasText ? 1 : 0, it.id + ': see what is inside');
@@ -132,7 +132,7 @@ for (const name of ALERTS) {
       await o.done();
 
       o = await open(`home=${a.frozenNow ? 'frozen' : 'protected'}&alert=${name}&screen=report&tier=${tier}`);
-      await o.page.evaluate(() => window.__aba.revealAll()); await o.settle(9, 12);
+      await o.page.evaluate(() => window.__vexward.revealAll()); await o.settle(9, 12);
       t = await screenText(o.page);
       if (a.program) { assert.ok(t.includes(`What ${a.program.name} did`)); assert.ok(t.includes(a.program.path)); assert.ok(t.includes(a.program.signature)); }
       const r = a.report;
@@ -170,7 +170,7 @@ for (const home of ['protected', 'frozen']) {
     assert.equal(await page.locator('.stage').isVisible(), false, 'nothing of the full app');
     assert.equal(await page.locator('#rail').isVisible(), false);
     assert.ok(!t.includes('NitroGen'), 'nothing about the caught program');
-    await page.locator('#openAba').click();
+    await page.locator('#openVexWard').click();
     await page.waitForFunction(() => document.querySelector('#locked .hint').textContent.length > 0);
     assert.match(await text(page, '#locked .hint'), /didn't start VexWard as administrator/);
     await done();
@@ -187,8 +187,8 @@ test('a notice (no program caught) opens by itself as a notice, never as a catch
   const n = fixture('alert-notice');
   assert.equal(n.notice, true); assert.equal(n.program, undefined);
   const o = await open('home=protected&screen=settings&tier=light');
-  await o.page.evaluate(() => window.__abaDev.catchNow('notice'));
-  await o.page.evaluate(id => window.__aba.present(id), n.id);
+  await o.page.evaluate(() => window.__vexwardDev.catchNow('notice'));
+  await o.page.evaluate(id => window.__vexward.present(id), n.id);
   await o.settle(9, 22);
   await o.page.waitForFunction(() => document.querySelector('#announce').textContent.length > 0);
   assert.equal(await text(o.page, '#announce'), 'A notice from VexWard: Ransomware undo was turned off.');
@@ -203,7 +203,7 @@ test('a notice (no program caught) opens by itself as a notice, never as a catch
   t = await screenText(o.page);
   assert.ok(t.includes('Back to the notice')); assert.ok(!t.includes('Back to the catch'));
   // History: an amber dot that isn't an ice cube ("every ice cube is something VexWard caught")
-  await o.page.evaluate(() => window.__aba.go('history')); await o.settle(9, 12);
+  await o.page.evaluate(() => window.__vexward.go('history')); await o.settle(9, 12);
   const cell = o.page.locator('#cal button[aria-label^="Nov 26"]');
   assert.match(await cell.getAttribute('class'), /\bn\b/);
   assert.doesNotMatch(await cell.getAttribute('class'), /\bf\b/);
@@ -228,7 +228,7 @@ test('hostile strings render as plain text', async () => {
   assert.ok(a.program.payload.path.includes('‹U+202E›') && !/[\u202e\u200b]/.test(a.program.payload.path + a.program.modules[0].path), 'escaped in the model');
   for (const screen of ['caught', 'report']) {
     const { page, settle, done } = await open(`home=frozen&alert=hostile&screen=${screen}&tier=light`);
-    if (screen === 'report') { await page.evaluate(() => window.__aba.revealAll()); await page.locator('.r-full button').click(); await settle(9, 12); }
+    if (screen === 'report') { await page.evaluate(() => window.__vexward.revealAll()); await page.locator('.r-full button').click(); await settle(9, 12); }
     const t = await screenText(page);
     assert.ok(t.includes('<img src=x onerror=alert(1)>.exe'), 'the name is shown as it is');
     assert.ok(t.includes('<b>your</b>'), 'tags in a headline are shown, not obeyed');
@@ -258,7 +258,7 @@ test('hostile strings render as plain text', async () => {
   }
   // a bait's contents are text too
   const { page, settle, done } = await open('home=protected&screen=baits&tier=light');
-  await page.evaluate(() => window.__aba.screens.baits.select('desktop-passwords'));
+  await page.evaluate(() => window.__vexward.screens.baits.select('desktop-passwords'));
   await page.locator('.bd-btns button', { hasText: "See what's inside" }).click(); await page.waitForSelector('.dlg pre'); await settle(9, 11);
   assert.ok((await text(page, '.dlg')).includes('<img src=x onerror=alert(9)> <script>alert(10)</script>'));
   assert.equal(await page.locator('.dlg img, .dlg script').count(), 0);
@@ -273,7 +273,7 @@ test('a caught rundll32 names the DLL it ran, what it loaded and who started it'
   assert.match(await text(page, '.screen.on'), /It ran helper\.dll \(not signed\)\./);
   await done();
   ({ page, settle, done } = await open('home=protected&alert=host-program&screen=report&tier=light'));
-  await page.evaluate(() => window.__aba.revealAll());
+  await page.evaluate(() => window.__vexward.revealAll());
   const t = await text(page, '.r-prog');
   assert.ok(t.includes(a.program.payload.path), 'the DLL');
   assert.match(t, /Ran this DLL/);
@@ -325,7 +325,7 @@ test('software drawing: the scene is still between moves', async () => {
   const o = await open('home=protected&screen=home&tier=light', { manual: false, init: count });
   assert.ok(await o.page.evaluate(() => document.hasFocus()), 'the page has focus');
   assert.ok(await settled(o.page), 'light: the scene keeps drawing with nothing happening');
-  await o.page.evaluate(() => window.__abaDev.catchNow());
+  await o.page.evaluate(() => window.__vexwardDev.catchNow());
   assert.ok(await drawsIn(o.page, 3000) > 0, 'light: a catch is drawn');
   await o.done();
   const f = await open('home=protected&screen=home&tier=full', { manual: false, init: count });
@@ -355,7 +355,7 @@ test('absent parts are hidden, with no empty boxes', async () => {
   await o.done();
 
   o = await open('home=frozen&screen=report&tier=light');
-  await o.page.evaluate(() => window.__aba.revealAll()); await o.settle(9, 12);
+  await o.page.evaluate(() => window.__vexward.revealAll()); await o.settle(9, 12);
   t = await screenText(o.page);
   for (const [why, re] of [['blockedSends', /sends? blocked|never left|stopped by the freeze/i], ['programSize', /^Size$/m]]) {
     assert.ok(fixture('alert-frozen-sent').absent.includes(why)); assert.ok(!re.test(t), why + ' is not shown');
@@ -397,7 +397,7 @@ test('Kill it, Unfreeze once, It’s mine: result feedback', async () => {
     assert.match(await text(page, '.c-result'), said);
     assert.equal(await text(page, '#caught h1'), word);
     assert.equal(await page.locator('.c-actions button').count(), 0, 'nothing left to answer');
-    assert.deepEqual(await page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Act')), [['Act', kind, '20261127-140207-7f3a', '']]);
+    assert.deepEqual(await page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Act')), [['Act', kind, '20261127-140207-7f3a', '']]);
     assert.equal(await text(page, '#tbState'), 'Protected', 'the title bar follows');
     await done();
   }
@@ -413,7 +413,7 @@ test('Kill it, Unfreeze once, It’s mine: result feedback', async () => {
 
 test('settings: knob, switches, phone test, updates', async () => {
   const { page, settle, done } = await open('home=protected&screen=settings&tier=light&update=1');
-  const calls = () => page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1).join(' ').trim()));
+  const calls = () => page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1).join(' ').trim()));
   await page.locator('#settings .dial').focus(); await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => document.querySelector('#settings .dial').getAttribute('aria-valuetext') === 'Strict' && document.querySelector('button[data-preset=strict]').classList.contains('on'));
   assert.equal(await page.locator('#settings .dial').getAttribute('data-level'), 'strict');
@@ -462,14 +462,14 @@ test('the safe test: live progress, then the catch', async () => {
   await page.waitForFunction(() => document.querySelectorAll('.tc-steps li').length >= 2, null, { timeout: 15000 });
   assert.match(await text(page, '#testCard'), /A harmless fake stealer is about to read[\s\S]*Waiting for VexWard to catch it/);
   await page.waitForFunction(() => document.body.dataset.screen === 'caught', null, { timeout: 30000 });
-  assert.match(await text(page, '#caught'), /Test passed\.[\s\S]*aba-test-8812\.exe/);
+  assert.match(await text(page, '#caught'), /Test passed\.[\s\S]*vexward-test-8812\.exe/);
   assert.equal(await page.locator('#testCard').isVisible(), false);
   await done();
 });
 
 test('a catch while the app is open takes over; opening on a catch goes straight to it', async () => {
   let o = await open('home=protected&screen=settings&tier=light&motion=1', { manual: false });
-  await o.page.evaluate(() => window.__abaDev.catchNow('frozen-sent'));
+  await o.page.evaluate(() => window.__vexwardDev.catchNow('frozen-sent'));
   await o.page.waitForFunction(() => document.body.dataset.screen === 'caught', null, { timeout: 30000 });
   await o.page.waitForFunction(() => /Frozen\./.test(document.querySelector('#caught h1').textContent));
   assert.match(await text(o.page, '#caught'), /NitroGen-Free\.exe/);
@@ -593,7 +593,7 @@ test('3D icons are drawn with a margin all round', async () => {
 // front: 'software drawing: the scene is still between moves'.)
 test('the scene idles at a capped rate and stops when the window is not in front', async () => {
   const { page, done } = await open('home=protected&screen=history&tier=full&motion=1', { manual: false });
-  const frames = () => page.evaluate(() => window.__aba.scene().frames());
+  const frames = () => page.evaluate(() => window.__vexward.scene().frames());
   await page.waitForTimeout(5500); // the entrance is over
   let a = await frames(); await page.waitForTimeout(2000); let b = await frames();
   assert.ok(b - a > 2 && b - a <= 70, `idle: ${b - a} frames in 2 s (cap is 30 a second when idle)`);
@@ -613,7 +613,7 @@ test('the scene idles at a capped rate and stops when the window is not in front
 
 test('reduced motion: a still scene, drawn only when something changes', async () => {
   const { page, done } = await open('home=protected&screen=home&tier=light&reduced=1', { manual: false });
-  const frames = () => page.evaluate(() => window.__aba.scene().frames());
+  const frames = () => page.evaluate(() => window.__vexward.scene().frames());
   await page.waitForTimeout(800); const a = await frames(); await page.waitForTimeout(1200);
   assert.equal(await frames(), a, 'nothing is drawn while nothing changes'); assert.ok(a >= 1);
   await page.locator('#rail button[data-nav=baits]').click(); await page.waitForTimeout(500);
@@ -637,18 +637,18 @@ test('the page has no inline code and never parses data as markup', () => {
 
 test('report: the virus scan right after a catch', async () => {
   let { page, done } = await open('home=protected&alert=frozen-sent&screen=report&tier=light&scan=found');
-  await page.evaluate(() => window.__aba.revealAll());
+  await page.evaluate(() => window.__vexward.revealAll());
   let t = await text(page, '.r-prog');
   assert.match(t, /Virus scan/);
   assert.match(t, /Microsoft Defender found 2 threats: Trojan:Win32\/Lumma\.RPX!MTB, Trojan:Win32\/Wacatac\.B!ml\./);
   assert.match(t, /Protection history/);
   await done();
   ({ page, done } = await open('home=protected&alert=frozen-sent&screen=report&tier=light&scan=clean'));
-  await page.evaluate(() => window.__aba.revealAll());
+  await page.evaluate(() => window.__vexward.revealAll());
   assert.match(await text(page, '.r-prog'), /scanned the file and its folder right after the catch: nothing found/);
   await done();
   ({ page, done } = await open('home=protected&alert=frozen-sent&screen=report&tier=light'));
-  await page.evaluate(() => window.__aba.revealAll());
+  await page.evaluate(() => window.__vexward.revealAll());
   assert.doesNotMatch(await text(page, '.r-prog'), /Virus scan/, 'not scanned: no line');
   await done();
 });

@@ -14,19 +14,19 @@ type Choice struct {
 	User config.UserInfo
 	// Note says why, when it isn't simply the person at this computer.
 	Note string
-	// Switched: ABA protected someone else until now, and moves to User
+	// Switched: VexWard protected someone else until now, and moves to User
 	// (named outright by an administrator, or the other account is gone). Their
 	// baits are taken away and planted again in User's folders.
 	Switched bool
 }
 
-// Person is whom this install protects. Until ABA protects every account on
+// Person is whom this install protects. Until VexWard protects every account on
 // a computer, the rule is: an install that already protects someone keeps
 // protecting them, whoever runs Setup again (another administrator updating
-// or repairing ABA must not move the baits out of the first person's folders,
+// or repairing VexWard must not move the baits out of the first person's folders,
 // or leave them behind there); a first install protects the person at the
-// computer (CurrentUser). Only an administrator naming someone (user: `aba
-// install --user`; ABA_USER from root's environment on Linux and macOS), or
+// computer (CurrentUser). Only an administrator naming someone (user: `vexward
+// install --user`; VEXWARD_USER from root's environment on Linux and macOS), or
 // the account being gone, moves protection to someone else.
 func Person(user string) (Choice, error) {
 	var found config.UserInfo
@@ -131,7 +131,7 @@ func name(sid string, cur config.UserInfo, st *config.State) string {
 }
 
 // OurBaits returns the IDs of the baits on record (not retired) that are in
-// sid's folders: so that ABA's own decoy folders there don't count as "the
+// sid's folders: so that VexWard's own decoy folders there don't count as "the
 // real app is installed" when the baits are planned for that person.
 func OurBaits(sid string) map[string]bool {
 	m := map[string]bool{}

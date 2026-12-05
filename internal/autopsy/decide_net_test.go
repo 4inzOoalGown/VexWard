@@ -231,7 +231,7 @@ func TestCannotTellWhetherSent(t *testing.T) {
 	}
 }
 
-// When ABA can't be sure it saw every read (a store it wasn't watching), a
+// When VexWard can't be sure it saw every read (a store it wasn't watching), a
 // send counts from the moment it started, not from its first known read.
 func TestUnsureReadsCountFromStart(t *testing.T) {
 	f := netFacts(netOf(func(r *netrec.Record) { r.Send(start.Add(2*time.Second), stealerPID, ipAPI, 120, false, false) }))

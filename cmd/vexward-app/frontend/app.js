@@ -1,4 +1,4 @@
-// ABA desktop app: the page's entry. It wires the bridge (Go), the screens
+// VexWard desktop app: the page's entry. It wires the bridge (Go), the screens
 // and the 3D scene together.
 //
 // Rules for everything here and under js/: nothing that parses markup is
@@ -19,8 +19,8 @@ import { createLocked } from './js/screens/locked.js';
 import { setOS } from './js/os.js';
 import { setTheme, isLight, onTheme } from './js/theme.js';
 
-window.__abaStarted = true;
-const dev = window.__abaDev || null;
+window.__vexwardStarted = true;
+const dev = window.__vexwardDev || null;
 const SCREENS = ['home', 'caught', 'report', 'history', 'baits', 'catalog', 'trusted', 'settings'];
 const TONE = { protected: 'ok', frozen: 'ice', isolated: 'ice', attention: 'warn', stopped: 'bad' };
 
@@ -75,7 +75,7 @@ const app = {
     S.prefs = p; S.prefsSaved = r.saved;
     setTheme(p.theme); setZoom(p.zoom);
     if ('lang' in change && r.lang && r.lang !== language()) {
-      try { sessionStorage.setItem('aba.back', 'settings:display'); } catch { /* (it opens on Home then) */ }
+      try { sessionStorage.setItem('vexward.back', 'settings:display'); } catch { /* (it opens on Home then) */ }
       location.reload(); return;
     }
     if (screens.settings) screens.settings.prefsChanged();
@@ -240,7 +240,7 @@ function replay(name, sel) {
   if (sel) { const p = s.querySelector(sel); if (p) { p.classList.remove('again'); void p.offsetWidth; p.classList.add('again'); } return; }
   s.classList.remove('enter'); void s.offsetWidth; s.classList.add('enter'); entered();
 }
-// ABA was removed: say so, then the app closes (the Go side quits it).
+// VexWard was removed: say so, then the app closes (the Go side quits it).
 function goodbye(msg) {
   const b = $('#bye'); fill(b, h('div.bye-c', h('span.mark.big'), h('h1', t('bye.title')), h('p', msg), h('p.fine', t('bye.closes'))));
   b.setAttribute('role', 'alert');
@@ -257,7 +257,7 @@ function reveal(name) {
 
 /* ---------------- actions ---------------- */
 async function answer(a, kind) {
-  // ("It's mine" said "this once": exactly that, whatever ABA learns meanwhile.)
+  // ("It's mine" said "this once": exactly that, whatever VexWard learns meanwhile.)
   const r = await bridge.act(kind, a.id, kind === 'trust' && !a.trustForGood ? 'once' : '');
   if (r.ok && scene && S.sceneCatch === a.id) { S.sceneCatch = ''; scene.melt(); }
   await loadAlert(a.id); await loadSnap();
@@ -291,7 +291,7 @@ async function present(id) {
   S.holdHome = false; await loadSnap();
 }
 
-// The safe test, live: the fake stealer crawls in while ABA's steps are shown.
+// The safe test, live: the fake stealer crawls in while VexWard's steps are shown.
 const testCard = $('#testCard');
 async function runTest() {
   if (S.testing) return; S.testing = true; document.body.classList.add('testing');
@@ -404,19 +404,19 @@ async function startFull(info) {
   } else {
     S.alertId = ''; for (const w of (sn ? sn.waiting : [])) S.presented.add(w.id);
     // (the window was reloaded for another language: back where that was picked)
-    let back = ''; try { back = sessionStorage.getItem('aba.back') || ''; sessionStorage.removeItem('aba.back'); } catch { /* none */ }
+    let back = ''; try { back = sessionStorage.getItem('vexward.back') || ''; sessionStorage.removeItem('vexward.back'); } catch { /* none */ }
     if (back === 'settings:display' && (!want || want === 'settings')) { info.welcome = false; S.newsOwed = false; await go('settings', { tab: 'display' }); }
     else await go(want && want !== 'caught' && want !== 'report' ? want : 'home');
   }
 
   if (!gfx.manual) setInterval(poll, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { ticks = 4; poll(); } });
-  // The first time ABA opens after it's installed (Setup's last page opens it): the tour, which asks
+  // The first time VexWard opens after it's installed (Setup's last page opens it): the tour, which asks
   // what Setup didn't and ends with the safe test. Not over a catch: that comes first, and the tour
   // follows once you leave it.
   if (app.tourLeft().includes('phone')) bridge.settings().then(notePhone).catch(() => {});
   if (info.welcome && !want) { if (a) S.welcomeOwed = true; else screens.welcome.show(); }
-  // The first time ABA opens after an update: what it brought ("What's new", never with the tour).
+  // The first time VexWard opens after an update: what it brought ("What's new", never with the tour).
   // Not over a catch either: it waits until you leave it.
   else if (newsLeft().length && !want) { if (a) S.newsOwed = true; else setTimeout(showNews, 700); }
 }
@@ -443,18 +443,18 @@ function showNews() {
   // Development and tests: step the page by hand.
   if (dev) {
     const seen = new WeakMap();
-    window.__aba = {
+    window.__vexward = {
       app, S, screens, go, present, violations, gfx,
       frame(t) { for (const an of document.getAnimations()) { if (!seen.has(an)) seen.set(an, t); an.pause(); an.currentTime = Math.max(0, (t - seen.get(an)) * 1000); } if (scene) scene.frame(t); },
       revealAll: () => screens.report && screens.report.revealAll(), scroll: y => { $('#report').scrollTop = y; if (scene) scene.setScroll(y); },
       reportHeight: () => $('#report .r-wrap').scrollHeight,
       scene: () => scene,
     };
-    window.__abaReady = true;
+    window.__vexwardReady = true;
   }
   if (info.selftest) await selftest(info, scene);
 })().catch(e => {
-  window.__abaErrors.push('start: ' + String(e && e.stack || e));
+  window.__vexwardErrors.push('start: ' + String(e && e.stack || e));
   notice(t('frame.cantStart', { why: String(e && e.message || e) }));
   document.body.dataset.mode = document.body.dataset.mode === 'loading' ? 'failed' : document.body.dataset.mode;
   bridge.selftestDone(JSON.stringify({ error: String(e && e.stack || e) })).catch(() => {});

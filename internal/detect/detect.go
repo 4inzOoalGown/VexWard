@@ -33,7 +33,7 @@ const (
 	OpRead Op = iota + 1
 	// OpDelete: deleted, or renamed away.
 	OpDelete
-	// OpSwap: replaced the wallet address ABA put on the clipboard with
+	// OpSwap: replaced the wallet address VexWard put on the clipboard with
 	// another one: a clipper (see package clipbait). Path is empty and Swap
 	// says what happened.
 	OpSwap
@@ -41,7 +41,7 @@ const (
 	// truncate, append). Nothing has a reason to rewrite a bait; ransomware
 	// and wipers rewrite everything.
 	OpWrite
-	// OpMine: logged in to mine cryptocurrency at the fake mining pool ABA's
+	// OpMine: logged in to mine cryptocurrency at the fake mining pool VexWard's
 	// miner trap runs on this PC (see package minertrap). Path is empty and
 	// Mine says what it asked for.
 	OpMine
@@ -67,7 +67,7 @@ type Password struct {
 	Did string
 	// Sure: it's a stealer's (critical). Otherwise it's said, never frozen.
 	Sure bool
-	// Why ABA says so, from who is behind it.
+	// Why VexWard says so, from who is behind it.
 	Reasons []string
 	// Window is the password window a check follows, if the same program
 	// showed one.
@@ -80,11 +80,11 @@ type Password struct {
 // Swap is what a clipper did to the clipboard bait.
 type Swap struct {
 	Coin        string // the kind of address the bait imitated
-	Bait        string // the fake address ABA put on the clipboard
+	Bait        string // the fake address VexWard put on the clipboard
 	Replacement string // what the program put there instead: the attacker's address ("" if it only wiped it)
 	How         string // how the program was pinned down
 	LatencyMS   int64  // how quickly it swapped
-	Keyed       bool   // the bait was a real address whose key ABA holds
+	Keyed       bool   // the bait was a real address whose key VexWard holds
 }
 
 // Mine is what a program caught by the miner trap asked for.
@@ -104,7 +104,7 @@ type Mine struct {
 type Blind struct {
 	Kind string // defblind.Kind: "exclusion", "protection", "abe", "browser-file"
 	// Key says which setting or file it is, the same way whichever of
-	// Windows' reports ABA heard it from (so one change is one line).
+	// Windows' reports VexWard heard it from (so one change is one line).
 	Key    string
 	Target string // what it's about: the excluded folder, the setting, the browser, the file
 	What   string // the change in a few words: "added a Defender exclusion for the folder C:\evil"
@@ -117,7 +117,7 @@ type Blind struct {
 	// App-Bound Encryption switched off, a file in its install folder):
 	// critical even when the program can't be named.
 	Strong bool
-	// How says how ABA knows which program did it ("" when it doesn't).
+	// How says how VexWard knows which program did it ("" when it doesn't).
 	How string
 	// Undo puts the change back as it was, and says what it did. Nil when
 	// there's nothing to undo (Tamper Protection blocked it).
@@ -136,7 +136,7 @@ type Access struct {
 	PID uint32
 	// Created is when that process started (a FILETIME), where the watcher
 	// knows it (0 otherwise): a program that has exited by the time the
-	// engine looks is still traced back through ABA's record of what
+	// engine looks is still traced back through VexWard's record of what
 	// started what, and its PID, perhaps someone else's by then, is never
 	// touched.
 	Created int64

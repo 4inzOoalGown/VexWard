@@ -4,7 +4,7 @@ import { h, $, clamp, fill } from './dom.js';
 import { icon3, setIcon, line, tile, COLORS } from './icons.js';
 import { t, language } from './i18n.js';
 
-// What an action said, in the app's language: ABA's own words (the CLI's,
+// What an action said, in the app's language: VexWard's own words (the CLI's,
 // in English) when the app speaks English; else the page's words, and on a
 // failure the CLI's reason after them, marked as English.
 export function words(r, okWords, badWords) {
@@ -53,7 +53,7 @@ export function toggle(on, label, onChange) {
   const set = v => { b.classList.toggle('on', v); b.setAttribute('aria-checked', v ? 'true' : 'false'); };
   if (onChange) action(b, async () => {
     const want = b.getAttribute('aria-checked') !== 'true';
-    set(want); // move at once, put it back if ABA says no
+    set(want); // move at once, put it back if VexWard says no
     if (!(await onChange(want))) set(!want);
   }); else b.disabled = true;
   b.set = set;
@@ -186,7 +186,7 @@ export function field(label, { value = '', placeholder = '', hint = '', secret =
     sync(v) { if (!dirty && document.activeElement !== input) input.value = v || ''; },
     clear() { input.value = ''; dirty = false; },
     error(w) { const bad = Array.isArray(w) ? w.length > 0 : !!w; wrap.classList.toggle('bad', bad); fill(msg, w || ''); if (bad) input.focus(); return !bad; },
-    // The page's own check (for a quick answer); ABA checks again.
+    // The page's own check (for a quick answer); VexWard checks again.
     ok() { const t = check ? check(f.value) : ''; return f.error(t); },
   };
   return f;

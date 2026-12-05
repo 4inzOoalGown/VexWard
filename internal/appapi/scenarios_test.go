@@ -205,7 +205,7 @@ func unsigned() provenance.Result { return provenance.Result{} }
 
 // ---- alerts ----
 
-// quietTouch: a signed program read a bait; ABA only noted it.
+// quietTouch: a signed program read a bait; VexWard only noted it.
 func quietTouch(id string, t time.Time, exe, signer, bait, baitName, path string) *alerts.Alert {
 	return &alerts.Alert{ID: id, Time: t, Kind: alerts.KindRead, Tier: config.TierInfo, Status: alerts.StatusNoted,
 		Title:   exe + " read a bait (looks legitimate)",
@@ -310,7 +310,7 @@ func nitroGen(sent string) *alerts.Alert {
 	return a
 }
 
-// cannotTell: ABA couldn't see whether it took anything.
+// cannotTell: VexWard couldn't see whether it took anything.
 func cannotTell() *alerts.Alert {
 	a := nitroGen(alerts.SentUnknown)
 	a.ID = "20261126-221530-c41e"
@@ -490,10 +490,10 @@ func testCatch() *alerts.Alert {
 	t := at("2026-11-20T10:00:03Z")
 	return &alerts.Alert{ID: "20261120-100003-77c2", Time: t, Kind: alerts.KindRead, Tier: config.TierCritical, Status: "resolved", Test: true,
 		Note:    "test",
-		Title:   "Test detection: aba-test-8812.exe read a bait",
+		Title:   "Test detection: vexward-test-8812.exe read a bait",
 		Summary: "unsigned program running from your Temp folder",
 		Baits:   []alerts.BaitHit{{ID: "desktop-passwords", Name: "password list on the Desktop", Access: "read", Time: t, Path: user + `\Desktop\passwords.txt`}},
-		Process: &alerts.Process{PID: 8812, Image: user + `\AppData\Local\Temp\aba-test-8812.exe`, Signature: unsigned()},
+		Process: &alerts.Process{PID: 8812, Image: user + `\AppData\Local\Temp\vexward-test-8812.exe`, Signature: unsigned()},
 		Verdict: classify.Verdict{Tier: config.TierCritical, Reasons: []string{"unsigned program running from your Temp folder"}},
 		Actions: []alerts.ActionResult{{Action: config.ActionFreeze, OK: true, Detail: "1 process(es) frozen", Time: t}},
 	}
@@ -533,7 +533,7 @@ func frozenSource(sent string) (*Source, *alerts.Alert) {
 // phoneSecrets: ntfy set up, canary tokens made.
 func ntfySecrets() *config.Secrets {
 	return &config.Secrets{
-		Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "aba-k3m9q2x7wd", Token: "tk_secret_never_shown"}},
+		Phone: config.PhoneConfig{Kind: "ntfy", Ntfy: config.NtfyConfig{Server: "https://ntfy.sh", Topic: "vexward-k3m9q2x7wd", Token: "tk_secret_never_shown"}},
 		Canary: config.CanaryConfig{Email: "sam.okafor91@gmail.com", Tokens: []config.CanaryToken{
 			{Kind: "aws_keys", Token: "SECRET-TOKEN-1", AuthToken: "SECRET-AUTH-1", ManageURL: "https://canarytokens.org/manage?token=SECRET", BaitID: "aws"},
 			{Kind: "web", Token: "SECRET-TOKEN-2", AuthToken: "SECRET-AUTH-2", ManageURL: "https://canarytokens.org/manage?token=SECRET2", BaitID: "passwords"},
@@ -613,7 +613,7 @@ func trustedSource() *Source {
 	return s
 }
 
-// browserKept: the Chrome you're using opened its fake profile; ABA left it
+// browserKept: the Chrome you're using opened its fake profile; VexWard left it
 // running and cut it off, and froze the program that put its code into it
 // (docs/browser-hijack.md). A signed program with access to it is named.
 func browserKept() (*alerts.Alert, *config.State) {

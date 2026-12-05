@@ -15,9 +15,9 @@ import (
 )
 
 // The test binary doubles as the "other program" for opens that cmd.exe can't
-// make: ABA_TEST_OPEN=<how> <this binary> <path>.
+// make: VEXWARD_TEST_OPEN=<how> <this binary> <path>.
 func TestMain(m *testing.M) {
-	if how := os.Getenv("ABA_TEST_OPEN"); how != "" {
+	if how := os.Getenv("VEXWARD_TEST_OPEN"); how != "" {
 		os.Exit(openHelper(how, os.Args[len(os.Args)-1]))
 	}
 	os.Exit(m.Run())
@@ -100,7 +100,7 @@ func mapExecuteOnly(h windows.Handle, n int) []byte {
 func helper(t *testing.T, how, path string) *exec.Cmd {
 	t.Helper()
 	c := exec.Command(os.Args[0], path)
-	c.Env = append(os.Environ(), "ABA_TEST_OPEN="+how)
+	c.Env = append(os.Environ(), "VEXWARD_TEST_OPEN="+how)
 	if err := c.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -267,7 +267,7 @@ func TestAttributeHolderIsNotTheOpener(t *testing.T) {
 	}
 }
 
-// Keeping a bait open stops ABA from guarding it. That mustn't be silent.
+// Keeping a bait open stops VexWard from guarding it. That mustn't be silent.
 func TestHeldBaitIsReported(t *testing.T) {
 	old := blockedAfter
 	blockedAfter = 2
@@ -293,7 +293,7 @@ func TestHeldBaitIsReported(t *testing.T) {
 }
 
 // While something has a bait open it can't be guarded, and an open of it
-// isn't paused. Once that program lets go (a reader ABA let through, or one
+// isn't paused. Once that program lets go (a reader VexWard let through, or one
 // that was just killed), the guard has to be back within moments, not after
 // the best part of a second.
 func TestGuardIsBackSoonAfterTheBaitIsLetGo(t *testing.T) {

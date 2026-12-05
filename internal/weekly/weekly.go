@@ -175,7 +175,7 @@ func num(n int) string {
 	return s
 }
 
-// Caught reports whether alert a is a catch, for the summary: a program ABA
+// Caught reports whether alert a is a catch, for the summary: a program VexWard
 // stopped, or rated critical; not a test, a quiet note, or what you said
 // was yours. (The app's Home counts the same way.)
 func Caught(a *alerts.Alert) bool {

@@ -1,5 +1,5 @@
-// Package watchdog is the "ABA isn't running" warning: a small check that
-// doesn't depend on ABA's own programs, so it still speaks up when the
+// Package watchdog is the "VexWard isn't running" warning: a small check that
+// doesn't depend on VexWard's own programs, so it still speaks up when the
 // service is stopped, removed, or its program was taken away (another
 // antivirus quarantining it, say). A dead service sends no alert; this does,
 // on the computer.
@@ -10,8 +10,8 @@
 // the shell on macOS, a systemd user timer with the shell on Linux. It only
 // reads the service's state and shows a message. What it runs is kept where
 // only administrators can change it (the task, the agent's and the timer's
-// files, the script next to ABA's programs), so nobody can turn it into
-// something else; anything that can remove it could remove ABA as well.
+// files, the script next to VexWard's programs), so nobody can turn it into
+// something else; anything that can remove it could remove VexWard as well.
 //
 // No phone alert yet (the owner's choice, 2026-11-29: later).
 package watchdog

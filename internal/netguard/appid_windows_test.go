@@ -14,8 +14,8 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/safefile"
 )
 
-// windowsAppID is Windows' own helper for a program's WFP app ID, which ABA
-// doesn't ship (see appIDFor). Only the tests call it, to check that ABA's
+// windowsAppID is Windows' own helper for a program's WFP app ID, which VexWard
+// doesn't ship (see appIDFor). Only the tests call it, to check that VexWard's
 // name for a program is the one WFP itself uses.
 func windowsAppID(t *testing.T, file string) string {
 	t.Helper()
@@ -54,7 +54,7 @@ func TestAppIDIsWindowsOwn(t *testing.T) {
 		if err != nil {
 			t.Fatalf("appIDFor(%s): %v", f, err)
 		}
-		// What ABA asked Windows for before: its helper, given the long
+		// What VexWard asked Windows for before: its helper, given the long
 		// name (handed a short name it keeps it, and WFP never matches).
 		if want := windowsAppID(t, paths.Long(f)); got != want {
 			t.Errorf("appIDFor(%s)\n got %q\nwant %q (Windows' own)", f, got, want)
@@ -107,14 +107,14 @@ func TestNetworkAppIDIsWindowsOwn(t *testing.T) {
 	}
 }
 
-// ABA's own program is named the plain way: through a junction (Program
+// VexWard's own program is named the plain way: through a junction (Program
 // Files moved to another drive), it's still found, and named as Windows
 // names it.
 func TestSelfAppIDThroughAJunction(t *testing.T) {
 	dir := t.TempDir()
 	real := filepath.Join(dir, "real")
 	os.Mkdir(real, 0o755)
-	exe := filepath.Join(real, "aba.exe")
+	exe := filepath.Join(real, "vexward.exe")
 	b, _ := os.ReadFile(filepath.Join(os.Getenv("SystemRoot"), `System32\whoami.exe`))
 	if err := os.WriteFile(exe, b, 0o755); err != nil {
 		t.Fatal(err)
@@ -123,7 +123,7 @@ func TestSelfAppIDThroughAJunction(t *testing.T) {
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", link, real).CombinedOutput(); err != nil {
 		t.Skipf("mklink /J: %v %s", err, out)
 	}
-	via := filepath.Join(link, "aba.exe")
+	via := filepath.Join(link, "vexward.exe")
 	if _, err := appIDFor(via); err == nil {
 		t.Log("(the safe route followed the junction?)")
 	}

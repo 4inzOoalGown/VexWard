@@ -53,7 +53,7 @@ func TestItemsAreWellFormed(t *testing.T) {
 	}
 }
 
-// The owner's card for people updated from the terminal-only ABA: the app,
+// The owner's card for people updated from the terminal-only VexWard: the app,
 // then NetShield with malware and ads ticked.
 func TestUpdatedFromOldShowsAppThenNetShield(t *testing.T) {
 	show, pass := Due("v0.11.0", State{}, nsOff)
@@ -253,7 +253,7 @@ func TestLinkIsNotFollowed(t *testing.T) {
 var updateFixture = flag.Bool("update", false, "write the page's fixture (internal/appapi/testdata/whatsnew.json) again")
 
 // The page's tests (cmd/vexward-app/uitest) show the card from this fixture:
-// what Info().whatsNew holds for someone updated from the terminal-only ABA
+// what Info().whatsNew holds for someone updated from the terminal-only VexWard
 // with NetShield and ransomware undo off. It is made from Items, so the
 // mock never drifts.
 func TestPageFixture(t *testing.T) {

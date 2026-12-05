@@ -11,7 +11,7 @@ import (
 func TestVexwardLink(t *testing.T) {
 	d := t.TempDir()
 	link := filepath.Join(d, "bin", "vexward")
-	prog := filepath.Join(d, "lib", "aba")
+	prog := filepath.Join(d, "lib", "vexward")
 	if err := linkAlias(link, prog); err != nil {
 		t.Fatal(err)
 	}
@@ -21,7 +21,7 @@ func TestVexwardLink(t *testing.T) {
 	if err := linkAlias(link, prog); err != nil {
 		t.Fatalf("second time: %v", err)
 	}
-	moved := filepath.Join(d, "lib2", "aba")
+	moved := filepath.Join(d, "lib2", "vexward")
 	if err := linkAlias(link, moved); err != nil {
 		t.Fatalf("an older link of ours: %v", err)
 	}

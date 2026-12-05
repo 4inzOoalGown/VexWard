@@ -1,8 +1,8 @@
 // Package pehash gives a Windows program's SHA-256 without its Authenticode
 // signature, so a program hashed when it was built still matches once it's
 // code-signed (installer/build signs in place when a release has signing
-// on). aba.exe carries its desktop app's digest from the release build
-// (install.appSHA256) and installs only an aba-app.exe that matches it.
+// on). vexward.exe carries its desktop app's digest from the release build
+// (install.appSHA256) and installs only an vexward-app.exe that matches it.
 package pehash
 
 import (

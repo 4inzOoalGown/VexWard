@@ -8,7 +8,7 @@ import (
 )
 
 // The desktop app on macOS and Linux (docs/app-unix.md): a release file of
-// its own (aba-app_<tag>_<os>_<arch>), in the same signed checksum list as
+// its own (vexward-app_<tag>_<os>_<arch>), in the same signed checksum list as
 // the program.
 
 func installedApp() string            { return paths.InstalledApp() }

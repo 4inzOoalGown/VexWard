@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// runJSON runs aba with args the way the desktop app does and returns its
+// runJSON runs vexward with args the way the desktop app does and returns its
 // exit code and every line it printed.
 func runJSON(t *testing.T, args ...string) (int, []string) {
 	t.Helper()
@@ -22,7 +22,7 @@ func runJSON(t *testing.T, args ...string) (int, []string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	os.Args = append([]string{"aba"}, args...)
+	os.Args = append([]string{"vexward"}, args...)
 	os.Stdout = w
 	code := Execute()
 	w.Close()

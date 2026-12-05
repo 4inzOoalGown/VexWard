@@ -20,7 +20,7 @@
     "#1": {
       "0409": {
         "identity": {
-          "name": "ABA.App",
+          "name": "VexWard.App",
           "version": "0.0.0.0"
         },
         "description": "VexWard",
@@ -53,8 +53,8 @@
             "CompanyName": "4inzOoalGown",
             "ProductName": "VexWard",
             "FileDescription": "VexWard app",
-            "InternalName": "aba-app",
-            "OriginalFilename": "aba-app.exe",
+            "InternalName": "vexward-app",
+            "OriginalFilename": "vexward-app.exe",
             "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors, 2026 4inzOoalGown. MIT License.",
             "Comments": "Free, open-source tripwire for infostealers: the desktop app. Source code and release checksums: https://github.com/4inzOoalGown/VexWard",
             "ProductVersion": "0.0.0",

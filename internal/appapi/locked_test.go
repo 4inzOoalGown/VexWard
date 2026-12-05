@@ -13,7 +13,7 @@ import (
 )
 
 // The locked view is built from config.Public only: nothing in it may name
-// a bait, a path, a program or how ABA responds.
+// a bait, a path, a program or how VexWard responds.
 func TestLockedLeaksNothing(t *testing.T) {
 	src, a := frozenSource(alerts.SentSome)
 	cfg := baseConfig()
@@ -138,7 +138,7 @@ func TestLockedAgreesWithHome(t *testing.T) {
 		if home != c.state || l.State != c.state || l.SomethingFrozen != (c.state == "frozen") {
 			t.Errorf("%s: Home %q, locked %q (somethingFrozen %v), want %q", c.name, home, l.State, l.SomethingFrozen, c.state)
 		}
-		// "ABA caught something: an administrator needs to decide" only when Home has something waiting
+		// "VexWard caught something: an administrator needs to decide" only when Home has something waiting
 		if l.OpenAlerts != len(sn.Waiting) {
 			t.Errorf("%s: locked view says %d waiting, Home %d", c.name, l.OpenAlerts, len(sn.Waiting))
 		}

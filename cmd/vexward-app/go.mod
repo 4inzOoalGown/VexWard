@@ -40,7 +40,7 @@ require (
 
 // The app is a module of its own so that Wails and its dependencies stay out
 // of the CLI's and the service's build (and out of go.mod at the root); it
-// uses the rest of ABA from this checkout.
+// uses the rest of VexWard from this checkout.
 replace github.com/4inzOoalGown/VexWard => ../..
 
 // As in the root go.mod (replace directives of a dependency don't apply).

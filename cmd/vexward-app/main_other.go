@@ -1,6 +1,6 @@
 //go:build !windows && !linux && !darwin
 
-// Command aba-app is ABA's desktop app. Only Windows for now (phase 0);
+// Command vexward-app is VexWard's desktop app. Only Windows for now (phase 0);
 // macOS and Linux need a security design of their own.
 package main
 
@@ -10,6 +10,6 @@ import (
 )
 
 func main() {
-	fmt.Fprintln(os.Stderr, "aba-app: Windows only for now")
+	fmt.Fprintln(os.Stderr, "vexward-app: Windows only for now")
 	os.Exit(1)
 }

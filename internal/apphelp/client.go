@@ -39,7 +39,7 @@ func (c *Client) HasTicket() bool {
 	return c.Ticket != ""
 }
 
-// ErrNoService: nothing answers on the socket (ABA isn't running).
+// ErrNoService: nothing answers on the socket (VexWard isn't running).
 var ErrNoService = errors.New("VexWard's service isn't answering")
 
 func (c *Client) socket() string {

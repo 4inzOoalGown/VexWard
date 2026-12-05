@@ -4,12 +4,12 @@
 ; This is a front end for VexWard's own installer, not a second one. It asks no
 ; questions: it runs
 ;
-;     aba.exe install --yes --keep-settings ...
+;     vexward.exe install --yes --keep-settings ...
 ;
 ; which protects the PC with the recommended baits, the Balanced response and
 ; automatic updates. The optional extras (phone alerts, the clipboard and
 ; miner traps, NetShield) stay off: the VexWard app's welcome tour offers them
-; the first time it opens, which is what Setup's last page does (aba install
+; the first time it opens, which is what Setup's last page does (vexward install
 ; leaves it what to ask: internal/tour). Ransomware undo stays off too and is
 ; never offered: it uses disk space, so it's turned on in the app's
 ; Settings > Undo only. Options on
@@ -21,21 +21,21 @@
 ; Program Files, creates the service, plants the baits, and adds its own entry
 ; to Windows' "Installed apps" list and the Start menu. So this program
 ; installs no files and registers no uninstaller: uninstalling is always
-; `aba uninstall`, whichever way VexWard was installed. (While it runs, it keeps
+; `vexward uninstall`, whichever way VexWard was installed. (While it runs, it keeps
 ; what it runs in a folder of its own in Program Files: see Stage.)
 ;
 ; Build it with `go run ./installer/build` (see installer/README.md), which
 ; passes these:
 ;
-;   /DAppVersion=v1.2.3         the version of the aba.exe inside
+;   /DAppVersion=v1.2.3         the version of the vexward.exe inside
 ;   /DAppVersionNumeric=1.2.3   the same as numbers, for the file properties
-;   /DBinDir=<folder>           holds aba-amd64.exe and aba-arm64.exe, and the
-;                               desktop app: aba-app-amd64.exe, aba-app-arm64.exe
+;   /DBinDir=<folder>           holds vexward-amd64.exe and vexward-arm64.exe, and the
+;                               desktop app: vexward-app-amd64.exe, vexward-app-arm64.exe
 ;   /DSha256_<file>_<arch>=...  the SHA-256 of each file in BinDir, and
 ;   /DSha256_pools=...          of miner-pools.txt: Setup checks its copies
-;                               against them before running anything (RunAba)
+;                               against them before running anything (RunVexWard)
 ;   /DOutDir=<folder>           where VexWard-Setup.exe goes
-;   /DPreview                   a look-only build: it carries no aba.exe and
+;   /DPreview                   a look-only build: it carries no vexward.exe and
 ;                               can't install anything (see README.md)
 
 #ifndef AppVersion
@@ -51,18 +51,18 @@
   #ifndef BinDir
     #error BinDir is not set. Build with: go run ./installer/build
   #endif
-  #if !FileExists(AddBackslash(BinDir) + "aba-amd64.exe") || !FileExists(AddBackslash(BinDir) + "aba-arm64.exe")
-    #error BinDir must hold aba-amd64.exe and aba-arm64.exe
+  #if !FileExists(AddBackslash(BinDir) + "vexward-amd64.exe") || !FileExists(AddBackslash(BinDir) + "vexward-arm64.exe")
+    #error BinDir must hold vexward-amd64.exe and vexward-arm64.exe
   #endif
-  #if !FileExists(AddBackslash(BinDir) + "aba-app-amd64.exe") || !FileExists(AddBackslash(BinDir) + "aba-app-arm64.exe")
-    #error BinDir must hold aba-app-amd64.exe and aba-app-arm64.exe
+  #if !FileExists(AddBackslash(BinDir) + "vexward-app-amd64.exe") || !FileExists(AddBackslash(BinDir) + "vexward-app-arm64.exe")
+    #error BinDir must hold vexward-app-amd64.exe and vexward-app-arm64.exe
   #endif
-  #if !Defined(Sha256_aba_amd64) || !Defined(Sha256_aba_arm64) || !Defined(Sha256_aba_app_amd64) || !Defined(Sha256_aba_app_arm64) || !Defined(Sha256_pools)
+  #if !Defined(Sha256_vexward_amd64) || !Defined(Sha256_vexward_arm64) || !Defined(Sha256_vexward_app_amd64) || !Defined(Sha256_vexward_app_arm64) || !Defined(Sha256_pools)
     #error The files' SHA-256 aren't set. Build with: go run ./installer/build
   #endif
 #endif
 
-; The miner trap's list of mining pools: plain data, installed next to aba.exe
+; The miner trap's list of mining pools: plain data, installed next to vexward.exe
 ; (internal/minertrap/pools.go says why it isn't inside the program).
 #define PoolsFile "..\internal\minertrap\miner-pools.txt"
 #ifndef Preview
@@ -75,8 +75,10 @@
 #define AppURL "https://github.com/4inzOoalGown/VexWard"
 ; Where VexWard puts itself (internal/paths). Low-profile names, on purpose.
 #define ProgramDir "{commonpf}\File Access Monitor"
-#define InstalledExe ProgramDir + "\aba.exe"
-#define InstalledApp ProgramDir + "\aba-app.exe"
+#define InstalledExe ProgramDir + "\vexward.exe"
+#define InstalledApp ProgramDir + "\vexward-app.exe"
+; before v0.12.4 the command was only aba.exe
+#define LegacyExe ProgramDir + "\aba.exe"
 #define DataDir "{commonappdata}\FileAccessMonitor"
 
 [Setup]
@@ -128,13 +130,13 @@ WizardImageFile=art\welcome-202.png,art\welcome-269.png,art\welcome-336.png,art\
 WizardImageBackColor=#0b0c0b
 WizardSmallImageFile=art\header-58.png,art\header-77.png,art\header-97.png,art\header-116.png,art\header-159.png
 WizardSmallImageBackColor=none
-SetupIconFile=art\aba-setup.ico
+SetupIconFile=art\vexward-setup.ico
 DisableWelcomePage=no
 DisableReadyPage=yes
 ShowLanguageDialog=no
 SetupMutex=ABA-Setup-Running,Global\ABA-Setup-Running
 Compression=lzma2/max
-; Each aba.exe is compressed on its own: only one of them is ever unpacked.
+; Each vexward.exe is compressed on its own: only one of them is ever unpacked.
 SolidCompression=no
 
 ; Setup speaks the language Windows is shown in (LanguageDetectionMethod's
@@ -152,32 +154,32 @@ Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 
 #ifndef Preview
 [Files]
-; Byte for byte the aba_<version>_windows_<arch>.exe files of the same release.
-Source: "{#AddBackslash(BinDir)}aba-amd64.exe"; Flags: dontcopy
-Source: "{#AddBackslash(BinDir)}aba-arm64.exe"; Flags: dontcopy
-; aba install puts it in place, from next to the aba.exe it runs.
+; Byte for byte the vexward_<version>_windows_<arch>.exe files of the same release.
+Source: "{#AddBackslash(BinDir)}vexward-amd64.exe"; Flags: dontcopy
+Source: "{#AddBackslash(BinDir)}vexward-arm64.exe"; Flags: dontcopy
+; vexward install puts it in place, from next to the vexward.exe it runs.
 Source: "{#PoolsFile}"; Flags: dontcopy
-; The desktop app, byte for byte the aba-app_<version>_windows_<arch>.exe
-; files; aba install puts it next to aba.exe, from next to the aba.exe it runs.
-Source: "{#AddBackslash(BinDir)}aba-app-amd64.exe"; Flags: dontcopy
-Source: "{#AddBackslash(BinDir)}aba-app-arm64.exe"; Flags: dontcopy
+; The desktop app, byte for byte the vexward-app_<version>_windows_<arch>.exe
+; files; vexward install puts it next to vexward.exe, from next to the vexward.exe it runs.
+Source: "{#AddBackslash(BinDir)}vexward-app-amd64.exe"; Flags: dontcopy
+Source: "{#AddBackslash(BinDir)}vexward-app-arm64.exe"; Flags: dontcopy
 
 [Run]
 ; Offered on the last page. A first install opens the app: its welcome tour
 ; shows VexWard, offers the extras Setup left off, and ends with the safe test.
 ; The app needs administrator rights, which Setup has: it opens without
 ; another prompt.
-Filename: "{#InstalledApp}"; Description: "{cm:AbaOpen}"; Flags: postinstall nowait skipifsilent runascurrentuser; Check: AppReady and Fresh
-Filename: "{#InstalledApp}"; Description: "{cm:AbaOpen}"; Flags: postinstall nowait skipifsilent unchecked runascurrentuser; Check: AppReady and not Fresh
+Filename: "{#InstalledApp}"; Description: "{cm:VexWardOpen}"; Flags: postinstall nowait skipifsilent runascurrentuser; Check: AppReady and Fresh
+Filename: "{#InstalledApp}"; Description: "{cm:VexWardOpen}"; Flags: postinstall nowait skipifsilent unchecked runascurrentuser; Check: AppReady and not Fresh
 ; Without the app (or WebView2): the safe test in a terminal window
 ; (--elevated-pause keeps it open to read the result), and the dashboard.
-Filename: "{#InstalledExe}"; Parameters: "test --elevated-pause"; Description: "{cm:AbaRunTest}"; Flags: postinstall nowait skipifsilent runascurrentuser; Check: not AppReady
-Filename: "{#InstalledExe}"; Description: "{cm:AbaDashboard}"; Flags: postinstall nowait skipifsilent unchecked; Check: not AppReady
+Filename: "{#InstalledExe}"; Parameters: "test --elevated-pause"; Description: "{cm:VexWardRunTest}"; Flags: postinstall nowait skipifsilent runascurrentuser; Check: not AppReady
+Filename: "{#InstalledExe}"; Description: "{cm:VexWardDashboard}"; Flags: postinstall nowait skipifsilent unchecked; Check: not AppReady
 #else
 [Run]
 ; Look-only build: the same boxes, wired to nothing.
-Filename: "{sys}\cmd.exe"; Parameters: "/c rem"; Description: "{cm:AbaOpen}"; Flags: postinstall nowait skipifsilent runhidden; Check: AppReady
-Filename: "{sys}\cmd.exe"; Parameters: "/c rem"; Description: "{cm:AbaRunTest}"; Flags: postinstall nowait skipifsilent runhidden; Check: not AppReady
+Filename: "{sys}\cmd.exe"; Parameters: "/c rem"; Description: "{cm:VexWardOpen}"; Flags: postinstall nowait skipifsilent runhidden; Check: AppReady
+Filename: "{sys}\cmd.exe"; Parameters: "/c rem"; Description: "{cm:VexWardRunTest}"; Flags: postinstall nowait skipifsilent runhidden; Check: not AppReady
 #endif
 
 [Code]
@@ -198,14 +200,14 @@ const
 var
   // What's on this PC already (worked out once, in InitializeSetup).
   Existing: Boolean;        // VexWard is set up here: keep its settings, change nothing
-  ExistingVersion: String;  // '' if there is no aba.exe, '?' if it wouldn't say
+  ExistingVersion: String;  // '' if there is no vexward.exe, '?' if it wouldn't say
   IsUpgrade: Boolean;       // the installed version is older than this one
 
   ChangesLink: TNewStaticText; // "What Setup changes on your PC", on the first page
   ProgressPage: TOutputProgressWizardPage;
   NeedWebView2: Boolean;    // no machine-wide WebView2 runtime (worked out in InitializeSetup)
 
-  // Filled in while aba.exe install runs.
+  // Filled in while vexward.exe install runs.
   StepsDone, StepsExpected: Integer;
   LastStepLine: String;  // the last "<mark> <step> <detail>" line
   Warnings: String;      // steps that didn't work but don't stop setup
@@ -227,7 +229,7 @@ begin
 end;
 
 // OnlyChars reports whether S is 1 to MaxLen characters, all of them in Allowed.
-// Every answer that ends up on aba.exe's command line goes through this, so
+// Every answer that ends up on vexward.exe's command line goes through this, so
 // nothing typed into Setup (or passed to it) can add or change an option.
 function OnlyChars(const S, Allowed: String; MaxLen: Integer): Boolean;
 var
@@ -332,7 +334,7 @@ begin
   Result := ExpandConstant('{#ProgramDir}');
 end;
 
-// InstalledVersion asks the installed aba.exe for its version ("A Better
+// InstalledVersion asks the installed vexward.exe for its version ("A Better
 // Antivirus v1.2.3"). It lives in Program Files, which only administrators can
 // change, and --version needs no rights and changes nothing.
 function InstalledVersion: String;
@@ -344,6 +346,8 @@ begin
   Result := '';
   Exe := ExpandConstant('{#InstalledExe}');
   if not FileExists(Exe) then
+    Exe := ExpandConstant('{#LegacyExe}');
+  if not FileExists(Exe) then
     Exit;
   Result := '?';
   try
@@ -354,7 +358,7 @@ begin
         Result := Copy(Line, RPos(' ', Line) + 1, Length(Line));
     end;
   except
-    Log('Could not ask the installed aba.exe for its version: ' + GetExceptionMessage);
+    Log('Could not ask the installed vexward.exe for its version: ' + GetExceptionMessage);
   end;
 end;
 
@@ -413,7 +417,7 @@ end;
 // programs it doesn't know, and VexWard's aren't signed yet.
 function AppControlText: String;
 begin
-  Result := CustomMessage('AbaAppControl');
+  Result := CustomMessage('VexWardAppControl');
 end;
 
 // AppControlCheck runs before anything else: S mode can't run VexWard at all,
@@ -435,14 +439,14 @@ begin
 #endif
   Log('Smart App Control: ' + IntToStr(SacState) + ' (0 off, 1 on, 2 evaluating). S mode: ' + YesNo(SMode) + '.');
   if SMode then begin
-    SuppressibleMsgBox(CustomMessage('AbaSMode'), mbError, MB_OK, IDOK);
+    SuppressibleMsgBox(CustomMessage('VexWardSMode'), mbError, MB_OK, IDOK);
     Log('Stopping: S mode.');
     Result := False;
     Exit;
   end;
   if SacState = 1 then begin
     // Asked, not stopped: Windows may know VexWard by now. A silent install tries.
-    if SuppressibleMsgBox(CustomMessage('AbaSacAsk'),
+    if SuppressibleMsgBox(CustomMessage('VexWardSacAsk'),
          mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDYES) <> IDYES then begin
       Log('Stopping: Smart App Control is on and trying anyway was not chosen.');
       Result := False;
@@ -478,7 +482,7 @@ begin
   NeedWebView2 := Lowercase(Param('PREVIEWWEBVIEW2', 'there')) = 'missing';
 #else
   // VexWard counts as set up when its settings file exists (the same test VexWard
-  // itself uses). `aba uninstall` removes that file.
+  // itself uses). `vexward uninstall` removes that file.
   Existing := FileExists(ExpandConstant('{#DataDir}\config.json'));
   ExistingVersion := InstalledVersion;
   NeedWebView2 := MachineWebView2 = '';
@@ -487,12 +491,12 @@ begin
   Log('Already set up: ' + YesNo(Existing) + '. Installed version: "' + ExistingVersion + '". This installer: ' + BundledVersion + '.');
 
   if ExistingVersion = '' then
-    Exit; // no aba.exe on this PC: nothing to compare with
+    Exit; // no vexward.exe on this PC: nothing to compare with
 
   Order := CompareVersions(ExistingVersion, BundledVersion, Comparable);
   if Comparable and (Order > 0) then begin
     // Never replace a newer version with an older one.
-    SuppressibleMsgBox(FmtMessage(CustomMessage('AbaNewer'), [ExistingVersion, BundledVersion]), mbInformation, MB_OK, IDOK);
+    SuppressibleMsgBox(FmtMessage(CustomMessage('VexWardNewer'), [ExistingVersion, BundledVersion]), mbInformation, MB_OK, IDOK);
     Log('Stopping: the installed version is newer.');
     Result := False;
     Exit;
@@ -500,7 +504,7 @@ begin
   if not Comparable and (ExistingVersion <> BundledVersion) then begin
     // A development build on one side or the other. Don't guess: ask. With
     // message boxes switched off (a silent install) the answer is No.
-    if SuppressibleMsgBox(FmtMessage(CustomMessage('AbaCantCompare'), [ExistingVersion, BundledVersion]),
+    if SuppressibleMsgBox(FmtMessage(CustomMessage('VexWardCantCompare'), [ExistingVersion, BundledVersion]),
          mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) <> IDYES then begin
       Log('Stopping: the versions can''t be compared and replacing was not confirmed.');
       Result := False;
@@ -520,7 +524,7 @@ end;
 // ---- what Setup passes on ----
 // Setup asks nothing. Whatever is on its command line (for IT: silent
 // installs, but a double-click with options counts the same) is passed on;
-// what isn't, aba install leaves off, and the app's welcome tour asks.
+// what isn't, vexward install leaves off, and the app's welcome tour asks.
 
 // WantWebView2: Setup fetches WebView2 for the app when it's missing, unless
 // /WEBVIEW2=0.
@@ -564,10 +568,10 @@ begin
   Result := Param('LEARNING', '0');
 end;
 
-// AbaArguments is the command line for aba.exe install. --keep-settings is
+// VexWardArguments is the command line for vexward.exe install. --keep-settings is
 // always there: if VexWard turns out to be set up already, it keeps what it has
 // and the rest is ignored, so Setup can never reset anyone's settings.
-function AbaArguments: String;
+function VexWardArguments: String;
 begin
   Result := 'install --yes --keep-settings --preset ' + ParamPreset + ' --learning ' + ParamLearning;
   // Automatic updates are on unless /AUTOUPDATE=0 (given: the tour doesn't ask).
@@ -598,39 +602,39 @@ begin
   Result := '';
   P := ParamPreset;
   if (P <> 'alert') and (P <> 'balanced') and (P <> 'strict') then
-    Result := CustomMessage('AbaOptPreset');
+    Result := CustomMessage('VexWardOptPreset');
   if not OnlyChars(ParamLearning, '0123456789', 3) then
-    Result := CustomMessage('AbaOptLearning');
+    Result := CustomMessage('VexWardOptLearning');
   P := Param('AUTOUPDATE', '');
   if (P <> '') and (P <> '0') and (P <> '1') then
-    Result := CustomMessage('AbaOptAutoupdate');
+    Result := CustomMessage('VexWardOptAutoupdate');
   P := Param('CLIPPERS', '');
   if (P <> '') and (P <> '0') and (P <> '1') then
-    Result := CustomMessage('AbaOptClippers');
+    Result := CustomMessage('VexWardOptClippers');
   P := Param('MINERS', '');
   if (P <> '') and (P <> '0') and (P <> '1') then
-    Result := CustomMessage('AbaOptMiners');
+    Result := CustomMessage('VexWardOptMiners');
   P := Param('UNDO', '');
   if (P <> '') and (P <> '0') and (P <> '1') then
-    Result := CustomMessage('AbaOptUndo');
+    Result := CustomMessage('VexWardOptUndo');
   P := ShieldParam;
   if (P <> '') and not OnlyChars(P, 'abcdefghijklmnopqrstuvwxyz,', 200) then
-    Result := CustomMessage('AbaOptNetshield');
+    Result := CustomMessage('VexWardOptNetshield');
   P := Param('WEBVIEW2', '1');
   if (P <> '0') and (P <> '1') then
-    Result := CustomMessage('AbaOptWebview2');
+    Result := CustomMessage('VexWardOptWebview2');
   P := Param('NTFYTOPIC', '');
   if (P <> '') and not ValidTopic(P) then
-    Result := CustomMessage('AbaOptNtfy');
+    Result := CustomMessage('VexWardOptNtfy');
   P := Param('CANARYEMAIL', '');
   if (P <> '') and (not OnlyChars(P, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@._+-', 254) or (Pos('@', P) < 2) or (P[1] = '-')) then
-    Result := CustomMessage('AbaOptCanary');
+    Result := CustomMessage('VexWardOptCanary');
   P := Param('BAITS', '');
   if (P <> '') and (not OnlyChars(P, 'abcdefghijklmnopqrstuvwxyz0123456789-,', 2000) or (P[1] = '-')) then
-    Result := CustomMessage('AbaOptBaits');
+    Result := CustomMessage('VexWardOptBaits');
   P := Param('USER', '');
   if (P <> '') and (not OnlyChars(P, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ._-@\', 104) or (P[1] = '-')) then
-    Result := CustomMessage('AbaOptUser');
+    Result := CustomMessage('VexWardOptUser');
 end;
 
 // ---- what changes ----
@@ -669,18 +673,18 @@ end;
 function ChangesText: String;
 begin
   Result := '{\rtf1\ansi ' +
-    RtfText(CustomMessage('AbaChIntro')) + '\par\par ' +
-    RtfItem(CustomMessage('AbaChProgram'), FmtMessage(CustomMessage('AbaChProgramText'), [ProgramDir])) +
-    RtfItem(CustomMessage('AbaChService'), CustomMessage('AbaChServiceText')) +
-    RtfItem(CustomMessage('AbaChBaits'), CustomMessage('AbaChBaitsText')) +
-    RtfItem(CustomMessage('AbaChSetting'), CustomMessage('AbaChSettingText')) +
-    RtfItem(CustomMessage('AbaChData'), FmtMessage(CustomMessage('AbaChDataText'), [ExpandConstant('{#DataDir}')])) +
-    RtfItem(CustomMessage('AbaChStart'), CustomMessage('AbaChStartText')) +
-    RtfItem(CustomMessage('AbaChFirewall'), CustomMessage('AbaChFirewallText')) +
-    RtfItem(CustomMessage('AbaChPools'), CustomMessage('AbaChPoolsText')) +
-    RtfItem(CustomMessage('AbaChDns'), CustomMessage('AbaChDnsText')) +
-    RtfItem(CustomMessage('AbaChNet'), CustomMessage('AbaChNetText')) +
-    RtfText(CustomMessage('AbaChOutro')) + '\par }';
+    RtfText(CustomMessage('VexWardChIntro')) + '\par\par ' +
+    RtfItem(CustomMessage('VexWardChProgram'), FmtMessage(CustomMessage('VexWardChProgramText'), [ProgramDir])) +
+    RtfItem(CustomMessage('VexWardChService'), CustomMessage('VexWardChServiceText')) +
+    RtfItem(CustomMessage('VexWardChBaits'), CustomMessage('VexWardChBaitsText')) +
+    RtfItem(CustomMessage('VexWardChSetting'), CustomMessage('VexWardChSettingText')) +
+    RtfItem(CustomMessage('VexWardChData'), FmtMessage(CustomMessage('VexWardChDataText'), [ExpandConstant('{#DataDir}')])) +
+    RtfItem(CustomMessage('VexWardChStart'), CustomMessage('VexWardChStartText')) +
+    RtfItem(CustomMessage('VexWardChFirewall'), CustomMessage('VexWardChFirewallText')) +
+    RtfItem(CustomMessage('VexWardChPools'), CustomMessage('VexWardChPoolsText')) +
+    RtfItem(CustomMessage('VexWardChDns'), CustomMessage('VexWardChDnsText')) +
+    RtfItem(CustomMessage('VexWardChNet'), CustomMessage('VexWardChNetText')) +
+    RtfText(CustomMessage('VexWardChOutro')) + '\par }';
 end;
 
 
@@ -725,10 +729,10 @@ var
 begin
   Form := CreateCustomForm(ScaleX(560), ScaleY(460), False, True);
   try
-    Form.Caption := CustomMessage('AbaChTitle');
+    Form.Caption := CustomMessage('VexWardChTitle');
     CloseButton := TNewButton.Create(Form);
     CloseButton.Parent := Form;
-    CloseButton.Caption := CustomMessage('AbaClose');
+    CloseButton.Caption := CustomMessage('VexWardClose');
     CloseButton.ModalResult := mrOk;
     CloseButton.Default := True;
     CloseButton.Cancel := True;
@@ -757,21 +761,21 @@ procedure InitializeWizard;
 begin
   // ---- welcome: the only page before Setup works ----
   if not Existing then begin
-    WizardForm.WelcomeLabel2.Caption := CustomMessage('AbaWelcome') + #13#10#13#10;
+    WizardForm.WelcomeLabel2.Caption := CustomMessage('VexWardWelcome') + #13#10#13#10;
     if NeedWebView2 and WantWebView2 then
-      WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + CustomMessage('AbaNeedWebView2') + #13#10#13#10;
-    WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + FmtMessage(CustomMessage('AbaWelcomeEnd'), [BundledVersion]);
+      WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + CustomMessage('VexWardNeedWebView2') + #13#10#13#10;
+    WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + FmtMessage(CustomMessage('VexWardWelcomeEnd'), [BundledVersion]);
   end else begin
     if IsUpgrade then begin
-      WizardForm.WelcomeLabel1.Caption := CustomMessage('AbaUpdateTitle');
-      WizardForm.WelcomeLabel2.Caption := FmtMessage(CustomMessage('AbaUpdateText'), [ExistingVersion, BundledVersion]);
+      WizardForm.WelcomeLabel1.Caption := CustomMessage('VexWardUpdateTitle');
+      WizardForm.WelcomeLabel2.Caption := FmtMessage(CustomMessage('VexWardUpdateText'), [ExistingVersion, BundledVersion]);
     end else begin
-      WizardForm.WelcomeLabel1.Caption := CustomMessage('AbaRepairTitle');
-      WizardForm.WelcomeLabel2.Caption := CustomMessage('AbaRepairText');
+      WizardForm.WelcomeLabel1.Caption := CustomMessage('VexWardRepairTitle');
+      WizardForm.WelcomeLabel2.Caption := CustomMessage('VexWardRepairText');
     end;
-    WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + #13#10#13#10 + CustomMessage('AbaKeep');
+    WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + #13#10#13#10 + CustomMessage('VexWardKeep');
     if NeedWebView2 and WantWebView2 then
-      WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + #13#10#13#10 + CustomMessage('AbaNeedWebView2');
+      WizardForm.WelcomeLabel2.Caption := WizardForm.WelcomeLabel2.Caption + #13#10#13#10 + CustomMessage('VexWardNeedWebView2');
   end;
 
   // "What Setup changes on your PC": a link under the text (placed in
@@ -779,7 +783,7 @@ begin
   // changes nothing new.
   ChangesLink := TNewStaticText.Create(WizardForm);
   ChangesLink.Parent := WizardForm.WelcomePage;
-  ChangesLink.Caption := CustomMessage('AbaChTitle');
+  ChangesLink.Caption := CustomMessage('VexWardChTitle');
   ChangesLink.Cursor := crHand;
   ChangesLink.Font.Style := [fsUnderline];
   ChangesLink.TabStop := True;
@@ -790,8 +794,8 @@ begin
     ChangesLink.Font.Color := $FFDBA6; // VexWard's ice blue, #a6dbff, written blue-green-red
   end;
 
-  // ---- progress, shown while aba.exe works ----
-  ProgressPage := CreateOutputProgressPage(CustomMessage('AbaProgressTitle'), CustomMessage('AbaProgressText'));
+  // ---- progress, shown while vexward.exe works ----
+  ProgressPage := CreateOutputProgressPage(CustomMessage('VexWardProgressTitle'), CustomMessage('VexWardProgressText'));
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -803,14 +807,14 @@ begin
     // (Also reached on a silent install, before anything is done.)
     Problem := CheckParameters;
     if Problem <> '' then begin
-      SuppressibleMsgBox(FmtMessage(CustomMessage('AbaBadOption'), [Problem]), mbError, MB_OK, IDOK);
+      SuppressibleMsgBox(FmtMessage(CustomMessage('VexWardBadOption'), [Problem]), mbError, MB_OK, IDOK);
       Log('Stopping: ' + Problem);
       Result := False;
     end;
   end;
 end;
 
-// ---- running aba.exe install ----
+// ---- running vexward.exe install ----
 
 // StepLine picks VexWard's step lines out of its output. Each step prints one line
 // when it's done: a mark, a space, then the step and what it did:
@@ -843,15 +847,15 @@ begin
   StepsDone := StepsDone + 1;
   if StepsDone > StepsExpected then
     StepsExpected := StepsDone;
-  ProgressPage.SetText(CustomMessage('AbaDoneSoFar'), Rest);
+  ProgressPage.SetText(CustomMessage('VexWardDoneSoFar'), Rest);
   ProgressPage.SetProgress(StepsDone, StepsExpected + 1);
 end;
 
-procedure OnAbaOutput(const S: String; const Error, FirstLine: Boolean);
+procedure OnVexWardOutput(const S: String; const Error, FirstLine: Boolean);
 var
   Mark, Rest: String;
 begin
-  Log('aba: ' + S);
+  Log('vexward: ' + S);
   if Error or not StepLine(S, Mark, Rest) then
     Exit;
   LastStepLine := Rest;
@@ -866,14 +870,14 @@ end;
 #ifdef Preview
 // Look-only build: play back what a real run prints. Nothing is executed.
 // /PREVIEWRESULT=ok|warn|fail picks the ending.
-function RunAba(var Problem: String): Boolean;
+function RunVexWard(var Problem: String): Boolean;
 var
   Lines: TArrayOfString;
   I: Integer;
   Ending, Ok, Bad: String;
 begin
   Ending := Lowercase(Param('PREVIEWRESULT', 'ok'));
-  Log('A real build would run: aba.exe ' + AbaArguments);
+  Log('A real build would run: vexward.exe ' + VexWardArguments);
   SetArrayLength(Lines, 9);
   // The marks VexWard prints: a tick and a cross.
   Ok := #$2713;
@@ -895,7 +899,7 @@ begin
     Lines[8] := Ok + ' Optional extras phone alerts, the clipboard and miner traps, NetShield and updates: the app asks when it opens';
   for I := 0 to GetArrayLength(Lines) - 1 do begin
     Sleep(350);
-    OnAbaOutput(Lines[I], False, I = 0);
+    OnVexWardOutput(Lines[I], False, I = 0);
     if (Ending = 'fail') and (I = 6) then
       Break;
   end;
@@ -925,7 +929,7 @@ var
   F: TFindRec;
   Dir: String;
 begin
-  if not FindFirst(ExpandConstant('{commonpf}\ABA Setup *'), F) then
+  if not FindFirst(ExpandConstant('{commonpf}\VexWard Setup *'), F) then
     Exit;
   try
     repeat
@@ -955,8 +959,8 @@ begin
     if BCryptGenRandom(0, R, 4, 2 { use the system's preferred generator }) <> 0 then
       Exit;
     // CreateDir fails if it's there already: always a folder Setup made.
-    if CreateDir(ExpandConstant('{commonpf}\ABA Setup ') + IntToStr(Integer(R and $7FFFFFFF))) then begin
-      StageDir := ExpandConstant('{commonpf}\ABA Setup ') + IntToStr(Integer(R and $7FFFFFFF));
+    if CreateDir(ExpandConstant('{commonpf}\VexWard Setup ') + IntToStr(Integer(R and $7FFFFFFF))) then begin
+      StageDir := ExpandConstant('{commonpf}\VexWard Setup ') + IntToStr(Integer(R and $7FFFFFFF));
       Log('Setup''s own folder: ' + StageDir);
       Result := True;
       Exit;
@@ -987,7 +991,7 @@ begin
     DelTree(StageDir, True, True, True);
 end;
 
-function RunAba(var Problem: String): Boolean;
+function RunVexWard(var Problem: String): Boolean;
 var
   Arch, Name, Exe: String;
   Code: Integer;
@@ -998,47 +1002,47 @@ begin
     Arch := 'arm64'
   else
     Arch := 'amd64';
-  Name := 'aba-' + Arch + '.exe';
+  Name := 'vexward-' + Arch + '.exe';
   try
     ExtractTemporaryFile(Name);
     ExtractTemporaryFile('miner-pools.txt');
-    ExtractTemporaryFile('aba-app-' + Arch + '.exe');
+    ExtractTemporaryFile('vexward-app-' + Arch + '.exe');
     if IsArm64 then begin
-      Stage(Name, Name, '{#Sha256_aba_arm64}');
-      // The app, named the way aba install looks for it (next to aba.exe).
-      Stage('aba-app-' + Arch + '.exe', 'aba-app.exe', '{#Sha256_aba_app_arm64}');
+      Stage(Name, Name, '{#Sha256_vexward_arm64}');
+      // The app, named the way vexward install looks for it (next to vexward.exe).
+      Stage('vexward-app-' + Arch + '.exe', 'vexward-app.exe', '{#Sha256_vexward_app_arm64}');
     end else begin
-      Stage(Name, Name, '{#Sha256_aba_amd64}');
-      Stage('aba-app-' + Arch + '.exe', 'aba-app.exe', '{#Sha256_aba_app_amd64}');
+      Stage(Name, Name, '{#Sha256_vexward_amd64}');
+      Stage('vexward-app-' + Arch + '.exe', 'vexward-app.exe', '{#Sha256_vexward_app_amd64}');
     end;
     Stage('miner-pools.txt', 'miner-pools.txt', '{#Sha256_pools}');
   except
-    Problem := FmtMessage(CustomMessage('AbaCantUnpack'), [GetExceptionMessage]);
+    Problem := FmtMessage(CustomMessage('VexWardCantUnpack'), [GetExceptionMessage]);
     Exit;
   end;
   Exe := StageDir + '\' + Name;
   Log('Running ' + Name + ' install (already set up: ' + YesNo(Existing) + ')');
   try
-    if not ExecAndLogOutput(Exe, AbaArguments, StageDir, SW_SHOWNORMAL, ewWaitUntilTerminated, Code, @OnAbaOutput) then begin
-      Problem := FmtMessage(CustomMessage('AbaCantStart'), [SysErrorMessage(Code)]);
+    if not ExecAndLogOutput(Exe, VexWardArguments, StageDir, SW_SHOWNORMAL, ewWaitUntilTerminated, Code, @OnVexWardOutput) then begin
+      Problem := FmtMessage(CustomMessage('VexWardCantStart'), [SysErrorMessage(Code)]);
       // Refused by Windows itself: say why in words.
       if ((Code >= 4550) and (Code <= 4590)) or (Code = 1260) then
         Problem := Problem + #13#10#13#10 + AppControlText;
       if (Code = 225) or (Code = 226) then
-        Problem := Problem + #13#10#13#10 + CustomMessage('AbaAvBlocked');
+        Problem := Problem + #13#10#13#10 + CustomMessage('VexWardAvBlocked');
       Exit;
     end;
   except
-    Problem := FmtMessage(CustomMessage('AbaCantStart'), [GetExceptionMessage]);
+    Problem := FmtMessage(CustomMessage('VexWardCantStart'), [GetExceptionMessage]);
     Exit;
   end;
-  Log('aba install ended with exit code ' + IntToStr(Code));
+  Log('vexward install ended with exit code ' + IntToStr(Code));
   if Code <> 0 then begin
     // On a failure the last step line is the step that failed, and why.
     if LastStepLine <> '' then
       Problem := LastStepLine
     else
-      Problem := FmtMessage(CustomMessage('AbaExitCode'), [IntToStr(Code)]);
+      Problem := FmtMessage(CustomMessage('VexWardExitCode'), [IntToStr(Code)]);
     Exit;
   end;
   Result := True;
@@ -1064,7 +1068,7 @@ var
   Exe: String;
   Code: Integer;
 begin
-  ProgressPage.SetText(CustomMessage('AbaWv2Installing'), CustomMessage('AbaWv2Wait'));
+  ProgressPage.SetText(CustomMessage('VexWardWv2Installing'), CustomMessage('VexWardWv2Wait'));
 #ifdef Preview
   Log('A real build would download ' + WebView2Bootstrapper + ' and run it with /silent /install.');
   Sleep(1500);
@@ -1073,7 +1077,7 @@ begin
     DownloadTemporaryFile(WebView2Bootstrapper, 'MicrosoftEdgeWebview2Setup.exe', '', nil);
   except
     Log('WebView2: the download failed: ' + GetExceptionMessage);
-    AddWarning(CustomMessage('AbaWv2Download'));
+    AddWarning(CustomMessage('VexWardWv2Download'));
     Exit;
   end;
   // Run from Setup's own folder once VexWard (just installed, in Program Files)
@@ -1083,23 +1087,23 @@ begin
     Stage('MicrosoftEdgeWebview2Setup.exe', 'MicrosoftEdgeWebview2Setup.exe', '');
   except
     Log('WebView2: ' + GetExceptionMessage);
-    AddWarning(CustomMessage('AbaWv2Stage'));
+    AddWarning(CustomMessage('VexWardWv2Stage'));
     Exit;
   end;
   if not Exec(ExpandConstant('{#InstalledExe}'), 'signed-by-microsoft "' + Exe + '"', '', SW_HIDE, ewWaitUntilTerminated, Code) or (Code <> 0) then begin
     Log('WebView2: the downloaded installer isn''t signed by Microsoft (check exit code ' + IntToStr(Code) + ')');
     DeleteFile(Exe);
-    AddWarning(CustomMessage('AbaWv2Unsigned'));
+    AddWarning(CustomMessage('VexWardWv2Unsigned'));
     Exit;
   end;
   if not Exec(Exe, '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, Code) then begin
     Log('WebView2: the installer didn''t start: ' + SysErrorMessage(Code));
-    AddWarning(CustomMessage('AbaWv2NoStart'));
+    AddWarning(CustomMessage('VexWardWv2NoStart'));
     Exit;
   end;
   Log('WebView2: the installer ended with exit code ' + IntToStr(Code) + '; machine-wide runtime now "' + MachineWebView2 + '"');
   if MachineWebView2 = '' then
-    AddWarning(FmtMessage(CustomMessage('AbaWv2Failed'), [IntToStr(Code)]));
+    AddWarning(FmtMessage(CustomMessage('VexWardWv2Failed'), [IntToStr(Code)]));
 #endif
 end;
 
@@ -1121,16 +1125,16 @@ begin
   if not Existing and (Param('CANARYEMAIL', '') <> '') then
     StepsExpected := StepsExpected + 1;
 
-  ProgressPage.SetText(CustomMessage('AbaGettingReady'), '');
+  ProgressPage.SetText(CustomMessage('VexWardGettingReady'), '');
   ProgressPage.SetProgress(0, StepsExpected + 1);
   ProgressPage.Show;
   try
-    if not RunAba(Problem) then begin
+    if not RunVexWard(Problem) then begin
       if WizardSilent then
-        Next := CustomMessage('AbaNextAgain')
+        Next := CustomMessage('VexWardNextAgain')
       else
-        Next := CustomMessage('AbaNextBack');
-      Result := FmtMessage(CustomMessage('AbaStopped'), [Problem, Next]);
+        Next := CustomMessage('VexWardNextBack');
+      Result := FmtMessage(CustomMessage('VexWardStopped'), [Problem, Next]);
     end;
     if (Result = '') and NeedWebView2 and WantWebView2 then
       InstallWebView2;
@@ -1154,9 +1158,9 @@ var
   Key: String;
 begin
   // (whole sentences in messages.iss: which baits, which response, and updates)
-  Key := 'AbaWhatRec';
+  Key := 'VexWardWhatRec';
   if Param('BAITS', '') <> '' then
-    Key := 'AbaWhatMine';
+    Key := 'VexWardWhatMine';
   if ParamPreset = 'alert' then
     Key := Key + 'Alert'
   else if ParamPreset = 'strict' then
@@ -1164,9 +1168,9 @@ begin
   else
     Key := Key + 'Balanced';
   if Param('AUTOUPDATE', '') = '0' then
-    Result := FmtMessage(CustomMessage('AbaWhatManual'), [CustomMessage(Key)])
+    Result := FmtMessage(CustomMessage('VexWardWhatManual'), [CustomMessage(Key)])
   else
-    Result := FmtMessage(CustomMessage('AbaWhatAuto'), [CustomMessage(Key)]);
+    Result := FmtMessage(CustomMessage('VexWardWhatAuto'), [CustomMessage(Key)]);
 end;
 
 // ExtrasOff names the optional extras left to the app's welcome tour: off,
@@ -1181,34 +1185,34 @@ begin
   N := 0;
   Plural := False;
   if Param('NTFYTOPIC', '') = '' then begin
-    Items[N] := CustomMessage('AbaOffPhone');
+    Items[N] := CustomMessage('VexWardOffPhone');
     N := N + 1;
     Plural := True;
   end;
   if (Param('CLIPPERS', '') = '') and (Param('MINERS', '') = '') then begin
-    Items[N] := CustomMessage('AbaOffTraps');
+    Items[N] := CustomMessage('VexWardOffTraps');
     N := N + 1;
     Plural := True;
   end else if Param('CLIPPERS', '') = '' then begin
-    Items[N] := CustomMessage('AbaOffClipboard');
+    Items[N] := CustomMessage('VexWardOffClipboard');
     N := N + 1;
   end else if Param('MINERS', '') = '' then begin
-    Items[N] := CustomMessage('AbaOffMiners');
+    Items[N] := CustomMessage('VexWardOffMiners');
     N := N + 1;
   end;
   if ShieldParam = '' then begin
     Items[N] := 'NetShield';
     N := N + 1;
   end;
-  // "a, b and c": AbaListComma is "%1, %2", AbaListAnd "%1 and %2"
+  // "a, b and c": VexWardListComma is "%1, %2", VexWardListAnd "%1 and %2"
   Result := '';
   for I := 0 to N - 1 do begin
     if I = 0 then
       Result := Items[I]
     else if I = N - 1 then
-      Result := FmtMessage(CustomMessage('AbaListAnd'), [Result, Items[I]])
+      Result := FmtMessage(CustomMessage('VexWardListAnd'), [Result, Items[I]])
     else
-      Result := FmtMessage(CustomMessage('AbaListComma'), [Result, Items[I]]);
+      Result := FmtMessage(CustomMessage('VexWardListComma'), [Result, Items[I]]);
   end;
   if N > 1 then
     Plural := True;
@@ -1225,11 +1229,11 @@ begin
     Headline(WizardForm.WelcomeLabel1, WizardForm.WelcomeLabel2);
     // The only page before Setup works: its button says what happens.
     if not Existing then
-      WizardForm.NextButton.Caption := CustomMessage('AbaInstall')
+      WizardForm.NextButton.Caption := CustomMessage('VexWardInstall')
     else if IsUpgrade then
-      WizardForm.NextButton.Caption := CustomMessage('AbaUpdate')
+      WizardForm.NextButton.Caption := CustomMessage('VexWardUpdate')
     else
-      WizardForm.NextButton.Caption := CustomMessage('AbaRepair');
+      WizardForm.NextButton.Caption := CustomMessage('VexWardRepair');
     // The link right under the text.
     WizardForm.AdjustLabelHeight(WizardForm.WelcomeLabel2);
     ChangesLink.Left := WizardForm.WelcomeLabel2.Left;
@@ -1238,26 +1242,26 @@ begin
   if CurPageID <> wpFinished then
     Exit;
   if not Existing then begin
-    Text := FmtMessage(CustomMessage('AbaInstalled'), [WhatItDoes]) + #13#10#13#10;
+    Text := FmtMessage(CustomMessage('VexWardInstalled'), [WhatItDoes]) + #13#10#13#10;
     Off := ExtrasOff(Plural);
     if AppReady and (Off <> '') then
-      Text := Text + FmtMessage(CustomMessage('AbaOpensNextOff'), [Off])
+      Text := Text + FmtMessage(CustomMessage('VexWardOpensNextOff'), [Off])
     else if AppReady then
-      Text := Text + CustomMessage('AbaOpensNext')
+      Text := Text + CustomMessage('VexWardOpensNext')
     else if Off <> '' then
-      Text := Text + FmtMessage(CustomMessage('AbaOffNoApp'), [Off]);
-    Text := Text + #13#10#13#10 + CustomMessage('AbaDontOpen');
+      Text := Text + FmtMessage(CustomMessage('VexWardOffNoApp'), [Off]);
+    Text := Text + #13#10#13#10 + CustomMessage('VexWardDontOpen');
   end else begin
-    WizardForm.FinishedHeadingLabel.Caption := CustomMessage('AbaAllSet');
+    WizardForm.FinishedHeadingLabel.Caption := CustomMessage('VexWardAllSet');
     if IsUpgrade then
-      Text := FmtMessage(CustomMessage('AbaUpdated'), [BundledVersion])
+      Text := FmtMessage(CustomMessage('VexWardUpdated'), [BundledVersion])
     else
-      Text := CustomMessage('AbaRepaired');
+      Text := CustomMessage('VexWardRepaired');
   end;
   if Warnings <> '' then
-    Text := Text + #13#10#13#10 + CustomMessage('AbaOneThing') + #13#10 + Warnings
+    Text := Text + #13#10#13#10 + CustomMessage('VexWardOneThing') + #13#10 + Warnings
   else if not Existing and (Param('NTFYTOPIC', '') <> '') then
-    Text := Text + #13#10#13#10 + CustomMessage('AbaPhoneTest');
+    Text := Text + #13#10#13#10 + CustomMessage('VexWardPhoneTest');
   WizardForm.FinishedLabel.Caption := Text;
   Headline(WizardForm.FinishedHeadingLabel, WizardForm.FinishedLabel);
   if Warnings = '' then

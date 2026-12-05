@@ -64,8 +64,8 @@ var ParityCases = []ParityCase{
 	{"self-test", "", "on", []string{"self-test", "on", "--json", "--yes"}, ""},
 	{"hide-baits", "", "on", []string{"hide-baits", "on", "--json", "--yes"}, ""},
 	{"phone-tier", "", "critical", []string{"phone", "tier", "critical", "--json", "--yes"}, ""},
-	{"phone-set", "", `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"aba-k3m9q2x7wd"},"minTier":"warn"}`,
-		[]string{"phone", "set", "--json", "--yes"}, `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"aba-k3m9q2x7wd"},"pushover":{"appToken":"","userKey":""},"discord":{"webhookUrl":""},"telegram":{"botToken":"","chatId":""},"email":{"host":"","port":0,"username":"","password":"","from":"","to":"","implicitTls":false},"minTier":"warn"}`},
+	{"phone-set", "", `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"vexward-k3m9q2x7wd"},"minTier":"warn"}`,
+		[]string{"phone", "set", "--json", "--yes"}, `{"kind":"ntfy","ntfy":{"server":"https://ntfy.sh","topic":"vexward-k3m9q2x7wd"},"pushover":{"appToken":"","userKey":""},"discord":{"webhookUrl":""},"telegram":{"botToken":"","chatId":""},"email":{"host":"","port":0,"username":"","password":"","from":"","to":"","implicitTls":false},"minTier":"warn"}`},
 	{"phone-set", "", `{"kind":"discord","discord":{"webhookUrl":"https://discord.com/api/webhooks/123456789012345678/abcdefghijklmnopqrstuvwxyz_-0123456789"}}`,
 		[]string{"phone", "set", "--json", "--yes"}, ""},
 	{"phone-set", "", `{"kind":"pushover","pushover":{"appToken":"azGDORePK8gMaC0QOYAMyEEuzJnyUi","userKey":"uQiRzpo4DXghDmr9QzzfQu27cmVRsG"}}`,
@@ -73,7 +73,7 @@ var ParityCases = []ParityCase{
 	{"phone-set", "", `{"kind":"pushover","pushover":{}}`, []string{"phone", "set", "--json", "--yes"}, ""}, // keeps the stored keys
 	{"phone-set", "", `{"kind":"email","email":{"host":"smtp.gmail.com","port":587,"username":"sam@gmail.com","password":"abcd efgh ijkl mnop","to":"sam@gmail.com"},"minTier":"critical"}`,
 		[]string{"phone", "set", "--json", "--yes"}, ""},
-	{"phone-set", "", `{"kind":"email","email":{"host":"mail.example.org","port":465,"implicitTls":true,"username":"sam","to":"sam@example.org","from":"aba@example.org"}}`,
+	{"phone-set", "", `{"kind":"email","email":{"host":"mail.example.org","port":465,"implicitTls":true,"username":"sam","to":"sam@example.org","from":"vexward@example.org"}}`,
 		[]string{"phone", "set", "--json", "--yes"}, ""},
 	{"canary-on", "", `{"email":"sam.okafor91@gmail.com"}`, []string{"canary", "on", "--json", "--yes"}, `{"email":"sam.okafor91@gmail.com"}`},
 	{"clipboard-test", "", "", []string{"clipboard", "test", "--json", "--yes"}, ""},
@@ -182,7 +182,7 @@ func TestParityRefused(t *testing.T) {
 		{"hide-baits", "", ""}, {"hide-baits", "", "yes"}, {"hide-baits", "x", "on"},
 		// phone
 		{"phone-off", "", "x"}, {"phone-tier", "", ""}, {"phone-tier", "", "high"}, {"phone-tier", "", "WARN"},
-		{"phone-set", "", ""}, {"phone-set", "", `{}`}, {"phone-set", "", `{"kind":"signal"}`}, {"phone-set", "", `{"kind":"telegram","telegram":{"botToken":"nope"}}`}, {"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"aba-k3m9q2x7wd"},"slot":"other"}`}, {"phone-off", "", "both"}, {"phone-set", "", `{"kind":"ntfy"}`},
+		{"phone-set", "", ""}, {"phone-set", "", `{}`}, {"phone-set", "", `{"kind":"signal"}`}, {"phone-set", "", `{"kind":"telegram","telegram":{"botToken":"nope"}}`}, {"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"vexward-k3m9q2x7wd"},"slot":"other"}`}, {"phone-off", "", "both"}, {"phone-set", "", `{"kind":"ntfy"}`},
 		{"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"a b"}}`}, {"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"` + strings.Repeat("a", 65) + `"}}`},
 		{"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"t","server":"ftp://x"}}`}, {"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"t","server":"https://u:p@ntfy.sh"}}`},
 		{"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"t","server":"https://ntfy.sh/mytopic"}}`}, {"phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"t","server":"https://ntfy.sh?x=1"}}`},
@@ -232,17 +232,17 @@ func TestParityRefused(t *testing.T) {
 func TestActSendsStdin(t *testing.T) {
 	var got []byte
 	var args []string
-	a := &Actor{CLI: `C:\aba.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
+	a := &Actor{CLI: `C:\vexward.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
 		got, args = stdin, as
 		line(`{"ok":true,"message":"Phone alerts: ntfy","details":{"tested":true}}`)
 		return nil
 	}}
-	res := a.Act("phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"aba-k3m9q2x7wd","token":"tk_abc"}}`)
+	res := a.Act("phone-set", "", `{"kind":"ntfy","ntfy":{"topic":"vexward-k3m9q2x7wd","token":"tk_abc"}}`)
 	if !res.OK {
 		t.Fatal(res)
 	}
 	var p config.PhoneSetting
-	if json.Unmarshal(got, &p) != nil || p.Ntfy.Token != "tk_abc" || p.Ntfy.Topic != "aba-k3m9q2x7wd" {
+	if json.Unmarshal(got, &p) != nil || p.Ntfy.Token != "tk_abc" || p.Ntfy.Topic != "vexward-k3m9q2x7wd" {
 		t.Fatalf("stdin %s", got)
 	}
 	if strings.Contains(strings.Join(args, " "), "tk_abc") {
@@ -252,7 +252,7 @@ func TestActSendsStdin(t *testing.T) {
 
 func TestClipboardKeyStaysOffThePage(t *testing.T) {
 	const key = "L1aW4aubDFB7yfras2S1mN3bqg9nwySY8nkoLmJebSLD5BWv3ENZ"
-	a := &Actor{CLI: `C:\aba.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
+	a := &Actor{CLI: `C:\vexward.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
 		line(`{"ok":true,"message":"Bait address bc1q… Private key ` + key + `","details":{"address":"bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq","coin":"bitcoin-segwit","key":"` + key + `","how":"Use it in a Bitcoin wallet."}}`)
 		return nil
 	}}
@@ -281,15 +281,15 @@ func TestClipboardKeyStaysOffThePage(t *testing.T) {
 
 func TestPhoneReveal(t *testing.T) {
 	ran := false
-	a := &Actor{CLI: `C:\aba.exe`, Exists: parityExists,
+	a := &Actor{CLI: `C:\vexward.exe`, Exists: parityExists,
 		Run:     func(context.Context, string, []string, []byte, func(string)) error { ran = true; return nil },
 		Secrets: func() (*config.Secrets, error) { return ntfySecrets(), nil }}
 	res := a.Act("phone-reveal", "", "")
-	if !res.OK || res.Private == nil || !strings.Contains(res.Private.Text, "aba-k3m9q2x7wd") || ran {
+	if !res.OK || res.Private == nil || !strings.Contains(res.Private.Text, "vexward-k3m9q2x7wd") || ran {
 		t.Fatalf("%+v ran=%v", res, ran)
 	}
 	page, _ := json.Marshal(res)
-	if strings.Contains(string(page), "aba-k3m9q2x7wd") || strings.Contains(string(page), "tk_secret") {
+	if strings.Contains(string(page), "vexward-k3m9q2x7wd") || strings.Contains(string(page), "tk_secret") {
 		t.Fatalf("the page would get the topic: %s", page)
 	}
 	if res := a.Act("phone-reveal", "", "x"); res.OK {
@@ -305,7 +305,7 @@ func TestPhoneReveal(t *testing.T) {
 func TestSettingsKeepSecrets(t *testing.T) {
 	for _, m := range []any{settingsSource().Settings(), customSettingsSource().Settings()} {
 		b, _ := json.Marshal(m)
-		for _, s := range []string{"aba-k3m9q2x7wd", "tk_secret", "SECRET", "app-password", "canarytokens.org/manage"} {
+		for _, s := range []string{"vexward-k3m9q2x7wd", "tk_secret", "SECRET", "app-password", "canarytokens.org/manage"} {
 			if strings.Contains(string(b), s) {
 				t.Errorf("%q in %s", s, b)
 			}
@@ -322,7 +322,7 @@ func TestUninstallKeepsCanaryLinksOffThePage(t *testing.T) {
 		`{"ok":true,"message":"Removing VexWard\nCleaning up data kept alert history in C:\\ProgramData\\x\nVexWard is uninstalled.","details":{"canaryLinks":["` + link + `"]}}`,
 		`{"ok":true,"message":"Cleaning up data kept alert history. Deactivate your canary tokens at: ` + link + `\nVexWard is uninstalled."}`,
 	} {
-		a := &Actor{CLI: `C:\aba.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
+		a := &Actor{CLI: `C:\vexward.exe`, Exists: parityExists, Run: func(ctx context.Context, exe string, as []string, stdin []byte, line func(string)) error {
 			line(out)
 			return nil
 		}}

@@ -1,4 +1,4 @@
-// Package i18n holds the languages ABA speaks besides English: which ones
+// Package i18n holds the languages VexWard speaks besides English: which ones
 // there are, which one a system's settings ask for, and the words of the
 // app's data (the catalogs in this folder, used by package appapi and
 // package whatsnew). The app's page has catalogs of its own
@@ -8,7 +8,7 @@ package i18n
 
 import "strings"
 
-// Languages are the ones ABA has words for, English first. A tag is what
+// Languages are the ones VexWard has words for, English first. A tag is what
 // the page and the catalogs use ("pt-BR": Brazilian Portuguese, also for
 // other kinds of Portuguese).
 var Languages = []string{"en", "es", "pt-BR", "fr", "de"}
@@ -25,7 +25,7 @@ func Supported(lang string) bool {
 
 // Match picks the language for a list of the system's preferred languages,
 // most preferred first ("es-MX", "pt_PT.UTF-8", "de-CH", "en-US"): the first
-// one ABA has, else English. Anything that isn't a language tag counts for
+// one VexWard has, else English. Anything that isn't a language tag counts for
 // nothing.
 func Match(prefs []string) string {
 	for _, p := range prefs {
@@ -58,7 +58,7 @@ func match(tag string) string {
 	return ""
 }
 
-// Norm is lang if it's one ABA has, else English. For what came from
+// Norm is lang if it's one VexWard has, else English. For what came from
 // outside (a request, a file): it's never used as anything but a key.
 func Norm(lang string) string {
 	if Supported(lang) {

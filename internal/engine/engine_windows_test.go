@@ -190,7 +190,9 @@ func (f *fakeOps) InjectedCode(pid uint32) (string, bool) {
 	}
 	return f.injectNote[pid], false
 }
-func (f *fakeOps) IsSelf(img string) bool { return strings.HasSuffix(strings.ToLower(img), `\aba.exe`) }
+func (f *fakeOps) IsSelf(img string) bool {
+	return strings.HasSuffix(strings.ToLower(img), `\vexward.exe`)
+}
 func (f *fakeOps) Logf(format string, a ...any) {
 	if f.logf != nil {
 		f.logf(format, a...)
@@ -360,7 +362,7 @@ func TestTestRequestClearedBeforeItsAutopsy(t *testing.T) {
 	e, f := setup("balanced")
 	f.autopsy = &alerts.Autopsy{Answer: alerts.AnswerNoSign}
 	f.test = &TestRequest{PID: 100}
-	e.HandleAccess(ev(100, `C:\Users\bob\AppData\Local\Temp\aba-test-1.exe`, desktopBait, 1))
+	e.HandleAccess(ev(100, `C:\Users\bob\AppData\Local\Temp\vexward-test-1.exe`, desktopBait, 1))
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if len(f.pendingAtAutopsy) != 1 {
@@ -571,7 +573,7 @@ func TestDecoyOwnerRetires(t *testing.T) {
 func TestTestModeNeverCutsNetwork(t *testing.T) {
 	e, f := setup("strict")
 	f.test = &TestRequest{PID: 500}
-	e.HandleAccess(ev(500, `C:\Users\bob\AppData\Local\Temp\aba-test-reader.exe`, desktopBait, 1))
+	e.HandleAccess(ev(500, `C:\Users\bob\AppData\Local\Temp\vexward-test-reader.exe`, desktopBait, 1))
 	a := only(f)
 	if !a.Test || f.isolated != 0 || len(f.blocked) != 0 || !a.Did(config.ActionFreeze) || len(f.killed) != 1 || f.test != nil {
 		t.Fatalf("test alert=%+v isolated=%d blocked=%v killed=%v", a, f.isolated, f.blocked, f.killed)
@@ -972,8 +974,8 @@ func TestEventLogPathDoesNotDoubleFreezeInstantCatch(t *testing.T) {
 
 func TestInstantSkipsSelf(t *testing.T) {
 	e, f := setup("balanced")
-	f.images[100] = `D:\a\build\dist\aba.exe` // ABA's own CLI run from a build folder (CI hang)
-	f.elevated[100] = true                    // ABA's tooling that touches baits runs as administrator
+	f.images[100] = `D:\a\build\dist\vexward.exe` // VexWard's own CLI run from a build folder (CI hang)
+	f.elevated[100] = true                        // VexWard's tooling that touches baits runs as administrator
 	if ok, why := e.DecideInstantWhy(100, desktopBait); ok {
 		t.Errorf("VexWard must never instant-freeze itself (e.g. `vexward doctor`): %s", why)
 	}
@@ -1053,7 +1055,7 @@ func TestInstantLeavesSignedAdminToolsAlone(t *testing.T) {
 func TestTestReaderLeavesFrozenList(t *testing.T) {
 	e, f := setup("balanced")
 	f.test = &TestRequest{PID: 500}
-	e.HandleAccess(ev(500, `C:\Users\bob\AppData\Local\Temp\aba-test-1.exe`, desktopBait, 1))
+	e.HandleAccess(ev(500, `C:\Users\bob\AppData\Local\Temp\vexward-test-1.exe`, desktopBait, 1))
 	if len(f.killed) != 1 || len(f.state.Frozen) != 0 {
 		t.Fatalf("killed=%v frozen=%+v: the killed test reader must not stay on the frozen list", f.killed, f.state.Frozen)
 	}

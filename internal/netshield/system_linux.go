@@ -1,6 +1,6 @@
 package netshield
 
-// Linux: systemd-resolved. A drop-in (paths.NetShieldDropIn) makes ABA's
+// Linux: systemd-resolved. A drop-in (paths.NetShieldDropIn) makes VexWard's
 // resolver the global DNS server for every name ("Domains=~."). Names under a
 // network's own routing domains (a VPN's company names, from NetworkManager or
 // networkd) still go straight to that network's servers, as resolved always
@@ -63,9 +63,9 @@ func Unsupported() string {
 }
 
 // Conflict says why NetShield must stand back now ("" when it needn't):
-// resolved set to encrypt DNS (DNS over TLS: it would try TLS to ABA's
+// resolved set to encrypt DNS (DNS over TLS: it would try TLS to VexWard's
 // resolver, and every lookup would fail; or, "opportunistic", fall back to
-// plain DNS without telling you), or to require DNSSEC (ABA's own answers
+// plain DNS without telling you), or to require DNSSEC (VexWard's own answers
 // aren't signed, so resolved would reject them and NetShield's check fails).
 func Conflict() string {
 	st, err := resolvedState()
@@ -89,7 +89,7 @@ func Conflict() string {
 // resolved is what systemd-resolved says about itself (org.freedesktop.resolve1).
 type resolved struct {
 	dot, dnssec string
-	global      []netip.AddrPort // the whole system's servers (ABA's left out)
+	global      []netip.AddrPort // the whole system's servers (VexWard's left out)
 	links       []*resolvedLink
 }
 
@@ -355,7 +355,7 @@ func parseServer(s string) (netip.AddrPort, bool) {
 	return netip.AddrPort{}, false
 }
 
-// FailOpenGuard says what keeps lookups working if ABA's service dies.
+// FailOpenGuard says what keeps lookups working if VexWard's service dies.
 func FailOpenGuard() string {
 	return "the service's ExecStopPost takes NetShield's resolved setting out whenever the service stops (and systemd stops a service that hangs: WatchdogSec), and it lives under /run (gone at every restart)"
 }

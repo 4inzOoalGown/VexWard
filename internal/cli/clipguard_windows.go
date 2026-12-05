@@ -117,7 +117,7 @@ func runClipGuard(in io.Reader, out io.Writer, t clipGuardTiming) error {
 	tested := func(result, reason string) {
 		say(map[string]any{"test": clipbait.TestResult{Time: time.Now(), Result: result, Reason: reason}})
 	}
-	// Real addresses, whose keys ABA holds (the service makes the seed).
+	// Real addresses, whose keys VexWard holds (the service makes the seed).
 	if sec, err := config.LoadSecrets(); err == nil {
 		if k := clipbait.KeysFromSeed(sec.ClipboardSeed, paths.DataDir(), logf); k != nil {
 			g.NewBait = k.Bait

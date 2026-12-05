@@ -109,7 +109,7 @@ func FromAlert(a *alerts.Alert) Message {
 		}
 		if h := a.Process.Hosted; h != nil {
 			// One short line: the file's name, never a folder (a bait's
-			// path says where ABA hides them), nothing it can hide in.
+			// path says where VexWard hides them), nothing it can hide in.
 			fmt.Fprintln(&b, h.Short())
 		}
 	}

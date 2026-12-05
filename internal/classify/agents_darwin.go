@@ -1,6 +1,6 @@
 package classify
 
-// Which coding agents ABA knows on macOS (see agents.go): by the Developer
+// Which coding agents VexWard knows on macOS (see agents.go): by the Developer
 // ID team that signed them and the signing identifier their program has
 // (which the signature covers, unlike the file's name, so the program can't
 // be renamed into an agent). Each team was checked on the publisher's own

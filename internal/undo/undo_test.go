@@ -126,9 +126,9 @@ func TestHold(t *testing.T) {
 	}
 }
 
-// ABA's cap counts only ABA's share: System Restore's copies (the baseline
-// before ABA had any) don't starve it.
-func TestRoomCountsOnlyABA(t *testing.T) {
+// VexWard's cap counts only VexWard's share: System Restore's copies (the baseline
+// before VexWard had any) don't starve it.
+func TestRoomCountsOnlyVexWard(t *testing.T) {
 	p := PolicyOf(config.Undo{On: true}) // 3%
 	sp := Space{Total: 1000, Free: 500, Known: true, Used: 145, Others: 120}
 	if why := Room(p, sp); why != "" {
@@ -236,7 +236,7 @@ func TestPlanAndRestore(t *testing.T) {
 	l.put(l.live, "Desktop/b.docx.locked", noise(1300), during)
 	l.put(l.live, "Desktop/HOW_TO_DECRYPT.txt", []byte("pay"), during)
 	l.both("Desktop/bait.txt", []byte("passwords"), before)
-	l.put(l.live, "Desktop/bait.txt", noise(64), during) // ABA's bait: never touched
+	l.put(l.live, "Desktop/bait.txt", noise(64), during) // VexWard's bait: never touched
 	l.both("Documents/same.jpg", append([]byte{0xff, 0xd8, 0xff}, noise(500)...), before)
 	l.both("Documents/mine.txt", []byte("v1"), before.Add(-time.Hour))
 	l.put(l.live, "Documents/mine.txt", []byte("v2, my edit"), before) // my own edit, before it
@@ -307,7 +307,7 @@ func TestPlanAndRestore(t *testing.T) {
 	}
 	ents, _ := os.ReadDir(filepath.Join(l.live, "Desktop"))
 	for _, e := range ents {
-		if strings.Contains(e.Name(), "aba-restore") {
+		if strings.Contains(e.Name(), "vexward-restore") {
 			t.Errorf("temporary file left: %s", e.Name())
 		}
 	}
@@ -493,7 +493,7 @@ func TestEntropy(t *testing.T) {
 }
 
 // A bait the attack renamed after the copy is still the bait: never read
-// (it would trip ABA) or restored, under its new name either.
+// (it would trip VexWard) or restored, under its new name either.
 func TestRenamedBaitIsLeftAlone(t *testing.T) {
 	l := newLab(t)
 	before, during := l.from.Add(-time.Hour), l.from.Add(5*time.Second)
@@ -591,7 +591,7 @@ func TestFitLimit(t *testing.T) {
 	want := 3 * G // the default, 3% of 100 GB
 	sp := func(used, max int64) Space { return Space{Known: true, Total: total, Used: used, Max: max} }
 	// First look, a maximum there already (System Restore's 5%): raised by
-	// ABA's cap, so ABA's copies never push System Restore's points out;
+	// VexWard's cap, so VexWard's copies never push System Restore's points out;
 	// what it was remembered.
 	if tg, ch, r := FitLimit(nil, sp(2*G, 5*G), want); !ch || tg != 8*G || r.Before != 5*G || r.Set != 8*G || r.Created {
 		t.Fatalf("raise: %d %v %+v", tg, ch, r)
@@ -609,8 +609,8 @@ func TestFitLimit(t *testing.T) {
 			t.Fatalf("%d again: changed", m)
 		}
 	}
-	// No shadow storage before ABA's first copy (Windows made it with its
-	// own default, 10% in the lab): ABA's, set to the cap right after.
+	// No shadow storage before VexWard's first copy (Windows made it with its
+	// own default, 10% in the lab): VexWard's, set to the cap right after.
 	created := &config.UndoStorage{Created: true, Set: 10 * G}
 	if tg, ch, r := FitLimit(created, sp(G/10, 10*G), want); !ch || tg != want || r.Set != want || !r.Created {
 		t.Fatalf("created: %d %v %+v", tg, ch, r)
@@ -669,7 +669,7 @@ func TestFitLimit(t *testing.T) {
 
 // Someone who turned undo on when the default was 10% (zero in their
 // config) gets 3% from the next check, and nothing of anyone's is deleted
-// for it: the maximum ABA raised comes down only as far as Before plus 3%,
+// for it: the maximum VexWard raised comes down only as far as Before plus 3%,
 // and only once the copies hold well under that. An explicit earlier
 // choice (10, 15, 20) is kept.
 func TestCapLoweredFromTheOldDefault(t *testing.T) {
@@ -691,11 +691,11 @@ func TestCapLoweredFromTheOldDefault(t *testing.T) {
 	if _, ch, _ := FitLimit(old, sp(9*G, 10*G), want); ch {
 		t.Fatal("lowered below what the copies hold")
 	}
-	// Once ABA's own pruning got them under: down to 5% + 3%.
+	// Once VexWard's own pruning got them under: down to 5% + 3%.
 	if tg, ch, r := FitLimit(old, sp(5*G, 10*G), want); !ch || tg != 8*G || r.Before != 5*G {
 		t.Fatalf("down: %d %v %+v", tg, ch, r)
 	}
-	// Created by ABA's first copy and fitted to the old 10%: down to 3% once
+	// Created by VexWard's first copy and fitted to the old 10%: down to 3% once
 	// the copies hold under 2.5%.
 	made := &config.UndoStorage{Created: true, Set: 10 * G}
 	if _, ch, _ := FitLimit(made, sp(3*G, 10*G), want); ch {

@@ -18,7 +18,7 @@ package session
 //     own X server for the display logind names (display managers that run
 //     Xorg as root).
 //
-// The app is told which process its screen must be (ABA_DISPLAY_PID), checks
+// The app is told which process its screen must be (VEXWARD_DISPLAY_PID), checks
 // its own connection against it before it uses a ticket, and hands GTK that
 // very connection (cmd/vexward-app/display_linux.go): nothing can be swapped in
 // between. A screen that can't be vouched for gets the locked view and the
@@ -41,7 +41,7 @@ import (
 )
 
 // DisplayPIDEnv names the process the app's screen must be answered by.
-const DisplayPIDEnv = "ABA_DISPLAY_PID"
+const DisplayPIDEnv = "VEXWARD_DISPLAY_PID"
 
 // screen is a display vouched for: the variables the app needs, and the
 // process that answers it.

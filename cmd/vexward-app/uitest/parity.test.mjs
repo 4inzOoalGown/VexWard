@@ -27,20 +27,20 @@ async function open(query, { width = 1440, height = 900 } = {}) {
   page.on('request', r => { if (!r.url().startsWith(srv.url)) problems.push('request: ' + r.url()); });
   page.on('popup', () => problems.push('popup'));
   await page.goto(srv.url + '?manual=1&fast=1&tier=light&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
   await page.evaluate(() => document.fonts.ready);
   const settle = async (from = 0, to = 9) => {
-    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__aba.frame(t); }, [from, to]);
+    await page.evaluate(([a, b]) => { for (let t = a; t <= b; t += .25) window.__vexward.frame(t); }, [from, to]);
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 60))));
   };
   await settle();
   const done = async () => {
-    const v = await page.evaluate(() => window.__aba.violations.map(x => x.directive + ' ' + x.blocked));
-    const errs = await page.evaluate(() => window.__abaErrors);
+    const v = await page.evaluate(() => window.__vexward.violations.map(x => x.directive + ' ' + x.blocked));
+    const errs = await page.evaluate(() => window.__vexwardErrors);
     await ctx.close();
     assert.deepEqual([...problems, ...v.map(x => 'CSP: ' + x), ...errs.map(x => 'error: ' + x)], [], 'the page had problems');
   };
-  const acts = () => page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
+  const acts = () => page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Act').map(c => c.slice(1)));
   const tab = async t => { await page.locator(`.s-tabs button[data-tab=${t}]`).click(); await settle(9, 11); };
   return { page, settle, done, acts, tab };
 }
@@ -102,7 +102,7 @@ for (const which of ['', 'custom']) {
     if (st.phone.via === 'email') { assert.equal(await o.page.locator('#sp-phone input').nth(0).inputValue(), st.phone.email.host); assert.equal(await o.page.locator('#sp-phone .seg.sm button.on:not([data-v="me"]):not([data-v="extra"])').getAttribute('data-v'), 'tls'); }
     // a stored secret is never in the page
     const html = await o.page.evaluate(() => document.body.innerText + [...document.querySelectorAll('input')].map(i => i.value).join('|'));
-    for (const secret of ['tk_secret_never_shown', 'aba-k3m9q2x7wd', 'SECRET']) assert.ok(!html.includes(secret), 'shown: ' + secret);
+    for (const secret of ['tk_secret_never_shown', 'vexward-k3m9q2x7wd', 'SECRET']) assert.ok(!html.includes(secret), 'shown: ' + secret);
     await o.tab('updates'); assert.match(await text(o.page, '#sp-updates'), /v0\.10\.2/);
     await o.done();
   });
@@ -180,7 +180,7 @@ test('phone alerts: every channel, secrets only to phone-set and never shown aga
   // ntfy
   await pick('ntfy'); await inp('Topic').fill('short'); await save();
   assert.match(await text(o.page, '#sp-phone .fl.bad'), /at least 12/);
-  await inp('Topic').fill('aba-my-own-topic-42'); await inp('Access token').fill(SECRETS.token); await inp('Server').fill('https://ntfy.example.org');
+  await inp('Topic').fill('vexward-my-own-topic-42'); await inp('Access token').fill(SECRETS.token); await inp('Server').fill('https://ntfy.example.org');
   await save(); await o.page.waitForSelector('.pf-status[data-s=ok]');
   assert.equal(await inp('Access token').inputValue(), '', 'the token field is cleared');
   assert.equal(await inp('Topic').inputValue(), '', 'and the topic (it is stored masked)');
@@ -203,13 +203,13 @@ test('phone alerts: every channel, secrets only to phone-set and never shown aga
   await o.page.waitForFunction(() => document.querySelector('.s-phone .state').textContent.includes('Not set up'));
   const calls = await o.acts();
   assert.deepEqual(calls.map(c => c[0]), ['phone-set', 'phone-set', 'phone-set', 'phone-set', 'phone-tier', 'phone-test', 'phone-off']);
-  assert.deepEqual(JSON.parse(calls[0][2]), { kind: 'ntfy', minTier: 'warn', ntfy: { server: 'https://ntfy.example.org', topic: 'aba-my-own-topic-42', token: SECRETS.token } });
+  assert.deepEqual(JSON.parse(calls[0][2]), { kind: 'ntfy', minTier: 'warn', ntfy: { server: 'https://ntfy.example.org', topic: 'vexward-my-own-topic-42', token: SECRETS.token } });
   assert.deepEqual(JSON.parse(calls[1][2]), { kind: 'discord', minTier: 'warn', discord: { webhookUrl: SECRETS.webhook } });
   assert.deepEqual(JSON.parse(calls[2][2]), { kind: 'pushover', minTier: 'warn', pushover: { appToken: SECRETS.app, userKey: SECRETS.user } });
   assert.deepEqual(JSON.parse(calls[3][2]), { kind: 'email', minTier: 'warn', email: { host: 'smtp.example.com', port: 465, implicitTls: true, username: 'me@example.com', password: SECRETS.pass, from: '', to: 'me@example.com' } });
   // the secrets went into phone-set only: not on screen, not in a field, not copied, not anywhere else
-  const left = await o.page.evaluate(() => document.body.innerText + '|' + [...document.querySelectorAll('input')].map(i => i.value + i.placeholder + i.getAttribute('value')).join('|') + '|' + JSON.stringify(window.__abaDev.calls.filter(c => !(c[0] === 'Act' && c[1] === 'phone-set'))));
-  for (const v of [...Object.values(SECRETS), 'aba-my-own-topic-42']) assert.ok(!left.includes(v), 'left behind: ' + v);
+  const left = await o.page.evaluate(() => document.body.innerText + '|' + [...document.querySelectorAll('input')].map(i => i.value + i.placeholder + i.getAttribute('value')).join('|') + '|' + JSON.stringify(window.__vexwardDev.calls.filter(c => !(c[0] === 'Act' && c[1] === 'phone-set'))));
+  for (const v of [...Object.values(SECRETS), 'vexward-my-own-topic-42']) assert.ok(!left.includes(v), 'left behind: ' + v);
   assert.equal(await o.page.locator('#sp-phone input[type=password]').evaluateAll(es => es.filter(e => e.value).length), 0);
   await o.done();
 });
@@ -227,7 +227,7 @@ test('phone alerts: saving the same way keeps stored secrets; the topic is shown
   await o.done();
   o = await open('home=protected&screen=settings&nophone=1&failtest=1');
   await o.tab('phone'); await o.page.locator('.seg.chan button[data-v=ntfy]').click();
-  await o.page.locator('#sp-phone label.fl', { hasText: 'Topic' }).locator('input').fill('aba-my-own-topic-42');
+  await o.page.locator('#sp-phone label.fl', { hasText: 'Topic' }).locator('input').fill('vexward-my-own-topic-42');
   await o.page.locator('.pf-foot .btn.primary').click(); await o.page.waitForSelector('.pf-status[data-s=warn]');
   assert.match(await text(o.page, '.pf-status'), /didn't arrive/);
   await o.done();
@@ -317,7 +317,7 @@ test('add a bait from the catalog, your own file, remove and rename', async () =
   await o.page.waitForFunction(() => document.body.dataset.screen === 'baits'); await toast(o.page, /bank logins\.txt is a bait/);
   assert.deepEqual((await o.acts()).map(c => c.join(' ').trim()), ['bait-add atomic', 'bait-remove atomic', 'bait-rename', 'bait-add-file  C:\\Users\\sam\\Desktop\\bank logins.txt']);
   // read as it opens (twice) and after the add and the remove there: never on a timer
-  assert.equal((await o.page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'Catalog'))).length, 3);
+  assert.equal((await o.page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'Catalog'))).length, 3);
   await o.done();
 });
 
@@ -362,9 +362,9 @@ test('trusted: what each rule covers, take back, trust several, a rule of your o
 /* ---------------- the report: share it, copy it raw, look again ---------------- */
 test('report: a shareable file (where it went + Copy), the raw alert, look again', async () => {
   const o = await open('home=frozen&screen=report');
-  await o.page.evaluate(() => window.__aba.revealAll());
+  await o.page.evaluate(() => window.__vexward.revealAll());
   await o.page.locator('.r-tools .btn', { hasText: 'Save a shareable file' }).click(); await o.page.waitForSelector('.ex-where');
-  const p = await text(o.page, '.ex-where p'); assert.match(p, /\\Downloads\\aba-ioc-20261127-140207-7f3a\.json$/);
+  const p = await text(o.page, '.ex-where p'); assert.match(p, /\\Downloads\\vexward-ioc-20261127-140207-7f3a\.json$/);
   await o.page.locator('.ex-where .btn').click(); await o.page.waitForFunction(() => window.__copied !== undefined);
   assert.equal(await o.page.evaluate(() => window.__copied), p);
   await o.page.keyboard.press('Escape');
@@ -381,7 +381,7 @@ test('report: a shareable file (where it went + Copy), the raw alert, look again
 /* ---------------- the welcome tour ---------------- */
 // Setup asks nothing: the tour asks what it left (the extras, off until chosen), with the
 // recommended choices made, and ends with the safe test.
-const calls = (o, names) => o.page.evaluate(n => window.__abaDev.calls.filter(c => n.includes(c[0])).map(c => c.slice(0, 3).filter(x => x !== undefined && x !== '').join(' ')), names);
+const calls = (o, names) => o.page.evaluate(n => window.__vexwardDev.calls.filter(c => n.includes(c[0])).map(c => c.slice(0, 3).filter(x => x !== undefined && x !== '').join(' ')), names);
 const tourShown = o => o.page.locator('#welcome').isVisible();
 const tourGone = o => o.page.waitForFunction(() => document.querySelector('#welcome').hidden);
 const nextLabel = o => o.page.locator('.wl-foot .btn.primary').innerText();
@@ -403,37 +403,37 @@ test('welcome tour after Setup: six steps, recommended extras ready, Next turns 
   // phone: optional, nothing pre-chosen; a quick ntfy setup
   await next(); assert.match(await text(o.page, '.wl-card'), /Alerts on your phone/);
   assert.equal(await nextLabel(o), 'Next');
-  const topic = await o.page.locator('.wl-card input').inputValue(); assert.match(topic, /^aba-[a-z2-9]{14}$/, 'a topic nobody will guess');
+  const topic = await o.page.locator('.wl-card input').inputValue(); assert.match(topic, /^vexward-[a-z2-9]{14}$/, 'a topic nobody will guess');
   await o.page.locator('.wl-btns .btn').click(); await toast(o.page, /test is on its way/);
   assert.match(await text(o.page, '.wl-card'), /Phone alerts are on/);
   assert.ok(!(await o.page.evaluate(() => [...document.querySelectorAll('input')].map(i => i.value).join('|'))).includes(topic), 'the topic is cleared once sent');
   // traps: both shown on, but nothing is on until Next
   await next(); assert.match(await text(o.page, '.wl-card'), /Two more traps[\s\S]*turns on when you continue/);
   assert.deepEqual(await o.page.locator('.wl-trap .tog').evaluateAll(t => t.map(x => x.getAttribute('aria-checked'))), ['true', 'true'], 'recommended: both on');
-  assert.equal(await o.page.evaluate(() => window.__abaDev.state().settings.clipboard.on || window.__abaDev.state().settings.miners.on), false, 'still off');
+  assert.equal(await o.page.evaluate(() => window.__vexwardDev.state().settings.clipboard.on || window.__vexwardDev.state().settings.miners.on), false, 'still off');
   assert.equal(await nextLabel(o), 'Turn on and continue');
   await o.page.locator('.wl-trap .tog').first().click(); // "not the clipboard bait"
   await o.page.waitForFunction(() => document.querySelector('.wl-trap .tog').getAttribute('aria-checked') === 'false');
   assert.deepEqual(await calls(o, ['Act']), ['Act phone-set'], 'a switch here only changes what Next does');
   await next(); assert.match(await text(o.page, '.wl-card'), /Block bad sites[\s\S]*Blocks malware[\s\S]*ads/);
-  assert.equal(await o.page.evaluate(() => window.__abaDev.state().settings.miners.on && !window.__abaDev.state().settings.clipboard.on), true, 'Next turned on the miner trap only');
+  assert.equal(await o.page.evaluate(() => window.__vexwardDev.state().settings.miners.on && !window.__vexwardDev.state().settings.clipboard.on), true, 'Next turned on the miner trap only');
   // NetShield: malware and ads ready, off until Next
   assert.equal(await o.page.locator('.wl-lists li.on').count(), 2, 'malware and ads chosen');
-  assert.equal(await o.page.evaluate(() => window.__abaDev.state().settings.netshield.on), false);
+  assert.equal(await o.page.evaluate(() => window.__vexwardDev.state().settings.netshield.on), false);
   assert.equal(await nextLabel(o), 'Turn on and continue');
   await next(); assert.match(await text(o.page, '.wl-card'), /Stay up to date/);
-  assert.equal(await o.page.evaluate(() => window.__abaDev.state().settings.netshield.lists.filter(l => l.on).map(l => l.id).join()), 'malware,ads');
+  assert.equal(await o.page.evaluate(() => window.__vexwardDev.state().settings.netshield.lists.filter(l => l.on).map(l => l.id).join()), 'malware,ads');
   // Back: what's decided shows as it is now (live switches)
   await nextStep(o, '.wl-foot .btn:has-text("Back")'); assert.match(await text(o.page, '.wl-card'), /Block bad sites[\s\S]*On: /);
   assert.equal(await nextLabel(o), 'Next');
   await next(); await next(); assert.match(await text(o.page, '.wl-card'), /See it work/);
-  assert.equal(await o.page.evaluate(() => window.__abaDev.state().tourLeft.length), 0, 'everything asked and turned on: nothing left');
+  assert.equal(await o.page.evaluate(() => window.__vexwardDev.state().tourLeft.length), 0, 'everything asked and turned on: nothing left');
   await o.page.locator('.wl-test .play').click();
   await tourGone(o);
   await o.page.waitForFunction(() => document.body.dataset.screen === 'caught', null, { timeout: 30000 });
   assert.deepEqual(await calls(o, ['Act', 'WelcomeDone', 'SetupLeft']),
     ['Act phone-set', 'Act miners', 'Act netshield-list malware', 'Act netshield-list ads', 'SetupLeft', 'WelcomeDone', 'Act test']);
-  assert.equal(JSON.parse(await o.page.evaluate(() => window.__abaDev.calls.find(c => c[1] === 'phone-set')[3])).ntfy.topic, topic);
+  assert.equal(JSON.parse(await o.page.evaluate(() => window.__vexwardDev.calls.find(c => c[1] === 'phone-set')[3])).ntfy.topic, topic);
   await o.page.locator('#rail button[data-nav=home]').click(); await o.settle(9, 11);
   assert.equal(await o.page.locator('.h-setup').count(), 0, 'no "Finish setting up" once it is');
   await o.done();
@@ -447,9 +447,9 @@ test('welcome tour: skipped, Home says "Finish setting up" until it is; Settings
   await o.settle(9, 11);
   assert.match(await text(o.page, '.h-setup'), /Finish setting up[\s\S]*Phone alerts, two more traps and NetShield are still off\./);
   // Settings › Upkeep says the same
-  await o.page.evaluate(() => window.__aba.go('settings', { tab: 'upkeep' })); await o.settle(9, 11);
+  await o.page.evaluate(() => window.__vexward.go('settings', { tab: 'upkeep' })); await o.settle(9, 11);
   assert.match(await text(o.page, '.s-tour'), /Finish setting up/);
-  await o.page.evaluate(() => window.__aba.go('home')); await o.settle(9, 11);
+  await o.page.evaluate(() => window.__vexward.go('home')); await o.settle(9, 11);
   // the nudge opens the tour, still with the recommended choices ready; Escape closes it, still owed
   await o.page.locator('.h-setup .lnk').click(); await o.page.waitForSelector('#welcome:not([hidden])');
   await o.page.keyboard.press('Escape'); await tourGone(o);
@@ -459,13 +459,13 @@ test('welcome tour: skipped, Home says "Finish setting up" until it is; Settings
   for (let i = 0; i < 5; i++) await nextStep(o);
   await o.page.waitForFunction(() => /See it work/.test(document.querySelector('.wl-card').innerText));
   await o.page.locator('.wl-foot .btn.primary', { hasText: 'Finish' }).click(); await tourGone(o);
-  const st = await o.page.evaluate(() => window.__abaDev.state());
+  const st = await o.page.evaluate(() => window.__vexwardDev.state());
   assert.equal(st.settings.clipboard.on && st.settings.miners.on && st.settings.netshield.on, true, 'clipper, miner and NetShield on');
   assert.equal(st.settings.phone.on, false, 'phone alerts stay optional');
   assert.equal(st.tourLeft.length, 0);
   await o.settle(9, 11);
   assert.equal(await o.page.locator('.h-setup').count(), 0);
-  await o.page.evaluate(() => window.__aba.go('settings', { tab: 'upkeep' })); await o.settle(9, 11);
+  await o.page.evaluate(() => window.__vexward.go('settings', { tab: 'upkeep' })); await o.settle(9, 11);
   assert.match(await text(o.page, '.s-tour'), /Welcome tour[\s\S]*Show it again/);
   // "Show it again": the tour as a tour, with live switches (nothing owed)
   await o.page.locator('.s-tour .btn').click(); await o.page.waitForSelector('#welcome:not([hidden])');
@@ -530,7 +530,7 @@ test('welcome tour: a "Turn on" that fails stays owed; phone alerts set up elsew
   await nextStep(o); // updates -> the test
   assert.match(await text(o.page, '.wl-card'), /See it work/);
   assert.deepEqual(await calls(o, ['SetupLeft']), ['SetupLeft netshield'], 'only what failed is still owed');
-  assert.deepEqual(await o.page.evaluate(() => window.__abaDev.state().tourLeft), ['netshield']);
+  assert.deepEqual(await o.page.evaluate(() => window.__vexwardDev.state().tourLeft), ['netshield']);
   await o.page.locator('.wl-foot .btn.primary', { hasText: 'Finish' }).click(); await tourGone(o);
   await o.settle(9, 11);
   assert.match(await text(o.page, '.h-setup'), /Finish setting up[\s\S]*NetShield is still off\./);
@@ -541,9 +541,9 @@ test('welcome tour: a "Turn on" that fails stays owed; phone alerts set up elsew
   assert.match(await text(o.page, '.h-setup'), /Phone alerts and NetShield are still off/);
   await o.done();
   o = await open('home=protected&tour=phone&welcomed=1');
-  await o.page.evaluate(() => { window.__abaDev.state().settings.phone = { on: true, via: 'ntfy', describe: 'ntfy (https://ntfy.sh/********ab)', minTier: 'warn', ntfy: { server: 'https://ntfy.sh', topic: '********ab', hasToken: false } }; });
-  await o.page.evaluate(() => window.__aba.go('settings', { tab: 'phone' })); await o.settle(9, 11);
-  await o.page.evaluate(() => window.__aba.go('home')); await o.settle(9, 11);
+  await o.page.evaluate(() => { window.__vexwardDev.state().settings.phone = { on: true, via: 'ntfy', describe: 'ntfy (https://ntfy.sh/********ab)', minTier: 'warn', ntfy: { server: 'https://ntfy.sh', topic: '********ab', hasToken: false } }; });
+  await o.page.evaluate(() => window.__vexward.go('settings', { tab: 'phone' })); await o.settle(9, 11);
+  await o.page.evaluate(() => window.__vexward.go('home')); await o.settle(9, 11);
   assert.equal(await o.page.locator('.h-setup').count(), 0, 'nothing left to name');
   await o.done();
   // only updates left (they're on already): no tour, no nudge
@@ -562,7 +562,7 @@ test('hostile strings on the new screens render as plain text', async () => {
   ]) {
     const o = await open('home=protected&hostile=1&' + q);
     if (q.includes('settings')) { await o.tab('traps'); assert.ok((await text(o.page, '#sp-traps')).includes('<b>evil</b>@example.com')); await o.tab('phone'); assert.ok((await text(o.page, '#sp-phone')).includes('ntfy (<img src=x onerror=alert(1)>)')); }
-    if (q.includes('baits')) { await o.page.evaluate(() => window.__aba.screens.baits.select(window.__abaDev.state().baits.items[0].id)); await o.settle(9, 10); assert.ok((await text(o.page, '.b-detail')).includes('<img src=x onerror=alert(5)>')); }
+    if (q.includes('baits')) { await o.page.evaluate(() => window.__vexward.screens.baits.select(window.__vexwardDev.state().baits.items[0].id)); await o.settle(9, 10); assert.ok((await text(o.page, '.b-detail')).includes('<img src=x onerror=alert(5)>')); }
     const t = await text(o.page, sel);
     for (const m of must) assert.ok(t.includes(m), 'shown as text: ' + m);
     const dom = await o.page.evaluate(() => ({
@@ -579,7 +579,7 @@ test('hostile strings on the new screens render as plain text', async () => {
 test('the rail has Trusted; every new screen has a name for every control', async () => {
   const o = await open('home=protected&screen=home');
   assert.deepEqual(await o.page.evaluate(() => [...document.querySelectorAll('#rail button')].map(b => b.textContent.trim())), ['Home', 'History', 'Baits', 'Trusted', 'Settings']);
-  for (const s of ['trusted', 'catalog']) { await o.page.evaluate(n => window.__aba.go(n), s); await o.settle(9, 11); assert.deepEqual(await layout(o.page), [], s); }
+  for (const s of ['trusted', 'catalog']) { await o.page.evaluate(n => window.__vexward.go(n), s); await o.settle(9, 11); assert.deepEqual(await layout(o.page), [], s); }
   await o.done();
 });
 

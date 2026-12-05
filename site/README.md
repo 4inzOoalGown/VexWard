@@ -15,10 +15,10 @@ itself; only `app/` is built (see below).
 | `media/` | App pictures (`app-*.webp`), the real demo video and its poster. |
 | `og.jpg` | The link-preview picture (1280 x 640). |
 | `404.html` | Shown for addresses that don't exist. |
-| `what-is-an-infostealer/`, `check-for-infostealers/`, `canary-files/`, `aba-vs-antivirus/` | The guides: longer pages on infostealers, in English only. Written by hand (below). |
+| `what-is-an-infostealer/`, `check-for-infostealers/`, `canary-files/`, `vexward-vs-antivirus/` | The guides: longer pages on infostealers, in English only. Written by hand (below). |
 | `robots.txt` | Lets every search engine and AI crawler in (the AI ones by name), keeps them out of `app/`, points at the sitemap. |
 | `sitemap.xml` | Every page, with its languages and the day it last changed. **Made, don't edit.** |
-| `llms.txt` | A plain description of ABA for AI assistants ([llmstxt.org](https://llmstxt.org)). Written by hand, plain ASCII. |
+| `llms.txt` | A plain description of VexWard for AI assistants ([llmstxt.org](https://llmstxt.org)). Written by hand, plain ASCII. |
 | `llms-full.txt` | `llms.txt`, the FAQ and the guides in one file. **Made, don't edit.** |
 | `_headers` | Security headers on Cloudflare Pages, including the Content-Security-Policy. |
 
@@ -26,7 +26,7 @@ itself; only `app/` is built (see below).
 
 1. **Hero.** "Detect and freeze all infostealers." (the owner's line), the Windows download, and a picture
    of the app after a catch. "Keep Windows Defender on" stays here. Don't remove it.
-2. **How it works.** Three plain steps (fake data where stealers look, a stealer reads one, ABA freezes it),
+2. **How it works.** Three plain steps (fake data where stealers look, a stealer reads one, VexWard freezes it),
    then one line on NetShield.
 3. **See it catch a stealer.** A made-up stealer ("NitroGen-Free.exe", a fake free-Nitro program) opens the
    Discord login bait and is frozen; visitors can kill it and read the report. Labelled "Simulation ·
@@ -35,12 +35,12 @@ itself; only `app/` is built (see below).
 5. **FAQ.** Short answers; the honest limits link to the README's full list. The questions are the ones people
    type into a search box or an AI chat ("What is an infostealer?", "Does it catch Discord token stealers…?").
 6. **Guides.** Links to the four guide pages.
-7. **Support ABA.** Ko-fi and GitHub Sponsors.
+7. **Support VexWard.** Ko-fi and GitHub Sponsors.
 
 **Wording:** plain and a little technical. No metaphors or slogans ("set the trap", "something bites"),
-no stacked adjectives, no promise ABA can't keep (it catches stealers that open a bait, not "all" of them).
+no stacked adjectives, no promise VexWard can't keep (it catches stealers that open a bait, not "all" of them).
 
-Everything the page says follows the README. If ABA's behaviour changes, update `index.html` to match.
+Everything the page says follows the README. If VexWard's behaviour changes, update `index.html` to match.
 
 ## The live demo (`app/`)
 
@@ -93,7 +93,7 @@ What they read besides the words, and what keeps it honest:
 - **Structured data** (schema.org JSON-LD, at the end of each front page): the site, the project, the app
   (`SoftwareApplication`: free, MIT, Windows/macOS/Linux), its source code, the recorded video and the FAQ
   (`FAQPage`). `scripts/sitei18n` makes it from the page's own words in every language, so it can't say
-  something the page doesn't. Never add ratings or reviews (`aggregateRating`, `review`): ABA has none to show,
+  something the page doesn't. Never add ratings or reviews (`aggregateRating`, `review`): VexWard has none to show,
   and the test fails on them. If `media/demo.mp4` is replaced, change its date and length in
   `scripts/sitei18n/seo.go`.
 - **The guides** carry their own structured data (`TechArticle`, `BreadcrumbList`) at the top of the file: keep

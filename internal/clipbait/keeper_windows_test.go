@@ -9,7 +9,7 @@ import (
 )
 
 // keeperGuard is a Guard that saves and puts back the clipboard through the
-// keeper, a copy of this test binary in the private window station (as ABA
+// keeper, a copy of this test binary in the private window station (as VexWard
 // does, but as this account rather than the person's: tests aren't SYSTEM).
 func keeperGuard(t *testing.T) *Guard {
 	t.Helper()

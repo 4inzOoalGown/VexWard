@@ -18,14 +18,18 @@ const (
 	installDirName = "File Access Monitor"
 	dataDirName    = "FileAccessMonitor"
 
-	CLIExe     = "aba.exe"     // what users type; on PATH
-	ServiceExe = "famsvc.exe"  // identical copy the service runs from
-	AppExe     = "aba-app.exe" // the desktop app (cmd/vexward-app; optional: installed with it)
+	CLIExe     = "vexward.exe"     // what users type; on PATH
+	ServiceExe = "famsvc.exe"      // identical copy the service runs from
+	AppExe     = "vexward-app.exe" // the desktop app (cmd/vexward-app; optional: installed with it)
 
 	// AppOffName, in the program folder, says the app was left out on
-	// purpose (install.ps1 with ABA_NO_APP), so updates don't bring it back.
-	// Next to an aba.exe that runs `vexward install`, it asks for that.
-	AppOffName = "aba-app.off"
+	// purpose (install.ps1 with VEXWARD_NO_APP), so updates don't bring it back.
+	// Next to a vexward.exe that runs `vexward install`, it asks for that.
+	AppOffName = "vexward-app.off"
+
+	// The names before v0.12.4 (install.Migrate moves them over).
+	LegacyAppExe     = "aba-app.exe"
+	LegacyAppOffName = "aba-app.off"
 
 	// Windows compares file names ignoring case.
 	foldCase = true

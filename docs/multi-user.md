@@ -34,8 +34,8 @@ The person is chosen by `install.CurrentUser()`:
 | OS | Who gets protected | Code |
 |---|---|---|
 | Windows | The account the **elevated** installer runs as (`GetCurrentProcessToken().GetTokenUser()`), with its folders from `KnownFolderPath` | `internal/install/install_windows.go:25`, `internal/winsec/winsec_windows.go:237` |
-| macOS | `ABA_USER`, else `SUDO_UID`, else the person at the screen (`/dev/console` owner) | `internal/install/install_darwin.go:28` |
-| Linux | `ABA_USER`, else `SUDO_UID` / `PKEXEC_UID`, else `/proc/self/loginuid` | `internal/install/install_linux.go:28` |
+| macOS | `VEXWARD_USER`, else `SUDO_UID`, else the person at the screen (`/dev/console` owner) | `internal/install/install_darwin.go:28` |
+| Linux | `VEXWARD_USER`, else `SUDO_UID` / `PKEXEC_UID`, else `/proc/self/loginuid` | `internal/install/install_linux.go:28` |
 
 What goes wrong today:
 
@@ -396,7 +396,7 @@ The same model. The OS-specific parts:
   console owner changes. Linux: `People()` already lists everyone with a
   session bus. Filter by the rule, with "admin" meaning `sudo`/`wheel`
   membership.
-- **Who installs**: keep `ABA_USER` for scripts. Otherwise protect everyone
+- **Who installs**: keep `VEXWARD_USER` for scripts. Otherwise protect everyone
   (as on Windows), so `SUDO_UID` being an admin no longer matters.
 
 ### 2.13 Build order
@@ -496,20 +496,20 @@ Each is a goal question with my recommendation first.
   the installer's session (`ProcessIdToSessionId` + `WTSQuerySessionInformation`),
   its folders from its own User Shell Folders while it's signed in (else the
   defaults under its profile); session 0 (SSH, CI, services) or the same
-  account: the token user, as before. Linux: `ABA_USER`, the login UID
+  account: the token user, as before. Linux: `VEXWARD_USER`, the login UID
   (`/proc/self/loginuid`, which `su` and `sudo` keep), the outermost person up
-  the process chain, `SUDO_UID`, `PKEXEC_UID`. macOS: `ABA_USER`, the outermost
+  the process chain, `SUDO_UID`, `PKEXEC_UID`. macOS: `VEXWARD_USER`, the outermost
   person up the process chain, the console owner, `SUDO_UID`.
 - **Keep the protected person** (`install.Person`): an install with baits on
   record keeps the person who owns the oldest bait (falls back to the config's
-  person); only `ABA_USER` or that account being gone switches. A switch moves
+  person); only `VEXWARD_USER` or that account being gone switches. A switch moves
   the catalog baits to the new person's folders.
 - **Every bait records its owner** (`BaitState.Owner`, `State.BaitOwners`), filled
   in for older installs by path (`people.FillOwners`: Windows profile list; on
   Linux/macOS the owner of the home folder above). Repair, retire, blend and
   uninstall use the bait's own person (`State.OwnerOf`).
 - **Naming the person**: `vexward install --user <name>` / Setup `/USER=<name>`
-  (an administrator's choice); `ABA_USER` only on Linux and macOS, from
+  (an administrator's choice); `VEXWARD_USER` only on Linux and macOS, from
   root's environment. Windows drops it (`sysenv.Clean`): a person's own
   environment mustn't pick whose files are protected.
 - **The protected person is kept in state** (`State.Protected`), set by setup;
@@ -520,4 +520,4 @@ Each is a goal question with my recommendation first.
 - Still one protected person; the config format is unchanged apart from the
   two new optional state fields (an older version reading this state ignores
   them).
-- VM evidence: `~/aba-vm-lab/multiuser-stage1/README.md`.
+- VM evidence: `~/vexward-vm-lab/multiuser-stage1/README.md`.

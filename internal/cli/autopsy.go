@@ -167,13 +167,13 @@ func exportIOCCmd() *cobra.Command {
 				if out != "" {
 					return exitf("--downloads and --output: one or the other")
 				}
-				if abs, err = writeNew(u, baits.Downloads(u), "aba-ioc-"+a.ID, ".json", b); err != nil {
+				if abs, err = writeNew(u, baits.Downloads(u), "vexward-ioc-"+a.ID, ".json", b); err != nil {
 					return err
 				}
 			} else {
 				write := func(name string) error { return os.WriteFile(name, b, 0o644) }
 				if out == "" {
-					out = "aba-ioc-" + a.ID + ".json"
+					out = "vexward-ioc-" + a.ID + ".json"
 					// A name nobody chose, written with admin rights in whatever
 					// folder this runs in: only as a new file (a link left there
 					// under that name would send it anywhere).
@@ -203,7 +203,7 @@ func exportIOCCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().StringVarP(&out, "output", "o", "", "where to write it (default: aba-ioc-<alert id>.json here)")
+	c.Flags().StringVarP(&out, "output", "o", "", "where to write it (default: vexward-ioc-<alert id>.json here)")
 	c.Flags().BoolVar(&downloads, "downloads", false, "write it to the protected person's Downloads folder, under a new name (never over a file)")
 	return c
 }
@@ -252,7 +252,7 @@ func recorderCmd() *cobra.Command {
 // writeNew writes b to a new file name+ext in dir, a folder of u's (name
 // (2)+ext and so on when it's taken): it never opens a file that's already
 // there, whatever it is (a link someone left there included), and on Windows
-// never follows a junction or link on the way (baits.WriteNewFile: ABA is an
+// never follows a junction or link on the way (baits.WriteNewFile: VexWard is an
 // administrator here, the folder is the person's).
 func writeNew(u config.UserInfo, dir, name, ext string, b []byte) (string, error) {
 	if dir == "" || !filepath.IsAbs(dir) {

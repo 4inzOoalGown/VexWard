@@ -9,7 +9,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// memState is ABA's state in memory, for the parts of the package that read
+// memState is VexWard's state in memory, for the parts of the package that read
 // and write it; it can refuse to be read or written, as a file held by a
 // scanner does.
 type memState struct {
@@ -91,9 +91,9 @@ func (f *fakeSys) Resize(v string, max int64) error {
 
 const gb = int64(1) << 30
 
-// ABA's state unreadable (a scanner holding it) for a check: the limit and
+// VexWard's state unreadable (a scanner holding it) for a check: the limit and
 // the record are left exactly as they are. Taking it for a first look would
-// record the limit ABA set as the person's own and raise it again.
+// record the limit VexWard set as the person's own and raise it again.
 func TestFitLimitStateUnreadable(t *testing.T) {
 	rec := config.UndoStorage{Volume: "C", Before: 5 * gb, Set: 8 * gb}
 	m := useMemState(t, &config.UndoState{Storage: []config.UndoStorage{rec}})
@@ -117,7 +117,7 @@ func TestFitLimitStateUnreadable(t *testing.T) {
 	}
 }
 
-// The record is saved (with what the limit was before ABA) before the limit
+// The record is saved (with what the limit was before VexWard) before the limit
 // changes; a record that can't be saved means no change; a change Windows
 // refuses puts the record back.
 func TestFitLimitSavesFirst(t *testing.T) {
@@ -146,11 +146,11 @@ func TestFitLimitSavesFirst(t *testing.T) {
 	}
 }
 
-// Undo turned off (the app, `vexward undo off`, Setup's /UNDO=0) while ABA's
-// copies are still there: the limit stays where ABA set it, or ABA's copies
+// Undo turned off (the app, `vexward undo off`, Setup's /UNDO=0) while VexWard's
+// copies are still there: the limit stays where VexWard set it, or VexWard's copies
 // would push System Restore's points out. Once the last is gone, it goes
 // back, if the copies left hold it with room to spare.
-func TestOffKeepsTheLimitWhileABAsCopiesAreThere(t *testing.T) {
+func TestOffKeepsTheLimitWhileVexWardsCopiesAreThere(t *testing.T) {
 	m := useMemState(t, &config.UndoState{
 		Copies:  []config.UndoCopy{{ID: "a", Volume: "C", Created: time.Now()}},
 		Storage: []config.UndoStorage{{Volume: "C", Before: 5 * gb, Set: 8 * gb}}})
@@ -163,7 +163,7 @@ func TestOffKeepsTheLimitWhileABAsCopiesAreThere(t *testing.T) {
 	if len(sys.resized) != 0 {
 		t.Fatalf("put back with VexWard's copy there: %v", sys.resized)
 	}
-	// ABA's copy aged out; System Restore's hold 4.6 GB: too near 5 GB.
+	// VexWard's copy aged out; System Restore's hold 4.6 GB: too near 5 GB.
 	m.st.Undo.Copies = nil
 	sys.sp.Used = 46 * gb / 10
 	PutLimitsBack(sys)

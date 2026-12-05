@@ -6,7 +6,7 @@
 # the bait and of one that didn't, Strict mode's isolation, uninstall, and a
 # check that nothing is left behind.
 #
-#   scripts/e2e-macos.sh <aba binary> <grabber binary>
+#   scripts/e2e-macos.sh <vexward binary> <grabber binary>
 #
 # Run it as an ordinary user with passwordless sudo on a THROWAWAY Mac (CI
 # does, on GitHub's macOS runners): it installs a root daemon, writes to the
@@ -22,8 +22,8 @@
 set -uo pipefail
 
 abs() { (cd "$(dirname "$1")" && echo "$(pwd)/$(basename "$1")"); }
-ABA_BIN=$(abs "${1:?usage: e2e-macos.sh <aba> <grabber>}")
-GRABBER=$(abs "${2:?usage: e2e-macos.sh <aba> <grabber>}")
+VEXWARD_BIN=$(abs "${1:?usage: e2e-macos.sh <vexward> <grabber>}")
+GRABBER=$(abs "${2:?usage: e2e-macos.sh <vexward> <grabber>}")
 SUPPORT="/Library/Application Support/File Access Monitor"
 DATA="$SUPPORT/Data"
 PROG="$SUPPORT/File Access Monitor.app/Contents/MacOS"
@@ -32,7 +32,7 @@ PLIST=/Library/LaunchDaemons/$LABEL.plist
 ANCHOR=com.apple/250.FileAccessMonitor
 TCCDB="/Library/Application Support/com.apple.TCC/TCC.db"
 ME=$(id -un)
-OUT=$(mktemp -d /tmp/aba-e2e.XXXXXX); chmod 755 "$OUT"
+OUT=$(mktemp -d /tmp/vexward-e2e.XXXXXX); chmod 755 "$OUT"
 PHONE=127.0.0.1:18723   # where the stand-in for the phone listens
 
 say()  { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -127,7 +127,7 @@ say "Before: nothing installed"
 command -v jq >/dev/null || fail "jq is needed"
 csrutil status | grep -q disabled || fail "System Integrity Protection is on: this test needs a throwaway Mac with it off (it writes the privacy database)"
 mkdir -p "$HOME/Documents" "$HOME/Downloads"
-"$ABA_BIN" --version || fail "the binary doesn't run"
+"$VEXWARD_BIN" --version || fail "the binary doesn't run"
 sw_vers | sed 's/^/      /'
 
 # Full Disk Access is a switch only the person at the screen can flip. On a
@@ -146,11 +146,11 @@ printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key: VexWard end-to-e
 
 # =====================================================================
 say "Install"
-sudo "$ABA_BIN" install --yes --preset balanced --learning 0 --auto-update=false || fail "aba install"
+sudo "$VEXWARD_BIN" install --yes --preset balanced --learning 0 --auto-update=false || fail "vexward install"
 check "the daemon is running" test -n "$(service_pid)"
 check "it's watching the baits (it has Full Disk Access)" test "$(sudo cat "$DATA/watching" 2>/dev/null)" = "$(service_pid)"
-check "aba is on the PATH" test "$(readlink /usr/local/bin/aba)" = "$PROG/famsvc"
 check "vexward is on the PATH" test "$(readlink /usr/local/bin/vexward)" = "$PROG/famsvc"
+check "aba is on the PATH" test "$(readlink /usr/local/bin/aba)" = "$PROG/famsvc"
 check "the app holds one program" test "$(ls "$PROG")" = famsvc
 check "the program belongs to root" test "$(stat -f '%Su %Lp' "$PROG/famsvc")" = "root 755"
 check "the app bundle is signed" codesign --verify "$SUPPORT/File Access Monitor.app"
@@ -158,22 +158,22 @@ check "state can't be read without root" bash -c "! cat '$DATA/state.json' >/dev
 check "alerts can't be listed without root" bash -c "! ls '$DATA/alerts' >/dev/null 2>&1"
 check "the log can't be read without root" bash -c "! cat '$DATA/service.log' >/dev/null 2>&1"
 check "secrets are root's alone" test "$(sudo stat -f '%Su %Lp' "$DATA/secrets.json")" = "root 600"
-wait_until 150 bash -c "aba status --once 2>/dev/null | grep -q Protected" || { aba status --once; fail "the dashboard (without root) doesn't say Protected"; }
+wait_until 150 bash -c "vexward status --once 2>/dev/null | grep -q Protected" || { vexward status --once; fail "the dashboard (without root) doesn't say Protected"; }
 ok "the dashboard says Protected, without root"
-aba status --once | sed 's/^/      /'
-sudo aba doctor | sed 's/^/      /'
-has "Watching baits" sudo aba doctor || fail "aba doctor doesn't report on watching baits"
+vexward status --once | sed 's/^/      /'
+sudo vexward doctor | sed 's/^/      /'
+has "Watching baits" sudo vexward doctor || fail "vexward doctor doesn't report on watching baits"
 
 # The phone is a stand-in on this Mac (ntfy.sh has a daily quota per address).
 launch "$GRABBER" -serve "$PHONE" -out "$OUT/phone" >/dev/null
-printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"aba-e2e"}},"canary":{}}' "$PHONE" | base64 | tr -d '\n' | sudo tee "$DATA/secrets.json" >/dev/null
+printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"vexward-e2e"}},"canary":{}}' "$PHONE" | base64 | tr -d '\n' | sudo tee "$DATA/secrets.json" >/dev/null
 sudo chmod 600 "$DATA/secrets.json"
 r=$(reloads); sudo kill -HUP "$(service_pid)" || fail "couldn't tell the service to reload"; wait_reloaded "$r"
-sudo aba phone test || fail "aba phone test"
-wait_until 50 has_line 'POST /aba-e2e | VexWard test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
-ok "aba phone test reached the phone"
+sudo vexward phone test || fail "vexward phone test"
+wait_until 50 has_line 'POST /vexward-e2e | VexWard test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
+ok "vexward phone test reached the phone"
 
-sudo aba bait list | sed 's/^/      /'
+sudo vexward bait list | sed 's/^/      /'
 # This runner doesn't keep Desktop and Documents in iCloud, so nothing was
 # asked and those baits are planted like the rest.
 for id in desktop-passwords documents-passwords seed-phrase; do
@@ -198,11 +198,11 @@ a=$(wait_alert '((.process.image // "") | test("osascript$"))') || fail "no reco
 ok "a $(field "$a" .tier), nothing frozen ($(field "$a" '.verdict.reasons[0]'))"
 
 # =====================================================================
-say "aba test"
-sudo aba test > "$OUT/test.txt" 2>&1 || { cat "$OUT/test.txt"; fail "aba test"; }
+say "vexward test"
+sudo vexward test > "$OUT/test.txt" 2>&1 || { cat "$OUT/test.txt"; fail "vexward test"; }
 sed 's/^/      /' "$OUT/test.txt"
-grep -q "Frozen" "$OUT/test.txt" || fail "aba test didn't freeze the fake stealer"
-ok "aba test caught and froze its fake stealer"
+grep -q "Frozen" "$OUT/test.txt" || fail "vexward test didn't freeze the fake stealer"
+ok "vexward test caught and froze its fake stealer"
 
 # =====================================================================
 say "A fake stealer opens a bait"
@@ -216,16 +216,16 @@ ok "the process it had started is frozen too"
 kill -CONT "$pid" 2>/dev/null
 check "still frozen after its own user's SIGCONT" frozen "$OUT/s1"
 wait_until 200 sudo grep -q "phone alert sent for $id" "$DATA/service.log" || fail "the phone alert for $id didn't go out"
-wait_until 25 has_line 'POST /aba-e2e | .*free-game' "$OUT/phone" || fail "the alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
+wait_until 25 has_line 'POST /vexward-e2e | .*free-game' "$OUT/phone" || fail "the alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
 ok "the phone got the alert: $(grep 'free-game' "$OUT/phone" | head -1 | cut -c1-150)"
-sudo aba alerts | sed 's/^/      /'
-sudo aba alerts show "$id" | sed 's/^/      /'
-has "frozen" aba status --once || fail "the dashboard doesn't show that something is frozen"
+sudo vexward alerts | sed 's/^/      /'
+sudo vexward alerts show "$id" | sed 's/^/      /'
+has "frozen" vexward status --once || fail "the dashboard doesn't show that something is frozen"
 
-say "aba kill"
-sudo aba kill "$id" || fail "aba kill"
-wait_until 25 gone "$pid" || fail "pid $pid survived aba kill"
-wait_until 25 gone "$child" || fail "the stealer's helper survived aba kill"
+say "vexward kill"
+sudo vexward kill "$id" || fail "vexward kill"
+wait_until 25 gone "$pid" || fail "pid $pid survived vexward kill"
+wait_until 25 gone "$child" || fail "the stealer's helper survived vexward kill"
 ok "the stealer and what it started are gone"
 
 # =====================================================================
@@ -247,23 +247,23 @@ echo "$spid" > "$OUT/sh1.pid"
 a=$(wait_alert '.tier == "critical" and ((.verdict.reasons[0] // "") | test("install.sh"))') || fail "cat run by a script from Downloads wasn't critical"
 id=$(field "$a" .id)
 check "the script is frozen ($(field "$a" '.verdict.reasons[0]'))" frozen "$OUT/sh1"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 rm -f "$HOME/Downloads/install.sh"
 
 # =====================================================================
-say "aba resume"
+say "vexward resume"
 pid=$(launch "$HOME/Downloads/free-game" -wait 1000 -out "$OUT/s2" "$EXODUS")
 id=$(expect_frozen "$pid" "$OUT/s2" "fake stealer") || exit 1
-sudo aba resume "$id" || fail "aba resume"
+sudo vexward resume "$id" || fail "vexward resume"
 wait_until 50 running "$OUT/s2" || fail "the resumed program didn't carry on"
 check "nothing is left on record as frozen" test "$(state | jq '.frozen | length')" = 0
 kill -9 "$pid" 2>/dev/null
 
-say "aba trust"
+say "vexward trust"
 pid=$(launch "$HOME/Downloads/free-game" -wait 1000 -out "$OUT/s3" "$EXODUS")
 id=$(expect_frozen "$pid" "$OUT/s3" "fake stealer") || exit 1
 r=$(reloads)
-sudo aba trust "$id" || fail "aba trust"
+sudo vexward trust "$id" || fail "vexward trust"
 wait_reloaded "$r"
 wait_until 50 running "$OUT/s3" || fail "the trusted program didn't carry on"
 kill -9 "$pid" 2>/dev/null
@@ -274,16 +274,16 @@ sleep 2
 check "a trusted program reads that bait and keeps running" running "$OUT/s4"
 check "… without a new alert" test "$(alerts | jq length)" = "$count"
 kill -9 "$pid" 2>/dev/null
-sudo aba ignore list | sed 's/^/      /'
+sudo vexward ignore list | sed 's/^/      /'
 
-say "aba release"
+say "vexward release"
 cp "$GRABBER" "$HOME/Downloads/other-game"; echo "different file, different fingerprint" >> "$HOME/Downloads/other-game"; codesign --force -s - "$HOME/Downloads/other-game" 2>/dev/null; chmod 755 "$HOME/Downloads/other-game"
 p1=$(launch "$HOME/Downloads/other-game" -wait 1000 -out "$OUT/r1" "$PASSWORDS")
 expect_frozen "$p1" "$OUT/r1" "first" >/dev/null || exit 1
 p2=$(launch "$HOME/Downloads/other-game" -wait 1000 -out "$OUT/r2" "$(bait_file ssh-key)")
 expect_frozen "$p2" "$OUT/r2" "second" >/dev/null || exit 1
-sudo aba release || fail "aba release"
-wait_until 50 running "$OUT/r1" && wait_until 50 running "$OUT/r2" || fail "aba release didn't let both run again"
+sudo vexward release || fail "vexward release"
+wait_until 50 running "$OUT/r1" && wait_until 50 running "$OUT/r2" || fail "vexward release didn't let both run again"
 check "nothing is left on record as frozen" test "$(state | jq '.frozen | length')" = 0
 kill -9 "$p1" "$p2" 2>/dev/null
 ok "everything frozen runs again"
@@ -312,7 +312,7 @@ a=$(wait_alert ".process.pid == $pid and .tier == \"critical\"") || fail "a swee
 note "$(field "$a" '.verdict.reasons[0]')"
 alive "$pid" || { output "$pid"; fail "python exited by itself"; }
 check "frozen" frozen "$OUT/sw"
-sudo aba kill "$(field "$a" .id)" >/dev/null || fail "aba kill"
+sudo vexward kill "$(field "$a" .id)" >/dev/null || fail "vexward kill"
 
 say "A hard-link trick"
 LINK='import os, sys, time
@@ -329,7 +329,7 @@ a=$(wait_alert ".process.pid == $pid and .tier == \"critical\"") || fail "readin
 note "$(field "$a" '.verdict.reasons[0]')"
 alive "$pid" || { output "$pid"; fail "python exited by itself"; }
 check "frozen" frozen "$OUT/hl"
-sudo aba kill "$(field "$a" .id)" >/dev/null || fail "aba kill"
+sudo vexward kill "$(field "$a" .id)" >/dev/null || fail "vexward kill"
 rm -f "$OUT/hl.lnk"
 
 # =====================================================================
@@ -346,7 +346,7 @@ if a=$(wait_alert ".process.pid == $pid"); then
   else
     note "Finder's helper had finished the copy before the freeze: $(field "$a" '[.actions[]? | select(.action=="freeze") | .detail] | join(" ")')"
   fi
-  sudo aba kill "$(field "$a" .id)" >/dev/null
+  sudo vexward kill "$(field "$a" .id)" >/dev/null
 else
   sudo grep -E "Finder|DesktopServices" "$DATA/service.log" | tail -5 | sed 's/^/      /'
   cat "$OUT/f1" 2>/dev/null | sed 's/^/      /'
@@ -381,16 +381,16 @@ sudo test -f "$EV/README.txt" && sudo test -f "$EV/autopsy.json" || fail "no evi
 sudo sh -c "ls '$EV/program/'*.sample" >/dev/null 2>&1 || fail "no copy of the program in the evidence"
 check "the evidence is root's alone" test "$(sudo stat -f '%Su %Lp' "$EV")" = "root 700"
 [ "$(field "$a" .autopsy.memoryImage)" = true ] && note "with a copy of its memory ($(sudo du -sh "$EV/memory" | cut -f1))"
-sudo aba autopsy "$id" > "$OUT/autopsy.txt" 2>&1 || { cat "$OUT/autopsy.txt"; fail "aba autopsy"; }
+sudo vexward autopsy "$id" > "$OUT/autopsy.txt" 2>&1 || { cat "$OUT/autopsy.txt"; fail "vexward autopsy"; }
 sed 's/^/      /' "$OUT/autopsy.txt" | head -40
-grep -q "SSH keys" "$OUT/autopsy.txt" || fail "aba autopsy doesn't name the SSH keys"
-sudo aba export-ioc "$id" -o "$OUT/ioc.json" || fail "aba export-ioc"
+grep -q "SSH keys" "$OUT/autopsy.txt" || fail "vexward autopsy doesn't name the SSH keys"
+sudo vexward export-ioc "$id" -o "$OUT/ioc.json" || fail "vexward export-ioc"
 jq -e --arg t "$TOKEN" '(.file.sha256 | length) == 64 and ([.sendingTo[]?.value] | index($t)) != null' "$OUT/ioc.json" >/dev/null || fail "export-ioc: $(cat "$OUT/ioc.json")"
 grep -q "$HOME" "$OUT/ioc.json" && fail "the shareable file names the home folder: $(cat "$OUT/ioc.json")"
 grep -q "BEGIN OPENSSH" "$OUT/ioc.json" && fail "the shareable file holds the key"
 ok "export-ioc: the program's fingerprint and the bot token, nothing of yours"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
-check "the evidence is still there after aba kill" sudo test -f "$EV/autopsy.json"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
+check "the evidence is still there after vexward kill" sudo test -f "$EV/autopsy.json"
 
 say "The autopsy: a stealer that only touched the bait"
 pid=$(launch "$HOME/Downloads/stealer-b" -wait 1000 -out "$OUT/b1" "$EXODUS")
@@ -401,7 +401,7 @@ field "$a" .autopsy.headline | grep -q "^No sign it read anything real" || fail 
 [ "$(field "$a" '[.autopsy.watched[]? | select(.store=="ssh" and .watched)] | length')" = 1 ] || fail "the SSH keys weren't watched the whole time: $(field "$a" '.autopsy.watched | tostring')"
 ok "$(field "$a" .autopsy.headline)"
 note "$(field "$a" '.autopsy.summary[0]')"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 rm -f "$HOME/Downloads/stealer-a" "$HOME/Downloads/stealer-b"
 
 say "Ransomware: a program that opens a bait only to write to it is stopped"
@@ -412,7 +412,7 @@ id=$(expect_frozen "$pid" "$OUT/w1" "a program that went to overwrite a bait") |
 a=$(wait_alert ".id == \"$id\"") || fail "the alert $id is gone"
 [ "$(field "$a" .kind)" = write ] || fail "the alert is a $(field "$a" .kind), want write: $(field "$a" .title)"
 ok "$(field "$a" .title)"
-sudo aba kill "$id" >/dev/null || fail "aba kill"
+sudo vexward kill "$id" >/dev/null || fail "vexward kill"
 rm -f "$HOME/Downloads/locker"
 
 # =====================================================================
@@ -429,10 +429,10 @@ a=$(wait_alert ".process.pid == $pid and ([.actions[]? | select(.action==\"isola
 curl -s -m 5 -o /dev/null https://www.apple.com && fail "the Mac still reaches the internet"
 ok "isolated: nothing gets out"
 sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null | sed 's/^/      /'
-sudo aba release || fail "aba release"
-curl -s -m 10 -o /dev/null https://www.apple.com || fail "the internet didn't come back after aba release"
+sudo vexward release || fail "vexward release"
+curl -s -m 10 -o /dev/null https://www.apple.com || fail "the internet didn't come back after vexward release"
 check "pf has no rules of VexWard's left" test -z "$(sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null)"
-ok "aba release gave the internet back"
+ok "vexward release gave the internet back"
 kill -9 "$pid" 2>/dev/null
 
 # =====================================================================
@@ -442,7 +442,7 @@ say "NetShield"
 NSKEY=State:/Network/Service/ABA-NetShield/DNS
 ns_held() { echo "show $NSKEY" | scutil | grep -q "0 : 127.97.98.97"; }
 ns_dns() { scutil --dns | grep -v -E '^ *(reach|order) '; }
-ns_check() { dscacheutil -q host -a name netshield-check.aba.example 2>/dev/null | grep -q 127.97.98.97; }
+ns_check() { dscacheutil -q host -a name netshield-check.vexward.example 2>/dev/null | grep -q 127.97.98.97; }
 ns_resolves() { [ -n "$(dscacheutil -q host -a name "$1" 2>/dev/null | grep address)" ]; }
 ns_gone() { ! ns_held; }
 ns_first() { scutil --dns | sed -n '/^resolver #1/,/^$/p' | grep -q 'nameserver\[0\] : 127.97.98.97'; }
@@ -450,22 +450,22 @@ ns_nocanary() { ! dscacheutil -q host -a name use-application-dns.net | grep -q 
 lo0_same() { [ "$(ifconfig lo0)" = "$LO0" ]; }
 DNS0=$(ns_dns); LO0=$(ifconfig lo0)
 ns_held && fail "NetShield's setting is there before NetShield was switched on"
-sudo aba netshield on --lists malware || fail "aba netshield on"
-wait_until 900 ns_check || { sudo aba netshield status; sudo grep netshield "$DATA/service.log" | tail -20; fail "lookups don't reach NetShield within 3 minutes"; }
+sudo vexward netshield on --lists malware || fail "vexward netshield on"
+wait_until 900 ns_check || { sudo vexward netshield status; sudo grep netshield "$DATA/service.log" | tail -20; fail "lookups don't reach NetShield within 3 minutes"; }
 ok "lookups go through NetShield"
 check "its resolver is the first one" ns_first
 check "/etc/resolv.conf points at it too" grep -q "nameserver 127.97.98.97" /etc/resolv.conf
 check "Firefox's canary gets no address" ns_nocanary
 check "other names resolve" ns_resolves www.apple.com
 check "a guard process holds the setting" pgrep -qf "famsvc service netshield-guard"
-sudo aba doctor | grep NetShield | sed 's/^/      /'
+sudo vexward doctor | grep NetShield | sed 's/^/      /'
 p=$(service_pid); sudo kill -9 "$p"
 wait_until 10 ns_gone || fail "the setting outlived the killed service by 2 s"
 ok "service killed: its DNS setting went with it"
 check "lookups keep working" ns_resolves "e2e$RANDOM.github.io"
 wait_until 300 ns_check || fail "NetShield didn't come back after launchd restarted the service"
 ok "back after launchd restarted the service"
-sudo aba netshield off || fail "aba netshield off"
+sudo vexward netshield off || fail "vexward netshield off"
 check "off: the setting is gone at once" ns_gone
 wait_until 50 lo0_same || fail "the loopback interface isn't as before: $(ifconfig lo0)"
 ok "off: the loopback interface is as before"
@@ -475,13 +475,13 @@ ok "off: the DNS settings are exactly as before"
 # =====================================================================
 say "Uninstall"
 BAIT_FILES=(); while IFS= read -r f; do BAIT_FILES+=("$f"); done < <(state | jq -r '.baits[].files[].path')
-sudo aba uninstall --purge || fail "aba uninstall"
+sudo vexward uninstall --purge || fail "vexward uninstall"
 check "no daemon" test ! -e "$PLIST"
 check "launchd doesn't know it" bash -c "! launchctl print system/$LABEL >/dev/null 2>&1"
 check "no program" test ! -e "$SUPPORT/File Access Monitor.app"
 check "no data" test ! -e "$DATA"
-check "no aba on the PATH" test ! -e /usr/local/bin/aba
 check "no vexward on the PATH" test ! -e /usr/local/bin/vexward
+check "no aba on the PATH" test ! -e /usr/local/bin/aba
 for f in "${BAIT_FILES[@]}"; do [ -e "$f" ] && fail "bait left behind: $f"; done
 ok "every bait is gone (${#BAIT_FILES[@]} files)"
 check "no pf rules" test -z "$(sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null)"

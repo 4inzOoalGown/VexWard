@@ -32,13 +32,13 @@ func TestParse4663(t *testing.T) {
 // Exercises the real subscription + bookmark path on the Application log,
 // which non-admin users can write to.
 func TestSubscribeApplicationLog(t *testing.T) {
-	src := "ABATest"
+	src := "VexWardTest"
 	l, err := eventlog.Open(src)
 	if err != nil {
 		t.Skip("cannot open event source:", err)
 	}
 	defer l.Close()
-	marker := fmt.Sprintf("aba-test-%d", time.Now().UnixNano())
+	marker := fmt.Sprintf("vexward-test-%d", time.Now().UnixNano())
 	query := fmt.Sprintf("*[System[Provider[@Name='%s']]]", src)
 
 	sub, err := Subscribe("Application", query, "")

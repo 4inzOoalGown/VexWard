@@ -240,7 +240,7 @@ func Restart() error {
 }
 
 // RestartSelf has systemd restart the service from inside it (a part of it
-// stopped for good): announced, so the phone isn't told ABA was stopped, and
+// stopped for good): announced, so the phone isn't told VexWard was stopped, and
 // without waiting, as the caller is what gets stopped.
 func RestartSelf() error {
 	markPlanned()

@@ -22,8 +22,8 @@ async function open(query, { locale = 'en-US', theme = 'dark' } = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(srv.url + '?manual=1&fast=1&' + query);
-  await page.waitForFunction(() => window.__abaReady === true, null, { timeout: 30000 });
-  const settle = (a = 0, b = 9) => page.evaluate(([x, y]) => { for (let t = x; t <= y; t += .25) window.__aba.frame(t); }, [a, b]);
+  await page.waitForFunction(() => window.__vexwardReady === true, null, { timeout: 30000 });
+  const settle = (a = 0, b = 9) => page.evaluate(([x, y]) => { for (let t = x; t <= y; t += .25) window.__vexward.frame(t); }, [a, b]);
   await settle();
   return { page, ctx, settle, errors };
 }
@@ -71,15 +71,15 @@ test('i18n: numbers, dates and plurals the language’s way', async () => {
 
 test('i18n: Settings › Display: another language reloads the window in it, back on that tab, and it’s kept', async () => {
   const { page, ctx, settle } = await open('home=protected&screen=settings');
-  await page.evaluate(() => window.__aba.screens.settings.tab('display')); await settle(9, 12);
+  await page.evaluate(() => window.__vexward.screens.settings.tab('display')); await settle(9, 12);
   await Promise.all([page.waitForEvent('load'), page.locator('#settings .dp-lang button[data-v=de]').click()]);
-  await page.waitForFunction(() => window.__abaReady === true);
-  await page.evaluate(() => { for (let t = 0; t <= 9; t += .25) window.__aba.frame(t); });
+  await page.waitForFunction(() => window.__vexwardReady === true);
+  await page.evaluate(() => { for (let t = 0; t <= 9; t += .25) window.__vexward.frame(t); });
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'de');
   assert.equal(await page.evaluate(() => document.body.dataset.screen), 'settings');
   assert.equal(await page.locator('#st-display').getAttribute('aria-selected'), 'true');
   assert.match(await page.locator('#st-display').innerText(), /Anzeige/);
-  const calls = await page.evaluate(() => window.__abaDev.calls.filter(c => c[0] === 'SetPrefs'));
+  const calls = await page.evaluate(() => window.__vexwardDev.calls.filter(c => c[0] === 'SetPrefs'));
   assert.equal(calls.length, 0, '(a fresh page after the reload)');
   await ctx.close();
 });
@@ -89,10 +89,10 @@ test('i18n: the theme: the system’s unless picked; picking Light changes it at
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'follows the system (light)');
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
-  await page.evaluate(() => window.__aba.screens.settings.tab('display')); await settle(9, 12);
+  await page.evaluate(() => window.__vexward.screens.settings.tab('display')); await settle(9, 12);
   await page.locator('#settings .dp-theme button[data-v=light]').click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
-  assert.deepEqual(await page.evaluate(() => window.__abaDev.state().prefs), { theme: 'light', lang: 'system', zoom: 100 });
+  assert.deepEqual(await page.evaluate(() => window.__vexwardDev.state().prefs), { theme: 'light', lang: 'system', zoom: 100 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'a picked theme stays, whatever the system does');
@@ -104,7 +104,7 @@ test('i18n: the theme: the system’s unless picked; picking Light changes it at
 
 test('i18n: in another language VexWard’s English (the report, the CLI’s reasons) is marked as English for screen readers', async () => {
   const { page, ctx } = await open('home=frozen&screen=report&lang=es');
-  await page.evaluate(() => window.__aba.revealAll());
+  await page.evaluate(() => window.__vexward.revealAll());
   const en = await page.evaluate(() => [...document.querySelectorAll('#report [lang=en]')].length);
   assert.ok(en > 3, 'English parts carry lang="en"');
   assert.match(await screenText(page), /VexWard redacta sus informes en inglés\./);

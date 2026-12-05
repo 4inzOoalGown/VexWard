@@ -262,7 +262,7 @@ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=
     if (reduced) return;
     newCatch(info); C.uA = { from: 0, to: .66, t0: T, d: 2.6, steps: 4 }; busy(60);
   }
-  // …until ABA says it caught it.
+  // …until VexWard says it caught it.
   function strike(info) {
     if (reduced || !C || C.fz !== null) { if (!frozen()) showFrozen(info || C || {}); return Promise.resolve(); }
     if (info && info.baitId && info.baitId !== C.baitId) { const u = C.u; C.baitId = info.baitId; C.label = info.label; C.program = info.program || C.program; placeCatch(); C.u = u; }

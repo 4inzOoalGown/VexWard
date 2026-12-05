@@ -5,7 +5,7 @@ package service
 // service_<os>.go: watchStores), and the autopsy that reads it after a catch.
 //
 // The recorder never raises an alert. What it notes stays in memory and is
-// only read by the autopsy of a program ABA has already caught.
+// only read by the autopsy of a program VexWard has already caught.
 
 import (
 	"context"

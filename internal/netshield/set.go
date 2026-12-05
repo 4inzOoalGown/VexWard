@@ -14,7 +14,7 @@ import (
 
 // Hash is a name's 64-bit FNV-1a hash (lower case, no final dot). Lists are
 // kept as these only: 8 bytes a name instead of ~20, and no list of malware
-// names on disk or in memory for a scanner to mistake ABA for malware by.
+// names on disk or in memory for a scanner to mistake VexWard for malware by.
 // (A false block needs two names to share all 64 bits: about one chance in
 // 10^12 per question with two million names listed.)
 func Hash(name string) uint64 {
@@ -30,7 +30,7 @@ func Hash(name string) uint64 {
 	return h
 }
 
-// ValidName reports whether s is a full DNS name ABA may list: two labels
+// ValidName reports whether s is a full DNS name VexWard may list: two labels
 // or more (never a whole top-level domain), letters, digits, hyphens and
 // underscores, lower case.
 func ValidName(s string) bool {
@@ -82,7 +82,7 @@ var ErrBadList = errors.New("the list is refused")
 //
 // It refuses a list (ErrBadList) that has more than maxEntries names, where
 // more than 2% of the lines aren't names (an error page, a different format),
-// or that lists a name ABA must never block (Critical): a list that would
+// or that lists a name VexWard must never block (Critical): a list that would
 // block Windows Update or GitHub is broken, whatever else is in it.
 func ParseList(r io.Reader, maxEntries int) (*List, error) {
 	sc := bufio.NewScanner(r)

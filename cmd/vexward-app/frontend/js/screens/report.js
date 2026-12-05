@@ -1,9 +1,9 @@
 // The full report: the timeline, what to do now, where it was sending, what
-// left the PC, the files it packed, the program, and the evidence. Where ABA
+// left the PC, the files it packed, the program, and the evidence. Where VexWard
 // doesn't know, it says so. All of it is the caught program's own strings:
 // text only.
 //
-// The report's findings (ABA's autopsy: its headline, steps, notes, the
+// The report's findings (VexWard's autopsy: its headline, steps, notes, the
 // whole text) are written by the service in English; in another language
 // they're shown as they are, marked English (goN), under the page's own words.
 import { h, s, $, fill, bytes, offset, span, clock, dayTime, baseName, cap, clamp, now } from '../dom.js';
@@ -81,7 +81,7 @@ export function createReport(app) {
 
   /* ---- what to do ---- */
   // a.todo: the steps with their ticks (Act step-done / step-undo, kept by
-  // ABA: they're there after a restart, and in `vexward alerts show`).
+  // VexWard: they're there after a restart, and in `vexward alerts show`).
   function todo(a, r) {
     const T = a.todo && a.todo.steps.length ? a.todo : null;
     const steps = T ? T.steps : (r && r.steps.length ? r.steps : a.checklist).map(w => ({ id: '', text: w, done: false }));
@@ -101,7 +101,7 @@ export function createReport(app) {
         if (num.disabled) return;
         const want = !st.done; num.disabled = true;
         const set = v => { st.done = v; li.classList.toggle('done', v); num.setAttribute('aria-checked', String(v)); tally(); };
-        set(want); // at once; back if ABA says no
+        set(want); // at once; back if VexWard says no
         const res = await app.bridge.act(want ? 'step-done' : 'step-undo', a.id, st.id);
         num.disabled = false;
         if (!res.ok) { set(!want); toast(words(res, '', t('todo.cantSave')), 'bad'); return; }
@@ -332,7 +332,7 @@ export function createReport(app) {
       p.modulesIncomplete ? h('small.redt', t('prog.modulesIncomplete')) : null));
   }
 
-  /* ---- evidence, what ABA did, what it could see ---- */
+  /* ---- evidence, what VexWard did, what it could see ---- */
   function evidence(a, r) {
     const ev = r && r.evidence; const kids = [];
     if (ev) {
@@ -370,7 +370,7 @@ export function createReport(app) {
 
   /* ---- undo the damage (ransomware undo: docs/ransomware-undo.md) ---- */
   // The plan (the dry run) and what a restore did, per alert, kept while
-  // the report is redrawn. Every path is shown as text; what ABA's service
+  // the report is redrawn. Every path is shown as text; what VexWard's service
   // wrote (a reason, a note, a step) is English, marked as such.
   const U = { id: '', busy: '', plan: null, out: null, err: null, step: '' };
   const SHOW = 40;
@@ -391,7 +391,7 @@ export function createReport(app) {
     if (!ok) return;
     U.busy = 'restore'; U.step = ''; update(A, true);
     const stop = app.watchProgress(evs => { const st = evs.filter(e => e.event === 'step'); U.step = st.length ? st[st.length - 1].text : ''; update(A, true); });
-    // (the preview's digest: ABA restores only if a fresh look finds the same)
+    // (the preview's digest: VexWard restores only if a fresh look finds the same)
     const r = await app.bridge.act('undo-restore', a.id, p.digest + (unsure ? ',unsure' : ''));
     stop(); U.busy = '';
     U.out = r.details && Array.isArray(r.details.restored) ? r.details : null;

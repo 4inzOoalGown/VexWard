@@ -104,7 +104,7 @@ func TestVisible(t *testing.T) {
 	}
 }
 
-// The phone gets a file name, never a folder (a bait's path tells where ABA
+// The phone gets a file name, never a folder (a bait's path tells where VexWard
 // hides them), and no more than about 120 characters.
 func TestHostedShort(t *testing.T) {
 	long := &Hosted{Kind: "dll", Path: `C:\Users\bob\Downloads\` + strings.Repeat("a", 3000) + ".dll", Signature: &provenance.Result{}}
@@ -139,7 +139,7 @@ func TestNotLookedAt(t *testing.T) {
 	}
 }
 
-// A DLL found in a PATH folder after one ABA couldn't look in (a link):
+// A DLL found in a PATH folder after one VexWard couldn't look in (a link):
 // that's said after the rest of the line, its own wording visible-safe.
 func TestLineAside(t *testing.T) {
 	h := &Hosted{Kind: "dll", Path: `C:\Tools\path.dll`, Entry: "Go", Signature: &provenance.Result{}, LinkedBefore: "C:\\J\u202E"}

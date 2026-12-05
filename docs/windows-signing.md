@@ -1,16 +1,16 @@
 # Code-signing the Windows programs
 
-VexWard's Windows programs (`aba_<version>_windows_amd64.exe`, `..._arm64.exe`, the `aba.exe` in each zip,
-`VexWard-Setup.exe` and the two `aba.exe` files inside it) can be code-signed with Microsoft's
+VexWard's Windows programs (`vexward_<version>_windows_amd64.exe`, `..._arm64.exe`, the `vexward.exe` in each zip,
+`VexWard-Setup.exe` and the two `vexward.exe` files inside it) can be code-signed with Microsoft's
 **Artifact Signing** service (it used to be called Trusted Signing). A signature tells Windows who made the file
 and that nobody changed it since. Windows Defender and SmartScreen trust signed files sooner, and Windows shows a
 real publisher name instead of "Unknown publisher".
 
 > [!NOTE]
-> **Signing is switched off.** Releases are signed only when the repository variable `ABA_CODE_SIGNING` is `on`
-> (`gh variable set ABA_CODE_SIGNING --body on`), for Windows and macOS both.
+> **Signing is switched off.** Releases are signed only when the repository variable `VEXWARD_CODE_SIGNING` is `on`
+> (`gh variable set VEXWARD_CODE_SIGNING --body on`), for Windows and macOS both.
 
-Unless the steps below are done and `ABA_CODE_SIGNING` is `on`, releases are built unsigned. Nothing breaks either
+Unless the steps below are done and `VEXWARD_CODE_SIGNING` is `on`, releases are built unsigned. Nothing breaks either
 way.
 
 - [Part 1: what the owner does (sign-up)](#part-1-sign-up-owner)
@@ -48,7 +48,7 @@ business days) for Microsoft to check your ID in step 4.
    (If it isn't found, search for **Trusted Signing Accounts**: same thing, old name.)
 2. Click **+ Create** and fill in:
    - **Subscription:** your pay-as-you-go subscription (usually the only one).
-   - **Resource group:** click **Create new** and type `aba-signing`.
+   - **Resource group:** click **Create new** and type `vexward-signing`.
    - **Account name:** something like `abasigning` followed by a few digits, e.g. `abasigning2611`. Letters and
      digits only, 3 to 24 characters, starting with a letter. It must be unique across all of Azure: if it's taken,
      add other digits. **Write it down.**
@@ -104,11 +104,11 @@ requests that GitHub vouches come from VexWard's release job.
 
 ```bash
 ACCOUNT=abasigning2611
-RG=aba-signing
+RG=vexward-signing
 SCOPE=$(az resource show -g "$RG" -n "$ACCOUNT" --resource-type Microsoft.CodeSigning/codeSigningAccounts --query id -o tsv)
 APP=$(az ad app create --display-name "VexWard GitHub release signing" --query appId -o tsv)
 SP=$(az ad sp create --id "$APP" --query id -o tsv)
-az ad app federated-credential create --id "$APP" --parameters '{"name":"github-aba-release","issuer":"https://token.actions.githubusercontent.com","subject":"repo:vulnix0x4@187458047/a-better-antivirus@1460857444:environment:release","audiences":["api://AzureADTokenExchange"]}' >/dev/null
+az ad app federated-credential create --id "$APP" --parameters '{"name":"github-vexward-release","issuer":"https://token.actions.githubusercontent.com","subject":"repo:vulnix0x4@187458047/a-better-antivirus@1460857444:environment:release","audiences":["api://AzureADTokenExchange"]}' >/dev/null
 sleep 30
 az role assignment create --assignee-object-id "$SP" --assignee-principal-type ServicePrincipal --scope "$SCOPE" --role "Artifact Signing Certificate Profile Signer" >/dev/null \
   || az role assignment create --assignee-object-id "$SP" --assignee-principal-type ServicePrincipal --scope "$SCOPE" --role "Trusted Signing Certificate Profile Signer" >/dev/null
@@ -160,25 +160,25 @@ To stop paying: delete the signing account (portal → the account → **Delete*
    signs it, checks every signature (`installer/verify.ps1 -Signed`) and keeps the files as the run's artifact.
    Nothing is published. Download `VexWard-Setup.exe` from it and look at **Properties → Digital Signatures** on a
    Windows PC.
-3. Once it's green, set the repository variable `ABA_CODE_SIGNING` to `on`; the next `vX.Y.Z` tag is signed. After the first signed release ships, update the lines that
+3. Once it's green, set the repository variable `VEXWARD_CODE_SIGNING` to `on`; the next `vX.Y.Z` tag is signed. After the first signed release ships, update the lines that
    say releases aren't code-signed: `README.md` (Installer section), and the SmartScreen step in `site/index.html`
    (the "UNSIGNED-INSTALLER BLOCK"). The release notes' footer in `.goreleaser.yaml` switches by itself.
 
 ## How it works
 
-- `scripts/setup-windows-signing.ps1` (release job, only when `ABA_CODE_SIGNING` is `on` and the
+- `scripts/setup-windows-signing.ps1` (release job, only when `VEXWARD_CODE_SIGNING` is `on` and the
   `release` environment has `ARTIFACT_SIGNING_ACCOUNT`) fetches pinned, SHA-256-checked copies of `signtool.exe`
   (`Microsoft.Windows.SDK.BuildTools`) and the Artifact Signing client (`Microsoft.ArtifactSigning.Client`), writes
-  the client's `metadata.json`, and sets `ABA_WINDOWS_SIGNING` for the GoReleaser step. Sign-in is `azure/login`
+  the client's `metadata.json`, and sets `VEXWARD_WINDOWS_SIGNING` for the GoReleaser step. Sign-in is `azure/login`
   with GitHub's OIDC token and a federated credential for `repo:vulnix0x4@187458047/a-better-antivirus@1460857444:environment:release`:
   no client secret exists anywhere. That subject is GitHub's immutable form, which names the owner and repository
   by their numeric IDs as well (`gh api repos/vulnix0x4/a-better-antivirus/actions/oidc/customization/sub` shows
   it). A credential made for the plain `repo:vulnix0x4/a-better-antivirus:...` form fails with AADSTS700213.
-- GoReleaser runs `installer/build` after each `aba.exe` is built. With `ABA_WINDOWS_SIGNING` set, it signs that
-  `aba.exe` in place (`scripts/sign-windows.ps1`), then copies it into the installer, and signs `VexWard-Setup.exe`
+- GoReleaser runs `installer/build` after each `vexward.exe` is built. With `VEXWARD_WINDOWS_SIGNING` set, it signs that
+  `vexward.exe` in place (`scripts/sign-windows.ps1`), then copies it into the installer, and signs `VexWard-Setup.exe`
   after Inno Setup compiles it. All of that happens before GoReleaser makes the zips and `SHA256SUMS.txt`, so the
   checksums (and their ed25519 signature, which the auto-updater checks) are of the signed files, and the
-  `aba.exe` inside `VexWard-Setup.exe` is still byte for byte the published one.
+  `vexward.exe` inside `VexWard-Setup.exe` is still byte for byte the published one.
 - Every signature is SHA-256 and timestamped by `http://timestamp.acs.microsoft.com`. Artifact Signing
   certificates last only three days; the timestamp keeps the signature valid long after.
 - `sign-windows.ps1` checks each file right after signing (`signtool verify /pa` and `Get-AuthenticodeSignature`,

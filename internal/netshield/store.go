@@ -21,7 +21,7 @@ import (
 )
 
 // Where NetShield keeps its lists, its counters and its recent blocks: in
-// ABA's data folder, which only administrators (and the service) can read.
+// VexWard's data folder, which only administrators (and the service) can read.
 // (A variable so tests can point it at a folder of their own.)
 var Dir = func() string { return filepath.Join(paths.DataDir(), "netshield") }
 
@@ -37,7 +37,7 @@ func ForgetFile() string { return filepath.Join(Dir(), "forget-recent") }
 // StatsFile holds today's counts and the recent blocks.
 func StatsFile() string { return filepath.Join(Dir(), "stats.json") }
 
-// SourceState is what ABA knows about one source.
+// SourceState is what VexWard knows about one source.
 type SourceState struct {
 	Count     int       `json:"count"`             // names in the copy in use (0: none yet)
 	Version   string    `json:"version,omitempty"` // the list's own version line
@@ -189,7 +189,7 @@ var httpClient = &http.Client{
 			return errors.New("too many redirects")
 		}
 		// Only within the list's own host: a redirect elsewhere could hand
-		// ABA a list that blocks what it likes (security vendors' updates,
+		// VexWard a list that blocks what it likes (security vendors' updates,
 		// your bank) for days.
 		if len(via) > 0 && !strings.EqualFold(req.URL.Hostname(), via[0].URL.Hostname()) {
 			return errors.New("refusing a redirect to another host (" + req.URL.Hostname() + ")")
@@ -235,7 +235,7 @@ func fetchFrom(ctx context.Context, raw string, src Source, prev SourceState) (*
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "aba-netshield")
+	req.Header.Set("User-Agent", "vexward-netshield")
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", u.Host, err)
@@ -305,7 +305,7 @@ func Due(st SourceState, now time.Time) bool {
 		return st.LastTry.IsZero() || now.Sub(st.LastTry) > 10*time.Minute
 	}
 	if st.TLDs == nil && now.Sub(st.LastTry) > time.Hour {
-		// A copy from before ABA kept its top-level domains: fetched again
+		// A copy from before VexWard kept its top-level domains: fetched again
 		// (once; and not more than every hour while that fails).
 		return true
 	}

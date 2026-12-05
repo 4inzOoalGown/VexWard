@@ -52,7 +52,7 @@ func (s *server) GetCapabilities() ([]string, *dbus.Error) {
 }
 
 func (s *server) GetServerInformation() (string, string, string, string, *dbus.Error) {
-	return "aba-e2e-notifyd", "ABA", "1", "1.2", nil
+	return "vexward-e2e-notifyd", "VexWard", "1", "1.2", nil
 }
 
 func (s *server) CloseNotification(id uint32) *dbus.Error {

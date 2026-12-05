@@ -17,14 +17,14 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// Copy is one point-in-time copy of a volume, ABA's or anyone else's.
+// Copy is one point-in-time copy of a volume, VexWard's or anyone else's.
 type Copy struct {
 	ID      string    `json:"id"`               // Windows: the shadow copy's GUID; macOS: the snapshot's date
 	Volume  string    `json:"volume"`           // Windows: \\?\Volume{...}\; macOS: /
 	Device  string    `json:"device,omitempty"` // Windows: \\?\GLOBALROOT\Device\HarddiskVolumeShadowCopyN
 	Created time.Time `json:"created"`
 	Ours    bool      `json:"ours"`
-	// Kind: who made it, in words ("ABA", "System Restore or another
+	// Kind: who made it, in words ("VexWard", "System Restore or another
 	// program", "Time Machine").
 	Kind string `json:"kind"`
 }
@@ -38,13 +38,13 @@ type Space struct {
 	Known bool  `json:"known"`
 	Used  int64 `json:"used"`
 	Max   int64 `json:"max"`
-	// Others: what of Used isn't ABA's (System Restore's copies, as they
-	// were when ABA had none here): ABA's cap counts the rest.
+	// Others: what of Used isn't VexWard's (System Restore's copies, as they
+	// were when VexWard had none here): VexWard's cap counts the rest.
 	Others int64 `json:"others,omitempty"`
 }
 
-// abaUsed is what ABA's copies take (as near as Windows tells).
-func (sp Space) abaUsed() int64 { return max(0, sp.Used-sp.Others) }
+// vexwardUsed is what VexWard's copies take (as near as Windows tells).
+func (sp Space) vexwardUsed() int64 { return max(0, sp.Used-sp.Others) }
 
 // Unlimited is a shadow storage maximum with no limit.
 const Unlimited = -1
@@ -58,9 +58,9 @@ type System interface {
 	// Create makes a copy of the volume.
 	Create(volume string) (Copy, error)
 	// List is every copy of the volume there is (Ours is left false: the
-	// caller knows which are ABA's).
+	// caller knows which are VexWard's).
 	List(volume string) ([]Copy, error)
-	// Delete deletes a copy. Only ever called for ABA's own.
+	// Delete deletes a copy. Only ever called for VexWard's own.
 	Delete(c Copy) error
 	// Gone reports, cheaply, whether a copy no longer exists.
 	Gone(c Copy) bool
@@ -100,7 +100,7 @@ type Policy struct {
 	Keep         time.Duration
 	CapPercent   int // the copies may take this much of the disk (Windows' shadow storage)
 	FloorPercent int // no new copy while less than this much of the disk is free
-	MaxCopies    int // ABA's own copies per volume
+	MaxCopies    int // VexWard's own copies per volume
 	// HoldFor: copies a ransomware catch needs are kept this long.
 	HoldFor time.Duration
 	// CatchEvery: at most one copy for catches this often.
@@ -192,6 +192,6 @@ func key(name string) string {
 	return name
 }
 
-// ErrBusy: another job on ABA's copies is running (a copy being taken, a
+// ErrBusy: another job on VexWard's copies is running (a copy being taken, a
 // restore).
 var ErrBusy = errors.New("VexWard is busy with its copies (a copy is being taken, or a restore is running): try again in a minute")

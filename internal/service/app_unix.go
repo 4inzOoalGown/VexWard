@@ -108,7 +108,7 @@ func (s *server) openApp(a *alerts.Alert, fallback func(session uint32)) bool {
 		if session.AppRunning(p.UID, paths.InstalledApp()) {
 			// A copy without a grant is open (the locked view): a second
 			// start would only hand its alert to that one and end. The popup
-			// has the answers; "Open ABA" there gives the full view.
+			// has the answers; "Open VexWard" there gives the full view.
 			s.log.Printf("desktop app: a locked copy is open for uid %d: the popup for alert %s", p.UID, a.ID)
 			fallback(p.UID)
 			continue

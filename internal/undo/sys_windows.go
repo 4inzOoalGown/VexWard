@@ -255,7 +255,7 @@ func (s sysWindows) Create(volume string) (Copy, error) {
 		}
 		prop := make([]byte, sizeSnapshotProp)
 		if _, err := bc.call(bcGetSnapshotProperties, append(guidArg(&id), uintptr(unsafe.Pointer(&prop[0])))...); err != nil {
-			// Made, but unread: still ABA's.
+			// Made, but unread: still VexWard's.
 			c = Copy{ID: id.String(), Volume: volume, Created: time.Now(), Ours: true, Kind: "VexWard"}
 			return nil
 		}

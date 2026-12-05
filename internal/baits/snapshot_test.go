@@ -69,8 +69,8 @@ func TestVersionName(t *testing.T) {
 	}
 }
 
-// Someone filling the Snapshots folder to make ABA look through it at
-// length: past MaxSnapshotFolders entries ABA doesn't look at all.
+// Someone filling the Snapshots folder to make VexWard look through it at
+// length: past MaxSnapshotFolders entries VexWard doesn't look at all.
 func TestSnapshotCopiesBounded(t *testing.T) {
 	ud := t.TempDir()
 	s := embeddedProfile("t-profile", "Chrome", "chrome", "Google", func(config.UserInfo) string { return ud }, func(config.UserInfo) []string { return nil })

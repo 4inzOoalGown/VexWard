@@ -3,7 +3,7 @@
 //
 // CI-only helper: GitHub's runners run everything as administrator, but real
 // stealers run as the normal user. The e2e test uses this to launch its fake
-// stealers realistically. Not part of ABA.
+// stealers realistically. Not part of VexWard.
 //
 //	medium.exe "C:\path\to\program.exe" args...
 //

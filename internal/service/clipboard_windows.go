@@ -145,7 +145,7 @@ func (s *server) onClipper(f *clipbait.Finding) {
 	s.eng.HandleAccess(oa)
 }
 
-// clipboardBaitNow has every guard put a bait out right away (for `aba
+// clipboardBaitNow has every guard put a bait out right away (for `vexward
 // clipboard test`), instead of waiting for a quiet moment.
 func (s *server) clipboardBaitNow() {
 	clipGuards.Lock()

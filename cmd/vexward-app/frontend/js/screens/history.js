@@ -9,7 +9,7 @@ import { enter } from '../ui.js';
 const OUT = { frozen: 'ice', 'cut-off': 'ice', killed: 'ink', trusted: 'green', resumed: 'ink', stopped: 'ink', alerted: 'amber', answered: 'ink' };
 const key = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const isQuiet = it => it.outcome === 'noted';
-// (a notice caught nothing: ABA telling you something about itself, an amber dot)
+// (a notice caught nothing: VexWard telling you something about itself, an amber dot)
 const isCatch = it => !it.test && !it.notice && it.outcome !== 'noted' && it.outcome !== 'trusted';
 
 export function createHistory(app) {

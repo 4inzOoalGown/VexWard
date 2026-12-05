@@ -74,10 +74,10 @@ type Verdict struct {
 	StartedBy    string `json:"startedBy,omitempty"`
 	StartedWhere string `json:"startedWhere,omitempty"`
 	// Agent names the coding agent behind the read (Claude Code, Cursor…),
-	// when it's one ABA trusts (see agents.go).
+	// when it's one VexWard trusts (see agents.go).
 	Agent string `json:"agent,omitempty"`
 	// NoStop: never freeze, kill or cut off the program, at any protection
-	// level, whatever the response for its tier says. ABA only notes the
+	// level, whatever the response for its tier says. VexWard only notes the
 	// read (or, for a warning, tells you). Set for a coding agent at work;
 	// a verdict that something else turns critical (a sweep the agent isn't
 	// exempt from, a trick) is a new verdict without it.
@@ -120,7 +120,7 @@ type Classifier struct {
 	CommandLine func(pid uint32) string
 	UserSession func(pid uint32) bool
 	// Ancestors lists the processes that started pid, parent first: those
-	// still running, and those that have exited (Exited set) where ABA's
+	// still running, and those that have exited (Exited set) where VexWard's
 	// record of what started what is sure of them; the list ends where
 	// it isn't (never a process whose PID was someone else's). Verify checks a file's
 	// signature (bounded and cached by the caller). Together they say who
@@ -251,7 +251,7 @@ var securityVendors = map[string]string{
 // SecurityVendor is the security company (antivirus maker) that sig is a
 // valid signature of, by name ("" if none), going by the signer's exact
 // name (case and spacing aside). It's for telling people, so they can
-// judge a catch: ABA never trusts anything for it. (A certificate's name
+// judge a catch: VexWard never trusts anything for it. (A certificate's name
 // is checked by whoever issued it, so an exact name is hard to get for
 // anyone but its company; a name that merely contains one isn't.)
 func SecurityVendor(sig provenance.Result) string {
@@ -292,7 +292,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 	for _, p := range builtinIgnore {
 		// (Matched by its admin-only path; then by Microsoft's signature,
 		// unless that couldn't be checked for reasons that say nothing about
-		// the file: a slow disk after an update, ABA too busy.)
+		// the file: a slow disk after an update, VexWard too busy.)
 		if Glob(c.Env.expand(p), image) && (sig == nil || sig.NotItsDoing() || (valid && osVendor(signer))) {
 			return Verdict{Tier: config.TierInfo, Ignored: true, Builtin: true, Reasons: []string{"built-in: antivirus / search indexer"}}
 		}
@@ -307,7 +307,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 		// It may well be the genuine app reading its own decoy (right after
 		// you sign in, on a slow disk), but its signature couldn't be
 		// checked just then: not frozen for that, and the decoy is kept
-		// (it's retired only for an app ABA has checked). A padded fake is
+		// (it's retired only for an app VexWard has checked). A padded fake is
 		// "too big", not slow: that isn't excused.
 		return Verdict{Tier: config.TierWarn, Reasons: []string{
 			name + " is where the genuine app installs and read that app's (decoy) data, but VexWard couldn't check its signature just then: not frozen for that, and the decoy stays", sig.String()}}
@@ -319,7 +319,7 @@ func (c *Classifier) decide(image string, pid uint32, bait Bait, sig *provenance
 				name + " opened a fake profile that isn't one of its own: the browser only opens the profiles it knows, so this is something else going through its data (an add-on tool, or code running inside it)", sig.String()}}
 		}
 		// A warning, not a note: you should hear about a bait going away. Running
-		// the genuine app is also the one way left to make ABA remove a decoy.
+		// the genuine app is also the one way left to make VexWard remove a decoy.
 		return Verdict{Tier: config.TierWarn, DecoyOwner: true,
 			Reasons: []string{"the genuine " + signer + " app read its own (decoy) data: it looks like you installed it, so this decoy is being retired. If you didn't install it, something is trying to switch that bait off"}}
 	}

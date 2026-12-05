@@ -62,7 +62,7 @@ func TestDeletedImage(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("the rest needs root: a folder only root can write to")
 	}
-	dir, err := os.MkdirTemp("/var/lib", "aba-procinfo-test-")
+	dir, err := os.MkdirTemp("/var/lib", "vexward-procinfo-test-")
 	if err != nil {
 		t.Skip(err)
 	}

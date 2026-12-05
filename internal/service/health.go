@@ -116,7 +116,7 @@ func (s *server) healthCheck(startup bool) {
 					switch {
 					case !genuine:
 						// Something that looks like the app's program but isn't: the
-						// cheap way to get ABA to remove a decoy by itself. Keep it.
+						// cheap way to get VexWard to remove a decoy by itself. Keep it.
 						if s.once("fake|"+strings.ToLower(m), 24*time.Hour) {
 							raised = append(raised, func() {
 								s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Something tried to get a decoy retired: "+name,

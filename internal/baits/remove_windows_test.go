@@ -11,7 +11,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 )
 
-// plant writes a file and returns it as a file ABA created, unchanged since.
+// plant writes a file and returns it as a file VexWard created, unchanged since.
 func plant(t *testing.T, path string) config.BaitFile {
 	t.Helper()
 	if err := os.WriteFile(path, []byte("bait"), 0o644); err != nil {
@@ -38,7 +38,7 @@ func holdNoDelete(t *testing.T, path string) windows.Handle {
 
 // A reader that has only just let go of the bait (one that was frozen, then
 // resumed or killed) used to make the removal fail, silently, leaving a decoy
-// behind that ABA no longer knew about.
+// behind that VexWard no longer knew about.
 func TestRemoveWaitsForAReaderToLetGo(t *testing.T) {
 	dir := t.TempDir()
 	f := plant(t, filepath.Join(dir, "bank logins.txt"))

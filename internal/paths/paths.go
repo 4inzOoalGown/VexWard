@@ -1,4 +1,4 @@
-// Package paths centralises every on-disk location and name ABA uses.
+// Package paths centralises every on-disk location and name VexWard uses.
 //
 // The installed footprint deliberately uses neutral names ("File Access Monitor")
 // so that a stealer enumerating services or Program Files does not immediately
@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	ProductName = "ABA"
+	ProductName = "VexWard"
 
 	ServiceName        = "FileAccessMonitor"
 	ServiceDisplayName = "File Access Monitor"
@@ -27,15 +27,16 @@ const (
 	ServiceDescription = "Monitors file access and reports unusual activity."
 )
 
-// AliasName is the second name people can type for the CLI (aba is the first).
-const AliasName = "vexward"
+// AliasName is the second name people can type for the CLI: aba, the
+// original project's name for it.
+const AliasName = "aba"
 
 func InstalledCLI() string     { return filepath.Join(InstallDir(), CLIExe) }
 func InstalledService() string { return filepath.Join(InstallDir(), ServiceExe) }
 
 // InstalledApp is the desktop app's program, when it's installed: next to
 // the CLI, in the admin-only install folder (Windows, Linux), or inside
-// /Applications/ABA.app (macOS; paths_<os>.go).
+// /Applications/VexWard.app (macOS; paths_<os>.go).
 func InstalledApp() string { return installedApp() }
 
 func ConfigFile() string  { return filepath.Join(DataDir(), "config.json") }
@@ -82,10 +83,14 @@ func TourFile() string { return filepath.Join(DataDir(), "welcome-tour.json") }
 // back, or keep it away.
 func WhatsNewFile() string { return filepath.Join(DataDir(), "whats-new.json") }
 
-// ToastAppID is the name Windows shows ABA's notifications under (with its
+// ToastAppID is the name Windows shows VexWard's notifications under (with its
 // icon): registered by the install (package install), used by package
 // notify.
-const ToastAppID = "ABA.ABetterAntivirus"
+const ToastAppID = "VexWard.VexWard"
+
+// LegacyToastAppID is the notifications' name before VexWard (install.Migrate
+// takes it away).
+const LegacyToastAppID = "ABA.ABetterAntivirus"
 
 // AppOpenRequestFile is where a second start of the app in a session leaves
 // its alert for the copy already open there.
@@ -129,7 +134,7 @@ func Key(p string) string { return Clean(Long(p)) }
 // (so a command line naming them does too).
 func FoldsCase() bool { return foldCase }
 
-// WinName reports what's wrong with name as one part of a Windows path ABA
+// WinName reports what's wrong with name as one part of a Windows path VexWard
 // makes or changes as administrator: empty, "." or "..", a character Windows
 // doesn't allow (":" would name an alternate data stream), a trailing dot or
 // space (Windows drops them, so the name isn't what it looks like), or a

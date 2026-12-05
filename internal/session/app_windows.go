@@ -158,7 +158,7 @@ func appToken(user windows.Token) (windows.Token, TokenPick, error) {
 // the elevated app's browser engine), and with the machine's own Windows,
 // Program Files and ProgramData folders, PATH, and the person's folders
 // from the machine's list of profiles, whatever HKCU\Environment says
-// (sysenv.Clean: an elevated app reading ABA's data from a folder the person
+// (sysenv.Clean: an elevated app reading VexWard's data from a folder the person
 // chose is theirs to steer). The app cleans its own environment too.
 func appEnvironment(tok windows.Token) ([]uint16, error) {
 	env, err := tok.Environ(false)

@@ -29,7 +29,7 @@ var catalogs = map[string]map[string]string{"de": wordsDE, "es": wordsES, "fr": 
 var missed func(lang, key string)
 
 // UseLanguage picks the language for this process's popups: chosen (the
-// desktop app's setting, as the service read it) when it's one ABA has,
+// desktop app's setting, as the service read it) when it's one VexWard has,
 // else the app's setting as this process can read it, else the system's.
 func UseLanguage(chosen string) {
 	switch {
@@ -62,7 +62,7 @@ func tr(key string, args ...any) string {
 }
 
 // localized: popups are in a language other than English, laid out for it
-// (Details: what happened, which program, what ABA did).
+// (Details: what happened, which program, what VexWard did).
 func localized() bool { return Lang != "en" && catalogs[Lang] != nil }
 
 // ChosenLang is the language picked in the desktop app's settings, where
@@ -227,7 +227,7 @@ func headline(a *alerts.Alert) string {
 }
 
 // detailsLocalized is Details for a language other than English: what
-// happened, which program, what ABA did, each under its own heading.
+// happened, which program, what VexWard did, each under its own heading.
 func detailsLocalized(a *alerts.Alert) string {
 	var b strings.Builder
 	b.WriteString(headline(a) + "\n")
@@ -361,7 +361,7 @@ func sigWords(a *alerts.Alert) string {
 	return s
 }
 
-// actionDone says what ABA did (config.Action's Done, in Lang; the rarer
+// actionDone says what VexWard did (config.Action's Done, in Lang; the rarer
 // details stay as the engine wrote them).
 func actionDone(r alerts.ActionResult) string {
 	switch r.Action {
@@ -387,7 +387,7 @@ func actionDone(r alerts.ActionResult) string {
 	return config.Action(r.Action).Done(r.Detail)
 }
 
-// actionVerb is what ABA tried, for a line saying it couldn't.
+// actionVerb is what VexWard tried, for a line saying it couldn't.
 func actionVerb(a config.Action) string {
 	switch a {
 	case config.ActionFreeze:
