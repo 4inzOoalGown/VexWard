@@ -77,7 +77,7 @@
     "urgent": true,
     "steps": [
       {
-        "id": "b77fb7592b3b",
+        "id": "d5302535d34c",
         "text": "If you didn't start a miner yourself: kill it (Yes in the alert, or `vexward kill` with the alert's number).",
         "done": false
       },
