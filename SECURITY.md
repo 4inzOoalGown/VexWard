@@ -1,12 +1,12 @@
 # Security policy
 
-A Better Antivirus runs as SYSTEM, so bugs in it matter. Please report vulnerabilities privately through
-GitHub's [Report a vulnerability](https://github.com/vulnix0x4/a-better-antivirus/security/advisories/new)
+VexWard runs as SYSTEM, so bugs in it matter. Please report vulnerabilities privately through
+GitHub's [Report a vulnerability](https://github.com/giudicea/VexWard/security/advisories/new)
 (Security tab) rather than a public issue. You'll get a reply within a few days.
 
 Especially interesting:
 
-- ways for a non-admin process to disable, blind or bypass A Better Antivirus (stop the service, strip audit
+- ways for a non-admin process to disable, blind or bypass VexWard (stop the service, strip audit
   rules, get ignored, undo a response, read secrets),
 - ways to make the SYSTEM service run attacker-controlled code or touch attacker-chosen files,
 - ways to get the auto-updater to install something that wasn't signed with the release key,
@@ -16,12 +16,12 @@ Out of scope: attacks that already require administrator rights (see "Honest lim
 
 ## What a program running as you must not be able to do
 
-These are the lines ABA is built to hold against malware without admin rights. A way across any of them
+These are the lines VexWard is built to hold against malware without admin rights. A way across any of them
 is a vulnerability:
 
-- **Learn where the baits are** from ABA itself. `C:\ProgramData\FileAccessMonitor` is readable by SYSTEM and
+- **Learn where the baits are** from VexWard itself. `C:\ProgramData\FileAccessMonitor` is readable by SYSTEM and
   administrators only; the one world-readable file, `public\status.json`, holds health and counts, never a
-  path, a bait name, a program name, an alert or how ABA is set to respond.
+  path, a bait name, a program name, an alert or how VexWard is set to respond.
 - **Keep the service busy or tell it what to do.** Only SYSTEM and administrators can send it commands.
 - **Read a bait without an alert.** Baits are recognised by the file, not its name (hard links), the audit
   rule covers read *and* execute access (memory mappings), and an open that refuses to be paused is
@@ -30,9 +30,9 @@ is a vulnerability:
 - **Avoid or undo the freeze.** Protected Windows processes are recognised by their real path, the processes
   around the reader are frozen with it, and frozen processes are held in a nameless job object only the
   service has a handle to.
-- **Pass for something trusted:** a renamed or swapped executable, a copy of ABA, a signed program carrying
+- **Pass for something trusted:** a renamed or swapped executable, a copy of VexWard, a signed program carrying
   an unsigned DLL, a sweep split across processes, a scheduled task in session 0.
-- **Get code run with more rights** through anything ABA starts or writes.
+- **Get code run with more rights** through anything VexWard starts or writes.
 
 `internal/engine/bypass_test.go`, `internal/instant/ghost_test.go` and the *Evasion* step of
 `scripts/e2e.ps1` each replay one of these. A new bypass report is most useful as one more test there.
@@ -41,7 +41,7 @@ is a vulnerability:
 
 - Releases are built by GitHub Actions from a tagged commit ([release.yml](.github/workflows/release.yml)).
 - Every release ships `SHA256SUMS.txt` and `SHA256SUMS.txt.sig`: an ed25519 signature over the checksum list,
-  made with the release key. The public key is compiled into ABA ([internal/update](internal/update/update.go)).
+  made with the release key. The public key is compiled into VexWard ([internal/update](internal/update/update.go)).
 - The auto-updater (and `aba update`) only installs a release whose signature verifies and whose `.exe` matches
   the signed hash. It refuses downgrades, drafts, pre-releases (except betas, on a PC switched to the beta channel)
   and downloads from anywhere but GitHub, and rolls back if the new version fails to start.
@@ -51,10 +51,10 @@ is a vulnerability:
   SYSTEM can write to.
 - Every job that can sign with the release key (Windows, Linux, macOS) runs in the protected `release`
   environment; the workflow's token gets no permissions by default, and third-party actions are pinned by commit.
-- Besides the current release key, ABA trusts a backup key (`update.NextKeys`, made ahead of time and kept offline)
+- Besides the current release key, VexWard trusts a backup key (`update.NextKeys`, made ahead of time and kept offline)
   and never a key in `update.RevokedKeys`: a leaked key can be rotated out by a release signed with the backup.
 - Every file in each signed checksum list has a build provenance attestation
-  (`gh attestation verify <file> --repo vulnix0x4/a-better-antivirus`).
+  (`gh attestation verify <file> --repo giudicea/VexWard`).
 
 What the maintainer has to set up on GitHub for this to hold: [docs/release-security.md](docs/release-security.md).
 

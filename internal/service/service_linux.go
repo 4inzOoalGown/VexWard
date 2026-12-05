@@ -233,14 +233,14 @@ func (s *server) prepare() {
 		baits.Watch, baits.Watched = w.Watch, w.Watched
 		if !w.Held() {
 			if fanwatch.Denied(w.HoldErr()) {
-				s.log.Printf("the system refused ABA fanotify permission events (%v), so bait opens are reported after the fact, not held. %s", w.HoldErr(), policyHint())
+				s.log.Printf("the system refused VexWard fanotify permission events (%v), so bait opens are reported after the fact, not held. %s", w.HoldErr(), policyHint())
 			} else {
 				s.log.Printf("this kernel has no fanotify permission events (%v): bait opens are reported after the fact, not held", w.HoldErr())
 			}
 		}
 	}
 	if st, err := fanwatch.NewStores(); err != nil {
-		s.recWhy = "the kernel wouldn't let ABA watch the folders your real data is in (" + err.Error() + ")"
+		s.recWhy = "the kernel wouldn't let VexWard watch the folders your real data is in (" + err.Error() + ")"
 		s.log.Printf("flight recorder: %v", err)
 	} else {
 		st.OnOpen, st.Logf = s.onStoreOpen, s.log.Printf
@@ -435,13 +435,13 @@ func (s *server) watchStores(stores []baits.Store) (why, gap map[string]string) 
 		for _, d := range st.Dirs() {
 			if err := failed[d]; err != nil {
 				if why[st.ID] == "" {
-					why[st.ID] = "ABA couldn't watch " + d + " (" + err.Error() + ")"
+					why[st.ID] = "VexWard couldn't watch " + d + " (" + err.Error() + ")"
 				}
 				continue
 			}
 			s.storeDirs[d] = true
 			if prev != nil && !prev[d] && gap[st.ID] == "" {
-				gap[st.ID] = "a new folder of it appeared (" + d + "), which ABA only watches from its next check"
+				gap[st.ID] = "a new folder of it appeared (" + d + "), which VexWard only watches from its next check"
 			}
 		}
 	}
@@ -469,9 +469,9 @@ func (s *server) onStoreOpen(o fanwatch.StoreOpen) {
 // for a freeze to hold.
 func (s *server) detectionHealth(startup bool, add func(name string, ok bool, detail string)) {
 	if s.fan == nil {
-		why := fmt.Sprintf("this kernel won't let ABA watch files (%v)", s.fanErr)
+		why := fmt.Sprintf("this kernel won't let VexWard watch files (%v)", s.fanErr)
 		if fanwatch.Denied(s.fanErr) {
-			why = fmt.Sprintf("the system refused ABA a watch on files (%v)", s.fanErr)
+			why = fmt.Sprintf("the system refused VexWard a watch on files (%v)", s.fanErr)
 			if h := policyHint(); h != "" {
 				why += ": " + h
 			}
@@ -482,7 +482,7 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 	if err := procinfo.FreezerStatus(); err != nil {
 		add("Freezer", false, fmt.Sprintf("frozen programs are only stopped, which a program of yours could undo (%v)", err))
 	} else {
-		add("Freezer", true, "on, nothing running as you can thaw what ABA freezes")
+		add("Freezer", true, "on, nothing running as you can thaw what VexWard freezes")
 	}
 }
 
@@ -499,7 +499,7 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string)) {
 	if s.fan.Dead() {
 		// fanotify stopped on an error and took every mark with it: only a
 		// fresh start watches the baits again.
-		add("Watching baits", false, "stopped on an error: ABA's service is starting again to watch the baits")
+		add("Watching baits", false, "stopped on an error: VexWard's service is starting again to watch the baits")
 		restartForWatch.Do(func() {
 			s.log.Printf("fanotify: the watcher stopped; restarting the service")
 			if err := svcctl.RestartSelf(); err != nil {
@@ -511,11 +511,11 @@ func (s *server) watchHealth(add func(name string, ok bool, detail string)) {
 	s.watchMu.Lock()
 	werr := s.watchErr
 	s.watchMu.Unlock()
-	how := "the kernel stops whoever opens one until ABA has looked"
+	how := "the kernel stops whoever opens one until VexWard has looked"
 	if !s.fan.Held() {
 		how = "this kernel can't stop a program inside its open, so readers are frozen a moment after"
 		if fanwatch.Denied(s.fan.HoldErr()) {
-			how = "the system refused to let ABA stop a program inside its open, so readers are frozen a moment after"
+			how = "the system refused to let VexWard stop a program inside its open, so readers are frozen a moment after"
 			if h := policyHint(); h != "" {
 				how += " (" + h + ")"
 			}
@@ -631,16 +631,16 @@ func (s *server) watchEscapes(ctx context.Context) {
 				pid, img := pid, img
 				go s.safe("escape alert", func() {
 					s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Ended a frozen program that something kept un-freezing",
-						fmt.Sprintf("%s (pid %d), which ABA froze, was moved out of the frozen group three times within a minute by another program, and ran for a moment each time. ABA ended it. Something running as you is helping it: look at what else is frozen with `aba alerts`.", img, pid), nil)
+						fmt.Sprintf("%s (pid %d), which VexWard froze, was moved out of the frozen group three times within a minute by another program, and ran for a moment each time. VexWard ended it. Something running as you is helping it: look at what else is frozen with `aba alerts`.", img, pid), nil)
 				})
 				continue
 			}
-			s.log.Printf("pid %d (%s) was moved out of the frozen group by something other than ABA; frozen again", pid, img)
+			s.log.Printf("pid %d (%s) was moved out of the frozen group by something other than VexWard; frozen again", pid, img)
 			if len(recent) == 1 {
 				pid, img := pid, img
 				go s.safe("escape alert", func() {
 					s.eng.SystemAlert(alerts.KindTamper, config.TierWarn, "A frozen program was briefly un-frozen",
-						fmt.Sprintf("%s (pid %d), which ABA froze, was moved out of the frozen group by another program, through the system's service manager. ABA froze it again within moments. A desktop does this to a program it has just started; a stealer's helper does it on purpose, and if it happens again ABA ends the program.", img, pid), nil)
+						fmt.Sprintf("%s (pid %d), which VexWard froze, was moved out of the frozen group by another program, through the system's service manager. VexWard froze it again within moments. A desktop does this to a program it has just started; a stealer's helper does it on purpose, and if it happens again VexWard ends the program.", img, pid), nil)
 				})
 			}
 		}
@@ -680,7 +680,7 @@ func tellTerminal(pid uint32) {
 			img, _ := procinfo.ImagePath(pid)
 			// The program named itself, and a name can carry escape
 			// sequences that would work the terminal.
-			msg := fmt.Sprintf("\r\n[A Better Antivirus] %s (pid %d) was frozen: it opened a decoy file that only a password stealer has a reason to open.\r\n"+
+			msg := fmt.Sprintf("\r\n[VexWard] %s (pid %d) was frozen: it opened a decoy file that only a password stealer has a reason to open.\r\n"+
 				"  What happened:  sudo aba alerts\r\n"+
 				"  It was you:     sudo aba trust <id>     Not sure: sudo aba resume <id>     End it: sudo aba kill <id>\r\n",
 				alerts.Visible(filepath.Base(img)), pid)
@@ -759,5 +759,5 @@ func (s *server) mayPlantWaiting() bool { return true }
 
 // waitingHealth: nothing waits here (see mayPlantWaiting).
 func (s *server) waitingHealth(*config.Config, *config.State) (bool, string) {
-	return true, "ABA tries again every 5 minutes"
+	return true, "VexWard tries again every 5 minutes"
 }

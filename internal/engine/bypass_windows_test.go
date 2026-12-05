@@ -66,7 +66,7 @@ func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 	e.HandleAccess(ev(100, img, desktopBait, 1))
 	a := only(f)
 	if a == nil || a.Tier != config.TierCritical || !a.Did(config.ActionFreeze) || !strings.Contains(a.Summary, "disguise") {
-		t.Fatalf("an unelevated copy of ABA reading a bait: %+v", a)
+		t.Fatalf("an unelevated copy of VexWard reading a bait: %+v", a)
 	}
 	if rule, why := trustRule(a); why == "" {
 		t.Fatalf("that must never be trusted permanently: %+v", rule)
@@ -81,7 +81,7 @@ func TestABAsOwnProgramIsNoDisguise(t *testing.T) {
 	f2.elevated[200] = true
 	e2.HandleAccess(ev(200, `C:\Program Files\File Access Monitor\aba.exe`, desktopBait, 1))
 	if len(f2.saved) != 0 || len(f2.suspended) != 0 {
-		t.Fatalf("ABA's elevated tooling alerted: %+v", only(f2))
+		t.Fatalf("VexWard's elevated tooling alerted: %+v", only(f2))
 	}
 }
 

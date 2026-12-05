@@ -95,9 +95,9 @@ func ChosenLang() string {
 // then carries no program details: see ToastAlert).
 func ToastText(a *alerts.Alert, appOpens bool) (title, body string) {
 	if !localized() {
-		title = a.Title
-		if !strings.HasPrefix(title, "ABA: ") {
-			title = "ABA: " + title
+		title = strings.TrimPrefix(a.Title, "ABA: ")
+		if !strings.HasPrefix(title, "VexWard: ") {
+			title = "VexWard: " + title
 		}
 		return title, a.Summary
 	}
@@ -105,25 +105,25 @@ func ToastText(a *alerts.Alert, appOpens bool) (title, body string) {
 	frozen := a.Did(config.ActionFreeze) && !a.Did(config.ActionKill)
 	switch {
 	case a.Test:
-		title = tr("ABA: the safe test")
+		title = tr("VexWard: the safe test")
 	case a.Did(config.ActionKill) && known:
-		title = tr("ABA: %s was killed", a.ExeName())
+		title = tr("VexWard: %s was killed", a.ExeName())
 	case a.Did(config.ActionKill):
-		title = tr("ABA killed a program")
+		title = tr("VexWard killed a program")
 	case frozen && known:
-		title = tr("ABA: %s was frozen", a.ExeName())
+		title = tr("VexWard: %s was frozen", a.ExeName())
 	case frozen:
-		title = tr("ABA froze a program")
+		title = tr("VexWard froze a program")
 	case a.Did(config.ActionIsolate) || a.Did(config.ActionDisableAdapters):
-		title = tr("ABA took the %s offline", tr(platform.PC))
+		title = tr("VexWard took the %s offline", tr(platform.PC))
 	case a.Tier == config.TierInfo:
-		title = tr("ABA noted something")
+		title = tr("VexWard noted something")
 	default:
-		title = tr("ABA: something suspicious happened")
+		title = tr("VexWard: something suspicious happened")
 	}
 	body = headline(a)
 	if appOpens {
-		body += " " + tr("The ABA app shows which program it was and what it did.")
+		body += " " + tr("The VexWard app shows which program it was and what it did.")
 	}
 	return title, body
 }
@@ -136,30 +136,30 @@ func AutopsyToast(a *alerts.Alert) (title, body string) {
 		return a.Title, a.Summary
 	}
 	if a.Autopsy != nil && a.Autopsy.Sent == alerts.SentNothing {
-		title = tr("ABA: %s was stopped before it sent anything", a.ExeName())
+		title = tr("VexWard: %s was stopped before it sent anything", a.ExeName())
 	} else {
-		title = tr("ABA: what %s had already opened", a.ExeName())
+		title = tr("VexWard: what %s had already opened", a.ExeName())
 	}
-	return title, tr("The full report is open in ABA.")
+	return title, tr("The full report is open in VexWard.")
 }
 
 // popupTitle is the popup's title.
 func popupTitle(a *alerts.Alert) string {
 	if !localized() {
-		return "ABA: " + a.Title
+		return "VexWard: " + a.Title
 	}
 	exe := a.ExeName()
 	switch {
 	case a.Test:
-		return tr("ABA: the safe test")
+		return tr("VexWard: the safe test")
 	case a.Process == nil:
-		return tr("ABA: a warning")
+		return tr("VexWard: a warning")
 	case a.Did(config.ActionKill):
-		return tr("ABA: %s was killed", exe)
+		return tr("VexWard: %s was killed", exe)
 	case a.Did(config.ActionFreeze):
-		return tr("ABA: %s was frozen", exe)
+		return tr("VexWard: %s was frozen", exe)
 	}
-	return tr("ABA: %s was caught", exe)
+	return tr("VexWard: %s was caught", exe)
 }
 
 // wreck: the alert is about files of yours rewritten or deleted in several
@@ -178,32 +178,32 @@ func headline(a *alerts.Alert) string {
 	crit := a.Tier == config.TierCritical
 	switch {
 	case a.Test:
-		return tr("The safe test: a fake stealer opened one of ABA's baits, the way a real one would.")
+		return tr("The safe test: a fake stealer opened one of VexWard's baits, the way a real one would.")
 	case len(a.Verdict.Swept) > 1:
 		return tr("Likely stealer: %s went through the data of %d different apps.", exe, len(a.Verdict.Swept))
 	}
 	switch a.Kind {
 	case alerts.KindRead:
 		if crit {
-			return tr("Likely stealer: %s opened one of ABA's baits.", exe)
+			return tr("Likely stealer: %s opened one of VexWard's baits.", exe)
 		}
-		return tr("%s opened one of ABA's baits.", exe)
+		return tr("%s opened one of VexWard's baits.", exe)
 	case alerts.KindWrite:
 		switch {
 		case wreck(a):
 			return tr("Possible ransomware: %s went to overwrite your files in several folders.", exe)
 		case crit:
-			return tr("Possible ransomware: %s went to overwrite one of ABA's baits.", exe)
+			return tr("Possible ransomware: %s went to overwrite one of VexWard's baits.", exe)
 		}
-		return tr("%s changed one of ABA's baits.", exe)
+		return tr("%s changed one of VexWard's baits.", exe)
 	case alerts.KindDelete:
 		switch {
 		case wreck(a):
 			return tr("Possible wiper or ransomware: %s deleted your files in several folders.", exe)
 		case crit:
-			return tr("Possible wiper or ransomware: %s deleted one of ABA's baits.", exe)
+			return tr("Possible wiper or ransomware: %s deleted one of VexWard's baits.", exe)
 		}
-		return tr("%s deleted one of ABA's baits.", exe)
+		return tr("%s deleted one of VexWard's baits.", exe)
 	case alerts.KindClipper:
 		return tr("%s swapped the wallet address you copied for another one.", exe)
 	case alerts.KindMiner:
@@ -213,15 +213,15 @@ func headline(a *alerts.Alert) string {
 	case alerts.KindDefender:
 		return tr("%s changed Defender's or the browser's protection.", exe)
 	case alerts.KindTamper:
-		return tr("Something tried to switch part of ABA off.")
+		return tr("Something tried to switch part of VexWard off.")
 	case alerts.KindBaitMissing:
-		return tr("One of ABA's baits is gone.")
+		return tr("One of VexWard's baits is gone.")
 	case alerts.KindAuditRemoved:
-		return tr("Something took the watch off one of ABA's baits.")
+		return tr("Something took the watch off one of VexWard's baits.")
 	case alerts.KindAuditDisabled:
 		return tr("File auditing was switched off on this %s.", tr(platform.PC))
 	case alerts.KindDecoyRetired:
-		return tr("You installed the real app, so ABA took its decoy away.")
+		return tr("You installed the real app, so VexWard took its decoy away.")
 	}
 	return sentence(a.Summary)
 }
@@ -249,7 +249,7 @@ func detailsLocalized(a *alerts.Alert) string {
 		b.WriteString(l + "\n")
 	}
 	if a.Summary != "" && !a.Test {
-		b.WriteString(tr("Why ABA stepped in: %s", sentence(a.Summary)) + "\n")
+		b.WriteString(tr("Why VexWard stepped in: %s", sentence(a.Summary)) + "\n")
 	}
 
 	if p := a.Process; p != nil {
@@ -276,13 +276,13 @@ func detailsLocalized(a *alerts.Alert) string {
 		}
 	}
 
-	b.WriteString("\n" + tr("What ABA did:") + "\n")
+	b.WriteString("\n" + tr("What VexWard did:") + "\n")
 	if len(a.Actions) == 0 {
 		switch {
 		case a.Test:
 			b.WriteString(tr("Nothing needed doing: it was only a test.") + "\n")
 		case a.Tier == config.TierInfo:
-			b.WriteString(tr("Nothing: it looked legitimate, so ABA only noted it.") + "\n")
+			b.WriteString(tr("Nothing: it looked legitimate, so VexWard only noted it.") + "\n")
 		default:
 			b.WriteString(tr("Nothing was stopped: your protection level only warns.") + "\n")
 		}
@@ -304,9 +304,9 @@ func detailsLocalized(a *alerts.Alert) string {
 func baitLine(h alerts.BaitHit) string {
 	switch h.Access {
 	case "delete":
-		return tr("It deleted ABA's bait %s", baitFile(h))
+		return tr("It deleted VexWard's bait %s", baitFile(h))
 	case "write", "change":
-		return tr("It changed ABA's bait %s", baitFile(h))
+		return tr("It changed VexWard's bait %s", baitFile(h))
 	case "swap":
 		return tr("It swapped the wallet address on the clipboard")
 	case "mine":
@@ -314,7 +314,7 @@ func baitLine(h alerts.BaitHit) string {
 	case "password":
 		return tr("It went for %s", h.Name)
 	}
-	return tr("It read ABA's bait %s", baitFile(h))
+	return tr("It read VexWard's bait %s", baitFile(h))
 }
 
 // baitFile names a bait by its file (the same in every language), or by its
@@ -348,7 +348,7 @@ func sigWords(a *alerts.Alert) string {
 		case r.Unknown:
 			s = tr("not checked (%s)", strings.TrimPrefix(r.Error, "not checked: "))
 		case strings.HasPrefix(r.Error, "not checked: "):
-			s = tr("taken as unsigned: ABA couldn't check it (%s)", strings.TrimPrefix(r.Error, "not checked: "))
+			s = tr("taken as unsigned: VexWard couldn't check it (%s)", strings.TrimPrefix(r.Error, "not checked: "))
 		case r.Error != "":
 			s = tr("no valid signature: %s", r.Error)
 		default:
@@ -378,7 +378,7 @@ func actionDone(r alerts.ActionResult) string {
 		}
 		return tr("Cut its internet")
 	case config.ActionIsolate, config.ActionDisableAdapters:
-		return tr("Took the %s offline (ABA's own alerts still get out)", tr(platform.PC))
+		return tr("Took the %s offline (VexWard's own alerts still get out)", tr(platform.PC))
 	case config.ActionLeftRunning:
 		return tr("Left it running: it's the browser you're using")
 	case config.ActionPutBack:

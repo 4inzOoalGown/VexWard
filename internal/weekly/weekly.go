@@ -107,7 +107,7 @@ type Week struct {
 
 // Message is the summary's title and text.
 func Message(w Week, pc string) (title, body string) {
-	title = "ABA weekly summary"
+	title = "VexWard weekly summary"
 	if w.Computer != "" {
 		title += " (" + w.Computer + ")"
 	}
@@ -135,13 +135,13 @@ func Message(w Week, pc string) (title, body string) {
 	if w.Waiting > 0 {
 		body += " " + plural(w.Waiting, "alert waits", "alerts wait") + " for your answer on the " + pc + "."
 	} else if w.Catches > 0 {
-		body += " The reports are in ABA on the " + pc + "."
+		body += " The reports are in VexWard on the " + pc + "."
 	}
 	switch w.SelfTest {
 	case "ok":
 		body += " The weekly self-test was caught, as it should be."
 	case "missed":
-		body += " ABA didn't react to its weekly self-test: run `aba doctor` on the " + pc + "."
+		body += " VexWard didn't react to its weekly self-test: run `aba doctor` on the " + pc + "."
 	}
 	switch w.Scan {
 	case "clean":

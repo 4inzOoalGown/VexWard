@@ -256,12 +256,12 @@ func (s sysWindows) Create(volume string) (Copy, error) {
 		prop := make([]byte, sizeSnapshotProp)
 		if _, err := bc.call(bcGetSnapshotProperties, append(guidArg(&id), uintptr(unsafe.Pointer(&prop[0])))...); err != nil {
 			// Made, but unread: still ABA's.
-			c = Copy{ID: id.String(), Volume: volume, Created: time.Now(), Ours: true, Kind: "ABA"}
+			c = Copy{ID: id.String(), Volume: volume, Created: time.Now(), Ours: true, Kind: "VexWard"}
 			return nil
 		}
 		c = snapshotProp(prop)
 		procVssFreeSnapshotProperties.Call(uintptr(unsafe.Pointer(&prop[0])))
-		c.Ours, c.Kind = true, "ABA"
+		c.Ours, c.Kind = true, "VexWard"
 		if c.ID != id.String() {
 			c.ID = id.String()
 		}

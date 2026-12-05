@@ -1,7 +1,7 @@
 # NetShield
 
-NetShield is ABA's DNS filter. With it on, every name lookup on the PC goes
-through a small resolver inside ABA's service. Names on the block lists you
+NetShield is VexWard's DNS filter. With it on, every name lookup on the PC goes
+through a small resolver inside VexWard's service. Names on the block lists you
 switch on get "nowhere" (`0.0.0.0` / `::`); every other question is passed,
 unchanged, to the DNS servers the PC was already using. It works for every
 program (browsers, games, updaters, malware's own downloaders), not only
@@ -10,7 +10,7 @@ browsers.
 It adds to Windows Defender and SmartScreen rather than replacing them:
 SmartScreen checks what Edge opens and what you run; NetShield stops any
 program from even finding a known malware, phishing or scam host. (The owner
-asked for it explicitly; it is the one ABA feature that isn't a trap.)
+asked for it explicitly; it is the one VexWard feature that isn't a trap.)
 
 Code: `internal/netshield` (lists, matcher, resolver, per-system switch),
 `internal/service/netshield.go` (the service's side), `internal/cli/netshield.go`
@@ -23,7 +23,7 @@ Every list is from **HaGeZi's DNS blocklists**
 (<https://github.com/hagezi/dns-blocklists>, **GPL-3.0**): one maintainer,
 rebuilt several times a day, with an allowlist process that keeps false
 blocks rare, all in the same "domains, no subdomains" format (each name
-blocks itself and everything under it). ABA never ships, changes or
+blocks itself and everything under it). VexWard never ships, changes or
 redistributes them: each PC downloads them itself from the maintainer, so the
 GPL's redistribution terms don't come into play. (Considered and not used:
 StevenBlack/hosts (MIT) mixes ads and malware in one list; OISD's license
@@ -61,7 +61,7 @@ is refused whole and the **last good copy stays in use**:
 - fewer or more names than any real copy has (per list bounds in
   `catalog.go`), or, against the copy in use when that's less than a week
   old, less than half or more than three times as many;
-- it lists a name ABA must never block itself: `microsoft.com`,
+- it lists a name VexWard must never block itself: `microsoft.com`,
   `windowsupdate.com`, `update.microsoft.com`, `live.com`, `apple.com`,
   `icloud.com`, `mesu.apple.com`, `github.com`, `githubusercontent.com`,
   `objects.githubusercontent.com`, `raw.githubusercontent.com`,
@@ -81,7 +81,7 @@ check (so captive portals keep working: `msftconnecttest.com`,
 update and activation, certificate checks, time servers (`time.windows.com`,
 `pool.ntp.org`, …: a wrong clock breaks every HTTPS site), Windows Update's
 peer delivery, Linux package and app stores (Ubuntu, Debian, Fedora, Snap,
-Flathub), ABA's own update host (GitHub and
+Flathub), VexWard's own update host (GitHub and
 its asset hosts), the lists' hosts, `ntfy.sh` and canarytokens, **and the
 servers this PC's phone alerts go to** (from the secrets: a Discord webhook
 keeps `discord.com` open even with Social media on, an SMTP server, an ntfy
@@ -128,8 +128,8 @@ names on disk.
 ## How lookups reach it, and how they stop reaching it ("fail open")
 
 The rule everywhere: a NetShield that isn't answering means names resolve as
-if it had never been on, never that they stop resolving. ABA's own internet
-(updates, phone alerts) and yours never depend on ABA running.
+if it had never been on, never that they stop resolving. VexWard's own internet
+(updates, phone alerts) and yours never depend on VexWard running.
 
 The resolver shares the miner trap's DNS listener on `127.97.98.97:53` (one
 listener, `dnsHandle` in the service): pool names go to the miner trap while
@@ -175,7 +175,7 @@ connects, the resolver and the rule's fallback list follow.
 Failing open on Windows:
 
 1. **The fallback servers in the rule.** When nothing answers on
-   `127.97.98.97` (ABA killed, crashed, being updated, or deleted by an
+   `127.97.98.97` (VexWard killed, crashed, being updated, or deleted by an
    antivirus), Windows' DNS Client moves on to the PC's own servers listed
    after it. Lookups keep working, unfiltered.
 2. **A volatile registry key.** Windows forgets the rule at every restart,
@@ -187,10 +187,10 @@ Failing open on Windows:
 4. **The service comes back by itself** (recovery actions: 2 s, 5 s, 30 s),
    and puts the rule back with fresh servers.
 
-What's left: if ABA's service is killed and stays dead, and you then move to
+What's left: if VexWard's service is killed and stays dead, and you then move to
 another network before Windows restarts, the rule's fallback servers are the
 old network's: lookups may fail until a restart (the rule is gone then) or
-until ABA is back. That needs ABA dead and a network change in the same
+until VexWard is back. That needs VexWard dead and a network change in the same
 session.
 
 NetShield stands back (and says why, in the app, `aba netshield status` and
@@ -202,7 +202,7 @@ get through: a VPN's **kill switch** (WireGuard's "Block untunneled
 traffic", OpenVPN's `block-outside-dns`) is a Windows Filtering Platform
 rule that lets DNS reach only the VPN's servers, from every program but the
 VPN's own, loopback included. Measured before this check existed: every
-lookup waited about a second on ABA's blocked address, then went to the
+lookup waited about a second on VexWard's blocked address, then went to the
 VPN's server, unfiltered, and NetShield never noticed. The service asks its
 own address before switching in and every 5 seconds; it's back in within
 5 seconds of the other program's rule or kill switch going away. When the
@@ -222,7 +222,7 @@ under `/run`; checked on Ubuntu 24.04 and Fedora 45 with a split-DNS link). Name
 (NetworkManager's or networkd's VPN and LAN domains) still go straight to
 that network's servers: resolved prefers the longer match. The empty `DNS=`
 sets aside a server configured for the whole system in `resolved.conf`,
-which would otherwise come before ABA's.
+which would otherwise come before VexWard's.
 
 NetShield asks resolved itself where lookups went before (its D-Bus
 interface, `org.freedesktop.resolve1`) and asks the servers resolved itself
@@ -262,10 +262,10 @@ how many of the listed names that leaves (for the HaGeZi malware and ads
 lists of 29 Nov 2026, the top 240 of their 794 top-level domains cover
 99.2 % of the names).
 
-Why the drop-in lists only ABA's address, not the real servers after it:
+Why the drop-in lists only VexWard's address, not the real servers after it:
 resolved, when one of a scope's servers fails, moves to the next and stays
 there until that one fails too. With the real servers listed, one slow
-answer from ABA's resolver would switch filtering off, silently, for good.
+answer from VexWard's resolver would switch filtering off, silently, for good.
 Failing open is done by taking the setting out instead (below).
 
 Failing open on Linux: the file is under `/run` (gone at every restart), and
@@ -284,13 +284,13 @@ replaces the program, not the unit).
 Needs systemd-resolved with every program using it: `/etc/resolv.conf` must
 be its stub (127.0.0.53; nss-resolve alone isn't enough: Go and static
 programs read `/etc/resolv.conf` and ask what it names). Otherwise NetShield
-says so and stays off: ABA never rewrites `/etc/resolv.conf`.
+says so and stays off: VexWard never rewrites `/etc/resolv.conf`.
 
 It also stands back, and says why (in the app and `aba doctor`), where
 resolved encrypts DNS (`DNSOverTLS=yes` or `opportunistic`, globally or on a
-network that's a default route: it would try TLS to ABA's resolver and every
+network that's a default route: it would try TLS to VexWard's resolver and every
 lookup would fail, or silently fall back to plain DNS) or checks DNSSEC
-(`DNSSEC=yes` or `allow-downgrade`: ABA's own answers aren't signed, so
+(`DNSSEC=yes` or `allow-downgrade`: VexWard's own answers aren't signed, so
 resolved would reject them).
 
 ### macOS
@@ -333,13 +333,13 @@ Failing open on macOS:
    A restart starts without it; the service puts it back once its resolver
    answers.
 2. **A guard process holds the session**, not the service:
-   `famsvc service netshield-guard`, ABA's own program, started by the
+   `famsvc service netshield-guard`, VexWard's own program, started by the
    service with a pipe between them, in its own process group, running the
    system's `/usr/sbin/scutil` as its session. The guard ends (and with it
    the session, and the key) when:
    - the service is gone: its end of the pipe closes (killed with `kill -9`,
      crashed, stopped by launchd, updated, uninstalled);
-   - ABA's resolver stops answering: it asks it the check name once a
+   - VexWard's resolver stops answering: it asks it the check name once a
      second, and three misses in a row end it (a service that hangs, or is
      stopped with SIGSTOP; the resolver lives in the service);
    - the key is taken out by someone else (`aba netshield off` from a
@@ -352,12 +352,12 @@ Failing open on macOS:
    itself is replaced within 5 seconds, once the service answers again.
 4. **launchd starts the service again** (KeepAlive, 2 s).
 
-Why only ABA's address in the entry, not the network's servers after it:
+Why only VexWard's address in the entry, not the network's servers after it:
 mDNSResponder moves on to a resolver's next server when one doesn't answer
 in time and stays there for a while; measured in the VM with the network's
-server listed second, a single stall of ABA's resolver sent every lookup
+server listed second, a single stall of VexWard's resolver sent every lookup
 straight to the network's server, unfiltered, for longer than the test ran
-after ABA was answering again. Failing open is done by taking the entry out
+after VexWard was answering again. Failing open is done by taking the entry out
 instead.
 
 What's left: the service and the guard **both** stopped (SIGSTOP) leaves
@@ -416,13 +416,13 @@ the lab (Ubuntu VM: WireGuard, OpenVPN 2.6 full and split with pushed DNS,
 dnsmasq answering a private `corp.test` and forwarding the rest). Each row:
 connect; `corp.test` names (the VPN's DNS); an ad host six times
 (`0.0.0.0` each time); a public name; DNS packets on the real network card
-outside the tunnel (tcpdump / pktmon); ABA's service killed with the VPN up;
+outside the tunnel (tcpdump / pktmon); VexWard's service killed with the VPN up;
 disconnect; reconnect. "Before" is the code before these fixes.
 
 | System | VPN, mode | Before | After |
 |---|---|---|---|
 | Windows 11 | WireGuard for Windows 0.5.3, full tunnel with its kill switch ("Block untunneled traffic", on by default) | **fails**: nothing blocked, every lookup ~1 s slower, NetShield said it was on | stands back, says so; lookups fast, only to the VPN; back on disconnect |
-| Windows 11 | WireGuard, full tunnel, kill switch off | blocks; fallback list had the LAN's DNS (leak when ABA stops or the VPN's DNS is slow); blocking didn't resume for minutes after a service restart | **passes** |
+| Windows 11 | WireGuard, full tunnel, kill switch off | blocks; fallback list had the LAN's DNS (leak when VexWard stops or the VPN's DNS is slow); blocking didn't resume for minutes after a service restart | **passes** |
 | Windows 11 | WireGuard, split tunnel (DNS + `corp.test` suffix) | blocks; `corp.test` failed for 10 minutes after a reconnect | **passes** |
 | Windows 11 | OpenVPN 2.6.15 (community, service, DCO), full tunnel with `block-outside-dns` | **fails** like WireGuard's kill switch | stands back, as above |
 | Windows 11 | OpenVPN, full tunnel without `block-outside-dns` | blocks; LAN's DNS in the fallback | **passes** |
@@ -439,11 +439,11 @@ disconnect; reconnect. "Before" is the code before these fixes.
 | macOS 26.6 | OpenVPN 2.7.9, split | passes | passes |
 | macOS 26.6 | Tailscale-style "every name" resolver (emulated) | stands back; back up to 60 s after | stands back; back within 5 s |
 
-Everywhere: killing ABA's service with a VPN up kept lookups working
+Everywhere: killing VexWard's service with a VPN up kept lookups working
 (unfiltered, through the VPN) until it was back (Linux: about a second
 without answers while resolved restarts, as without a VPN); disconnecting
 restored the network's own DNS; uninstalling with a VPN connected left the
-VPN's DNS settings exactly as the VPN set them and nothing of ABA's.
+VPN's DNS settings exactly as the VPN set them and nothing of VexWard's.
 
 Not tested (they need accounts, licences or a person to approve a system
 extension): commercial VPN apps (NordVPN, Mullvad, Proton VPN, ExpressVPN …),
@@ -534,7 +534,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   ad hosts `0.0.0.0`, normal sites and HTTPS fine, a split-DNS link
   (`~corp.test` on its own server) still answered by its server. `kill -9`
   of the service: the drop-in was gone within 250 ms and lookups kept working;
-  systemd restarted ABA after 2 s and blocking resumed. `systemctl stop` and
+  systemd restarted VexWard after 2 s and blocking resumed. `systemctl stop` and
   uninstall: resolved's settings back to exactly what they were. Also with a
   DNS server set for the whole system in `resolved.conf`. Latency through
   resolved: 114.7 ms vs 113.7 ms straight to the upstream (20 lookups each).
@@ -543,7 +543,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   (1,191,933 names, 11.8 MB): ad hosts (`adnxs.com`, `taboola.com`,
   `googleads.g.doubleclick.net`, `pagead2.googlesyndication.com`) `0.0.0.0`
   / `::` through mDNSResponder and through `dig` (which reads
-  `/etc/resolv.conf`: configd points it at ABA too); Wikipedia over HTTPS,
+  `/etc/resolv.conf`: configd points it at VexWard too); Wikipedia over HTTPS,
   Apple, GitHub fine; `use-application-dns.net` no address. A fake VPN's
   split DNS (a temporary supplemental resolver for `corp.test` on its own
   server) and an `/etc/resolver/files.test` file kept being answered by
@@ -559,7 +559,7 @@ Real installs (scripts and logs: `~/aba-vm-lab/netshield/`):
   setting gone in 0.09 s, the lo0 alias released, ad hosts resolve at once
   (cache flushed); still off 8 s later. **Service and guard both stopped,
   then a restart** (with the service disabled): no setting and no alias
-  after the restart, lookups normal; a plain restart with ABA enabled:
+  after the restart, lookups normal; a plain restart with VexWard enabled:
   filtering within a second of the Mac answering ssh. **Uninstall**: in the
   same boot, `scutil --dns`, every dynamic store key and every DNS-related
   value, `/etc/resolv.conf`, `ifconfig lo0`, `networksetup

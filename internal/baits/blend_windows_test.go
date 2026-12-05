@@ -325,6 +325,6 @@ func TestBlendUpgradesAnOlderInstall(t *testing.T) {
 	os.WriteFile(mine, []byte("the real app's data now"), 0o644)
 	Blend(bs, viv, u, g)
 	if b, _ := os.ReadFile(mine); string(b) != "the real app's data now" {
-		t.Fatal("Blend rewrote a file that was no longer ABA's")
+		t.Fatal("Blend rewrote a file that was no longer VexWard's")
 	}
 }

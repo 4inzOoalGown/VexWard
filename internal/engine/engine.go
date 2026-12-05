@@ -417,7 +417,7 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 	baitID, isBait := e.index[paths.Key(path)]
 	e.mu.Unlock()
 	if cfg == nil || !isBait || pid == e.SelfPID {
-		return false, "not a bait / ABA itself"
+		return false, "not a bait / VexWard itself"
 	}
 	image, err := e.Ops.ImagePath(pid)
 	if err != nil || image == "" {
@@ -466,7 +466,7 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 	if elevated {
 		if self, _ := e.ownCopy(pid, image); self {
 			done(false)
-			return false, image + " is ABA's own tool" + asAdmin
+			return false, image + " is VexWard's own tool" + asAdmin
 		}
 	}
 	sig := e.Ops.Verify(image)
@@ -497,7 +497,7 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 			return false, image + " is where the genuine app installs, its signature not checked yet; critical readers aren't frozen right now"
 		}
 		done(true)
-		return true, image + " is where the genuine app installs, but its signature couldn't be checked in time: held while ABA checks it"
+		return true, image + " is where the genuine app installs, but its signature couldn't be checked in time: held while VexWard checks it"
 	}
 	v := cls.Final(image, pid, e.baitRef(baitID), sig)
 	exempt := cls.SweepExempt(image, pid, &sig)
@@ -1162,7 +1162,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	v := cls.Final(image, oa.PID, ref, sig)
 	if ownerHeld {
 		v = classify.Verdict{Tier: config.TierCritical, Reasons: []string{
-			filepath.Base(image) + " is where the genuine app installs, but ABA couldn't check its signature even in " + ownerCheck.String() + ": it isn't let go on its place alone", sig.String()}}
+			filepath.Base(image) + " is where the genuine app installs, but VexWard couldn't check its signature even in " + ownerCheck.String() + ": it isn't let go on its place alone", sig.String()}}
 	}
 	if isSweep && !cls.SweepExempt(image, oa.PID, &sig) {
 		v = e.sweepVerdict(v, swept)
@@ -1236,7 +1236,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 				// Not judged on what couldn't be checked (a slow laptop, a cold
 				// cache: a genuine app reading its own decoy mustn't be frozen
 				// for that); only said.
-				v.Reasons = append(v.Reasons, "ABA couldn't check everything it loaded from its own folder: "+unsure)
+				v.Reasons = append(v.Reasons, "VexWard couldn't check everything it loaded from its own folder: "+unsure)
 			}
 		}
 	}
@@ -1748,7 +1748,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		if len(frozen) > 0 && !test && host.starter == starterUntrusted && !host.inst.CreatedSuspended && len(host.inst.Hidden) == 0 {
 			if vis, known := e.Ops.VisibleWindow(host.inst.PIDs); known && vis {
 				words, name, where := e.starterWords(host)
-				line := "Your " + alerts.BrowserName(image) + " window froze because " + words + " started it, and then it opened ABA's fake profile. Resume gives it back."
+				line := "Your " + alerts.BrowserName(image) + " window froze because " + words + " started it, and then it opened VexWard's fake profile. Resume gives it back."
 				a.Verdict.OnScreen, a.Verdict.StartedBy, a.Verdict.StartedWhere = true, name, where
 				a.Verdict.Reasons = append([]string{line}, a.Verdict.Reasons...)
 				a.Summary = line + " " + a.Summary
@@ -1761,9 +1761,9 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	if v.KeepRunning {
 		name := alerts.BrowserName(image)
 		if blocked {
-			a.Summary += ". ABA left it running, since it's the browser you're using, and cut the internet of every " + name + " window instead"
+			a.Summary += ". VexWard left it running, since it's the browser you're using, and cut the internet of every " + name + " window instead"
 		} else {
-			a.Summary += ". ABA left it running: it's the browser you're using"
+			a.Summary += ". VexWard left it running: it's the browser you're using"
 		}
 		if len(injectedBy) > 0 {
 			a.Summary += ". It froze " + strings.Join(injectedBy, ", ") + ", the program that put its code in"
@@ -2765,7 +2765,7 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 	case a.Kind == alerts.KindClipper:
 		a.Title = "Clipper caught: " + exe + " swapped a wallet address on your clipboard"
 	case a.Test && len(a.Baits) > 0 && a.Baits[0].Access == "mine":
-		a.Title = "Test detection: " + exe + " was caught trying to mine at ABA's fake pool"
+		a.Title = "Test detection: " + exe + " was caught trying to mine at VexWard's fake pool"
 	case a.Kind == alerts.KindMiner:
 		a.Title = "Crypto miner caught: " + exe + " tried to mine on your " + platform.PC
 	case a.Kind == alerts.KindPassword:
@@ -2775,7 +2775,7 @@ func (e *Engine) describe(a *alerts.Alert, v classify.Verdict) {
 	case a.Test:
 		a.Title = "Test detection: " + exe + " read a bait"
 	case v.DecoyOwner && v.Host:
-		a.Title = alerts.BrowserName(exe) + " made a fake profile's folder its own: ABA moved the fake profile"
+		a.Title = alerts.BrowserName(exe) + " made a fake profile's folder its own: VexWard moved the fake profile"
 	case v.DecoyOwner:
 		a.Title = exe + " is installed: retiring its decoy"
 	case v.KeepRunning:
@@ -2814,19 +2814,19 @@ const clipboardBaitName = "Clipboard (a fake wallet address)"
 // address. Nothing legitimate does that, whatever it is and whoever signed
 // it, so it's critical; no rule makes it otherwise.
 func swapVerdict(sw *detect.Swap) classify.Verdict {
-	why := "it replaced the wallet address ABA put on the clipboard with a different one: that's a clipper, malware that makes whatever you paste into your wallet send the money to the attacker"
+	why := "it replaced the wallet address VexWard put on the clipboard with a different one: that's a clipper, malware that makes whatever you paste into your wallet send the money to the attacker"
 	if sw.Replacement == "" {
-		why = "it wiped the wallet address ABA put on the clipboard the moment it appeared, and did it again each time: a clipper that tried to swap in its own address"
+		why = "it wiped the wallet address VexWard put on the clipboard the moment it appeared, and did it again each time: a clipper that tried to swap in its own address"
 	}
 	reasons := []string{why}
 	if sw.How != "" {
-		reasons = append(reasons, "how ABA knows it was this program: "+sw.How)
+		reasons = append(reasons, "how VexWard knows it was this program: "+sw.How)
 	}
 	if sw.Replacement != "" {
 		reasons = append(reasons, "the address it swapped in (the attacker's): "+sw.Replacement)
 	}
 	if sw.Keyed {
-		reasons = append(reasons, "the bait address: "+sw.Bait+" (a real one, whose key ABA holds: anything sent to it isn't lost, see `aba clipboard key`)")
+		reasons = append(reasons, "the bait address: "+sw.Bait+" (a real one, whose key VexWard holds: anything sent to it isn't lost, see `aba clipboard key`)")
 	} else {
 		reasons = append(reasons, "the bait address: "+sw.Bait+" (invalid on purpose: no wallet accepts it)")
 	}
@@ -2837,7 +2837,7 @@ func swapVerdict(sw *detect.Swap) classify.Verdict {
 // minertrap). Like the clipboard bait, it's not a file.
 const MinerTrap = "miners"
 
-const MinerTrapName = "Mining pool (ABA's fake one on this " + platform.PC + ")"
+const MinerTrapName = "Mining pool (VexWard's fake one on this " + platform.PC + ")"
 
 // MinePlace is the pool a miner wanted, for the alert: "pool.example.org:443".
 func MinePlace(m *detect.Mine) string {
@@ -2869,7 +2869,7 @@ func mineVerdict(m *detect.Mine, image string, system bool) classify.Verdict {
 		pool = "a mining pool (" + m.Pool + ")"
 	}
 	reasons := []string{"it tried to mine cryptocurrency on this " + platform.PC + ": it connected to " + pool +
-		", which ABA's miner trap points at a fake one on this " + platform.PC + ", and logged in to mine. Hidden miners use your " + platform.PC + " to make money for someone else"}
+		", which VexWard's miner trap points at a fake one on this " + platform.PC + ", and logged in to mine. Hidden miners use your " + platform.PC + " to make money for someone else"}
 	if system && image != "" {
 		name := filepath.Base(image)
 		os := platform.OSName()
@@ -2895,11 +2895,11 @@ func mineVerdict(m *detect.Mine, image string, system bool) classify.Verdict {
 		reasons = append(reasons, fmt.Sprintf("the pool it most likely wanted: %s, looked up just before (port %d)", m.Pool, m.Port))
 	}
 	reasons = append(reasons, "whatever started it may still be on this "+platform.PC+" and start it again: run a full antivirus scan")
-	reasons = append(reasons, "nothing reached the real pool, and ABA sent nothing anywhere: the pool it reached is ABA's fake one, on this "+platform.PC)
+	reasons = append(reasons, "nothing reached the real pool, and VexWard sent nothing anywhere: the pool it reached is VexWard's fake one, on this "+platform.PC)
 	if m.Wallet != "" {
 		reasons = append(reasons, "you can report the wallet to the pool: pools block wallets that malware mines for")
 	}
-	reasons = append(reasons, "mining on purpose? Then this is your own miner, caught by ABA's miner trap: turn the trap off with `aba miners off`, then let the program go (answer this alert \"It's mine\", or `aba resume` with its number)")
+	reasons = append(reasons, "mining on purpose? Then this is your own miner, caught by VexWard's miner trap: turn the trap off with `aba miners off`, then let the program go (answer this alert \"It's mine\", or `aba resume` with its number)")
 	return classify.Verdict{Tier: config.TierCritical, Reasons: reasons}
 }
 

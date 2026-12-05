@@ -28,10 +28,14 @@ import (
 // Start menu. The service, the program folder and the data folder keep their
 // low-profile names (see package paths); this is the one place a person goes
 // looking for ABA by name.
-const AppName = "A Better Antivirus"
+const AppName = "VexWard"
+
+// TerminalName is the Start menu entry for the terminal dashboard, when the
+// app isn't installed.
+const TerminalName = "VexWard dashboard"
 
 const (
-	appPublisher = "A Better Antivirus contributors"
+	appPublisher = "giudicea (based on A Better Antivirus)"
 	appURL       = "https://github.com/giudicea/VexWard"
 
 	// Windows lists whatever has a key under here. The key's own name is never shown.
@@ -76,8 +80,8 @@ func appSteps(version string) []Step {
 	self, _ := os.Executable()
 	return []Step{
 		// The desktop app first: the Start menu entry below is made for it.
-		{Name: "Installing the ABA app", Soft: true, Run: func() (string, error) { return installApp(self, version) }},
-		{Name: "Adding ABA to Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
+		{Name: "Installing the VexWard app", Soft: true, Run: func() (string, error) { return installApp(self, version) }},
+		{Name: "Adding VexWard to Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
 			return "listed as \"" + AppName + "\"", RegisterApp(version)
 		}},
 	}
@@ -85,12 +89,12 @@ func appSteps(version string) []Step {
 
 func removeAppSteps() []Step {
 	return []Step{
-		{Name: "Removing ABA from Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
+		{Name: "Removing VexWard from Installed apps and the Start menu", Soft: true, Run: func() (string, error) {
 			return "", UnregisterApp()
 		}},
 		// The app's own files go with the program folder; what WebView2 kept
 		// for it is in each person's folder.
-		{Name: "Removing the ABA app's browser data", Soft: true, Run: removeAppData},
+		{Name: "Removing the VexWard app's browser data", Soft: true, Run: removeAppData},
 	}
 }
 
@@ -125,11 +129,11 @@ func UnregisterApp() error {
 	return e.unregister()
 }
 
-func (e appEntry) shortcut() string { return filepath.Join(e.menuDir, AppName+".lnk") }
+func (e appEntry) shortcut() string { return filepath.Join(e.menuDir, TerminalName+".lnk") }
 
 // ReportsName is the Start menu entry that opens every report ABA wrote
 // about a program it caught (`aba reports`).
-const ReportsName = "ABA reports"
+const ReportsName = "VexWard reports"
 
 func (e appEntry) reportsShortcut() string { return filepath.Join(e.menuDir, ReportsName+".lnk") }
 
@@ -138,7 +142,7 @@ func (e appEntry) reportsShortcut() string { return filepath.Join(e.menuDir, Rep
 const reportsMade = "ABAReportsShortcut"
 
 func (e appEntry) addReportsShortcut() error {
-	if err := createShortcut(e.reportsShortcut(), e.exe, "reports", e.dir, "Every program ABA caught, and what it did, in your web browser"); err != nil {
+	if err := createShortcut(e.reportsShortcut(), e.exe, "reports", e.dir, "Every program VexWard caught, and what it did, in your web browser"); err != nil {
 		return err
 	}
 	k, err := registry.OpenKey(e.root, e.keyPath, registry.SET_VALUE)
@@ -200,7 +204,28 @@ func (e appEntry) removeTerminalShortcuts() error {
 	return errors.Join(errs...)
 }
 
+// oldShortcuts are the Start menu entries' names from before VexWard was
+// called VexWard.
+var oldShortcuts = []string{"ABA", "A Better Antivirus", "ABA reports"}
+
+// renameOld gives the entries an update finds their new names. One you
+// deleted stays deleted.
+func (e appEntry) renameOld() {
+	for i, now := range []string{e.appShortcut(), e.shortcut(), e.reportsShortcut()} {
+		old := filepath.Join(e.menuDir, oldShortcuts[i]+".lnk")
+		if !fileExists(old) {
+			continue
+		}
+		if fileExists(now) {
+			os.Remove(old)
+		} else {
+			os.Rename(old, now)
+		}
+	}
+}
+
 func (e appEntry) refreshEntries(version string) error {
+	e.renameOld()
 	if !e.registered() {
 		return e.registerEntries(version)
 	}
@@ -283,7 +308,11 @@ func (e appEntry) unregister() error {
 	if err := registry.DeleteKey(e.root, e.keyPath); err != nil && !errors.Is(err, registry.ErrNotExist) {
 		errs = append(errs, err)
 	}
-	for _, lnk := range []string{e.shortcut(), e.reportsShortcut(), e.appShortcut()} {
+	lnks := []string{e.shortcut(), e.reportsShortcut(), e.appShortcut()}
+	for _, n := range oldShortcuts {
+		lnks = append(lnks, filepath.Join(e.menuDir, n+".lnk"))
+	}
+	for _, lnk := range lnks {
 		if err := os.Remove(lnk); err != nil && !errors.Is(err, os.ErrNotExist) {
 			errs = append(errs, err)
 		}
@@ -420,7 +449,7 @@ func (e appEntry) refresh(version string) error {
 
 func withToast(err, toast error) error {
 	if toast != nil {
-		return errors.Join(err, fmt.Errorf("naming ABA's notifications: %w", toast))
+		return errors.Join(err, fmt.Errorf("naming VexWard's notifications: %w", toast))
 	}
 	return err
 }

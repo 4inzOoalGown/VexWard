@@ -115,7 +115,7 @@ func (s *server) defenderHealth(startup bool, add func(name string, ok bool, det
 		add("Defender watch", true, "on: exclusions, Defender switched off, browsers' password protection")
 	}
 	if repaired {
-		s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierWarn, "Something took away part of ABA's Defender watch",
-			"Something turned off the auditing that tells ABA which program changes Defender's settings and the browsers' policies. It has been turned back on. Malware with admin rights does this; so do some 'optimizer' tools.", nil)
+		s.eng.SystemAlert(alerts.KindAuditDisabled, config.TierWarn, "Something took away part of VexWard's Defender watch",
+			"Something turned off the auditing that tells VexWard which program changes Defender's settings and the browsers' policies. It has been turned back on. Malware with admin rights does this; so do some 'optimizer' tools.", nil)
 	}
 }

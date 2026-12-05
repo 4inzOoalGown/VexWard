@@ -8,7 +8,7 @@
   "outcome": "frozen",
   "status": "open",
   "title": "Something inside your Chrome read a bait: its internet is cut",
-  "summary": "Chrome opened a fake profile that only a stealer would open. ABA left it running, since it's the browser you're using, and cut the internet of every Chrome window instead. It froze hijacktest.exe (pid 10408), the program that put its code in",
+  "summary": "Chrome opened a fake profile that only a stealer would open. VexWard left it running, since it's the browser you're using, and cut the internet of every Chrome window instead. It froze hijacktest.exe (pid 10408), the program that put its code in",
   "test": false,
   "learning": false,
   "keptRunning": true,

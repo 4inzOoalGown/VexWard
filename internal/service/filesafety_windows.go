@@ -378,7 +378,7 @@ func judgeDLLs(files []string, complete bool, image string, until time.Time,
 		if left <= 0 {
 			for _, g := range bare[min(i, len(bare)):] {
 				if known[g] {
-					return g, "it carries no signature of its own, and ABA ran out of time before it could check it any further", ""
+					return g, "it carries no signature of its own, and VexWard ran out of time before it could check it any further", ""
 				}
 			}
 			outOfTime = true
@@ -394,7 +394,7 @@ func judgeDLLs(files []string, complete bool, image string, until time.Time,
 		case r.Unchecked == provenance.UncheckedCloud:
 			return f, dllWhy(r), ""
 		case known[f]:
-			return f, "it carries no signature of its own, and ABA couldn't check it any further (" + strings.TrimPrefix(r.Error, "not checked: ") + ")", ""
+			return f, "it carries no signature of its own, and VexWard couldn't check it any further (" + strings.TrimPrefix(r.Error, "not checked: ") + ")", ""
 		default:
 			note(f, strings.TrimPrefix(r.Error, "not checked: "))
 		}
@@ -416,7 +416,7 @@ func dllWhy(r provenance.Result) string {
 	case r.Signed:
 		return "its signature doesn't check out"
 	case strings.HasPrefix(r.Error, "not checked: "):
-		return "ABA couldn't check it: " + strings.TrimPrefix(r.Error, "not checked: ")
+		return "VexWard couldn't check it: " + strings.TrimPrefix(r.Error, "not checked: ")
 	}
 	return "it isn't signed"
 }

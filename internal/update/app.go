@@ -64,9 +64,9 @@ func KeepApp(ctx context.Context, version string, logf func(string, ...any), ins
 		case errors.Is(err, errNoApp):
 			return
 		case err != nil:
-			logf("app: fetching the ABA app of %s: %v (next try in %v)", version, err, wait)
+			logf("app: fetching the VexWard app of %s: %v (next try in %v)", version, err, wait)
 		case done:
-			logf("app: installed the ABA app of %s (signature and checksum verified)", version)
+			logf("app: installed the VexWard app of %s (signature and checksum verified)", version)
 			if installed != nil {
 				installed()
 			}

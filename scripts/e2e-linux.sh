@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test of ABA on Linux, in the spirit of scripts/e2e.ps1: install,
+# End-to-end test of VexWard on Linux, in the spirit of scripts/e2e.ps1: install,
 # fake stealers, freeze, kill, a legitimate reader let through, resume, trust,
 # release, a sweep, a hard-link trick, bait repair, the autopsy of a stealer
 # that read a real key before the bait and of one that didn't, uninstall,
@@ -12,7 +12,7 @@
 # in that user's home folder and freezes programs. Not on your own machine.
 #
 # Every program that reads a bait here is started through systemd-run, as the
-# user: ABA freezes a stealer together with the script that started it, and
+# user: VexWard freezes a stealer together with the script that started it, and
 # this script would be that script.
 
 set -uo pipefail
@@ -125,13 +125,13 @@ expect_frozen() {
 }
 
 # ---- the runner's guard ----
-# ABA freezes a stealer together with whatever started it that nobody vouches
+# VexWard freezes a stealer together with whatever started it that nobody vouches
 # for, and cuts that off from the network. Here that would be this script, and
 # above it the CI runner: unsigned programs in its home folder. A frozen runner
 # can't even send this log (GitHub then says only that the job ran out of
 # time, and the log is lost). So a guard runs beside this script, as root and
 # started by systemd, not from here (it must never be frozen with us). If this
-# script or anything above it lands in ABA's frozen or cut-off group, it writes
+# script or anything above it lands in VexWard's frozen or cut-off group, it writes
 # down what and why, and lets them go; an isolation of the machine that
 # outlasts its test by far is lifted too, so the runner can report. A guard
 # that had to step in fails the run. (CI prints its log after this step, too.)
@@ -162,7 +162,7 @@ while :; do
   done
   if [ -n "$hit" ]; then
     n=$((n+1))
-    report "STEPPED IN ($n): ABA froze or cut off this run or the runner above it (pids$hit); letting them go"
+    report "STEPPED IN ($n): VexWard froze or cut off this run or the runner above it (pids$hit); letting them go"
     release $hit; sleep 2
   fi
   if jq -e .isolation "$data/state.json" >/dev/null 2>&1; then iso=$((iso+1)); else iso=0; fi
@@ -188,12 +188,12 @@ trap 'cleanup_units; stop_guard' EXIT
 # =====================================================================
 say "Before: nothing installed"
 start_guard
-[ -e "/etc/systemd/system/$UNIT" ] && fail "ABA is already installed on this machine: this test is for a throwaway one"
+[ -e "/etc/systemd/system/$UNIT" ] && fail "VexWard is already installed on this machine: this test is for a throwaway one"
 command -v jq >/dev/null || fail "jq is needed"
 mkdir -p "$HOME/Documents" "$HOME/Downloads" "$HOME/Desktop"
 "$ABA_BIN" --version || fail "the binary doesn't run"
 
-# A browser that's really used, if there is one to run: ABA should plant a
+# A browser that's really used, if there is one to run: VexWard should plant a
 # fake profile inside it, and the browser should never touch that profile.
 CHROME=""
 if command -v google-chrome >/dev/null; then
@@ -214,7 +214,7 @@ fi
 note "a used Firefox profile to plant inside: ${FIREFOX:-no} (${FFBIN:-no firefox} -> $(readlink -f "${FFBIN:-/nonexistent}" 2>/dev/null))"
 
 # Whether the Google Cloud SDK is here (GitHub's runners have it), from
-# before ABA plants anything: its decoy is a ~/.config/gcloud of its own.
+# before VexWard plants anything: its decoy is a ~/.config/gcloud of its own.
 GCLOUD=""
 if command -v gcloud >/dev/null || [ -e "$HOME/.config/gcloud" ]; then GCLOUD=yes; fi
 
@@ -223,7 +223,7 @@ if command -v gcloud >/dev/null || [ -e "$HOME/.config/gcloud" ]; then GCLOUD=ye
 REALKEY="$HOME/.ssh/id_e2e_real"
 mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"
 [ -e "$REALKEY" ] && fail "$REALKEY exists already"
-printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key: ABA end-to-end test\n-----END OPENSSH PRIVATE KEY-----\n' > "$REALKEY"; chmod 600 "$REALKEY"
+printf -- '-----BEGIN OPENSSH PRIVATE KEY-----\nnot a real key: VexWard end-to-end test\n-----END OPENSSH PRIVATE KEY-----\n' > "$REALKEY"; chmod 600 "$REALKEY"
 
 # =====================================================================
 say "Install"
@@ -248,7 +248,7 @@ sudo aba status --once >/dev/null || fail "aba status as root"
 
 say "Phone alerts"
 # The phone is a stand-in on this machine: ntfy.sh has a daily quota per
-# address, and GitHub's runners share addresses. ABA is pointed at it the way
+# address, and GitHub's runners share addresses. VexWard is pointed at it the way
 # a self-hosted ntfy server would be set up, in its (root-only) secrets file.
 sudo systemd-run --quiet --collect --unit "aba-e2e-phone" "${ASUSER[@]}" "${ENVX[@]}" "$GRABBER" -serve "$PHONE" -out "$OUT/phone" || fail "couldn't start the stand-in phone"
 echo aba-e2e-phone >> "$OUT/units"
@@ -256,7 +256,7 @@ printf '{"phone":{"kind":"ntfy","ntfy":{"server":"http://%s","topic":"aba-e2e"}}
 check "secrets are still root's alone" test "$(sudo stat -c '%U %a' "$DATA/secrets.json")" = "root 600"
 r=$(reloads); sudo systemctl kill -s HUP "$UNIT" || fail "couldn't tell the service to reload"; wait_reloaded "$r"
 sudo aba phone test || fail "aba phone test"
-wait_until 50 has_line 'POST /aba-e2e | A Better Antivirus test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
+wait_until 50 has_line 'POST /aba-e2e | VexWard test alert' "$OUT/phone" || fail "the test alert didn't reach the phone: $(cat "$OUT/phone" 2>/dev/null)"
 ok "aba phone test reached the phone"
 
 say "Baits"
@@ -335,7 +335,7 @@ timeout 60 sudo systemd-run --quiet --wait --collect "${ASUSER[@]}" /usr/bin/git
   || { cat "$OUT/git.txt"; fail "a package-owned program couldn't read the bait"; }
 a=$(wait_alert '((.process.image // "") | test("/git$")) and .kind == "read"') || fail "no record of git reading the bait"
 [ "$(field "$a" .tier)" = info ] || fail "git reading a bait is $(field "$a" .tier), want info: $(field "$a" '.verdict.reasons | tostring')"
-[ "$(field "$a" '.actions | length')" = 0 ] || fail "ABA acted on git: $(field "$a" '.actions | tostring')"
+[ "$(field "$a" '.actions | length')" = 0 ] || fail "VexWard acted on git: $(field "$a" '.actions | tostring')"
 # Noted quietly: in the history, no popup, nothing waiting for an answer.
 [ "$(field "$a" .status)" = noted ] || fail "git's read should be noted quietly, it's $(field "$a" .status)"
 sudo grep -q "$(field "$a" .id): .*noted quietly" "$DATA/service.log" || fail "the service didn't say it noted git's read quietly: $(sudo grep "$(field "$a" .id)" "$DATA/service.log" | tail -3)"
@@ -343,7 +343,7 @@ ok "git (package-owned) read the bait: noted quietly, not touched ($(field "$a" 
 # A file tool with nothing suspicious behind it: a warning, not a freeze.
 timeout 60 sudo systemd-run --quiet --wait --collect "${ASUSER[@]}" /usr/bin/cat "$PASSWORDS" > /dev/null 2>&1 || fail "cat couldn't read the bait"
 a=$(wait_alert '((.process.image // "") | test("/cat$")) and .tier == "warn"') || fail "no warning for cat reading the bait"
-[ "$(field "$a" '.actions | length')" = 0 ] || fail "ABA acted on cat: $(field "$a" '.actions | tostring')"
+[ "$(field "$a" '.actions | length')" = 0 ] || fail "VexWard acted on cat: $(field "$a" '.actions | tostring')"
 ok "cat, started by the system: a warning, not touched ($(field "$a" '.verdict.reasons[0]'))"
 
 say "The same tool, run by a script nobody vouches for"
@@ -481,7 +481,7 @@ wait_until 50 has_line '^NET OK' "$OUT/n2.net" || fail "after aba release the pr
 incut "$p2" && fail "after aba release it's still in the cut-off group"
 ok "after aba release it reaches the listener again"
 if command -v nft >/dev/null; then
-  check "and ABA's firewall table is gone" bash -c "! sudo nft list table inet file_access_monitor >/dev/null 2>&1"
+  check "and VexWard's firewall table is gone" bash -c "! sudo nft list table inet file_access_monitor >/dev/null 2>&1"
 fi
 kill -9 "$p1" "$p2" 2>/dev/null
 
@@ -575,10 +575,10 @@ rm -f "$HOME/Downloads/wiper"
 echo "not the bait" > "$HOME/.e2e-swap"; mv "$HOME/.e2e-swap" "$PASSWORDS" || fail "couldn't rename a file over the bait"
 wait_until 50 bash -c "[ \$(sudo sh -c 'cat $DATA/alerts/*.json' | jq -s '[.[] | select(.kind==\"delete\")] | length') -ge 2 ]" || fail "a bait replaced by a rename over it wasn't reported"
 ok "replaced by a rename over it: reported"
-# What was renamed over it is somebody's file now, which ABA never deletes (not
-# even when it's uninstalled): take it away, and ABA plants its bait again.
+# What was renamed over it is somebody's file now, which VexWard never deletes (not
+# even when it's uninstalled): take it away, and VexWard plants its bait again.
 rm -f "$PASSWORDS"; wait_until 25 test -f "$PASSWORDS" || fail "the bait wasn't planted again after the file put in its place was deleted"
-# (Never read a bait from this script: ABA would rightly freeze it, and the
+# (Never read a bait from this script: VexWard would rightly freeze it, and the
 # runner above it. Its size tells the two files apart.)
 [ "$(stat -c %s "$PASSWORDS")" = 13 ] && fail "the file put in the bait's place came back instead of the bait"
 VIV=$(bait_file vivaldi); mv "$HOME/.config/vivaldi" "$HOME/.config/vivaldi-moved" || fail "couldn't move the fake Vivaldi folder"
@@ -594,7 +594,7 @@ sudo aba kill "$id" >/dev/null || fail "aba kill"
 say "A script deleting one bait with rm: put back and told, not stopped with what started it"
 # rm is how a shell deletes a file (cmd and PowerShell do it themselves): one
 # bait deleted by a script is you, at a prompt or in a script of your own.
-# strace keeps rm alive a moment after its delete, so that ABA surely sees
+# strace keeps rm alive a moment after its delete, so that VexWard surely sees
 # it: taken for a wiper, a frozen rm took the script and whatever started it
 # with it (this script's own rm above froze the CI runner that way, now and
 # then). On Ubuntu 26.04 rm is GNU's, /usr/bin/gnurm.
@@ -691,7 +691,7 @@ trap 'release_net; cleanup_units; stop_guard; sudo ip netns del aba-e2e-phone 2>
 reach2 && { release_net; fail "a program of the user's reached the second phone while the machine is isolated"; }
 ok "a program of the user's can't open a connection out"
 wait_until 100 has_line "POST /aba-e2e | .*other-game" "$OUT/phone2" || { release_net; fail "the phone alert didn't get out of the isolated machine: $(cat "$OUT/phone2" 2>/dev/null)"; }
-ok "but ABA's own phone alert did: $(grep other-game "$OUT/phone2" | head -1 | cut -c1-120)"
+ok "but VexWard's own phone alert did: $(grep other-game "$OUT/phone2" | head -1 | cut -c1-120)"
 has "isolated" aba status --once || { release_net; fail "the dashboard doesn't say the machine is isolated"; }
 sudo aba doctor | grep -i -E 'isolat|network' | sed 's/^/      /'
 sudo systemctl restart "$UNIT" || { release_net; fail "couldn't restart the service"; }
@@ -736,13 +736,13 @@ ok "the service, the program, its data, the frozen group and every bait are gone
 [ "$(systemctl is-active "$UNIT" 2>/dev/null)" = active ] && fail "the service is still running"
 pgrep -x famsvc >/dev/null && fail "a famsvc process is still running"
 check "folders that were yours before are still there" test -d "$HOME/Documents"
-if command -v nft >/dev/null; then sudo nft list table inet file_access_monitor >/dev/null 2>&1 && fail "ABA's firewall table is still there after uninstall"; fi
+if command -v nft >/dev/null; then sudo nft list table inet file_access_monitor >/dev/null 2>&1 && fail "VexWard's firewall table is still there after uninstall"; fi
 ok "nothing left behind"
 
 sudo rm -f /etc/polkit-1/rules.d/49-aba-e2e.rules
 check "the real-looking key was left as it was" grep -q "not a real key" "$REALKEY"
-guard_stepped_in && fail "ABA froze or cut off this run or the runner above it at some point (the guard let them go)"
-ok "ABA never froze or cut off this run or the runner above it"
+guard_stepped_in && fail "VexWard froze or cut off this run or the runner above it at some point (the guard let them go)"
+ok "VexWard never froze or cut off this run or the runner above it"
 rm -f "$REALKEY"
 rm -rf "$OUT" "$HOME/Downloads/stealer-a" "$HOME/Downloads/stealer-b" "$HOME/Downloads/free-game" "$HOME/Downloads/other-game" "$HOME/Downloads/net-game" "$HOME/Downloads/desk-game" "$HOME/Downloads"/e2e-l1*
 printf '\n\033[32mAll end-to-end checks passed.\033[0m\n'

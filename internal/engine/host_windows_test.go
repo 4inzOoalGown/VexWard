@@ -482,7 +482,7 @@ func TestBrowserOnScreenFrozenBecauseAScriptStartedIt(t *testing.T) {
 	if a == nil || a.Verdict.KeepRunning || !a.Verdict.OnScreen || !hasP(f.suspended, 1000) {
 		t.Fatalf("alert %+v, suspended %v", a, f.suspended)
 	}
-	want := "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened ABA's fake profile. Resume gives it back."
+	want := "Your Chrome window froze because open-browser.bat in your Downloads folder started it, and then it opened VexWard's fake profile. Resume gives it back."
 	if !strings.HasPrefix(a.Summary, want) || a.Verdict.Reasons[0] != want {
 		t.Fatalf("summary %q, reasons %q", a.Summary, a.Verdict.Reasons)
 	}

@@ -1,8 +1,8 @@
-# ABA on a computer with several accounts
+# VexWard on a computer with several accounts
 
 Status: design (2026-11-29); the owner approved all of Part 4's recommendations
 (2026-11-29). **Stage 1 is built** (branch `multiuser-stage1`): problems 1 and 2
-of Part 1 are fixed (see "Stage 1, as built" at the end), plus the "ABA isn't
+of Part 1 are fixed (see "Stage 1, as built" at the end), plus the "VexWard isn't
 running" warning, the Smart App Control / S mode messages and the quiet
 re-plant of a bait its own person deleted (docs/edge-cases.md D01, D03, B01/B02).
 Part 1 below still describes `main` before stage 1.
@@ -12,7 +12,7 @@ The rest was meant to be built after the `prerelease-fixes`, `netshield`,
 the same files (`internal/config`, `internal/install`, `internal/baits`,
 `internal/service`).
 
-Part 1 describes how ABA behaves today on a PC with more than one account.
+Part 1 describes how VexWard behaves today on a PC with more than one account.
 Everything in it comes from reading the code on `main` at `dd40520`, with file
 references. Part 2 is the design I recommend. Part 3 is the
 migration from today's one-person config. Part 4 lists the questions only
@@ -24,7 +24,7 @@ the owner can answer, each with my recommendation.
 
 ### One protected person, picked at install time
 
-ABA protects exactly **one account**, `config.Config.User`
+VexWard protects exactly **one account**, `config.Config.User`
 (`internal/config/config.go`, `UserInfo`). Every bait, the flight recorder,
 the autopsy's staged-file search, `aba doctor` and the uninstaller work only
 on that person's folders.
@@ -52,8 +52,8 @@ What goes wrong today:
    person.** `install.Steps` ("Saving your settings",
    `internal/install/install.go:127`) does `cfg.User = u` on every run,
    including `aba install --yes --keep-settings`, which is how ABA-Setup.exe
-   upgrades or repairs. If Alex installed ABA and Sam (also an admin) later
-   runs a newer ABA-Setup.exe, ABA now protects Sam. Alex's baits stay on
+   upgrades or repairs. If Alex installed VexWard and Sam (also an admin) later
+   runs a newer ABA-Setup.exe, VexWard now protects Sam. Alex's baits stay on
    disk and on record, but:
    - the Windows bait guard (`baits.newFS`, `internal/baits/guard_windows.go`)
      is rooted in **Sam's** profile, so repairing or removing Alex's baits
@@ -64,7 +64,7 @@ What goes wrong today:
    - the flight recorder now watches Sam's real browsers, not Alex's.
    The same happens with `aba configure` run from Sam's account.
 3. **Every other account has no baits at all.** A stealer running in Sam's
-   account steals Sam's real browser passwords and ABA sees nothing. A
+   account steals Sam's real browser passwords and VexWard sees nothing. A
    standard account can't even open the protected person's profile
    (`C:\Users\<name>` is only readable by its owner, SYSTEM and
    Administrators), so it never touches Alex's baits either.
@@ -140,7 +140,7 @@ Bait names (`User.Variant`) belong to the one protected person.
 
 ### The idea in one paragraph
 
-ABA protects **people**, not "the user". The config holds a list of people
+VexWard protects **people**, not "the user". The config holds a list of people
 (one per account that signs in on this PC). Each person has their own baits,
 with their own file names and fake identity, their own flight-recorder
 stores, and their own trust rules. Detection, responses, traps, phone alerts
@@ -161,13 +161,13 @@ plus logged-in accounts on Linux.
 | Local accounts, admin or standard | **Yes** | The main case. Standard accounts are where people download things without thinking. |
 | Microsoft accounts and Entra ID (work/school "AzureAD\…", `S-1-12-1-…`) | **Yes** | They are normal local profiles. Only the display name differs. |
 | Domain accounts with a **local** profile | **Yes** | Same as local. |
-| Accounts created after install | **Yes, automatically** | Planted on their first sign-in (see 2.2). A quiet note in the app: "ABA now also protects Sam". |
+| Accounts created after install | **Yes, automatically** | Planted on their first sign-in (see 2.2). A quiet note in the app: "VexWard now also protects Sam". |
 | Accounts that never signed in | **Not yet** | They have no profile folder. Planted on first sign-in. |
 | Roaming profiles (`CentralProfile` set) | **No by default** | The baits would be copied to the server and to every other PC the person uses, and copying back changes their timestamps. Doctor says "not protected: roaming profile". |
 | Mandatory (`.man`) and temporary profiles (`State` has the temp/backup bits, or the key ends in `.bak`) | **No** | Windows throws them away at sign-out, which would mean a "bait disappeared" alert at every sign-out. |
 | Guest (built-in Guest, macOS Guest User) | **No** (owner question 6) | The profile is wiped at sign-out. Windows 10/11 has Guest turned off. |
 | Service and system accounts (`S-1-5-18/19/20`), `defaultuser0`, `WDAGUtilityAccount`, Windows Sandbox, accounts with no interactive logon | **Never** | Not people. |
-| Deleted accounts | **Dropped** | Profile gone from the list: the person is dropped from the config and their records removed (the files went with the profile). If the profile folder is still there (account deleted, folder kept), ABA removes its own files from it, through the same guard, rooted at the recorded folder and only for files ABA made. Alerts about them stay in history. |
+| Deleted accounts | **Dropped** | Profile gone from the list: the person is dropped from the config and their records removed (the files went with the profile). If the profile folder is still there (account deleted, folder kept), VexWard removes its own files from it, through the same guard, rooted at the recorded folder and only for files VexWard made. Alerts about them stay in history. |
 | `root` (Linux/macOS) | No (as today) | Out of scope. |
 
 An administrator can switch protection off for any one account (Settings >
@@ -283,7 +283,7 @@ who is signed in.**
 | Who | What they get |
 |---|---|
 | The affected person (the bait's owner, or the account a caught program or miner ran as), if they are an **admin** | The full app, elevated with no prompt (today's behaviour) |
-| The affected person, if they are a **standard user** | The locked view: "ABA stopped a program in your account before it could send anything. An administrator needs to look at it." No paths, no program details. |
+| The affected person, if they are a **standard user** | The locked view: "VexWard stopped a program in your account before it could send anything. An administrator needs to look at it." No paths, no program details. |
 | Any **other administrator** with an active session | The full app (they can answer) |
 | Other **standard users** | Nothing. It isn't about them, and the details are someone else's. |
 
@@ -438,7 +438,7 @@ Config version: **7** (NetShield takes 6).
    ignores the others' baits. They stay on disk, unwatched, until the update
    is tried again. After two releases, drop the old fields.
 4. **Then the service adds the other accounts** (2.2). By default that is
-   automatic. The first time, the app's Home shows one quiet note: "ABA now
+   automatic. The first time, the app's Home shows one quiet note: "VexWard now
    also protects Sam and Kim. Change this in Settings > People." No phone
    alert.
 5. **Installs hit by problem 2** (protected person switched): if the state
@@ -456,7 +456,7 @@ Config version: **7** (NetShield takes 6).
 
 Each is a goal question with my recommendation first.
 
-1. **Should ABA protect every account on the PC by itself, including accounts
+1. **Should VexWard protect every account on the PC by itself, including accounts
    made later?**
    *Recommendation: yes.* Every account people sign in to gets its own baits
    from its first sign-in, and an administrator can switch it off for one

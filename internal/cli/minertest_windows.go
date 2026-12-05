@@ -85,7 +85,7 @@ func fakeMiner(stay time.Duration) error {
 	}
 	defer c.Close()
 	login, _ := json.Marshal(map[string]any{"id": 1, "jsonrpc": "2.0", "method": "login", "params": map[string]any{
-		"login": testWallet, "pass": "x", "agent": "ABA test miner (harmless)", "algo": []string{"rx/0"}}})
+		"login": testWallet, "pass": "x", "agent": "VexWard test miner (harmless)", "algo": []string{"rx/0"}}})
 	if _, err := c.Write(append(login, '\n')); err != nil {
 		return err
 	}
@@ -141,7 +141,7 @@ func runMinerTest() error {
 	fmt.Println(ui.Banner("safe test"))
 	fmt.Println()
 	fmt.Println(" " + ui.Plain.Render("A harmless fake miner in your Temp folder is about to look up a real mining pool,"))
-	fmt.Println(" " + ui.Plain.Render(pool+", and log in to mine there. The trap sends it to ABA's fake pool."))
+	fmt.Println(" " + ui.Plain.Render(pool+", and log in to mine there. The trap sends it to VexWard's fake pool."))
 	fmt.Println()
 	if ok, why := trapLookup(pool, 20*time.Second); !ok {
 		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render(pool+" doesn't lead to the trap: "+why+"."))
@@ -179,7 +179,7 @@ func runMinerTest() error {
 	fmt.Println()
 	if found == nil {
 		os.Remove(paths.TestFile())
-		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("ABA didn't catch it within 40 seconds."))
+		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render("VexWard didn't catch it within 40 seconds."))
 		fmt.Println("   " + ui.Dim.Render("The log says what happened: "+paths.LogFile()))
 		return exitf("test failed")
 	}
@@ -191,7 +191,7 @@ func runMinerTest() error {
 	for _, r := range rows {
 		fmt.Printf(" %s %s %s\n", ui.Good.Bold(true).Render(ui.IconOK), ui.Plain.Render(fmt.Sprintf("%-11s", r[0])), r[1])
 	}
-	fmt.Println("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything ABA saw: ") +
+	fmt.Println("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") +
 		ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]))
 	return nil
 }

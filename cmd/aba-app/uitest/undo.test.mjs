@@ -84,7 +84,7 @@ test('undo: a cap chosen before 3% was the default (10%) shows as one more choic
   await o.done();
 });
 
-test('undo: turning it off asks first (only ABA’s copies go), and Cancel changes nothing', async () => {
+test('undo: turning it off asks first (only VexWard’s copies go), and Cancel changes nothing', async () => {
   const o = await open('home=protected&screen=settings&settings=undo');
   await o.page.getByRole('tab', { name: 'Undo' }).click();
   await o.settle(3);

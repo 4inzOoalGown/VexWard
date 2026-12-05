@@ -480,7 +480,8 @@ export function createSettings(app) {
   panes.updates.append(updHero, updHow);
   fill(updHow, h('div.ph', h('h3', t('upd.how'))), h('ul.uh-list',
     [['lock', COLORS.green, 'signed'], ['hook', COLORS.green, 'stay'], ['pulse', COLORS.ice, 'pause'], ['update', COLORS.teal, 'looks']]
-      .map(([ic, c, k2]) => h('li', tile(ic, c, 't-lg', { live: true }), h('div', h('b', t('upd.' + k2)), h('p', t('upd.' + k2 + 'Text')))))));
+      .map(([ic, c, k2]) => h('li', tile(ic, c, 't-lg', { live: true }), h('div', h('b', t('upd.' + k2)), h('p', t('upd.' + k2 + 'Text')))))),
+    h('p.uh-origin', t('about.origin')));
   const STEPS = ['check', 'download', 'verify', 'install', 'restart'];
   function drawUpdates() {
     const u = S.update;

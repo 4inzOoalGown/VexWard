@@ -24,7 +24,7 @@ func stolen() *alerts.Alert {
 				"After it opened your data, it sent about 814 bytes to discord.com (162.159.135.232:443) at 18:04:31."},
 			Steps: []string{"Your Discord token store: change your Discord password (that ends the stolen login) and check for messages sent in your name.",
 				"Your Chrome: from another device, sign out of every site you're logged in to in it (\"sign out of all devices\"), then change the passwords saved in it, email first. Stolen cookies stay valid until you sign out.",
-				"Something ABA has no words for."},
+				"Something VexWard has no words for."},
 			Reads: []alerts.StoreRead{
 				{Store: "discord", Name: "your Discord token store", Kind: "session", Path: in("AppData", "discord", "000005.ldb"), At: at.Add(-58 * time.Millisecond), PID: 10608, How: "the flight recorder saw it open it"},
 				{Store: "chrome", Name: "your Chrome", Kind: "browser", Path: in("AppData", "Chrome", "Default", "Login Data"), At: at.Add(time.Second), PID: 10611, How: "the flight recorder saw a program it started open it (started by pid 10608)"},
@@ -44,15 +44,15 @@ func autopsyCases() []*alerts.Alert {
 	kept.Autopsy.Summary = append(kept.Autopsy.Summary, "It's frozen and cut off from the network now, so nothing more can leave. End it.")
 	unsure := stolen()
 	unsure.Autopsy.Answer, unsure.Autopsy.Sent, unsure.Autopsy.Reads = alerts.AnswerUnknown, alerts.SentUnknown, nil
-	unsure.Autopsy.Unsure = []string{"ABA doesn't know when the program started (it had exited), so it can't tell how far back to look."}
-	unsure.Autopsy.SentWhy = []string{"It wasn't frozen, so it could still send things after ABA looked."}
+	unsure.Autopsy.Unsure = []string{"VexWard doesn't know when the program started (it had exited), so it can't tell how far back to look."}
+	unsure.Autopsy.SentWhy = []string{"It wasn't frozen, so it could still send things after VexWard looked."}
 	unsure.Autopsy.Watched = []alerts.StoreWatch{{Store: "discord", Name: "your Discord token store", Kind: "session", Watched: true},
 		{Store: "chrome", Name: "your Chrome", Kind: "browser", Why: "the flight recorder wasn't running"}}
 	none := stolen()
 	none.Autopsy.Answer, none.Autopsy.Reads, none.Autopsy.Steps = alerts.AnswerNoSign, nil, nil
-	none.Autopsy.Headline = "No sign it read anything real: ABA found none of the usual places…"
+	none.Autopsy.Headline = "No sign it read anything real: VexWard found none of the usual places…"
 	watched := stolen()
-	watched.Autopsy.Answer, watched.Autopsy.Reads, watched.Autopsy.Steps, watched.Autopsy.Headline = alerts.AnswerNoSign, nil, nil, "No sign it read anything real. ABA was watching …"
+	watched.Autopsy.Answer, watched.Autopsy.Reads, watched.Autopsy.Steps, watched.Autopsy.Headline = alerts.AnswerNoSign, nil, nil, "No sign it read anything real. VexWard was watching …"
 	watched.Autopsy.Watched = []alerts.StoreWatch{{Name: "your SSH keys", Watched: true, Since: time.Now().Add(-48 * time.Hour)}, {Name: "your Exodus wallet", Watched: true}}
 	return []*alerts.Alert{read, kept, unsure, none, watched}
 }
@@ -86,7 +86,7 @@ func TestAutopsyInGerman(t *testing.T) {
 		"Jetzt, von einem anderen Gerät aus (Ihrem Handy):",
 		"1. Ihr Discord-Token-Speicher: Ändern Sie Ihr Discord-Passwort",
 		"2. Ihr Chrome: Melden Sie sich von einem anderen Gerät aus auf jeder Website ab",
-		"3. Something ABA has no words for.", // a step it can't put in other words: as written
+		"3. Something VexWard has no words for.", // a step it can't put in other words: as written
 		"Der vollständige Bericht zeigt alles",
 	} {
 		if !strings.Contains(text, want) {
@@ -99,7 +99,7 @@ func TestAutopsyInGerman(t *testing.T) {
 		t.Errorf("phone %q:\n%s", m.Title, m.Body)
 	}
 	Lang = "de" // (FromAutopsyIn put back what it found)
-	for _, s := range []string{head, strings.ReplaceAll(text, "Something ABA has no words for.", ""), m.Title, m.Body} {
+	for _, s := range []string{head, strings.ReplaceAll(text, "Something VexWard has no words for.", ""), m.Title, m.Body} {
 		for _, w := range englishLeft {
 			if strings.Contains(s, w) {
 				t.Errorf("English %q left in:\n%s", w, s)
@@ -115,7 +115,7 @@ func TestAutopsyInGerman(t *testing.T) {
 	Lang = "de"
 	a.Ticks = []string{alerts.StepKey(a.Autopsy.Steps[0])}
 	page := string(report.PageIn(a, ReportWords()))
-	for _, want := range []string{`<html lang="de">`, "ABA-Bericht: Umbral.exe", "ABA: Umbral.exe wurde eingefroren", head[:40],
+	for _, want := range []string{`<html lang="de">`, "VexWard-Bericht: Umbral.exe", "VexWard: Umbral.exe wurde eingefroren", head[:40],
 		"Jetzt erledigen, von einem anderen Gerät aus", "1. (erledigt) Ihr Discord-Token-Speicher", "Was es über das Netzwerk gesendet hat",
 		"Die Einzelheiten unten sind auf Englisch", `<ul class="lines" lang="en">`, "Diese Seite ist nirgends auf diesem Computer gespeichert", "Warnung " + a.ID} {
 		if !strings.Contains(page, want) {
@@ -168,8 +168,8 @@ func TestAutopsyHeadlineInEveryLanguage(t *testing.T) {
 
 // The app gets the headline in each language ABA speaks.
 func TestAutopsyHeadlines(t *testing.T) {
-	a := &alerts.Alert{Autopsy: &alerts.Autopsy{Answer: alerts.AnswerUnknown, Sent: alerts.SentNothing, Unsure: []string{"it ran before ABA was watching"},
-		Headline: "ABA can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this PC. You don't need to change anything."}}
+	a := &alerts.Alert{Autopsy: &alerts.Autopsy{Answer: alerts.AnswerUnknown, Sent: alerts.SentNothing, Unsure: []string{"it ran before VexWard was watching"},
+		Headline: "VexWard can't tell whether it read anything real, but nothing it ran sent anything over the network before it was frozen: nothing left this PC. You don't need to change anything."}}
 	got := autopsyHeadlinesIn(a, "de", "es", "fr", "pt-BR", "en")
 	for _, l := range []string{"de", "es", "fr", "pt-BR"} {
 		if got[l] == "" || got[l] == a.Autopsy.Headline {

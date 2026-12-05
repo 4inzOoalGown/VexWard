@@ -113,22 +113,22 @@ func netCheck(f facts, reads []alerts.StoreRead, certain bool) netAnswer {
 		if why == "" {
 			why = "it's switched off"
 		}
-		n.why = append(n.why, "ABA's network record, which notes what programs send, wasn't running: "+why+".")
+		n.why = append(n.why, "VexWard's network record, which notes what programs send, wasn't running: "+why+".")
 	case n.from.IsZero():
 		why := f.startWhy
 		if why == "" {
 			why = "it had exited"
 		}
-		n.why = append(n.why, "ABA doesn't know when it started ("+why+"), so it can't tell how far back to look.")
+		n.why = append(n.why, "VexWard doesn't know when it started ("+why+"), so it can't tell how far back to look.")
 	}
 	if !f.frozen {
-		n.why = append(n.why, "It wasn't frozen, so it could still send things after ABA looked.")
+		n.why = append(n.why, "It wasn't frozen, so it could still send things after VexWard looked.")
 	}
 	if busy {
-		n.why = append(n.why, "Part of it ran inside a program that had been running normally (your browser), which was sending as usual: ABA can't tell what it sent from what that program sent.")
+		n.why = append(n.why, "Part of it ran inside a program that had been running normally (your browser), which was sending as usual: VexWard can't tell what it sent from what that program sent.")
 	}
 	if f.hijacked != "" {
-		n.why = append(n.why, "Its code ran inside "+f.hijacked+", which was sending as usual until ABA cut its internet: ABA can't tell what that code sent through it.")
+		n.why = append(n.why, "Its code ran inside "+f.hijacked+", which was sending as usual until VexWard cut its internet: VexWard can't tell what that code sent through it.")
 	}
 	if f.netOn && !n.from.IsZero() {
 		since := "it started"
@@ -136,7 +136,7 @@ func netCheck(f facts, reads []alerts.StoreRead, certain bool) netAnswer {
 			since = "it opened your data"
 		}
 		if b := f.net.Began; b.IsZero() || b.After(n.from) {
-			n.why = append(n.why, "ABA's network record was only running from "+clock(b)+" on, after "+since+".")
+			n.why = append(n.why, "VexWard's network record was only running from "+clock(b)+" on, after "+since+".")
 		}
 		said, more := 0, 0
 		for _, l := range f.net.Lapses {
@@ -153,10 +153,10 @@ func netCheck(f facts, reads []alerts.StoreRead, certain bool) netAnswer {
 			n.why = append(n.why, fmt.Sprintf("… and %d more moments like that.", more))
 		}
 		if !f.net.Forgot.IsZero() && f.net.Forgot.After(n.from) {
-			n.why = append(n.why, "ABA's network record of what happened before "+clock(f.net.Forgot)+" is gone (it keeps a few hours), and it was already running then.")
+			n.why = append(n.why, "VexWard's network record of what happened before "+clock(f.net.Forgot)+" is gone (it keeps a few hours), and it was already running then.")
 		}
 		if f.net.Behind {
-			n.why = append(n.why, "ABA couldn't make sure its network record had caught up with the last moments before the freeze.")
+			n.why = append(n.why, "VexWard couldn't make sure its network record had caught up with the last moments before the freeze.")
 		}
 	}
 	if len(n.why) > 0 {
@@ -276,12 +276,12 @@ func netWords(n netAnswer, f facts, a *alerts.Autopsy) {
 		if n.read {
 			since = "it opened your data"
 		}
-		a.Summary = append(a.Summary, "From the moment "+since+" until it was frozen, neither it nor anything it started sent anything over the network: ABA's network record was running the whole time and missed nothing.")
+		a.Summary = append(a.Summary, "From the moment "+since+" until it was frozen, neither it nor anything it started sent anything over the network: VexWard's network record was running the whole time and missed nothing.")
 		a.Summary = append(a.Summary, frozenLine(f))
-		a.Summary = append(a.Summary, "(ABA sees what this program and the programs it started send; not data it may have handed to another program.)")
+		a.Summary = append(a.Summary, "(VexWard sees what this program and the programs it started send; not data it may have handed to another program.)")
 	case alerts.SentUnknown:
 		if len(n.why) > 0 {
-			a.Summary = append(a.Summary, "ABA can't tell whether anything left this "+pcWord+": "+lower(n.why[0]))
+			a.Summary = append(a.Summary, "VexWard can't tell whether anything left this "+pcWord+": "+lower(n.why[0]))
 		}
 	}
 }

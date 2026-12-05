@@ -50,7 +50,7 @@ type Envelope struct {
 // where the app is: clicking it opens nothing (the app runs as
 // administrator, and only a catch opens it by itself; opened by hand, the
 // system asks first).
-const AppArrivedTitle = "ABA has an app now"
+const AppArrivedTitle = "VexWard has an app now"
 
 // AppArrivedBody is where to find the app, the way each system says it.
 func AppArrivedBody() string { return appArrivedBody(runtime.GOOS) }
@@ -63,7 +63,7 @@ func appArrivedBody(goos string) string {
 	case "linux":
 		where = "your applications"
 	}
-	return tr("Open ABA from %s to see what's new. Your settings came along.", tr(where))
+	return tr("Open VexWard from %s to see what's new. Your settings came along.", tr(where))
 }
 
 // ToastAlert is what a toast needs of a: no paths, no program details, no
@@ -112,16 +112,16 @@ func ShowAutopsy(a *alerts.Alert) {
 		return
 	}
 	if err := showReport(a); err != nil {
-		showBox(tr("ABA: the full report didn't open"), tr("ABA couldn't open the report in your web browser (%s).\n\nTo see it: %s.", err.Error(), reportsWhere()), mbOK|mbIconWarning)
+		showBox(tr("VexWard: the full report didn't open"), tr("VexWard couldn't open the report in your web browser (%s).\n\nTo see it: %s.", err.Error(), reportsWhere()), mbOK|mbIconWarning)
 	}
 }
 
 // AutopsyTitle is the autopsy popup's (and its notification's) title.
 func AutopsyTitle(a *alerts.Alert) string {
 	if a.Autopsy != nil && a.Autopsy.Sent == alerts.SentNothing {
-		return tr("ABA: %s was stopped before it sent anything", a.ExeName())
+		return tr("VexWard: %s was stopped before it sent anything", a.ExeName())
 	}
-	return tr("ABA: what %s had already opened", a.ExeName())
+	return tr("VexWard: what %s had already opened", a.ExeName())
 }
 
 // autopsyText is what the autopsy popup says under its headline.
@@ -140,7 +140,7 @@ func autopsyText(a *alerts.Alert) string {
 			fmt.Fprintf(&b, "\n%d. %s", i+1, st)
 		}
 	}
-	b.WriteString(tr("\n\nThe full report shows everything ABA found: what it opened, where it sent it, what it left behind and how to report the thief. To see it later: %s.", reportsWhere()))
+	b.WriteString(tr("\n\nThe full report shows everything VexWard found: what it opened, where it sent it, what it left behind and how to report the thief. To see it later: %s.", reportsWhere()))
 	return strings.TrimLeft(b.String(), "\n")
 }
 
@@ -225,7 +225,7 @@ func Details(a *alerts.Alert) string {
 		fmt.Fprintln(&b, l)
 	}
 	if len(a.Actions) > 0 {
-		fmt.Fprintln(&b, "\nWhat ABA did:")
+		fmt.Fprintln(&b, "\nWhat VexWard did:")
 		for _, r := range a.Actions {
 			if r.OK {
 				fmt.Fprintf(&b, "✓ %s\n", config.Action(r.Action).Done(r.Detail))
@@ -379,7 +379,7 @@ func ShowPopup(a *alerts.Alert, cli string) {
 			}
 		}
 	case isolated:
-		text := body + tr("\nYour %s is isolated from the network (ABA's own alerts still get out).\n\nYes = Restore the internet now (only if you're sure)\nNo = Keep it isolated", tr(platform.PC))
+		text := body + tr("\nYour %s is isolated from the network (VexWard's own alerts still get out).\n\nYes = Restore the internet now (only if you're sure)\nNo = Keep it isolated", tr(platform.PC))
 		if showBox(title, text, mbYesNo|mbIconError) == idYes {
 			if cli != "" {
 				RunElevated(cli, "release")
@@ -459,14 +459,14 @@ func browserPopup(a *alerts.Alert, body string) (text string, flags uint32, yes,
 		return text, mbYesNoCancel | mbIconError, []string{"kill", a.ID}, []string{"resume", a.ID}
 	case a.Verdict.KeepRunning && frozen && len(inj) > 0:
 		// (The summary, at the top, says it was left running and cut off.)
-		text = body + tr("\nABA froze %s: it holds a way into %s's memory, so it's the program that put its code there, and it would have sent on what that code took.\n", strings.Join(inj, ", "), b) + check + "\n\n" +
+		text = body + tr("\nVexWard froze %s: it holds a way into %s's memory, so it's the program that put its code there, and it would have sent on what that code took.\n", strings.Join(inj, ", "), b) + check + "\n\n" +
 			tr("Kill it?\n"+
 				"Yes = Kill it (recommended). Then close %s and open it again; it stays cut off until you give it its internet back from the alert\n"+
 				"No = Unfreeze it and give %s its internet back (this time only: nothing gets trusted)\n"+
 				"Cancel = Decide later (it stays frozen, %s stays cut off)", b, b, b) + isoNote
 		return text, mbYesNoCancel | mbIconError, []string{"kill", a.ID}, []string{"resume", a.ID}
 	case frozen:
-		text = body + tr("\nABA froze that %s, all of it, and what started it: something ran its own code inside it.\n\n"+
+		text = body + tr("\nVexWard froze that %s, all of it, and what started it: something ran its own code inside it.\n\n"+
 			"Kill them?\n"+
 			"Yes = Kill them (recommended)\n"+
 			"No = Unfreeze them (this time only: nothing gets trusted)\n"+
@@ -501,7 +501,7 @@ func baitWhat(a *alerts.Alert) string {
 	if len(a.Baits) > 0 && a.Baits[0].Name != "" {
 		if localized() {
 			// The bait's name is English: its file says it in any language.
-			return tr("ABA's bait %s", baitFile(a.Baits[0]))
+			return tr("VexWard's bait %s", baitFile(a.Baits[0]))
 		}
 		return a.Baits[0].Name
 	}

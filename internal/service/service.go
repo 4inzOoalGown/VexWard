@@ -167,7 +167,7 @@ func (s *server) reload() error {
 // run is the service itself, until ctx is done. ctl carries what the CLI
 // tells it (see svcctl.Signal); nil when run in the foreground.
 func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
-	s.log.Printf("ABA service %s starting (pid %d)", Version, os.Getpid())
+	s.log.Printf("VexWard service %s starting (pid %d)", Version, os.Getpid())
 	s.prepare()
 	if err := config.LockDataDir(); err != nil {
 		s.log.Printf("restricting the data folder: %v", err)
@@ -207,9 +207,9 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 	// it taken away): see package watchdog.
 	go s.safe("watchdog", func() {
 		if changed, err := watchdog.Ensure(); err != nil {
-			s.log.Printf("the \"ABA isn't running\" warning: %v", err)
+			s.log.Printf("the \"VexWard isn't running\" warning: %v", err)
 		} else if changed {
-			s.log.Printf("the \"ABA isn't running\" warning is in place")
+			s.log.Printf("the \"VexWard isn't running\" warning is in place")
 		}
 	})
 
@@ -473,7 +473,7 @@ func (s *server) resumePending() {
 	config.UpdateState(func(st *config.State) error {
 		for _, f := range letGo(st.Pending, st.Frozen, procinfo.Alive) {
 			procinfo.Resume(f.PID)
-			s.log.Printf("let go of %s (pid %d): frozen while ABA was deciding about it when the service stopped", f.Image, f.PID)
+			s.log.Printf("let go of %s (pid %d): frozen while VexWard was deciding about it when the service stopped", f.Image, f.PID)
 		}
 		st.Pending = nil
 		return nil
@@ -641,7 +641,7 @@ func (s *server) NotifyDesktop(a *alerts.Alert) {
 // paths or program details (the app shows those, to administrators).
 func (s *server) toast(a *alerts.Alert) {
 	ta := notify.ToastAlert(a)
-	ta.Title = "ABA: " + a.Title
+	ta.Title = "VexWard: " + a.Title
 	sound, flash, _ := s.attention()
 	b, err := json.Marshal(notify.Envelope{Alert: ta, ToastOnly: true, Lang: notify.ChosenLang(), Sound: sound, Flash: flash})
 	if err == nil {
@@ -720,7 +720,7 @@ func (s *server) mayRetire(recent int, id, name string) bool {
 	}
 	if s.once("retire|"+id, retireLimit) {
 		s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Kept a decoy that something tried to get retired: "+name,
-			"A second app in one day looks installed, which would make ABA remove its fake "+name+" data. That's how you'd clear baits out of the way before stealing, so ABA kept this one. If you really installed it, remove the decoy yourself with `aba configure`.", nil)
+			"A second app in one day looks installed, which would make VexWard remove its fake "+name+" data. That's how you'd clear baits out of the way before stealing, so VexWard kept this one. If you really installed it, remove the decoy yourself with `aba configure`.", nil)
 	}
 	return false
 }

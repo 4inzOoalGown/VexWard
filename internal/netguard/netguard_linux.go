@@ -120,7 +120,7 @@ func load() (*record, error) {
 		return r, err
 	}
 	if err := json.Unmarshal(b, r); err != nil {
-		return &record{}, fmt.Errorf("%s can't be read (%w); nothing was changed (deleting the file lets ABA start over, with nothing cut off)", recordFile(), err)
+		return &record{}, fmt.Errorf("%s can't be read (%w); nothing was changed (deleting the file lets VexWard start over, with nothing cut off)", recordFile(), err)
 	}
 	return r, nil
 }
@@ -200,9 +200,9 @@ func update(adds bool, change func(r *record)) (*record, error) {
 func errNoFirewall(err error) error {
 	why := "the kernel's firewall (nftables) isn't available here"
 	if errors.Is(err, unix.EPERM) {
-		why = "ABA isn't allowed to change this machine's firewall (inside a container?)"
+		why = "VexWard isn't allowed to change this machine's firewall (inside a container?)"
 	}
-	return fmt.Errorf("%s, so ABA can't cut network access on this machine: %v", why, err)
+	return fmt.Errorf("%s, so VexWard can't cut network access on this machine: %v", why, err)
 }
 
 func inetTable() *nftables.Table {
@@ -454,10 +454,10 @@ func BlockProgram(path string) error {
 		return fmt.Errorf("no program to cut off (%q)", path)
 	}
 	if self, err := os.Executable(); err == nil && self == path {
-		return errors.New("refusing to cut ABA itself off")
+		return errors.New("refusing to cut VexWard itself off")
 	}
 	if v := provenance.Verify(path); v.Valid {
-		return fmt.Errorf("not cut off as a whole: %s is the system's own (%s), and other programs use it too; what ABA froze of it stays frozen", path, v.Signer)
+		return fmt.Errorf("not cut off as a whole: %s is the system's own (%s), and other programs use it too; what VexWard froze of it stays frozen", path, v.Signer)
 	}
 	id, _ := paths.FileID(path)
 	r, err := update(true, func(r *record) {
@@ -522,7 +522,7 @@ func GetStatus() (Status, error) {
 	}
 	if !exists {
 		if !r.empty() {
-			return Status{}, errors.New("ABA's network rules are missing (removed by something else?); the service puts them back")
+			return Status{}, errors.New("VexWard's network rules are missing (removed by something else?); the service puts them back")
 		}
 		return Status{}, nil
 	}
@@ -768,7 +768,7 @@ func (g *Guard) sync() {
 	if c, exists, err := conn(); err == nil {
 		switch {
 		case !r.empty() && !exists:
-			g.logf("network: ABA's firewall rules had been removed by something else; putting them back")
+			g.logf("network: VexWard's firewall rules had been removed by something else; putting them back")
 			update(false, func(*record) {})
 		case r.empty() && exists:
 			c.DelTable(inetTable())

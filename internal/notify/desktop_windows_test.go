@@ -19,7 +19,7 @@ func TestPopupTextReadsCleanly(t *testing.T) {
 	a.AddAction(config.ActionBlockProgram, nil, `C:\Users\you\Downloads\FreeRobux.exe`)
 	got := Details(a)
 	for _, want := range []string{"Program: FreeRobux.exe (pid 4242)", "Started by: explorer.exe", "It read: passwords.txt on the Desktop",
-		"What ABA did:", "✓ Froze it and 1 process(es) it started", "✓ Cut its internet"} {
+		"What VexWard did:", "✓ Froze it and 1 process(es) it started", "✓ Cut its internet"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
@@ -61,7 +61,7 @@ func TestSentence(t *testing.T) {
 // The notification's PowerShell command is the same plain text every time:
 // no encoded command, and what the alert says only in the environment.
 func TestToastCommandIsPlain(t *testing.T) {
-	title, body := `ABA: "x" & <y> '; Remove-Item C:\ -Recurse`, "line one\nline two $(whoami)"
+	title, body := `VexWard: "x" & <y> '; Remove-Item C:\ -Recurse`, "line one\nline two $(whoami)"
 	cmd := toastCmd(title, body, soundAlarm)
 	for _, a := range cmd.Args {
 		if strings.Contains(strings.ToLower(a), "encodedcommand") || strings.Contains(a, "whoami") || strings.Contains(a, "Remove-Item") {
@@ -91,6 +91,6 @@ func TestToastCommandIsPlain(t *testing.T) {
 		t.Error("a note doesn't sound like one")
 	}
 	if c := toastCmd("a", "b", "ms-winsoundevent:Evil'); Remove-Item C:\\"); strings.Contains(c.Args[len(c.Args)-1], "Evil") {
-		t.Error("a sound that isn't one of ABA's reached the script")
+		t.Error("a sound that isn't one of VexWard's reached the script")
 	}
 }

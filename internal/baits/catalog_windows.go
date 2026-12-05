@@ -137,7 +137,7 @@ var Catalog = []Spec{
 	{
 		ID: "firefox", Name: "Firefox profile", Category: "Browsers", Kind: KindDecoy,
 		Description: "Fake logins.json + key4.db.",
-		Caveat:      "If you install Firefox later it may pick up this fake profile before ABA retires it.",
+		Caveat:      "If you install Firefox later it may pick up this fake profile before VexWard retires it.",
 		Root:        func(u config.UserInfo) string { return j(u.RoamingAppData, `Mozilla\Firefox`) },
 		Markers: func(u config.UserInfo) []string {
 			return []string{j(pf(), `Mozilla Firefox\firefox.exe`), j(pf86(), `Mozilla Firefox\firefox.exe`)}

@@ -107,17 +107,17 @@ func StatusFrom(sys Supporter, cfg *config.Config, st *config.State, now time.Ti
 	}
 	if s.Problem == "" && s.Warn == "" && len(s.Vanished) > 0 && MaxKeep == 0 {
 		// (the alert said so when it happened)
-		s.Warn = "some of ABA's copies were deleted by something else"
+		s.Warn = "some of VexWard's copies were deleted by something else"
 	}
 	if st != nil && st.Undo != nil {
 		for _, r := range st.Undo.Storage {
 			if r.Theirs {
-				s.Notes = append(s.Notes, fmt.Sprintf("Windows' shadow storage limit on %s was changed (to %s) after ABA set it: ABA leaves it as it is", DiskName(r.Volume), Size(r.Set)))
+				s.Notes = append(s.Notes, fmt.Sprintf("Windows' shadow storage limit on %s was changed (to %s) after VexWard set it: VexWard leaves it as it is", DiskName(r.Volume), Size(r.Set)))
 			}
 		}
 		for _, d := range s.Disks {
 			if b := st.Undo.Baselines[strings.ToLower(d.Volume)]; d.Total > 0 && b*100 >= d.Total*int64(s.CapPercent) {
-				s.Notes = append(s.Notes, fmt.Sprintf("System Restore and other programs' copies take %s on %s, more than ABA's limit: that limit counts only ABA's own copies", Size(b), DiskName(d.Volume)))
+				s.Notes = append(s.Notes, fmt.Sprintf("System Restore and other programs' copies take %s on %s, more than VexWard's limit: that limit counts only VexWard's own copies", Size(b), DiskName(d.Volume)))
 			}
 		}
 	}

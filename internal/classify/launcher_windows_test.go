@@ -237,7 +237,7 @@ func TestRuntimeJudgedByALauncherThatHasExited(t *testing.T) {
 		{"restarted as administrator through an exited Java", javaw, "", []anc{{javaw, true, ""}, {bigo, true, ""}}, nil, nil, config.TierCritical,
 			"javaw.exe was started by BigoApp.exe (through javaw.exe), which has exited, an unsigned program"},
 		{"exited launcher whose file is gone", javaw, "", []anc{{bigo, true, ""}}, nil, map[string]provenance.Result{bigo: gone}, config.TierCritical,
-			"which has exited, a program ABA couldn't check any more (taken as unsigned) in your AppData folder"},
+			"which has exited, a program VexWard couldn't check any more (taken as unsigned) in your AppData folder"},
 		{"exited signed launcher", javaw, "", []anc{{mcLaunch, true, ""}, {explorer, false, ""}}, nil, nil, config.TierWarn, "scripting runtime"},
 		{"exited launcher you trusted", javaw, "", []anc{{bigo, true, ""}}, []config.IgnoreRule{{Path: bigo}}, nil, config.TierWarn, "scripting runtime"},
 		// A rule pinned to its command line can't be checked once it's gone

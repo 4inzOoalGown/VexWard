@@ -110,7 +110,7 @@ func TestForGood(t *testing.T) {
 		}
 	}
 	big := &alerts.Alert{ID: "b", Process: &alerts.Process{Image: img, Signature: provenance.Result{Unknown: true, Unchecked: provenance.UncheckedBig, Error: "not checked: too big to check before the alert"}}}
-	if _, why := Rule(big); !strings.Contains(why, "too big for ABA to check before it runs") {
+	if _, why := Rule(big); !strings.Contains(why, "too big for VexWard to check before it runs") {
 		t.Errorf("too big: %q", why)
 	}
 	// Checked after the alert and signed (shown so), or fingerprinted: still

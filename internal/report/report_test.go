@@ -190,7 +190,7 @@ func TestMissingSections(t *testing.T) {
 	if !strings.Contains(page, "No sign it opened anything of yours.") || !strings.Contains(page, `answer good`) {
 		t.Error("the bare answer isn't shown, or not as good news")
 	}
-	for _, absent := range []string{"Do this now", "To be safe", "Real data it opened", "The program", "What ABA did"} {
+	for _, absent := range []string{"Do this now", "To be safe", "Real data it opened", "The program", "What VexWard did"} {
 		if strings.Contains(page, absent) {
 			t.Errorf("empty section %q is shown", absent)
 		}

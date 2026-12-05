@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in ABA doesn't work the way it should
+description: Something in VexWard doesn't work the way it should
 labels: [bug]
 body:
   - type: markdown
@@ -7,8 +7,8 @@ body:
       value: |
         Thanks for taking the time. A few things first:
 
-        - **Found a way to get around ABA or abuse it?** Please don't post it here. [Report it privately](https://github.com/vulnix0x4/a-better-antivirus/security/advisories/new) instead.
-        - **ABA stopped one of your own programs?** Use the [false positive form](https://github.com/vulnix0x4/a-better-antivirus/issues/new?template=false_positive.yml).
+        - **Found a way to get around VexWard or abuse it?** Please don't post it here. [Report it privately](https://github.com/giudicea/VexWard/security/advisories/new) instead.
+        - **VexWard stopped one of your own programs?** Use the [false positive form](https://github.com/giudicea/VexWard/issues/new?template=false_positive.yml).
         - **Keep your baits private.** Everything here is public, and stealers read GitHub too. Don't paste the names or paths of your bait files, alert details with file paths, phone alert tokens, webhook links, passwords or email addresses. Replace them with something like `<bait>` or `<me>`.
   - type: textarea
     id: what
@@ -25,9 +25,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: ABA version
+      label: VexWard version
       description: What `aba --version` says, or the version in the app (Settings → Updates).
-      placeholder: A Better Antivirus v0.11.0
+      placeholder: VexWard v0.11.0
     validations:
       required: true
   - type: dropdown
@@ -51,7 +51,7 @@ body:
   - type: dropdown
     id: installed-with
     attributes:
-      label: How did you install ABA?
+      label: How did you install VexWard?
       options:
         - ABA-Setup.exe
         - PowerShell (install.ps1)
@@ -71,7 +71,7 @@ body:
     attributes:
       label: The end of the service log (optional)
       description: |
-        The last 50 lines or so of `service.log`. Windows: `C:\ProgramData\FileAccessMonitor\service.log`. macOS: `/Library/Application Support/File Access Monitor/Data/service.log`. Linux: `/var/lib/file-access-monitor/service.log`. It names files and programs ABA saw: remove bait names and paths, and anything else private.
+        The last 50 lines or so of `service.log`. Windows: `C:\ProgramData\FileAccessMonitor\service.log`. macOS: `/Library/Application Support/File Access Monitor/Data/service.log`. Linux: `/var/lib/file-access-monitor/service.log`. It names files and programs VexWard saw: remove bait names and paths, and anything else private.
       render: text
   - type: checkboxes
     id: privacy

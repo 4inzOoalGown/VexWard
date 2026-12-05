@@ -88,7 +88,7 @@ func Render(a *alerts.Alert) []Section {
 		}
 		add(SecSteps, title, steps...)
 	}
-	add(SecUnsure, "Why ABA can't be sure", ap.Unsure...)
+	add(SecUnsure, "Why VexWard can't be sure", ap.Unsure...)
 	add(SecLeads, "Leads", ap.Leads...)
 	add(SecSent, "What it sent over the network", sentLines(ap)...)
 
@@ -132,7 +132,7 @@ func Render(a *alerts.Alert) []Section {
 	if !ap.ProcessStart.IsZero() {
 		watch = append([]string{"It started at " + clock(ap.ProcessStart) + "; it opened the bait at " + clock(ap.BaitAt) + "."}, watch...)
 	}
-	add(SecWatched, "What ABA was watching while it ran", watch...)
+	add(SecWatched, "What VexWard was watching while it ran", watch...)
 
 	var files []string
 	for _, f := range ap.OpenFiles {
@@ -185,7 +185,7 @@ func Render(a *alerts.Alert) []Section {
 		staged = append(staged, "(‹U+…› marks characters that don't show on screen: a folder or file named so you can't see or type its name is a stealer's trick to hide what it collects.)")
 	}
 	if len(staged) > 0 {
-		staged = append(staged, "(Files that appeared in these places while it ran. Unless it has one open, ABA can't prove it made it.)")
+		staged = append(staged, "(Files that appeared in these places while it ran. Unless it has one open, VexWard can't prove it made it.)")
 	} else if len(ap.StagedWhere) > 0 {
 		staged = append(staged, "Nothing new in the places stealers usually put what they collect.")
 	}
@@ -231,7 +231,7 @@ func Render(a *alerts.Alert) []Section {
 	addrs = append(addrs, reportHints(a)...)
 	add(SecAddresses, "Where it was sending", addrs...)
 	add(SecProgram, "The program", programLines(a)...)
-	add(SecDid, "What ABA did", didLines(a)...)
+	add(SecDid, "What VexWard did", didLines(a)...)
 
 	var ev []string
 	if ap.Evidence != "" {
@@ -284,10 +284,10 @@ func sentLines(ap *alerts.Autopsy) []string {
 	}
 	switch ap.Sent {
 	case alerts.SentNothing:
-		out = append(out, "Nothing left this "+pcWord+" once it could have had your data: ABA's network record ran the whole time and saw no send by it or anything it started.")
+		out = append(out, "Nothing left this "+pcWord+" once it could have had your data: VexWard's network record ran the whole time and saw no send by it or anything it started.")
 	case alerts.SentUnknown:
 		for _, w := range ap.SentWhy {
-			out = append(out, "ABA can't tell: "+lower(w))
+			out = append(out, "VexWard can't tell: "+lower(w))
 		}
 	}
 	return out

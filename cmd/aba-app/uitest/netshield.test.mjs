@@ -70,7 +70,7 @@ test('netshield: the tab shows today, lately blocked, the lists and unblocked si
   // unblock what was blocked: the listed name, with everything under it
   await o.page.locator('.nr-list li', { hasText: 'stats.g.doubleclick.net' }).locator('.btn').click();
   await toast(o.page, /doubleclick\.net unblocked/);
-  // unblock a site by hand: checked in the page first, then by ABA
+  // unblock a site by hand: checked in the page first, then by VexWard
   const fl = o.page.locator('.ns-allow input');
   await fl.fill('not a site'); await o.page.locator('.na-add .btn').click();
   assert.match(await text(o.page, '.ns-allow'), /isn’t a site’s name/);

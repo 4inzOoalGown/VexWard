@@ -87,7 +87,7 @@ for (const which of ['', 'custom']) {
     for (const p of st.presets) assert.ok(t.includes(p.name));
     assert.match(t, /Your own response/);
     if (st.learningMatters) { assert.match(t, /days left/); assert.equal(await o.page.locator('.ln-step').count(), 1); }
-    else { assert.match(t, /Only matters when ABA does more than tell you/); assert.equal(await o.page.locator('.ln-step').count(), 0, 'no learning control when it changes nothing'); }
+    else { assert.match(t, /Only matters when VexWard does more than tell you/); assert.equal(await o.page.locator('.ln-step').count(), 0, 'no learning control when it changes nothing'); }
     const on = (tier, id) => o.page.locator(`.cu-a[data-tier=${tier}][data-act=${id}]`).getAttribute('aria-pressed');
     for (const tier of ['warn', 'critical']) for (const a of st.actions) assert.equal(await on(tier, a.id), String(st.responses[tier].includes(a.id)), `${tier} ${a.id}`);
     await o.tab('traps'); t = await text(o.page, '#sp-traps');
@@ -251,11 +251,11 @@ test('updates: check, install with progress, automatic', async () => {
   await o.done();
 });
 
-test('upkeep: health check and Fix it, let go of everything, the tour, removing ABA', async () => {
+test('upkeep: health check and Fix it, let go of everything, the tour, removing VexWard', async () => {
   const o = await open('home=protected&screen=settings');
   await o.tab('upkeep');
   await o.page.waitForSelector('.dc-list li'); // it checks as the tab opens
-  assert.match(await text(o.page, '.s-doctor'), /2 things need a look[\s\S]*Windows auditing[\s\S]*ABA can turn it back on/);
+  assert.match(await text(o.page, '.s-doctor'), /2 things need a look[\s\S]*Windows auditing[\s\S]*VexWard can turn it back on/);
   await o.page.locator('.s-doctor .btn.primary', { hasText: 'Fix it' }).click(); await o.page.waitForSelector('.dc-fixed li');
   assert.match(await text(o.page, '.s-doctor'), /Everything looks right[\s\S]*Turned Windows file auditing back on/);
   assert.equal(await o.page.locator('.s-doctor .btn.primary').count(), 0, 'nothing left to fix');
@@ -267,7 +267,7 @@ test('upkeep: health check and Fix it, let go of everything, the tour, removing 
   await o.page.locator('.dz-p .tick').click(); await o.page.locator('.s-danger .btn.kill').click();
   assert.match(await text(o.page, '.dlg.danger'), /deleted too/);
   await o.page.locator('.dlg .btn.kill').click(); await o.page.waitForSelector('#bye:not([hidden])');
-  assert.match(await text(o.page, '#bye'), /ABA is removed/);
+  assert.match(await text(o.page, '#bye'), /VexWard is removed/);
   assert.deepEqual((await o.acts()).map(c => c.join(' ').trim()), ['doctor', 'doctor-fix', 'release', 'uninstall  purge']);
   await o.done();
 });
@@ -306,7 +306,7 @@ test('add a bait from the catalog, your own file, remove and rename', async () =
   await o.page.waitForFunction(() => /14 planted/.test(document.querySelector('#baits .hd').innerText));
   // new names for every bait
   await o.page.locator('.b-health .btn', { hasText: 'New names' }).click(); await o.page.locator('.dlg .btn.primary').click(); await toast(o.page, /new file names/);
-  // your own file: checked here first, then by ABA
+  // your own file: checked here first, then by VexWard
   await o.page.locator('#baits .hd-btns .btn').click(); await o.page.waitForFunction(() => document.body.dataset.screen === 'catalog');
   await o.page.locator('.cat-tabs button[data-cat=Custom]').click();
   for (const [bad, why] of [['passwords.txt', /full path/], ['C:\\Windows\\x.txt', /Windows’/], ['\\\\server\\share\\x.txt', /not on the network/], ['C:\\a\\..\\b.txt', /“\.\.”/], ['C:\\Users\\sam\\*.txt', /wildcards/]]) {
@@ -395,7 +395,7 @@ async function nextStep(o, sel = '.wl-foot .btn.primary') {
 test('welcome tour after Setup: six steps, recommended extras ready, Next turns them on, ends with the safe test', async () => {
   let o = await open('home=protected&welcome=1');
   assert.equal(await tourShown(o), true, 'shown the first time');
-  assert.match(await text(o.page, '.wl-card'), /Welcome to ABA[\s\S]*14[\s\S]*baits planted/);
+  assert.match(await text(o.page, '.wl-card'), /Welcome to VexWard[\s\S]*14[\s\S]*baits planted/);
   assert.match(await text(o.page, '.wl-count'), /1 of 6/);
   assert.equal(await o.page.evaluate(() => document.querySelector('#rail').inert), true, 'nothing behind it can be used');
   for (let i = 0; i < 8; i++) { await o.page.keyboard.press('Tab'); assert.ok(await o.page.evaluate(() => !!document.activeElement.closest('.wl-card')), 'focus in the tour'); }
@@ -583,16 +583,16 @@ test('the rail has Trusted; every new screen has a name for every control', asyn
   await o.done();
 });
 
-/* ---------------- Display: ABA in the taskbar (Windows) ---------------- */
-test('display: ABA in the taskbar (on) and opening at sign-in (off), Windows only', async () => {
+/* ---------------- Display: VexWard in the taskbar (Windows) ---------------- */
+test('display: VexWard in the taskbar (on) and opening at sign-in (off), Windows only', async () => {
   const o = await open('home=protected&screen=settings');
   await o.tab('display');
   const icon = o.page.locator('.dp-icon .tog'), startup = o.page.locator('.dp-startup .tog');
   assert.equal(await icon.getAttribute('aria-checked'), 'true', 'the icon is on unless switched off');
   assert.equal(await startup.getAttribute('aria-checked'), 'false', 'the window at sign-in is off unless switched on');
-  assert.match(await text(o.page, '.dp-icon'), /ABA in the taskbar/);
+  assert.match(await text(o.page, '.dp-icon'), /VexWard in the taskbar/);
   assert.match(await text(o.page, '.dp-startup'), /administrator rights/);
-  assert.equal(await icon.getAttribute('aria-label'), 'ABA’s icon in the taskbar');
+  assert.equal(await icon.getAttribute('aria-label'), 'VexWard’s icon in the taskbar');
   await icon.click(); await o.page.waitForFunction(() => document.querySelector('.dp-icon .tog').getAttribute('aria-checked') === 'false');
   await toast(o.page, /No icon in the taskbar/);
   await startup.click(); await o.page.waitForFunction(() => document.querySelector('.dp-startup .tog').getAttribute('aria-checked') === 'true');

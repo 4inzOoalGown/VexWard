@@ -27,7 +27,7 @@ func appSources(self string) []string {
 	return []string{filepath.Join(filepath.Dir(self), paths.AppExe)}
 }
 
-func appWhere() string { return "in Applications as \"ABA\"" }
+func appWhere() string { return "in Applications as \"VexWard\"" }
 
 // InfoPlist is the app bundle's Info.plist for version (the release's
 // .pkg carries the same: scripts/release-macos.sh writes it with this).
@@ -50,9 +50,9 @@ func InfoPlist(version string) string {
 	<key>CFBundleIdentifier</key>
 	<string>` + paths.AppBundleID + `</string>
 	<key>CFBundleName</key>
-	<string>ABA</string>
+	<string>VexWard</string>
 	<key>CFBundleDisplayName</key>
-	<string>ABA</string>
+	<string>VexWard</string>
 	<key>CFBundleExecutable</key>
 	<string>` + paths.AppExe + `</string>
 	<key>CFBundleIconFile</key>
@@ -110,7 +110,7 @@ func InstallApp(src string) error {
 		return err
 	}
 	if len(data) > maxApp || len(data) < 4 {
-		return errors.New(src + " isn't the ABA app")
+		return errors.New(src + " isn't the VexWard app")
 	}
 	if m := binary.LittleEndian.Uint32(data); m != 0xfeedfacf && m != 0xbebafeca { // 64-bit Mach-O, or a universal one
 		return errors.New(src + " isn't a Mac program")
@@ -218,7 +218,7 @@ func mineOrNone(bundle string) error {
 	defer r.Close()
 	b, err := r.ReadFile("Contents/Info.plist")
 	if err != nil || !bytes.Contains(b, []byte("<string>"+paths.AppBundleID+"</string>")) {
-		return fmt.Errorf("an app called %s is there already and isn't ABA's: ABA leaves it alone", filepath.Base(bundle))
+		return fmt.Errorf("an app called %s is there already and isn't VexWard's: VexWard leaves it alone", filepath.Base(bundle))
 	}
 	return nil
 }

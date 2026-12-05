@@ -150,7 +150,7 @@ func CustomBaitPath(p string) error {
 	if machineDirs != nil {
 		for _, d := range machineDirs() { // where this PC really has them
 			if d = strings.TrimRight(strings.ToLower(d), `\`); len(d) > 3 && strings.HasPrefix(low, d+`\`) {
-				return errors.New("a bait can't go in Windows', programs' or ABA's own folders")
+				return errors.New("a bait can't go in Windows', programs' or VexWard's own folders")
 			}
 		}
 	}
@@ -456,7 +456,7 @@ func prepareMore(kind, id, arg string, ex Exists) (args []string, stdin []byte, 
 		case arg != "":
 			return nil, nil, errors.New("clipboard-key takes no argument")
 		case !ValidWallet(id):
-			return nil, nil, errors.New("that isn't a wallet address ABA puts out")
+			return nil, nil, errors.New("that isn't a wallet address VexWard puts out")
 		}
 		return []string{"clipboard", "key", "--", id}, nil, nil
 	case ActNetShield:
@@ -635,7 +635,7 @@ func keepKey(res Result) Result {
 		Address, Coin, Key, How string
 	}
 	if json.Unmarshal(raw, &d) != nil || d.Key == "" {
-		return Result{OK: false, Message: "ABA didn't give the key back as expected."}
+		return Result{OK: false, Message: "VexWard didn't give the key back as expected."}
 	}
 	return Result{OK: true, Message: "The key is shown in a window of its own. Anyone with it can take what's sent to that address: don't share it.",
 		Details: map[string]any{"address": d.Address, "coin": d.Coin, "shown": true},
@@ -666,7 +666,7 @@ func keepLinks(res Result) Result {
 	res.Details = map[string]any{"canaryLinks": len(d.CanaryLinks), "shown": true}
 	res.Message += "\nYour canary tokens' links are shown in a window of their own: open each to turn its token off."
 	var b strings.Builder
-	b.WriteString("ABA is uninstalled, but the canary tokens it made still alert until you turn them off. Open each link in your browser:\n\n")
+	b.WriteString("VexWard is uninstalled, but the canary tokens it made still alert until you turn them off. Open each link in your browser:\n\n")
 	for _, l := range d.CanaryLinks {
 		b.WriteString(l + "\n")
 	}
@@ -685,7 +685,7 @@ func (a *Actor) reveal(id, arg string) Result {
 	}
 	sec, err := a.Secrets()
 	if err != nil {
-		return Result{OK: false, Message: "ABA couldn't read its secrets file: " + err.Error()}
+		return Result{OK: false, Message: "VexWard couldn't read its secrets file: " + err.Error()}
 	}
 	p := sec.Phone
 	if p.Kind != "ntfy" {

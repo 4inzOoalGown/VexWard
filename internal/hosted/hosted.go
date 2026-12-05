@@ -515,7 +515,7 @@ func com(id string, env Env, local bool) *Target {
 	case reg == "":
 	case strings.Contains(reg, "%"):
 		// A folder of the person's own settings ABA couldn't work out.
-		t.Path, t.Skip = reg, "it names a folder from the person's own settings that ABA couldn't work out"
+		t.Path, t.Skip = reg, "it names a folder from the person's own settings that VexWard couldn't work out"
 	default:
 		t.at(library(reg, env))
 	}

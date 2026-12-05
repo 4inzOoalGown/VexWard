@@ -23,17 +23,17 @@ var traySupported = runtime.GOOS == "windows"
 // trayCmds are `aba tray` and `aba open-at-startup`, in Setup's group on
 // Windows and hidden elsewhere.
 func trayCmds() []*cobra.Command {
-	tray := onOffSetting("tray", "ABA's icon in the taskbar's corner",
-		"ABA's icon sits in the corner of the taskbar, next to the clock, for everyone who signs in to this PC:\n"+
-			"it shows at a glance whether you're protected or something was caught, and opens ABA. On unless\n"+
+	tray := onOffSetting("tray", "VexWard's icon in the taskbar's corner",
+		"VexWard's icon sits in the corner of the taskbar, next to the clock, for everyone who signs in to this PC:\n"+
+			"it shows at a glance whether you're protected or something was caught, and opens VexWard. On unless\n"+
 			"switched off. (Windows may tuck it under the ^ arrow: drag it out to keep it in sight.)",
 		func(c *config.Config) bool { return c.TrayOn() }, func(c *config.Config, on bool) { c.TrayOff = !on },
-		"ABA's icon is in the taskbar's corner.", "No icon in the taskbar's corner.")
-	startup := onOffSetting("open-at-startup", "Open ABA's window as you sign in",
-		"Opens ABA's window each time someone signs in to this PC, the usual way: Windows asks for\n"+
+		"VexWard's icon is in the taskbar's corner.", "No icon in the taskbar's corner.")
+	startup := onOffSetting("open-at-startup", "Open VexWard's window as you sign in",
+		"Opens VexWard's window each time someone signs in to this PC, the usual way: Windows asks for\n"+
 			"administrator rights first. Off unless switched on.",
 		func(c *config.Config) bool { return c.OpenAtStartup }, func(c *config.Config, on bool) { c.OpenAtStartup = on },
-		"ABA's window opens as you sign in.", "ABA's window doesn't open by itself as you sign in.")
+		"VexWard's window opens as you sign in.", "VexWard's window doesn't open by itself as you sign in.")
 	return []*cobra.Command{tray, startup}
 }
 
@@ -47,7 +47,7 @@ func onOffSetting(name, short, long string, get func(*config.Config) bool, set f
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !traySupported {
-				return platform.Unsupported("ABA in the taskbar's corner")
+				return platform.Unsupported("VexWard in the taskbar's corner")
 			}
 			if err := requireAdmin(); err != nil {
 				return err

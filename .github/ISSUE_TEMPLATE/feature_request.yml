@@ -1,15 +1,15 @@
 name: Idea or new bait
-description: Suggest something ABA should do, or a place stealers look that ABA should cover
+description: Suggest something VexWard should do, or a place stealers look that VexWard should cover
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        ABA is a tripwire: it builds traps and deception, and leaves scanning and blocking to your antivirus. Ideas along those lines fit best. [How ABA compares](https://github.com/vulnix0x4/a-better-antivirus/blob/main/docs/comparison.md) explains the split.
+        VexWard is a tripwire: it builds traps and deception, and leaves scanning and blocking to your antivirus. Ideas along those lines fit best. [How VexWard compares](https://github.com/giudicea/VexWard/blob/main/docs/comparison.md) explains the split.
   - type: textarea
     id: idea
     attributes:
-      label: What would you like ABA to do?
+      label: What would you like VexWard to do?
     validations:
       required: true
   - type: textarea

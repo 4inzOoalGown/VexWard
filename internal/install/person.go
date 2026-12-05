@@ -90,7 +90,7 @@ func choosePerson(found config.UserInfo, ferr error, old *config.Config, st *con
 		if ferr != nil {
 			return Choice{}, ferr
 		}
-		return Choice{User: found, Switched: true, Note: fmt.Sprintf("the account ABA protected before (%s) is no longer on this %s", who, platform.PC)}, nil
+		return Choice{User: found, Switched: true, Note: fmt.Sprintf("the account VexWard protected before (%s) is no longer on this %s", who, platform.PC)}, nil
 	}
 	// Keep them, with their folders as on record.
 	var u config.UserInfo
@@ -102,14 +102,14 @@ func choosePerson(found config.UserInfo, ferr error, old *config.Config, st *con
 	default:
 		l, err := lookup(prev)
 		if err != nil {
-			return Choice{}, fmt.Errorf("ABA protects %s, whose folders can't be found: %w", who, err)
+			return Choice{}, fmt.Errorf("VexWard protects %s, whose folders can't be found: %w", who, err)
 		}
 		u = l
 		u.Variant, u.Embedded, u.Names, u.DecoyBrowser = cur.Variant, cur.Embedded, cur.Names, cur.DecoyBrowser
 	}
-	note := "keeps protecting " + u.Name + ", whom ABA was set up for"
+	note := "keeps protecting " + u.Name + ", whom VexWard was set up for"
 	if ferr == nil && found.Name != "" {
-		note += " (" + found.Name + " isn't protected yet: ABA protects one account for now)"
+		note += " (" + found.Name + " isn't protected yet: VexWard protects one account for now)"
 	}
 	return Choice{User: u, Note: note}, nil
 }

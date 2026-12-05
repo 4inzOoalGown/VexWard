@@ -157,11 +157,11 @@ func TestOffKeepsTheLimitWhileABAsCopiesAreThere(t *testing.T) {
 	sys := &fakeSys{sp: Space{Known: true, Total: 100 * gb, Used: 4*gb + 900<<20, Max: 8 * gb}}
 	Off(sys)
 	if len(sys.resized) != 0 || len(m.storage()) != 1 {
-		t.Fatalf("off with ABA's copy there: resized %v, record %+v", sys.resized, m.storage())
+		t.Fatalf("off with VexWard's copy there: resized %v, record %+v", sys.resized, m.storage())
 	}
 	PutLimitsBack(sys) // (the service, while undo is off)
 	if len(sys.resized) != 0 {
-		t.Fatalf("put back with ABA's copy there: %v", sys.resized)
+		t.Fatalf("put back with VexWard's copy there: %v", sys.resized)
 	}
 	// ABA's copy aged out; System Restore's hold 4.6 GB: too near 5 GB.
 	m.st.Undo.Copies = nil

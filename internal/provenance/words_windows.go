@@ -16,7 +16,7 @@ func describe(r Result) string {
 	case r.Unknown:
 		return "signature not checked (" + strings.TrimPrefix(r.Error, "not checked: ") + ")"
 	case strings.HasPrefix(r.Error, "not checked: "):
-		return "taken as unsigned: ABA couldn't check it (" + strings.TrimPrefix(r.Error, "not checked: ") + ")"
+		return "taken as unsigned: VexWard couldn't check it (" + strings.TrimPrefix(r.Error, "not checked: ") + ")"
 	}
 	return "unsigned"
 }

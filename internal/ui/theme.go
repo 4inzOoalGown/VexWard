@@ -79,8 +79,8 @@ func Width() int {
 
 // ---- logo ----
 
-// The wordmark: "ABA" in half-block letters, two rows tall.
-var logoRows = [2]string{"▄▀█ █▄▄ ▄▀█", "█▀█ █▄█ █▀█"}
+// The wordmark: "VEX" in half-block letters, two rows tall.
+var logoRows = [2]string{"█ █ █▀▀ ▀▄▀", "▀▄▀ ██▄ █ █"}
 
 // Logo renders the wordmark with a soft green gradient.
 func Logo() []string {
@@ -112,7 +112,7 @@ func lerp(a, b, t float64) int { return int(a + (b-a)*t + 0.5) }
 // the name, and what this screen is.
 func Banner(subtitle string) string {
 	logo := Logo()
-	name := Bold.Render("A Better Antivirus")
+	name := Bold.Render("VexWard")
 	return " " + logo[0] + "   " + name + "\n" + " " + logo[1] + "   " + Dim.Render(subtitle)
 }
 

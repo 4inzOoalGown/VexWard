@@ -9,7 +9,7 @@
   "status": "resolved",
   "note": "killed",
   "title": "Clipper: clipfix.exe swapped a wallet address on your clipboard",
-  "summary": "it replaced the bait Bitcoin address ABA put on the clipboard with its own",
+  "summary": "it replaced the bait Bitcoin address VexWard put on the clipboard with its own",
   "test": false,
   "learning": false,
   "frozenNow": false,
@@ -165,7 +165,7 @@
       },
       {
         "key": "did",
-        "title": "What ABA did",
+        "title": "What VexWard did",
         "lines": [
           "Caught on Wed Nov 11 2026 at 16:40:02.",
           "Done: Froze it",

@@ -23,7 +23,7 @@ import (
 // programs running as the person, as on Windows); the service checks every
 // request, and this side only passes them on.
 
-const lockedMsg = "this needs administrator rights: use Open ABA"
+const lockedMsg = "this needs administrator rights: use Open VexWard"
 
 // API is what the page may call (bound by Wails as window.go.main.API).
 type API struct{ a *App }
@@ -146,11 +146,11 @@ func (p *API) OpenElevated() string {
 	if a.serviceErr != nil {
 		a.refresh()
 		if a.serviceErr != nil {
-			return "ABA's service isn't running, so ABA can't open (" + a.serviceErr.Error() + ")."
+			return "VexWard's service isn't running, so VexWard can't open (" + a.serviceErr.Error() + ")."
 		}
 	}
 	if err := a.askAdmin(); err != nil {
-		return "ABA didn't get administrator rights (" + err.Error() + ")."
+		return "VexWard didn't get administrator rights (" + err.Error() + ")."
 	}
 	go runtime.WindowReloadApp(a.ctx)
 	return ""

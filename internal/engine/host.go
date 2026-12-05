@@ -228,7 +228,7 @@ func (p hostPlan) stopVerdict(v classify.Verdict) classify.Verdict {
 		}
 		reasons = append(reasons, s)
 	}
-	froze := fmt.Sprintf("ABA froze that %s, all of it (its main process and everything it started)", name)
+	froze := fmt.Sprintf("VexWard froze that %s, all of it (its main process and everything it started)", name)
 	if p.freezeStarter {
 		froze += ", and what started it"
 	}
@@ -270,9 +270,9 @@ func (p hostPlan) keepVerdict(v classify.Verdict) classify.Verdict {
 	reasons := []string{why}
 	switch p.visible {
 	case visYes:
-		reasons = append(reasons, "it has a window on your screen, and nothing about how it was started is unusual: it's the browser you're using, so ABA doesn't freeze it (you'd lose your work)")
+		reasons = append(reasons, "it has a window on your screen, and nothing about how it was started is unusual: it's the browser you're using, so VexWard doesn't freeze it (you'd lose your work)")
 	case visUnknown:
-		reasons = append(reasons, "ABA couldn't check whether it has a window on your screen, and nothing about how it was started is unusual: it's treated as the browser you're using, so it isn't frozen")
+		reasons = append(reasons, "VexWard couldn't check whether it has a window on your screen, and nothing about how it was started is unusual: it's treated as the browser you're using, so it isn't frozen")
 	}
 	if p.starter != starterGone && p.inst.StarterImage != "" {
 		reasons = append(reasons, "started by "+p.inst.StarterImage)
@@ -284,7 +284,7 @@ func (p hostPlan) keepVerdict(v classify.Verdict) classify.Verdict {
 // look at it.
 func goneVerdict(v classify.Verdict, image string) classify.Verdict {
 	name := alerts.BrowserName(image)
-	why := fmt.Sprintf("%s opened a fake profile that only a stealer would open, and had already exited before ABA could look at it: the %s you're using doesn't come and go in a moment, a stealer running its code inside a throwaway copy of it does",
+	why := fmt.Sprintf("%s opened a fake profile that only a stealer would open, and had already exited before VexWard could look at it: the %s you're using doesn't come and go in a moment, a stealer running its code inside a throwaway copy of it does",
 		name, name)
 	return classify.Verdict{Tier: config.TierCritical, Host: true, Swept: v.Swept, Reasons: append([]string{why}, v.Reasons...)}
 }
@@ -507,7 +507,7 @@ func (e *Engine) tookVerdict(image, baitID string) classify.Verdict {
 	if cfg != nil {
 		folder = baits.ProfileFolder(cfg.User, baitID)
 	}
-	why := fmt.Sprintf("%s used the name of ABA's fake profile (%s) for a profile you added, and made that folder a real profile of its own. ABA puts a new fake profile next to your real ones, under another name: nothing for you to do. (If you didn't just add a profile in %s, something else made it take that folder.)",
+	why := fmt.Sprintf("%s used the name of VexWard's fake profile (%s) for a profile you added, and made that folder a real profile of its own. VexWard puts a new fake profile next to your real ones, under another name: nothing for you to do. (If you didn't just add a profile in %s, something else made it take that folder.)",
 		name, folder, name)
 	return classify.Verdict{Tier: config.TierInfo, DecoyOwner: true, Host: true, Reasons: []string{why}}
 }

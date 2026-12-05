@@ -81,7 +81,7 @@ func (s *server) startRun() {
 	if kind == offNone {
 		return
 	}
-	s.log.Printf("ABA was off since %s (%s): telling the phone", from.Format(time.RFC3339), map[offKind]string{offBack: "stopped", offKilled: "ended without stopping"}[kind])
+	s.log.Printf("VexWard was off since %s (%s): telling the phone", from.Format(time.RFC3339), map[offKind]string{offBack: "stopped", offKilled: "ended without stopping"}[kind])
 	lang := notify.PhoneLang()
 	var msg notify.Message
 	if kind == offBack {
@@ -89,7 +89,7 @@ func (s *server) startRun() {
 	} else {
 		msg = notify.EndedMessage(lang, from, now)
 	}
-	go s.sendPhone(msg, "ABA was off", 3)
+	go s.sendPhone(msg, "VexWard was off", 3)
 }
 
 // endRun records how this run ends (the service is stopping), and warns the
@@ -112,7 +112,7 @@ func (s *server) endRun() {
 	})
 	s.log.Printf("the service stops (%s)", end)
 	if end == config.EndStopped {
-		s.sendPhoneWithin(notify.StoppedMessage(notify.PhoneLang(), now), "ABA was stopped", 8*time.Second)
+		s.sendPhoneWithin(notify.StoppedMessage(notify.PhoneLang(), now), "VexWard was stopped", 8*time.Second)
 	}
 }
 

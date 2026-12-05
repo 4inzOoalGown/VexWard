@@ -8,12 +8,12 @@
         "fixed": { "file_version": "0.0.0.0", "product_version": "0.0.0.0" },
         "info": {
           "0409": {
-            "CompanyName": "A Better Antivirus contributors",
-            "ProductName": "A Better Antivirus",
-            "FileDescription": "A Better Antivirus (ABA): the aba command and the File Access Monitor service",
+            "CompanyName": "giudicea",
+            "ProductName": "VexWard",
+            "FileDescription": "VexWard: the aba command and the File Access Monitor service",
             "InternalName": "aba",
             "OriginalFilename": "aba.exe",
-            "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors. MIT License.",
+            "LegalCopyright": "Copyright (c) 2026 A Better Antivirus contributors, 2026 giudicea. MIT License.",
             "Comments": "Free, open-source tripwire for infostealers. famsvc.exe is an identical copy of aba.exe that runs as the File Access Monitor service. Source code and release checksums: https://github.com/vulnix0x4/a-better-antivirus",
             "ProductVersion": "0.0.0",
             "FileVersion": "0.0.0"

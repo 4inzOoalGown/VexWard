@@ -221,11 +221,11 @@ func currentRouteTLDs() []string {
 // undid every block. A network's own domains ("corp.example.com") are
 // longer still, and keep going straight to its servers.
 func resolvedDropIn(claimed bool, tlds []string) string {
-	s := "# A Better Antivirus: NetShield. Sends DNS lookups to ABA's filter on this\n" +
-		"# computer, which asks this computer's own DNS servers. Removed whenever ABA's\n" +
+	s := "# VexWard: NetShield. Sends DNS lookups to VexWard's filter on this\n" +
+		"# computer, which asks this computer's own DNS servers. Removed whenever VexWard's\n" +
 		"# service stops, by `aba netshield off`, `aba uninstall`, and every restart.\n" +
 		"# The empty DNS= first: a DNS server set for the whole system (resolved.conf)\n" +
-		"# would otherwise come before ABA's. NetShield asks it instead.\n"
+		"# would otherwise come before VexWard's. NetShield asks it instead.\n"
 	if claimed && len(tlds) > 0 {
 		s += "# A network (a VPN) claims every name now: the top-level domains of NetShield's\n" +
 			"# lists are named too, so lookups under them come here only (and go on to it).\n"

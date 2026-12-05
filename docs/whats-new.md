@@ -1,4 +1,4 @@
-# "What's new" in the ABA app
+# "What's new" in the VexWard app
 
 The first time the desktop app opens after an update, a short card shows what the update brought, one step per
 item, then "done". Each item is shown once per PC. A first install never gets it (the welcome tour shows the app as
@@ -19,7 +19,7 @@ it is), and it never comes up together with the tour or over a catch.
   - `When`: a condition (`WhenNetShieldOff`: NetShield works here and is off; `WhenUndoOff`: undo works here and is
     off). An item whose condition doesn't hold
     counts as seen without being shown, so it doesn't pop up later.
-- **What a PC has seen** is `whats-new.json` in ABA's admin-only data folder (`paths.WhatsNewFile`): written
+- **What a PC has seen** is `whats-new.json` in VexWard's admin-only data folder (`paths.WhatsNewFile`): written
   0600 through a temp file and a rename, at most 16 KB, a link in its place is never read or written through, and
   unknown IDs are ignored. A missing file means an install from before the card existed: everything is new. A file
   that can't be read counts as everything seen.
@@ -27,7 +27,7 @@ it is), and it never comes up together with the tour or over a catch.
   Items with `Since` up to `base` are never new to that PC. Finishing or skipping the welcome tour marks every item
   seen as well.
 - **The app** gets the card's items in `Info().whatsNew` (`whatsnew.Card`: on Windows the elevated app reads them
-  itself; on macOS and Linux ABA's service answers for it, `apphelp` `info` / `whats-new-seen`) and the page
+  itself; on macOS and Linux VexWard's service answers for it, `apphelp` `info` / `whats-new-seen`) and the page
   (`js/screens/whatsnew.js`) shows the card in each system's words; `WhatsNewSeen(ids)` remembers what it showed.
 - A first install from a pre-release keeps its exact version as `base` (`v0.11.0-rc1` comes before `v0.11.0`), so an
   item added to the release after that pre-release is still news to it.
@@ -43,16 +43,16 @@ it is), and it never comes up together with the tour or over a catch.
 ## The notification after an update that brought the app
 
 An update that brings the app to a computer that didn't have it (from the terminal-only v0.10.x: the new service
-fetches the app, `update.KeepApp`; or the app came with the update) sets `AppNews: "owed"` in ABA's state. An update by
+fetches the app, `update.KeepApp`; or the app came with the update) sets `AppNews: "owed"` in VexWard's state. An update by
 hand from v0.10.x runs the old version's code, so the new service also owes it at its first start when the install has
-no first-install mark in `whats-new.json`, nothing was said yet and the app is still to come; it refreshes ABA's
+no first-install mark in `whats-new.json`, nothing was said yet and the app is still to come; it refreshes VexWard's
 entries (Installed apps, Start menu, the notifications' name) once per version too. The service shows one
-notification, "ABA has an app now", once the app can run and someone is signed in (one check at a time), then marks
+notification, "VexWard has an app now", once the app can run and someone is signed in (one check at a time), then marks
 it `"sent"`. Running an install by hand, leaving the app out (`aba-app.off`) or two weeks without the app being able
 to run drop it (`"dropped"`). Only updates owe it, never a first install. Each system says where the app is: the
 Start menu, Applications/Launchpad/Spotlight, or the desktop's applications. Clicking it opens nothing: the app runs as administrator, and only a catch
 opens it by itself; the notification says to open it from the Start menu, where Windows asks first.
 
-ABA's notifications show "ABA" and its gem as who they're from: the install registers the app ID
+VexWard's notifications show "VexWard" and its gem as who they're from: the install registers the app ID
 `ABA.ABetterAntivirus` under `HKLM\SOFTWARE\Classes\AppUserModelId` (`DisplayName`, `IconUri` = `aba-icon.png` in the
 program folder). Until an install or update has registered it, notifications fall back to PowerShell's app ID.

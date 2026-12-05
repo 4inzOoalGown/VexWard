@@ -346,7 +346,7 @@ func Engaged() (bool, string) {
 
 // FailOpenGuard says what keeps lookups working if ABA's service dies.
 func FailOpenGuard() string {
-	return "its DNS setting is a temporary one that macOS removes the moment ABA's guard process ends, and the guard ends when the service stops or dies or its resolver stops answering for about 5 seconds (never written to disk: gone at every restart)"
+	return "its DNS setting is a temporary one that macOS removes the moment VexWard's guard process ends, and the guard ends when the service stops or dies or its resolver stops answering for about 5 seconds (never written to disk: gone at every restart)"
 }
 
 // RunGuard is the guard process (`service netshield-guard`, started by the

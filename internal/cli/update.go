@@ -24,7 +24,7 @@ func updateCmd() *cobra.Command {
 		Use:   "update",
 		Short: "Install the latest signed version",
 		Long: "Checks GitHub for a newer release. Updates are only installed if the release is signed\n" +
-			"with A Better Antivirus' release key and the download matches its signed checksum.\n" +
+			"with VexWard' release key and the download matches its signed checksum.\n" +
 			"Automatic updates can be turned on or off with `aba configure`.\n" +
 			"`aba update channel beta` also takes betas, a few days before everyone else.",
 		Example: "  aba update\n  aba update --check\n  aba update channel beta",
@@ -112,7 +112,7 @@ func updateCmd() *cobra.Command {
 				}},
 			}
 			fmt.Println()
-			if err := ui.RunSteps("Updating A Better Antivirus", steps); err != nil {
+			if err := ui.RunSteps("Updating VexWard", steps); err != nil {
 				return err
 			}
 			fmt.Println("\n" + ui.Good.Render(ui.IconOK) + " Updated to " + rel.Tag + ".")
@@ -239,7 +239,7 @@ func updateChannelCmd() *cobra.Command {
 		Long: "On the beta channel, this PC also gets betas: new versions a few days before everyone\n" +
 			"else, signed and checked exactly like releases. When the release comes out, it moves to it.\n" +
 			"Back on stable, a PC that runs a beta stays on it until a release at least as new is out:\n" +
-			"ABA never installs an older version.",
+			"VexWard never installs an older version.",
 		Example: "  aba update channel\n  aba update channel beta\n  aba update channel stable",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {

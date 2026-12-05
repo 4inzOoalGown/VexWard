@@ -2,7 +2,7 @@
 
 Most stealers send what they take to a Discord webhook or a Telegram bot.
 The autopsy finds those addresses in the caught program's memory and file
-(`internal/autopsy`, "Where it was sending"). This is what ABA does with
+(`internal/autopsy`, "Where it was sending"). This is what VexWard does with
 them, and why.
 
 ## Discord webhooks: "Shut down this webhook"
@@ -24,11 +24,11 @@ stealer runs on.
 - **What came of it is kept in the alert** (`takedowns`, written by the CLI
   only, never overwritten by the service): `deleted` (204), `already-gone`
   (404 "Unknown Webhook"), `failed` (no answer, a server error, 401: Discord
-  refused the token ABA found, which may have been misread from memory,
+  refused the token VexWard found, which may have been misread from memory,
   anything else: it may still work, "Try again"), `rate-limited` (429: not before the time
   Discord gave). A webhook that's gone isn't asked about again.
 - **Not while the computer is cut off** after a catch (Strict's isolation
-  lets only ABA's service out, for phone alerts): it says to reconnect first.
+  lets only VexWard's service out, for phone alerts): it says to reconnect first.
 - **Antivirus engines**: a whole Discord webhook address written into a
   program makes several of them call it a Discord stealer. The API address
   is a slice of pieces joined at run time (`internal/takedown`: a constant
@@ -54,13 +54,13 @@ the bot API lets a token holder do doesn't help:
 - `logOut` and `close` only keep a bot off Telegram's servers for ten
   minutes, then it works again;
 - reading its messages (`getUpdates`) would mean reading other victims'
-  stolen data, which isn't ABA's to read;
+  stolen data, which isn't VexWard's to read;
 - anything else changes the thief's bot with the thief's key.
 
-So ABA never calls the bot API. **Report this bot** (`aba ioc bot-report
+So VexWard never calls the bot API. **Report this bot** (`aba ioc bot-report
 <alert> <n>`) writes the email for Telegram's abuse desk (abuse@telegram.org):
 the bot's ID (the number before the colon), its token as found in the
 program, the program's SHA-256 and when it was seen, and nothing of yours.
-You copy it and send it from your own email; ABA sends nothing. (Opening a
+You copy it and send it from your own email; VexWard sends nothing. (Opening a
 mail program from the app isn't done: the app runs as administrator, and so
 would the mail program.)

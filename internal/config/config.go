@@ -95,7 +95,7 @@ func (a Action) Describe() string {
 	case ActionKill:
 		return "Kill the process tree"
 	case ActionIsolate:
-		return "Isolate the " + platform.PC + " from the network (ABA alerts still get out)"
+		return "Isolate the " + platform.PC + " from the network (VexWard alerts still get out)"
 	case ActionDisableAdapters:
 		return "Disable network adapters (blunt fallback)"
 	case ActionLeftRunning:
@@ -559,7 +559,7 @@ func loadConfigFrom(path string) (*Config, error) {
 
 func SaveConfig(c *Config) error { return writeJSONAtomic(paths.ConfigFile(), c) }
 
-var ErrNotInstalled = errors.New("ABA is not installed (run `aba install`)")
+var ErrNotInstalled = errors.New("VexWard is not installed (run `aba install`)")
 
 // writeJSONAtomic writes v to path via a temp file + rename so readers never
 // see a half-written file.
@@ -713,7 +713,7 @@ func (a Action) Done(detail string) string {
 	case ActionKill:
 		return "Killed it"
 	case ActionIsolate:
-		return "Isolated this " + platform.PC + " from the network (ABA's own alerts still get out)"
+		return "Isolated this " + platform.PC + " from the network (VexWard's own alerts still get out)"
 	case ActionDisableAdapters:
 		if detail != "" {
 			return "Turned off network adapters: " + detail

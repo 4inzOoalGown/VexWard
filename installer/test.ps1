@@ -39,10 +39,10 @@ $installDir = Join-Path $env:ProgramFiles 'File Access Monitor'
 $aba = Join-Path $installDir 'aba.exe'
 $data = Join-Path $env:ProgramData 'FileAccessMonitor'
 $appKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\FileAccessMonitor'
-$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\A Better Antivirus.lnk'
+$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard dashboard.lnk'
 $appExe = Join-Path $installDir 'aba-app.exe'
-$appShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\ABA.lnk'
-$reportsShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\ABA reports.lnk'
+$appShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard.lnk'
+$reportsShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard reports.lnk'
 # The app's WebView2 profile (internal/appsec WebViewDir): the person's, not admin-only.
 $webview = Join-Path $env:LOCALAPPDATA 'ABA\webview'
 $logDir = Join-Path ([IO.Path]::GetTempPath()) 'aba-setup-test'
@@ -93,7 +93,7 @@ function AppEntries {
     foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall') {
         if (-not (Test-Path $root)) { continue }
         Get-ChildItem $root | Where-Object {
-            $_.PSChildName -match 'FileAccessMonitor|ABA-Setup' -or "$($_.GetValue('DisplayName'))" -match 'Better Antivirus|File Access Monitor'
+            $_.PSChildName -match 'FileAccessMonitor|ABA-Setup' -or "$($_.GetValue('DisplayName'))" -match 'Better Antivirus|VexWard|File Access Monitor'
         }
     }
 }
@@ -159,7 +159,7 @@ Check ($version -match '^v\d') "aba --version says $version"
 # properties say, with this release's version.
 foreach ($exe in $aba, (Join-Path $installDir 'famsvc.exe')) {
     $vi = (Get-Item $exe).VersionInfo
-    Check ($vi.ProductName -eq 'A Better Antivirus' -and $vi.CompanyName -eq 'A Better Antivirus contributors' -and $vi.OriginalFilename -eq 'aba.exe') "$(Split-Path $exe -Leaf)'s file properties say what it is: $($vi.FileDescription)"
+    Check ($vi.ProductName -eq 'VexWard' -and $vi.CompanyName -eq 'giudicea' -and $vi.OriginalFilename -eq 'aba.exe') "$(Split-Path $exe -Leaf)'s file properties say what it is: $($vi.FileDescription)"
     Check ($vi.ProductVersion.StartsWith($version.TrimStart('v')) -and $vi.Comments.Contains('github.com/vulnix0x4/a-better-antivirus')) "and give version $($vi.ProductVersion) and where it comes from"
 }
 $doctor = (& $aba doctor 2>&1 | Out-String)
@@ -191,21 +191,21 @@ Check (@(Get-ChildItem $env:ProgramFiles -Directory -Filter 'ABA Setup *' -EA Si
 Step 'Installed apps and the Start menu'
 Check (Test-Path $appKey) 'ABA has an entry in Installed apps'
 $app = Get-ItemProperty $appKey
-Check ($app.DisplayName -eq 'A Better Antivirus') "it is called '$($app.DisplayName)'"
+Check ($app.DisplayName -eq 'VexWard') "it is called '$($app.DisplayName)'"
 Check ("v$($app.DisplayVersion)" -eq $version) "it shows version $($app.DisplayVersion)"
 Check ($app.UninstallString -eq "`"$aba`" uninstall --elevated-pause") "Uninstall runs: $($app.UninstallString)"
 Check ($app.QuietUninstallString -eq "`"$aba`" uninstall --yes") "the quiet form is: $($app.QuietUninstallString)"
 $entries = @(AppEntries)
 Check ($entries.Count -eq 1) "it is the only entry: the installer registered no uninstaller of its own ($($entries.PSChildName -join ', '))"
 # With the app, its "ABA" is the one entry (no terminal dashboard, no reports in the browser).
-Check (-not (Test-Path $shortcut)) 'the Start menu has no A Better Antivirus (terminal) shortcut'
+Check (-not (Test-Path $shortcut)) 'the Start menu has no VexWard dashboard (terminal) shortcut'
 Check (-not (Test-Path $reportsShortcut)) 'the Start menu has no ABA reports shortcut'
 
 Step 'The ABA app'
 Check (Test-Path $appExe) "aba-app.exe is in $installDir"
 Check ((Sha $appExe) -eq $expectedApp) "it is the $Arch build, byte for byte the aba-app_<tag>_windows_$Arch.exe of this release"
 $vi = (Get-Item $appExe).VersionInfo
-Check ($vi.ProductName -eq 'A Better Antivirus' -and $vi.OriginalFilename -eq 'aba-app.exe' -and $vi.ProductVersion.StartsWith($version.TrimStart('v'))) "its file properties say what it is: $($vi.FileDescription) $($vi.ProductVersion)"
+Check ($vi.ProductName -eq 'VexWard' -and $vi.OriginalFilename -eq 'aba-app.exe' -and $vi.ProductVersion.StartsWith($version.TrimStart('v'))) "its file properties say what it is: $($vi.FileDescription) $($vi.ProductVersion)"
 Check (Test-Path $appShortcut) 'the Start menu has an ABA shortcut'
 $target = (New-Object -ComObject WScript.Shell).CreateShortcut($appShortcut).TargetPath
 Check ($target -eq $appExe) "it opens $target"

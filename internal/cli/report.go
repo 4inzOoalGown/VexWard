@@ -20,14 +20,14 @@ import (
 )
 
 // whyAdmin is what the reports need administrator rights for, in words.
-const whyAdmin = "ABA's reports name its bait files, so only administrators can open them."
+const whyAdmin = "VexWard's reports name its bait files, so only administrators can open them."
 
 func reportCmd() *cobra.Command {
 	var noBrowser bool
 	c := &cobra.Command{
 		Use:   "report <alert-id>",
 		Short: "A caught program's full report, as a page in your web browser",
-		Long: "Opens everything ABA found about a program it caught (the same as `aba autopsy`) as a page in your\n" +
+		Long: "Opens everything VexWard found about a program it caught (the same as `aba autopsy`) as a page in your\n" +
 			"web browser: what it opened of yours, where it sent it, what it left behind, and what to do.\n\n" +
 			"The page isn't saved anywhere: your browser gets it once, from this computer only. To see it again,\n" +
 			"open it again (or `aba reports` for all of them).",
@@ -41,7 +41,7 @@ func reportCmd() *cobra.Command {
 				return err
 			}
 			if a.Autopsy == nil {
-				return exitf("alert %s has no report: ABA writes one when it catches a program and looks into what it did (see `aba alerts show %s`)", args[0], args[0])
+				return exitf("alert %s has no report: VexWard writes one when it catches a program and looks into what it did (see `aba alerts show %s`)", args[0], args[0])
 			}
 			notify.UseLanguage("")
 			return showPage(report.PageIn(a, notify.ReportWords()), noBrowser)
@@ -56,8 +56,8 @@ func reportsCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "reports",
 		Short: "Every caught program's report, newest first, in your web browser",
-		Long: "Opens the list of ABA's reports in your web browser, newest first: pick one to see it whole.\n" +
-			"On Windows, the Start menu's \"ABA\" (the app) or \"ABA reports\" opens the same list. The page isn't saved anywhere.",
+		Long: "Opens the list of VexWard's reports in your web browser, newest first: pick one to see it whole.\n" +
+			"On Windows, the Start menu's \"VexWard\" (the app) or \"VexWard reports\" opens the same list. The page isn't saved anywhere.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdminQuietly(whyAdmin); err != nil {

@@ -144,20 +144,20 @@ func TestIconsAreKnown(t *testing.T) {
 }
 
 func TestText(t *testing.T) {
-	de := map[string]string{"tray.tip.caught": "ABA hat {ago} etwas gefangen", "ago.min": "vor {n} Min."}
-	en := map[string]string{"tray.tip.caught": "ABA caught something {ago}", "ago.min": "{n} min ago", "tray.tip.off": "ABA isn't running"}
+	de := map[string]string{"tray.tip.caught": "VexWard hat {ago} etwas gefangen", "ago.min": "vor {n} Min."}
+	en := map[string]string{"tray.tip.caught": "VexWard caught something {ago}", "ago.min": "{n} min ago", "tray.tip.off": "VexWard isn't running"}
 	look := func(m map[string]string) func(string) (string, bool) {
 		return func(k string) (string, bool) { s, ok := m[k]; return s, ok }
 	}
 	ago := Ago(5 * time.Minute)
 	m := Msg{Key: "tray.tip.caught", Ago: &ago}
-	if got := m.Text(look(de), look(en)); got != "ABA hat vor 5 Min. etwas gefangen" {
+	if got := m.Text(look(de), look(en)); got != "VexWard hat vor 5 Min. etwas gefangen" {
 		t.Errorf("de: %q", got)
 	}
-	if got := m.Text(look(en), look(en)); got != "ABA caught something 5 min ago" {
+	if got := m.Text(look(en), look(en)); got != "VexWard caught something 5 min ago" {
 		t.Errorf("en: %q", got)
 	}
-	if got := (Msg{Key: "tray.tip.off"}).Text(look(de), look(en)); got != "ABA isn't running" {
+	if got := (Msg{Key: "tray.tip.off"}).Text(look(de), look(en)); got != "VexWard isn't running" {
 		t.Errorf("fallback: %q", got)
 	}
 	if got := (Msg{Key: "nope"}).Text(look(de), look(en)); got != "nope" {

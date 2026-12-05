@@ -1,7 +1,7 @@
 # The desktop app on macOS and Linux (branch app-unix, 2026-11-30)
 
 The Windows app (docs/app-phase0.md, `cmd/aba-app`) is one elevated
-program: a WebView2 window whose host reads ABA's admin-only files itself
+program: a WebView2 window whose host reads VexWard's admin-only files itself
 and runs `aba.exe … --json --yes` for every action. On macOS and Linux the
 same page and the same bridge methods are used, but the privilege model
 can't be copied: a browser engine has no business running as root there.
@@ -14,7 +14,7 @@ This is the design, then what was built and tested.
 - The full view needs administrator rights; someone who isn't an
   administrator gets the locked view, whose one button asks for an
   administrator's password.
-- Opened from the launcher: ABA asks for administrator rights first (UAC on
+- Opened from the launcher: VexWard asks for administrator rights first (UAC on
   Windows; polkit's password dialog on Linux, macOS's administrator prompt
   on a Mac).
 - Opened by the service on a catch, for an administrator at the screen: the
@@ -28,7 +28,7 @@ This is the design, then what was built and tested.
 ## The privilege model: the window runs as the person, the service answers
 
 **Chosen:** the app (GUI, WebKit) runs as the person at the screen, with
-their own rights. Everything that needs root (reading ABA's data, every
+their own rights. Everything that needs root (reading VexWard's data, every
 action) is asked of the service, which already runs as root, over a local
 socket that checks who is on the other end. The service validates each
 request exactly as the Windows app's bridge does (`appapi.Prepare`, IDs
@@ -78,7 +78,7 @@ within 2 seconds.
 - from the launcher, the app asks for an administrator's password (Linux:
   `pkexec /usr/local/lib/file-access-monitor/aba-grant`, a root-owned
   script that only runs `aba app grant` for the person pkexec says asked;
-  polkit's action with ABA's own words is for that program alone, so
+  polkit's action with VexWard's own words is for that program alone, so
   `pkexec aba <anything else>` gets polkit's generic prompt; macOS: an
   AppleScript `do shell script … with administrator privileges`), and the
   root `aba app grant` asks the service for a ticket and prints it to the
@@ -112,7 +112,7 @@ canary links (Private) arrive.
 **Why this is sound.** Nothing running as the person can get root through
 the app: it can only connect to the socket, and without a grant it gets
 public data. A grant exists only after an administrator's password, or for
-an administrator at the screen when ABA caught something. With a grant it
+an administrator at the screen when VexWard caught something. With a grant it
 can do what the page can do (the owner's accepted rule), and every request
 is checked in root's process, as Windows' bridge checks the page's. The
 ticket is the secret: it only ever travels from root to the app (a
@@ -220,7 +220,7 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
 - macOS: the .pkg puts `ABA.app` in `/Applications` (root's, so the person
   can't change what's inside; the service also checks the bundle is root's
   before starting it). `aba install`, updates and uninstall make or take
-  apart the bundle in ABA's root-only folder on the same volume and swap it
+  apart the bundle in VexWard's root-only folder on the same volume and swap it
   in or out whole (`renamex_np` `RENAME_SWAP` / `RENAME_EXCL`), since the
   admin group may rename what's in `/Applications`. Unsigned like the rest for now; notarization comes
   with the Developer ID certificates.
@@ -256,7 +256,7 @@ Tested for real (screenshots in `~/aba-vm-lab/app-unix/`):
 | Kill it from the app | yes | yes |
 | tour: NetShield turned on from it; the safe test from it | yes | (tour skipped) |
 | Settings › NetShield, wording ("computer" / "Mac") | yes | yes |
-| locked view; password declined → locked; "Open ABA" → full | yes | – |
+| locked view; password declined → locked; "Open VexWard" → full | yes | – |
 | a program of the person's on the socket gets only the locked view; minting is root's | yes | – |
 | uninstall from the app: everything gone, the app closes itself | yes | yes |
 
@@ -282,7 +282,7 @@ Security review of PR #72, re-tested in the same VMs (screenshots
 - GNOME on Xorg: Xorg (the controller) vouched for through its abstract
   socket; a planted `DISPLAY=:99` ignored.
 - polkit: `pkexec …/aba doctor` gets polkit's generic prompt; the launcher
-  (`aba-grant`) gets ABA's, and gives the full view.
+  (`aba-grant`) gets VexWard's, and gives the full view.
 - Socket: one account flooding it holds at most 4 connections, dropped
   after 2 s; root's `aba app grant` still answered.
 - macOS: the catch opens the full view (audit-token pid, proc_pidpath,
@@ -291,7 +291,7 @@ Security review of PR #72, re-tested in the same VMs (screenshots
   open app keeps running); uninstall leaves nothing, folders included.
 - Residual (documented above): a program of the person's can still drive
   an app that's open on the real screen (the owner's accepted case), and
-  can show the person an "Open ABA" password prompt of its own making on
+  can show the person an "Open VexWard" password prompt of its own making on
   Linux/macOS, as it could any admin prompt.
 
 Not done yet:

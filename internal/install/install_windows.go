@@ -53,7 +53,7 @@ func detectionSteps() []Step {
 			return "", err
 		}
 		_, err = winsec.EnsureFileSystemAudit()
-		return "how ABA sees who opens a bait", err
+		return "how VexWard sees who opens a bait", err
 	}}}
 }
 

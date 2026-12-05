@@ -40,7 +40,7 @@ func (c *Client) HasTicket() bool {
 }
 
 // ErrNoService: nothing answers on the socket (ABA isn't running).
-var ErrNoService = errors.New("ABA's service isn't answering")
+var ErrNoService = errors.New("VexWard's service isn't answering")
 
 func (c *Client) socket() string {
 	if c.Socket != "" {
@@ -79,7 +79,7 @@ func (c *Client) Call(r Request) (Response, *os.File, error) {
 		if f != nil {
 			f.Close()
 		}
-		return Response{}, nil, errors.New("ABA's service gave an odd answer")
+		return Response{}, nil, errors.New("VexWard's service gave an odd answer")
 	}
 	return resp, f, nil
 }
@@ -142,7 +142,7 @@ func (c *Client) Act(ctx context.Context, kind, id, arg string, line func(string
 		if f != nil {
 			f.Close()
 		}
-		return errors.New("ABA's service sent no output")
+		return errors.New("VexWard's service sent no output")
 	}
 	defer f.Close()
 	stop := context.AfterFunc(ctx, func() { f.SetReadDeadline(time.Now()) })

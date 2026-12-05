@@ -389,7 +389,7 @@ func TestActOutputOutlivesTheConnection(t *testing.T) {
 		pr, pw, _ := os.Pipe()
 		go func() {
 			<-gate
-			pw.WriteString(`{"ok":true,"message":"ABA is uninstalled.","details":{"canaryLinks":["https://canarytokens.org/manage?x"]}}` + "\n")
+			pw.WriteString(`{"ok":true,"message":"VexWard is uninstalled.","details":{"canaryLinks":["https://canarytokens.org/manage?x"]}}` + "\n")
 			pw.Close()
 			done()
 		}()

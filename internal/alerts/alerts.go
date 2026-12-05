@@ -484,7 +484,7 @@ func (a *Alert) AddAction(act config.Action, err error, detail string) {
 // process is one ABA raises itself (a decoy retired, a bait put back).
 func (a *Alert) ExeName() string {
 	if a.Process == nil {
-		return "ABA"
+		return "VexWard"
 	}
 	if a.Process.Image == "" {
 		if a.Process != nil && a.Process.PID == 4 {
@@ -841,7 +841,7 @@ func Checklist(a *Alert) []string {
 		// programs: what it came for is usually a stealer's job.
 		steps = []string{
 			"Kill it unless you know exactly what it is (Yes in the alert, or `aba kill` with the alert's number).",
-			"Open Windows Security > Virus & threat protection > Manage settings: check that real-time protection is on and that Exclusions lists nothing you don't recognise. ABA put back what it saw changed; look anyway.",
+			"Open Windows Security > Virus & threat protection > Manage settings: check that real-time protection is on and that Exclusions lists nothing you don't recognise. VexWard put back what it saw changed; look anyway.",
 			"Run a full Microsoft Defender scan, and an offline scan (Windows Security > Scan options > Microsoft Defender Offline scan): what the program hid may still be on this " + platform.PC + ".",
 			"From another device (your phone), change your passwords: email first, then banking and anything saved in this " + platform.PC + "'s browsers. Then use 'Sign out of all devices' where you can.",
 			platform.CleanupStep,
@@ -862,7 +862,7 @@ func Checklist(a *Alert) []string {
 		// keychain: the passwords saved on this Mac.
 		steps = []string{
 			"If a window asking for your password is still on the screen, don't type in it: it's the stealer's. Kill the program (Yes in the alert, or `aba kill` with the alert's number) and the window goes with it.",
-			"If you typed your password into a window like that before ABA caught it: from another device, change your Mac's login password first, then your Apple Account and email passwords. Your keychain and your browsers' saved passwords may have been read: change those that matter, and log out everywhere.",
+			"If you typed your password into a window like that before VexWard caught it: from another device, change your Mac's login password first, then your Apple Account and email passwords. Your keychain and your browsers' saved passwords may have been read: change those that matter, and log out everywhere.",
 			"Crypto: if a wallet app is on this Mac, move funds to a NEW wallet created on a clean device.",
 			"Think back to what you ran just before (a download, a disk image, a command you pasted into Terminal from a web page): that's where it came from. Delete it.",
 			platform.CleanupStep,

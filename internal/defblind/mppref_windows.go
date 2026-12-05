@@ -238,5 +238,5 @@ func protectionOn(name string) error {
 	case "spynetreporting", "mapsreporting":
 		return mpCall("Set", map[string]mpValue{"MAPSReporting": {byteVal: &t}})
 	}
-	return fmt.Errorf("ABA can't switch that back on by itself (%s)", name)
+	return fmt.Errorf("VexWard can't switch that back on by itself (%s)", name)
 }

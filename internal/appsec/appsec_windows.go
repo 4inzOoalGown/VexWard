@@ -325,7 +325,7 @@ var (
 )
 
 // ErrAlreadyRunning: another elevated copy of the app has this session.
-var ErrAlreadyRunning = errors.New("ABA is already open")
+var ErrAlreadyRunning = errors.New("VexWard is already open")
 
 // Instance holds the single-instance lock until Release.
 type Instance struct {

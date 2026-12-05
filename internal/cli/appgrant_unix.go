@@ -26,7 +26,7 @@ func appCmds() []*cobra.Command {
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if os.Geteuid() != 0 {
-				return errors.New("this is for the ABA app, through the administrator prompt")
+				return errors.New("this is for the VexWard app, through the administrator prompt")
 			}
 			uid, err := grantUID(uidFlag)
 			if err != nil {

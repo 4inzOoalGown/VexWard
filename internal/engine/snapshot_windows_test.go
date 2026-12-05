@@ -116,7 +116,7 @@ func TestChromesUpdateSnapshotIsNoAlert(t *testing.T) {
 		t.Fatalf("Chrome's own update snapshot: alerts %v blocked %v suspended %v popups %v", f.saved, f.blocked, f.suspended, f.desktop)
 	}
 	if l := log(); !strings.Contains(l, `Snapshots\158.0.8127.89\Profile 23\Login Data`) || !strings.Contains(l, "first start after a version update") {
-		t.Fatalf("ABA's log should say why it let that read go:\n%s", l)
+		t.Fatalf("VexWard's log should say why it let that read go:\n%s", l)
 	}
 }
 
