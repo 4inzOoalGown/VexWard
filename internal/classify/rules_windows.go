@@ -213,6 +213,24 @@ func (e Env) locate(image string, pid uint32) location {
 	return locUserWritable
 }
 
+// gitLister: Git for Windows' ls, dir or vdir, installed for everyone. They
+// peek into every file they list. (Not its other tools: cat, cp and curl
+// read whole files.)
+func (e Env) gitLister(image string) bool {
+	switch strings.ToLower(filepath.Base(image)) {
+	case "ls.exe", "dir.exe", "vdir.exe":
+	default:
+		return false
+	}
+	dir := filepath.Dir(image)
+	for _, pf := range []string{e.ProgramFiles, e.ProgramFilesX86} {
+		if pf != "" && paths.Same(dir, filepath.Join(pf, `Git\usr\bin`)) {
+			return true
+		}
+	}
+	return false
+}
+
 // byLocation is the verdict for a program that none of the earlier rules
 // settled: by where it lives and who signed it.
 func (c *Classifier) byLocation(image, name string, pid uint32, loc location, sig *provenance.Result, sigNote string) Verdict {
@@ -247,6 +265,10 @@ func (c *Classifier) byLocation(image, name string, pid uint32, loc location, si
 	case locProgramFiles:
 		if valid {
 			return Verdict{Tier: config.TierInfo, Reasons: []string{"installed program (Program Files)", sigNote}}
+		}
+		if c.Env.gitLister(image) {
+			return Verdict{Tier: config.TierInfo, Reasons: []string{
+				name + " is Git's file lister: it reads the first bytes of each file it lists, to tell programs apart", sigNote}}
 		}
 		return Verdict{Tier: config.TierWarn, Reasons: []string{"unsigned program in Program Files", sigNote}}
 	default:
