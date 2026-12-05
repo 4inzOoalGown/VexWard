@@ -66,7 +66,7 @@
   "buttons": [],
   "trustForGood": true,
   "checklist": [
-    "If you didn't start a miner yourself: kill it (Yes in the alert, or `aba kill` with the alert's number).",
+    "If you didn't start a miner yourself: kill it (Yes in the alert, or `vexward kill` with the alert's number).",
     "Miners come back by themselves. Look in Task Scheduler and in Settings \u003e Apps \u003e Startup for anything you don't recognise, and in the alert for where the program came from.",
     "What brings a miner (a cracked game, a cheat, a \"free\" tool) often brings a stealer too. From another device, change your important passwords, email first.",
     "You can report the wallet in the alert to the mining pool it wanted: pools block wallets that malware mines for.",
@@ -78,7 +78,7 @@
     "steps": [
       {
         "id": "b77fb7592b3b",
-        "text": "If you didn't start a miner yourself: kill it (Yes in the alert, or `aba kill` with the alert's number).",
+        "text": "If you didn't start a miner yourself: kill it (Yes in the alert, or `vexward kill` with the alert's number).",
         "done": false
       },
       {

@@ -6,15 +6,15 @@ point-in-time copies of the disk (Volume Shadow Copies on Windows, APFS local sn
 ransomware catch it shows exactly which of your files the attack changed and puts them back as they were before it
 started.
 
-It is **off until you turn it on yourself** (it uses disk space): in the app's **Settings › Undo**, or with `aba undo
+It is **off until you turn it on yourself** (it uses disk space): in the app's **Settings › Undo**, or with `vexward undo
 on`. Nothing offers it or turns it on for you (owner decision, 2026-12-01): the welcome tour has no undo step (an
 install whose `welcome-tour.json` still lists `undo` from before has it dropped: never asked, never owed, no
-"Finish setting up" for it), the terminal setup (`aba configure`) doesn't ask, and the "What's new" card after an
+"Finish setting up" for it), the terminal setup (`vexward configure`) doesn't ask, and the "What's new" card after an
 update only says it exists, with one button that opens Settings › Undo (no "Turn on"). For administrators
-scripting installs, `aba install --undo` (Setup's `/UNDO=1`) stays an explicit opt-in.
+scripting installs, `vexward install --undo` (Setup's `/UNDO=1`) stays an explicit opt-in.
 
 Code: `internal/undo` (policy, planner, restore, per-system snapshots), `internal/service/undo.go` (schedule,
-pruning, the tripwire on VexWard's copies), `internal/cli/undo.go` (`aba undo`), the app's Settings panel and the
+pruning, the tripwire on VexWard's copies), `internal/cli/undo.go` (`vexward undo`), the app's Settings panel and the
 report's "Undo the damage" section.
 
 It adds to what Windows and macOS already do rather than repeating it: it doesn't detect ransomware itself (Defender
@@ -73,7 +73,7 @@ does; VexWard's baits do), it only gives a catch a way back.
     tries again, while VexWard's pruning brings its own copies down to the cap. So lowering the cap never makes Windows
     delete a copy, VexWard's or anyone's;
   - **someone changed it since VexWard set it or looked** (an administrator in System Protection, lowering or raising
-    it): it's theirs. VexWard marks it so, never changes it again (and never puts it "back"), and `aba doctor` and
+    it): it's theirs. VexWard marks it so, never changes it again (and never puts it "back"), and `vexward doctor` and
     Settings say so.
   - **VexWard's state can't be read or saved** (a scanner holding `state.json`): nothing changes that check. The record
     of what the maximum was before VexWard is saved *before* the maximum is changed, and if Windows refuses the change
@@ -125,13 +125,13 @@ Decided not to build it for now (no half solution):
 - Most Linux desktops keep home folders on ext4, which has no snapshots. btrfs (Fedora, openSUSE) could do it with
   read-only subvolume snapshots; ZFS and LVM-thin need setups that aren't any distribution's default. If the
   ransomware rule ever works on Linux, btrfs is the place to start.
-The app and `aba undo` say "not available on Linux" with that reason.
+The app and `vexward undo` say "not available on Linux" with that reason.
 
 ## When copies are taken (defaults, all settings)
 
 | setting | default | choices | CLI |
 |---|---|---|---|
-| on/off | **off** until you turn it on (Settings › Undo) | | `aba undo on` / `off` |
+| on/off | **off** until you turn it on (Settings › Undo) | | `vexward undo on` / `off` |
 | a copy every | **4 hours** while the computer is on | 2, 4, 8, 24 h | `--every 4h` |
 | keep copies for | **3 days** (Mac: 1 day, macOS's limit) | 1, 3, 7 days | `--keep 3d` |
 | disk space at most | **3 %** of the disk for VexWard's copies (Windows; a Mac has none, see above) | 2, 3, 5 % | `--cap 3` |
@@ -155,11 +155,11 @@ days, 5 % is a click away.
   drop them if the disk fills; macOS still deletes after a day.)
 - **Not "just before the freeze":** VexWard doesn't know ransomware is coming before it touches a bait, and a copy takes
   a second or more; any copy taken at the catch is after the damage.
-- **Turned off** (the app, `aba undo off`, Setup's `/UNDO=0`), VexWard takes no new copies, and **its copies stay until
+- **Turned off** (the app, `vexward undo off`, Setup's `/UNDO=0`), VexWard takes no new copies, and **its copies stay until
   they're older than "keep"** (and Windows' shadow storage limit stays where VexWard set it until the last is gone),
   when the service lets them go: whatever turns undo off (a program clicking in the
   app) can't take the copies with it. The service says once that undo went off, as a warning on the desktop and
-  the phone; the app opens on it as a notice ("Heads up.": no program was caught). Only `aba uninstall`, or `aba undo off --delete-copies` typed at a terminal (it asks first), deletes them
+  the phone; the app opens on it as a notice ("Heads up.": no program was caught). Only `vexward uninstall`, or `vexward undo off --delete-copies` typed at a terminal (it asks first), deletes them
   at once.
 - One job on the copies at a time: taking one, letting them go, turning undo off, and a preview with its restore
   hold a lock shared by the service and the CLI (`undo/.lock`), so nothing is let go of between a preview and its
@@ -235,19 +235,19 @@ first). A record of each restore is written to `undo/restore-<alert>-<time>.json
 CLI:
 
 ```
-aba undo                         on or off, the copies, space used
-aba undo on [--every 4h] [--keep 3d] [--cap 3]
-aba undo off                     stop; VexWard's copies age out (--delete-copies: delete them now, asks first)
-aba undo now                     take a copy now
-aba undo list                    every copy on this computer (VexWard's and the system's)
-aba undo preview <alert-id>      the dry run
-aba undo restore <alert-id>      do it (asks first; --yes doesn't)
+vexward undo                         on or off, the copies, space used
+vexward undo on [--every 4h] [--keep 3d] [--cap 3]
+vexward undo off                     stop; VexWard's copies age out (--delete-copies: delete them now, asks first)
+vexward undo now                     take a copy now
+vexward undo list                    every copy on this computer (VexWard's and the system's)
+vexward undo preview <alert-id>      the dry run
+vexward undo restore <alert-id>      do it (asks first; --yes doesn't)
   --path <file or folder>        only that part
   --from <copy>                  a different copy than the automatic choice
   --plan <digest>                only if a fresh look finds exactly the preview's plan
 ```
 
-Without a catch (ransomware VexWard didn't stop, or anything else): `aba undo restore --path <folder> --from <copy>`
+Without a catch (ransomware VexWard didn't stop, or anything else): `vexward undo restore --path <folder> --from <copy>`
 puts back everything in that folder that differs from that copy, keeping today's versions as
 `name (before undo).ext`. On Windows, Explorer's Previous Versions tab works on VexWard's copies too.
 
@@ -266,15 +266,15 @@ does:
   asks the shadow copy service before it alarms. Windows dropping copies itself is no alarm: the oldest only while
   the storage or the disk was nearly full, anything Windows' own System log records since the copies were made
   (volsnap events 25, 33, 35, 36: deleted to make room, or because the storage couldn't grow), or a feature update
-  (Windows' install date moved: it drops every copy). That's told quietly (a note in History, no popup). Each copy is told about once; Settings and `aba doctor` show it as a warning for a week.
+  (Windows' install date moved: it drops every copy). That's told quietly (a note in History, no popup). Each copy is told about once; Settings and `vexward doctor` show it as a warning for a week.
 On a Mac, macOS deleting snapshots after a day or under low space is normal, so the Mac only reports it in
-`aba doctor`.
+`vexward doctor`.
 
 ## Uninstall, doctor, health
 
-- `aba uninstall` deletes VexWard's copies (only VexWard's) and puts the shadow storage limit back as it was (where that
+- `vexward uninstall` deletes VexWard's copies (only VexWard's) and puts the shadow storage limit back as it was (where that
   can't delete anything); the restore records stay with the alert history unless `--purge`.
-- `aba doctor` checks: undo on and supported; the newest copy isn't older than twice the interval; space used vs
+- `vexward doctor` checks: undo on and supported; the newest copy isn't older than twice the interval; space used vs
   the cap; free space vs the floor; VexWard's copies still exist; on Windows, that the Volume Shadow Copy service isn't
   disabled. `--fix` takes a copy now.
 - The service's health list (Home in the app) has a "Ransomware undo" line.

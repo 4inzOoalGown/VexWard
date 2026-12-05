@@ -47,7 +47,7 @@ func AppSocketDir() string { return "/run/file-access-monitor-app" }
 
 // AppGrantProgram is what the app runs through pkexec (an administrator's
 // password) to get its ticket: a tiny program of its own that does only
-// that (`aba app grant`), so polkit's action for it, with ABA's own words,
+// that (`vexward app grant`), so polkit's action for it, with ABA's own words,
 // covers nothing else.
 func AppGrantProgram() string { return filepath.Join(InstallDir(), "aba-grant") }
 
@@ -56,13 +56,13 @@ func AppGrantProgram() string { return filepath.Join(InstallDir(), "aba-grant") 
 // through pkexec. polkit reads only /usr/share/polkit-1/actions.
 func PolkitAction() string { return "/usr/share/polkit-1/actions/com.fileaccessmonitor.aba.policy" }
 
-// PackagedApp is where the .deb and .rpm put the app; `aba install` copies
+// PackagedApp is where the .deb and .rpm put the app; `vexward install` copies
 // it into the program folder.
 func PackagedApp() string { return "/usr/lib/a-better-antivirus/aba-app" }
 
 // DataDir holds config, state, alerts and the log. Only root can read them:
 // they list every bait and every program you trusted, which is exactly what a
-// stealer would like to know. What `aba` shows without root comes from
+// stealer would like to know. What `vexward` shows without root comes from
 // PublicStatusFile.
 func DataDir() string { return "/var/lib/file-access-monitor" }
 

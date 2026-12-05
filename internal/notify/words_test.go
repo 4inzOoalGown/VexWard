@@ -35,7 +35,7 @@ var otherKeys = []string{
 	"the Start menu", "Applications, Launchpad or Spotlight", "your applications",
 	showReportLabel, AppArrivedTitle,
 	// report.Where, on each system.
-	"Start menu > VexWard", "Start menu > VexWard reports", "in Terminal, run sudo aba reports", "in a terminal, run sudo aba reports",
+	"Start menu > VexWard", "Start menu > VexWard reports", "in Terminal, run sudo vexward reports", "in a terminal, run sudo vexward reports",
 }
 
 // literalKeys are the strings written in tr( and T( calls in the notify

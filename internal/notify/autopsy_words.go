@@ -206,7 +206,7 @@ func sentWords(a *alerts.Alert, after, before []alerts.NetSend) []string {
 		} else {
 			out = append(out, tr("From the moment it started until it was frozen, neither it nor anything it started sent anything over the network: VexWard's network record was running the whole time and missed nothing."))
 		}
-		end := tr("End it (aba kill %s) and delete anything it left behind; there's nothing else to do.", a.ID)
+		end := tr("End it (vexward kill %s) and delete anything it left behind; there's nothing else to do.", a.ID)
 		cut := a.Did(config.ActionBlockProgram)
 		for _, l := range ap.Summary {
 			cut = cut || strings.HasPrefix(l, "It's frozen and cut off from the network now")

@@ -78,7 +78,7 @@ func checkSELinux(add func(l Level, name, detail, fix string)) string {
 	if !selinux.Enabled() {
 		return ""
 	}
-	const fix = "sudo aba doctor --fix (labels the program files " + selinux.ProgramType + " and restarts the service)"
+	const fix = "sudo vexward doctor --fix (labels the program files " + selinux.ProgramType + " and restarts the service)"
 	mode := "permissive"
 	if selinux.Enforcing() {
 		mode = "enforcing"
@@ -89,8 +89,8 @@ func checkSELinux(add func(l Level, name, detail, fix string)) string {
 	}
 	if pid := servicePID(); pid > 0 {
 		if dom := selinux.ProcessType(pid); dom == "init_t" {
-			add(Problem, "SELinux", fmt.Sprintf("%s: the program files are labelled %s, but the service still runs as %s (started before they were)", mode, selinux.ProgramType, dom), "sudo aba doctor --fix")
-			return "sudo aba doctor --fix" // (a restart ABA makes itself: no "ABA was switched off" on the phone)
+			add(Problem, "SELinux", fmt.Sprintf("%s: the program files are labelled %s, but the service still runs as %s (started before they were)", mode, selinux.ProgramType, dom), "sudo vexward doctor --fix")
+			return "sudo vexward doctor --fix" // (a restart ABA makes itself: no "ABA was switched off" on the phone)
 		} else if dom != "" {
 			add(OK, "SELinux", fmt.Sprintf("%s; the service runs as %s", mode, dom), "")
 			return ""
@@ -113,7 +113,7 @@ func servicePID() int {
 // fixDetection puts right what SELinux needs (the program's label), and
 // restarts the service so that it runs under it. Nothing else has to be
 // switched on for detection on Linux. (A service that isn't running is
-// started by the shared part of `aba doctor --fix`.)
+// started by the shared part of `vexward doctor --fix`.)
 func fixDetection() []string {
 	if !selinux.Enabled() {
 		return nil

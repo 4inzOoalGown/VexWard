@@ -7,7 +7,7 @@ body:
       value: |
         This is for when VexWard freezes, cuts off or warns about a program that's safe. Reports about well-known apps usually become a built-in rule, so everyone benefits.
 
-        In the meantime you can click **It's mine** on the alert, or run `aba trust <id>`.
+        In the meantime you can click **It's mine** on the alert, or run `vexward trust <id>`.
 
         **Antivirus flagging VexWard itself** (Defender, VirusTotal)? That's useful to know too: use this form and say which antivirus and which file.
 
@@ -45,7 +45,7 @@ body:
     attributes:
       label: Alert details (optional)
       description: |
-        What `aba alerts show <id>` prints (as administrator). Replace bait names and paths, your account name and anything else private with `<bait>` and `<me>` before posting.
+        What `vexward alerts show <id>` prints (as administrator). Replace bait names and paths, your account name and anything else private with `<bait>` and `<me>` before posting.
       render: text
   - type: input
     id: version

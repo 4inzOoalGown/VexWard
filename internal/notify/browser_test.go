@@ -22,7 +22,7 @@ func browserAlert(v classify.Verdict, summary string, acts ...config.Action) *al
 }
 
 // The browser you're using, left running with its internet cut: Yes gives
-// it back (`aba resume`, nothing trusted), No keeps it cut. Never "trust",
+// it back (`vexward resume`, nothing trusted), No keeps it cut. Never "trust",
 // and "left it running" said once.
 func TestPopupForTheBrowserYoureUsing(t *testing.T) {
 	a := browserAlert(classify.Verdict{Host: true, KeepRunning: true}, keptSummary, config.ActionBlockProgram, config.ActionLeftRunning)

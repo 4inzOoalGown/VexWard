@@ -171,7 +171,7 @@ func (s *server) undoTake(cfg *config.Config, why string) {
 	}
 }
 
-// undoDisks notes each disk's room for the app and `aba undo`.
+// undoDisks notes each disk's room for the app and `vexward undo`.
 func (s *server) undoDisks(cfg *config.Config) { undo.NoteDisks(undo.Sys(), cfg) }
 
 func (s *server) undoWatch() {

@@ -28,6 +28,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/detect"
 	"github.com/vulnix0x4/a-better-antivirus/internal/engine"
 	"github.com/vulnix0x4/a-better-antivirus/internal/hosted"
+	"github.com/vulnix0x4/a-better-antivirus/internal/install"
 	"github.com/vulnix0x4/a-better-antivirus/internal/logx"
 	"github.com/vulnix0x4/a-better-antivirus/internal/netguard"
 	"github.com/vulnix0x4/a-better-antivirus/internal/netrec"
@@ -212,6 +213,15 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 			s.log.Printf("the \"VexWard isn't running\" warning is in place")
 		}
 	})
+	// vexward, the command's second name, for an install from before it.
+	go s.safe("vexward command", func() {
+		if !paths.Same(s.selfExe, paths.InstalledService()) {
+			return
+		}
+		if err := install.AddAlias(paths.InstallDir()); err != nil {
+			s.log.Printf("the vexward command: %v", err)
+		}
+	})
 
 	// Per-PID workers: events from one process are handled in order (so they
 	// aggregate into one alert) while different processes don't wait on each other.
@@ -306,7 +316,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 				s.log.Printf("dropped %d bait events: too many waiting for one worker", n)
 			})
 		case c := <-ctl:
-			// `aba clipboard test` asks for a bait now, the same way. That's
+			// `vexward clipboard test` asks for a bait now, the same way. That's
 			// all it asks for: the health check opens every bait to look at it,
 			// which takes instant freeze off each for a moment.
 			if tr := s.PendingTest(); tr != nil && tr.Clipboard && c == svcctl.CheckNow {
@@ -720,7 +730,7 @@ func (s *server) mayRetire(recent int, id, name string) bool {
 	}
 	if s.once("retire|"+id, retireLimit) {
 		s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Kept a decoy that something tried to get retired: "+name,
-			"A second app in one day looks installed, which would make VexWard remove its fake "+name+" data. That's how you'd clear baits out of the way before stealing, so VexWard kept this one. If you really installed it, remove the decoy yourself with `aba configure`.", nil)
+			"A second app in one day looks installed, which would make VexWard remove its fake "+name+" data. That's how you'd clear baits out of the way before stealing, so VexWard kept this one. If you really installed it, remove the decoy yourself with `vexward configure`.", nil)
 	}
 	return false
 }

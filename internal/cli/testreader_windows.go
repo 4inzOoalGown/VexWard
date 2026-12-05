@@ -18,8 +18,8 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 )
 
-// The fake stealer for `aba test` runs from your Temp folder, where real ones
-// do. But `aba test` runs as administrator, and Temp is yours to write to: a
+// The fake stealer for `vexward test` runs from your Temp folder, where real ones
+// do. But `vexward test` runs as administrator, and Temp is yours to write to: a
 // program running as you could swap that file between ABA writing it and
 // starting it, and have its own code started with admin rights.
 //

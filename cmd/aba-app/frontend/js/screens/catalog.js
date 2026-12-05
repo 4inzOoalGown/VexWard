@@ -1,7 +1,7 @@
-// Add a bait: every bait ABA knows, as a shop window by kind (`aba bait
+// Add a bait: every bait ABA knows, as a shop window by kind (`vexward bait
 // catalog`), each with what it is, why it's opt-in, and whether it fits this
-// PC. "Add" plants it (`aba bait add`), "Remove" takes it away; "Your own
-// file" makes any file a bait (`aba bait add --file`).
+// PC. "Add" plants it (`vexward bait add`), "Remove" takes it away; "Your own
+// file" makes any file a bait (`vexward bait add --file`).
 import { h, $, fill } from '../dom.js';
 import { tile, line, baitColor, COLORS } from '../icons.js';
 import { enter, button, toast, confirmDialog, field, words } from '../ui.js';

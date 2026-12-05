@@ -26,7 +26,7 @@ Despite the name, **keep Windows Defender on.** Antivirus tries to stop malware 
 
 <p align="center"><img src="docs/app-frozen.webp" alt="The VexWard app after a catch: a big “Frozen.” headline, and the program that opened a fake Discord login shown as a red virus inside a block of ice, with Kill it, Unfreeze once and It's mine" width="800"></p>
 
-VexWard comes with a desktop app on Windows, macOS and Linux. It shows your baits on a 3D map, shows each catch as it happens, and lets you kill the program, let it go once or trust it. Everything the `aba` command does is in the app too. The original project lets you [try the app in your browser](https://abetterantivirus.com/#demo) on made-up data. On Windows a small VexWard icon by the clock shows at a glance whether you're protected and opens the app; it can be hidden, and the app can open each time you sign in ([details](docs/tray.md)).
+VexWard comes with a desktop app on Windows, macOS and Linux. It shows your baits on a 3D map, shows each catch as it happens, and lets you kill the program, let it go once or trust it. Everything the `vexward` command does is in the app too. The original project lets you [try the app in your browser](https://abetterantivirus.com/#demo) on made-up data. On Windows a small VexWard icon by the clock shows at a glance whether you're protected and opens the app; it can be hidden, and the app can open each time you sign in ([details](docs/tray.md)).
 
 <p align="center"><img src="docs/app-home.webp" alt="The app's home screen: Protected, 14 baits armed, shown as glowing gems on a green web" width="395">&nbsp;<img src="docs/app-report.webp" alt="The app's full report on a catch: a timeline of the two seconds that mattered, what to do now, and where the program was sending" width="395"></p>
 
@@ -52,7 +52,7 @@ Prefer the terminal (or want to pick every bait and response yourself)? In Power
 irm https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.ps1 | iex
 ```
 
-It downloads the latest release for your PC, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and installs the same way as VexWard-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the VexWard app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch VexWard freeze it). Afterwards `aba` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:ABA_ARGS = 'install'` first (or run `aba configure` later).
+It downloads the latest release for your PC, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and installs the same way as VexWard-Setup.exe ([read the script first](install.ps1) if you like): no questions, about a minute, then the VexWard app opens with its welcome tour and the **safe test** (a harmless fake stealer reads a bait and you watch VexWard freeze it). Afterwards `vexward` works in the same PowerShell window. To pick every bait and response in the terminal instead, set `$env:ABA_ARGS = 'install'` first (or run `vexward configure` later).
 
 <p align="center"><img src="docs/setup.png" alt="The end of setup: every step ticked, then a summary card saying you're protected" width="720"></p>
 
@@ -78,7 +78,7 @@ Optional flags (first install only; an existing install keeps its settings):
 | `/PRESET=alert\|balanced\|strict` | Response preset (default `balanced`) |
 | `/LEARNING=3` | Days of learning mode; only changes something with `strict` (default `0`) |
 | `/CANARYEMAIL=me@example.com` | Create canary tokens that email this address |
-| `/BAITS=id,id` | Plant specific baits instead of the recommended set (`aba bait catalog` lists them) |
+| `/BAITS=id,id` | Plant specific baits instead of the recommended set (`vexward bait catalog` lists them) |
 | `/LOG=setup.log` | Write Inno Setup's log, including VexWard's output (keep it private: it records your command line and user folder) |
 
 **Test VM, no questions asked** (strict mode, no learning period):
@@ -107,7 +107,7 @@ VexWard catches infostealers by **what they do**, not by recognising the file, s
 Longer guides on the original project's website: [What is an infostealer?](https://abetterantivirus.com/what-is-an-infostealer/) · [How to check your PC for an infostealer](https://abetterantivirus.com/check-for-infostealers/) · [Canary files against infostealers](https://abetterantivirus.com/canary-files/) · [VexWard vs antivirus](https://abetterantivirus.com/aba-vs-antivirus/)
 
 ```
-> aba test
+> vexward test
 
  A harmless copy of VexWard in your Temp folder is about to read passwords.txt on the Desktop,
  exactly the way a stealer would. Nothing leaves your PC and your network isn't touched.
@@ -136,7 +136,7 @@ Longer guides on the original project's website: [What is an infostealer?](https
                7. autopsy, still frozen ────────────┘ did it already take your real data?
 ```
 
-- **Instant freeze** (on by default, `aba instant on|off`): VexWard holds an exclusive *opportunistic lock* on every bait so Windows tells it the moment one is opened. If the opener is suspicious, VexWard freezes it right away — typically ~0.1 s after the open (72–151 ms in CI) — instead of waiting for the event log. To stay safe, it only acts on ordinary non-admin programs running as you (never system processes or VexWard itself), and if it can't pinpoint the opener with certainty it doesn't guess.
+- **Instant freeze** (on by default, `vexward instant on|off`): VexWard holds an exclusive *opportunistic lock* on every bait so Windows tells it the moment one is opened. If the opener is suspicious, VexWard freezes it right away — typically ~0.1 s after the open (72–151 ms in CI) — instead of waiting for the event log. To stay safe, it only acts on ordinary non-admin programs running as you (never system processes or VexWard itself), and if it can't pinpoint the opener with certainty it doesn't guess.
 - **Event-log backup** uses Windows' own file auditing (an NTFS audit rule on each bait, read through the Security event log). No kernel driver, no background scanning, next to no CPU use while idle. Malware running as you can neither see nor remove the audit rules, and can't read VexWard's files to find out where the baits are.
 
 <details>
@@ -179,68 +179,68 @@ Longer guides on the original project's website: [What is an infostealer?](https
   | **Balanced** (default) | freeze + block that program's internet | notify |
   | Strict | freeze + block + isolate the PC | freeze |
 
-  Isolation uses the Windows Filtering Platform (the same engine enterprise "isolate device" uses). It survives reboots so malware can't wait it out, and still lets VexWard's own phone alerts through. `aba release` undoes everything.
+  Isolation uses the Windows Filtering Platform (the same engine enterprise "isolate device" uses). It survives reboots so malware can't wait it out, and still lets VexWard's own phone alerts through. `vexward release` undoes everything.
 
-- **Frozen means frozen.** A stealer is rarely one process, and anything running as you can un-suspend a suspended process. VexWard freezes the whole thing — the reader and what it started, the unsigned loader or script host that started *it*, and other running copies of the same file — and holds them in a frozen job object that only the VexWard service can reach, so no accomplice can thaw them (`aba resume` and `aba release` ask the service to). Windows' own processes are never frozen, checked by the real file on disk: a stealer that calls itself `svchost.exe` is.
+- **Frozen means frozen.** A stealer is rarely one process, and anything running as you can un-suspend a suspended process. VexWard freezes the whole thing — the reader and what it started, the unsigned loader or script host that started *it*, and other running copies of the same file — and holds them in a frozen job object that only the VexWard service can reach, so no accomplice can thaw them (`vexward resume` and `vexward release` ask the service to). Windows' own processes are never frozen, checked by the real file on disk: a stealer that calls itself `svchost.exe` is.
 
 ## Everyday use
 
 ```
-aba              live dashboard
-aba test         simulate a stealer safely and watch it get caught
-aba alerts       what touched your baits (aba alerts show <id> for everything)
-aba doctor       check everything is armed (--fix to repair)
-aba learn        trust several of your own apps at once
+vexward              live dashboard
+vexward test         simulate a stealer safely and watch it get caught
+vexward alerts       what touched your baits (vexward alerts show <id> for everything)
+vexward doctor       check everything is armed (--fix to repair)
+vexward learn        trust several of your own apps at once
 ```
 
 When something trips:
 
 ```
-aba trust <id>       it's yours: undo everything and stop alerting about it
-aba kill <id>        it's malware: end what the alert froze (it stays cut off; the evidence is kept)
-aba resume <id>      not sure: let it run again, without trusting it
-aba release          undo all responses: network back, everything unfrozen/unblocked
-aba report <id>      did it take your real data? the full report, as a page in your web browser
-aba reports          every report, newest first (Windows: Start menu > VexWard reports)
-aba autopsy <id>     the same report in the terminal
-aba export-ioc <id>  write a file of what's safe to share about it (nothing is uploaded)
+vexward trust <id>       it's yours: undo everything and stop alerting about it
+vexward kill <id>        it's malware: end what the alert froze (it stays cut off; the evidence is kept)
+vexward resume <id>      not sure: let it run again, without trusting it
+vexward release          undo all responses: network back, everything unfrozen/unblocked
+vexward report <id>      did it take your real data? the full report, as a page in your web browser
+vexward reports          every report, newest first (Windows: Start menu > VexWard reports)
+vexward autopsy <id>     the same report in the terminal
+vexward export-ioc <id>  write a file of what's safe to share about it (nothing is uploaded)
 ```
 
 Setup:
 
 ```
-aba configure    change baits, response, learning mode, phone alerts, updates, canary tokens
-aba update       check for a new version and install it (--check to only look)
-aba bait list | show <id> | add <path or catalog id> | remove <id> | rename | catalog
-aba ignore list | add <pattern> [--signer X] | remove <n>
-aba instant [on|off]
-aba recorder [on|off]
-aba tray [on|off]              Windows: VexWard's icon by the clock (on)
-aba open-at-startup [on|off]   Windows: open the app as you sign in (off)
-aba phone test
-aba uninstall [--purge]
+vexward configure    change baits, response, learning mode, phone alerts, updates, canary tokens
+vexward update       check for a new version and install it (--check to only look)
+vexward bait list | show <id> | add <path or catalog id> | remove <id> | rename | catalog
+vexward ignore list | add <pattern> [--signer X] | remove <n>
+vexward instant [on|off]
+vexward recorder [on|off]
+vexward tray [on|off]              Windows: VexWard's icon by the clock (on)
+vexward open-at-startup [on|off]   Windows: open the app as you sign in (off)
+vexward phone test
+vexward uninstall [--purge]
 ```
 
-Most commands ask for administrator rights (a Windows prompt): what touched which bait, and where the baits are, is exactly what an infostealer would like to read, so VexWard's files are closed to everything not running as admin. Plain `aba` works without: it shows whether you're protected and whether anything is waiting for you.
+Most commands ask for administrator rights (a Windows prompt): what touched which bait, and where the baits are, is exactly what an infostealer would like to read, so VexWard's files are closed to everything not running as admin. Plain `vexward` works without: it shows whether you're protected and whether anything is waiting for you. `aba`, the original project's name for the command, still works the same.
 
-**Don't open your bait files**: that's a read. Use `aba bait show <id>` instead; it prints the content without touching the file. If you do open one, Windows adds it to *Recent files*, and apps like Copilot then read it (that's how we found out). VexWard removes those shortcuts automatically.
+**Don't open your bait files**: that's a read. Use `vexward bait show <id>` instead; it prints the content without touching the file. If you do open one, Windows adds it to *Recent files*, and apps like Copilot then read it (that's how we found out). VexWard removes those shortcuts automatically.
 
 ## When it's one of your apps
 
-Every alert asks whether that program should be reading that bait. One click on *It's mine* undoes anything VexWard did (unfreezes it, restores its internet) and stops alerting on it. A read by a program that already looks legitimate (signed, installed software, like Edge opening the password list on your Desktop after it starts) doesn't ask at all: it's noted quietly in `aba alerts`, with no popup, and you can trust it from there with `aba trust <id>` if you like a clean history. Should that same program go on to change or delete a bait, you hear about it. Trust is kept as narrow as possible so malware can't reuse it:
+Every alert asks whether that program should be reading that bait. One click on *It's mine* undoes anything VexWard did (unfreezes it, restores its internet) and stops alerting on it. A read by a program that already looks legitimate (signed, installed software, like Edge opening the password list on your Desktop after it starts) doesn't ask at all: it's noted quietly in `vexward alerts`, with no popup, and you can trust it from there with `vexward trust <id>` if you like a clean history. Should that same program go on to change or delete a bait, you hear about it. Trust is kept as narrow as possible so malware can't reuse it:
 
 - it covers **only the bait(s) the program was seen reading**: code injected into a trusted app that goes after anything else is still caught;
 - a signed program is pinned to its folder **and** its code-signing publisher;
 - an unsigned program is pinned to **that exact file** (its SHA-256), not its path, since anything can be dropped at the same path later;
 - a script host or runtime (`python.exe`, `powershell.exe`, `java.exe`…) is pinned to **the exact command line**: trusting your script never trusts every script;
 - a Windows program (or script host) that went through several apps' data is never trusted permanently, only unfrozen that once;
-- nothing that used a trick to read unseen is trusted permanently from an alert, and a trick overrides trust you gave earlier. If a backup or security tool of yours really reads files that way, allow it as administrator with `aba ignore add "<path>" --signer <publisher> --allow-tricks`.
+- nothing that used a trick to read unseen is trusted permanently from an alert, and a trick overrides trust you gave earlier. If a backup or security tool of yours really reads files that way, allow it as administrator with `vexward ignore add "<path>" --signer <publisher> --allow-tricks`.
 
-When something is **frozen**, the popup asks "Kill it?" and reminds you that games, mods, cheats and cracks never need to read this, rather than asking "is it yours?" (you *did* start that cracked game yourself). Only signed programs can be trusted in one click; anything else is unfrozen that once (`aba trust <id>` in a terminal still trusts it, pinned to the file). A program that keeps touching a bait without you answering only pops up once every 12 hours, except script hosts and anything critical; the rest goes to `aba alerts`.
+When something is **frozen**, the popup asks "Kill it?" and reminds you that games, mods, cheats and cracks never need to read this, rather than asking "is it yours?" (you *did* start that cracked game yourself). Only signed programs can be trusted in one click; anything else is unfrozen that once (`vexward trust <id>` in a terminal still trusts it, pinned to the file). A program that keeps touching a bait without you answering only pops up once every 12 hours, except script hosts and anything critical; the rest goes to `vexward alerts`.
 
 **Coding agents** (Claude Code, Codex, Cursor, VS Code, Windsurf, Antigravity, T3 Code, Zed, the Claude app) read and search your files all day, and so do the shells and tools they start. VexWard recognizes them by their publisher's code signature (on Linux, by the package that installed them), never by name, and only notes their reads quietly: never a popup, never frozen at any level, even when they go through several apps' data. The same goes for the shell or `grep` an agent started, as long as nothing unsigned stands between them (a project's script, a `python -c` one-liner, a program from your folders) and the agent itself wasn't started by something VexWard doesn't trust. Codex, Claude Code and Gemini CLI installed with `npm install -g` can't be checked that way: started from your terminal, they get a warning that never freezes them. [How it works, and what it doesn't cover](docs/coding-agents.md).
 
-**Learning mode** (Strict and custom setups, 3 days by default): critical threats are stopped from minute one, while merely suspicious programs only alert so you can mark your own apps before Strict starts freezing them. You get a notification when learning mode ends. `aba learn` lists everything that tripped so you can trust several at once.
+**Learning mode** (Strict and custom setups, 3 days by default): critical threats are stopped from minute one, while merely suspicious programs only alert so you can mark your own apps before Strict starts freezing them. You get a notification when learning mode ends. `vexward learn` lists everything that tripped so you can trust several at once.
 
 ## After a catch: did it take your real data?
 
@@ -254,7 +254,7 @@ A moment after the alert, while the program is still frozen, VexWard looks into 
 
 **Did anything leave your PC?** Having opened your data only matters if it got out. So on Windows VexWard also keeps a **network record**: which programs send something over the network, where to, when and roughly how much (and which program started which, so a helper a stealer starts counts as the stealer). Like the flight recorder it stays in memory and never alerts. After a catch the autopsy answers this too:
 
-- **Nothing was sent**: "It opened your Discord login, but it was frozen before it sent anything: nothing left this PC. End it; you don't need to change anything." Only when the record ran the whole time from the moment it first opened your data, missed nothing, and saw no send at all by it or anything it started. You still end it (`aba kill`) and delete anything it left in a startup folder; there's no password to change.
+- **Nothing was sent**: "It opened your Discord login, but it was frozen before it sent anything: nothing left this PC. End it; you don't need to change anything." Only when the record ran the whole time from the moment it first opened your data, missed nothing, and saw no send at all by it or anything it started. You still end it (`vexward kill`) and delete anything it left in a startup folder; there's no password to change.
 - **It sent something** after opening your data: "It opened your Discord login and then connected to discord.com, so assume it was sent. Act on it now", with where to, when and roughly how much, and what to do. Any connection out counts, however small: a stolen login is a few hundred bytes. Sends from before it opened anything carry none of it, and are only mentioned ("before it opened anything of yours, it sent about 300 bytes to ip-api.com").
 - **VexWard can't tell**, and why: the record wasn't running, Windows dropped some of its reports, the program started before VexWard's service did, or part of it ran inside your normally running browser (which sends all the time). Then the advice is the cautious one.
 
@@ -264,28 +264,28 @@ Traffic that stays on this PC (loopback, where the miner trap's fake pool lives)
 
 It also lists the files the program has open, files that appeared where stealers stage what they collect while it ran (and the names inside an archive it made, each marked as a bait, a byte-for-byte copy of your real file, or merely named like one), and where it was sending: its open connections, and any Telegram bot, Discord webhook or web address in its memory and its program file. Only these generic shapes are looked for, never one stealer family's config.
 
-The popup about it has a **Show full report** button that opens all of this as a readable page in your web browser; later, the Start menu's **VexWard reports** (on a Mac or Linux, `sudo aba reports`) lists every report, newest first. The reports stay where only administrators can read them, because they name VexWard's bait files: the page is handed to your browser once, from this computer only, at an address with a random one-time key, and isn't saved anywhere (print it to keep it).
+The popup about it has a **Show full report** button that opens all of this as a readable page in your web browser; later, the Start menu's **VexWard reports** (on a Mac or Linux, `sudo vexward reports`) lists every report, newest first. The reports stay where only administrators can read them, because they name VexWard's bait files: the page is handed to your browser once, from this computer only, at an address with a random one-time key, and isn't saved anywhere (print it to keep it).
 
 ```
-aba report <id>       everything found, in your web browser (aba autopsy <id>: in the terminal)
-aba export-ioc <id>   a local file to share if you want: the program's fingerprint, the bot tokens,
+vexward report <id>       everything found, in your web browser (vexward autopsy <id>: in the terminal)
+vexward export-ioc <id>   a local file to share if you want: the program's fingerprint, the bot tokens,
                       webhooks and addresses that are certainly the attacker's, a clipper's wallet.
                       Nothing of yours, and nothing is uploaded.
 ```
 
-**Shut the thief's mailbox down.** When the stealer was sending to a Discord webhook, the app's report has **Shut down this webhook** (`aba ioc webhook-delete <id> <n>`): Discord lets whoever has a webhook's address delete it, so one request (nothing of yours in it, only when you click) stops that thief receiving anything there, from every PC it's on. A Telegram bot can only be shut down by Telegram: **Report this bot** (`aba ioc bot-report <id> <n>`) writes the email for Telegram's abuse desk for you to send; VexWard never uses the bot's key. The report's "Do these now" steps can be ticked off (`aba alerts done <id> <n>`), and **Replant** (`aba bait replant <id>`) plants a bait again with fresh fake passwords after a catch.
+**Shut the thief's mailbox down.** When the stealer was sending to a Discord webhook, the app's report has **Shut down this webhook** (`vexward ioc webhook-delete <id> <n>`): Discord lets whoever has a webhook's address delete it, so one request (nothing of yours in it, only when you click) stops that thief receiving anything there, from every PC it's on. A Telegram bot can only be shut down by Telegram: **Report this bot** (`vexward ioc bot-report <id> <n>`) writes the email for Telegram's abuse desk for you to send; VexWard never uses the bot's key. The report's "Do these now" steps can be ticked off (`vexward alerts done <id> <n>`), and **Replant** (`vexward bait replant <id>`) plants a bait again with fresh fake passwords after a catch.
 
-Before anything can end the program, an **evidence folder** only administrators can read is saved: the findings, a copy of the program, copies of what it staged, and a copy of its memory. Those last two hold whatever it collected, which may be your own passwords and cookies; the folder says so, and `export-ioc` leaves them out. `aba kill` waits for it. All the evidence folders together are kept to 2 GB: when there's more, the oldest lose their big parts (the memory copy first) and keep their findings.
+Before anything can end the program, an **evidence folder** only administrators can read is saved: the findings, a copy of the program, copies of what it staged, and a copy of its memory. Those last two hold whatever it collected, which may be your own passwords and cookies; the folder says so, and `export-ioc` leaves them out. `vexward kill` waits for it. All the evidence folders together are kept to 2 GB: when there's more, the oldest lose their big parts (the memory copy first) and keep their findings.
 
-How the network record works: on **Windows**, from Windows' own event tracing, no driver: one private trace session (`VexWard Network Record`) with three of Windows' providers, filtered by Windows to the few events used: a TCP connection made, TCP or UDP data sent (not what's received, which is most traffic), a process started or exited, and the answers to name lookups (to say `discord.com`, not an address). It keeps a small summary per process (where to, a few bursts of sending each, at most 64 addresses), forgets a process three hours after it exits, and costs well under a tenth of a percent of one processor core (measured during browsing, downloads and a 100 MB upload). It runs while the flight recorder is on (`aba recorder off` stops both). On Linux and macOS there's no network record yet: the autopsy says it can't tell whether anything left.
+How the network record works: on **Windows**, from Windows' own event tracing, no driver: one private trace session (`VexWard Network Record`) with three of Windows' providers, filtered by Windows to the few events used: a TCP connection made, TCP or UDP data sent (not what's received, which is most traffic), a process started or exited, and the answers to name lookups (to say `discord.com`, not an address). It keeps a small summary per process (where to, a few bursts of sending each, at most 64 addresses), forgets a process three hours after it exits, and costs well under a tenth of a percent of one processor core (measured during browsing, downloads and a 100 MB upload). It runs while the flight recorder is on (`vexward recorder off` stops both). On Linux and macOS there's no network record yet: the autopsy says it can't tell whether anything left.
 
 How the recorder watches: on **Windows**, an audit rule on the folders those files are in, inherited only by the files directly in each folder and only for reading data (browsers replace some of these files all the time, and a rule on a file goes with it). A folder that logs more than 600 opens in an hour is let go of for a day, so the Security log keeps room for the baits. On **Linux**, fanotify marks on the same folders, reporting opens (nothing is held). On **macOS**, the eslogger stream the baits already use.
 
 ## Clipboard bait (Windows)
 
-Clippers are malware that swap a crypto wallet address you copy for the attacker's, so a payment you paste goes to them. While nobody is using the PC, VexWard puts a wallet address on the clipboard, and a program that swaps it is frozen like any stealer, and your clipboard put back. The addresses are real ones VexWard made and holds the keys to (`aba clipboard key <address>`), so a clipper that checks addresses can't tell them apart and nothing sent to one is lost. `aba clipboard test` lets a harmless fake clipper try it.
+Clippers are malware that swap a crypto wallet address you copy for the attacker's, so a payment you paste goes to them. While nobody is using the PC, VexWard puts a wallet address on the clipboard, and a program that swaps it is frozen like any stealer, and your clipboard put back. The addresses are real ones VexWard made and holds the keys to (`vexward clipboard key <address>`), so a clipper that checks addresses can't tell them apart and nothing sent to one is lost. `vexward clipboard test` lets a harmless fake clipper try it.
 
-The app's welcome tour offers it (recommended); Setup alone leaves it off. Change it any time in the app (Settings › Traps) or with `aba clipboard on` or `aba clipboard off`.
+The app's welcome tour offers it (recommended); Setup alone leaves it off. Change it any time in the app (Settings › Traps) or with `vexward clipboard on` or `vexward clipboard off`.
 
 ## Miner trap (Windows)
 
@@ -294,9 +294,9 @@ Hidden crypto miners use your PC to make money for someone else: they come with 
 With the miner trap on, those pools' names lead to a fake pool on this PC. A program that logs in there to mine has given itself away, whatever it is and whoever signed it: it's frozen and cut off like a stealer at a bait, and the alert says which wallet it mines for, which pool it wanted, what the miner calls itself and where the program came from. You can report the wallet to the pool, which can block it. Nothing reaches the real pool, and VexWard sends nothing anywhere.
 
 - **How:** a Windows name-resolution rule (the Name Resolution Policy Table, the same mechanism VPNs use) sends lookups of the pools' names, and only those, to a small name server VexWard's service runs on the loopback address `127.97.98.97`. It answers with that same address, where the fake pool listens on the ports pools use (443, 3333, 5555, 7777, 10128, 14444 and more), with or without TLS. The list of pools is [internal/minertrap/miner-pools.txt](internal/minertrap/miner-pools.txt), a plain file installed next to `aba.exe` and covered by the signed `SHA256SUMS.txt` (it isn't built into the program: antivirus engines take a program that holds mining pools' names for a miner).
-- **If you mine on purpose,** turn it off: `aba miners off`. With it on, your miner is caught like any other, and the alert says so. While it's on, the pools' websites don't open either.
+- **If you mine on purpose,** turn it off: `vexward miners off`. With it on, your miner is caught like any other, and the alert says so. While it's on, the pools' websites don't open either.
 - **What it can't catch:** a miner that connects to a pool by its IP address, to a private pool or proxy, or through its own encrypted DNS. Those still need Defender. While the service isn't running, the pools' names lead nowhere.
-- `aba miners test` lets a harmless fake miner try it: it looks up a real pool's name and logs in, and connects only once the name has led to the fake pool. The app's welcome tour offers the trap (recommended, unless you mine yourself); Setup alone leaves it off. `aba miners on|off` changes it; turning it off or uninstalling removes the rule at once.
+- `vexward miners test` lets a harmless fake miner try it: it looks up a real pool's name and logs in, and connects only once the name has led to the fake pool. The app's welcome tour offers the trap (recommended, unless you mine yourself); Setup alone leaves it off. `vexward miners on|off` changes it; turning it off or uninstalling removes the rule at once.
 
 ## Fake password window (macOS)
 
@@ -310,24 +310,24 @@ NetShield blocks harmful sites for every program on the PC, not only browsers: m
 
 - **How:** every name lookup goes through a small resolver in VexWard's service, which answers names on the lists you picked with "nowhere" (`0.0.0.0`) and passes every other question to the DNS servers you already use. The lists are [HaGeZi's DNS blocklists](https://github.com/hagezi/dns-blocklists) (GPL-3.0), downloaded by each PC once a day over HTTPS and checked before use (a list that shrinks or grows wildly, or would block Windows Update or GitHub, is refused and the last good copy stays). Windows Update, activation, sign-in, Defender, "am I online?" checks, VexWard's updates and your phone alerts' servers are never blocked.
 - **Your internet never depends on VexWard running.** On Windows the name rule lists your own DNS servers after VexWard's, Windows forgets it at every restart, and VexWard takes it out before it stops; on Linux, systemd takes VexWard's resolved setting out whenever the service stops, however it stopped; on macOS the setting is a temporary one that macOS removes the moment VexWard's guard process ends, and the guard ends when the service stops, dies or hangs.
-- **Change it** in the app (Settings › NetShield: a switch per list, unblock a site with one click, pause for an hour) or with `aba netshield on|off|lists|allow <site>|unallow <site>|pause`. The app's welcome tour offers it on Windows (malware and ads ticked); Setup alone leaves it off. The terminal setup (Linux, macOS) asks.
+- **Change it** in the app (Settings › NetShield: a switch per list, unblock a site with one click, pause for an hour) or with `vexward netshield on|off|lists|allow <site>|unallow <site>|pause`. The app's welcome tour offers it on Windows (malware and ads ticked); Setup alone leaves it off. The terminal setup (Linux, macOS) asks.
 - **What it can't see:** a browser set to its own encrypted DNS by hand, and programs that use a fixed DNS server or connect by address. Details, mechanism and measurements: [docs/netshield.md](docs/netshield.md).
 
 ## Ransomware undo (Windows, macOS)
 
 VexWard stops ransomware when it reaches a bait; what it scrambled before that can come back. With **ransomware undo** on, the system keeps a point-in-time copy of your disk every few hours (Windows: Volume Shadow Copies, the kind System Restore makes; Mac: APFS local snapshots). After a catch, the report's **Undo the damage** shows which of your files changed while the program ran, and **Restore these files** puts them back as they were before it started.
 
-- **Off until you turn it on yourself**, because it uses disk space: in the app's Settings › Undo, or `aba undo on`. Nothing offers it or turns it on for you (not the welcome tour, not setup; the "What's new" card only points to Settings). For IT scripting installs, Setup's `/UNDO=1` turns it on.
-- **Defaults:** a copy every 4 hours, kept 3 days (a Mac: a day, macOS's own limit), VexWard's copies at most 3% of the disk (Windows; choices 2, 3, 5%), and none while less than 10% of the disk is free. Each can be changed (`aba undo set --every 8h --keep 7d --cap 5`).
+- **Off until you turn it on yourself**, because it uses disk space: in the app's Settings › Undo, or `vexward undo on`. Nothing offers it or turns it on for you (not the welcome tour, not setup; the "What's new" card only points to Settings). For IT scripting installs, Setup's `/UNDO=1` turns it on.
+- **Defaults:** a copy every 4 hours, kept 3 days (a Mac: a day, macOS's own limit), VexWard's copies at most 3% of the disk (Windows; choices 2, 3, 5%), and none while less than 10% of the disk is free. Each can be changed (`vexward undo set --every 8h --keep 7d --cap 5`).
 - **Nothing is overwritten.** A damaged file is kept next to its restored one as `name (damaged copy).ext`; a file you saved since stays, and the restored one comes back next to it. Files you changed before it started, or after it was stopped, are left as they are. New files that appeared while it ran (the encrypted copies, the ransom note) are listed for you to delete.
 - **Only VexWard's own copies are ever deleted** (System Restore points, Time Machine and backup programs' copies are left alone). Turned off, its copies age out by themselves (so whatever turns it off can't take them along, and VexWard warns you that it went off); uninstalling deletes them. Windows' shadow storage limit (shared with System Restore) is never made smaller than what you had: VexWard raises it by its own 3% so its copies never push restore points out, leaves an unlimited one alone, leaves it once an administrator changes it, and puts it back afterwards.
 - **What it can't do:** ransomware running as administrator can delete the copies (VexWard alerts you if its copies vanish); files only in the cloud (OneDrive, iCloud) have their own restore; Linux isn't supported (VexWard's ransomware rule doesn't work there, and most Linux disks keep no snapshots). Details: [docs/ransomware-undo.md](docs/ransomware-undo.md).
 
 ```
-aba undo                       on or off, the copies, the room they take
-aba undo preview <alert-id>    what a restore would put back (changes nothing)
-aba undo restore <alert-id>    put the files back (--path for part of it, --from for another copy)
-aba undo list                  every copy on this computer, VexWard's and the system's
+vexward undo                       on or off, the copies, the room they take
+vexward undo preview <alert-id>    what a restore would put back (changes nothing)
+vexward undo restore <alert-id>    put the files back (--path for part of it, --from for another copy)
+vexward undo list                  every copy on this computer, VexWard's and the system's
 ```
 
 ## Ransomware early warning (opt-in)
@@ -337,21 +337,21 @@ The other baits sit where stealers look. Ransomware doesn't look for anything: i
 - **On Windows they come first.** NTFS keeps a folder's entries in name order and hands them out that way, and `!` sorts before every digit and letter, so a program going through one of these folders opens the bait before any file of yours there, and is frozen inside that open. On Linux and macOS a folder is listed in the file system's own (hash) order, so there the bait is somewhere in the folder, not first.
 - **They're real files of their kind** (Word, Excel and photo viewers open them), because ransomware picks files by extension and some of it checks a file is what its name says.
 - **They're your documents to VexWard:** an unknown program opening one is caught like one opening the password list, and any program rewriting them in two folders is stopped as ransomware, signed or not (Windows and macOS).
-- **Off unless you choose them**, because they're the first thing you see in those folders: `aba bait add early-documents` (and `early-desktop`, `early-pictures`, `early-downloads`), or the app's catalog under *Ransomware*. Leave them there; opening one yourself in Word or Photos is noted, not stopped.
+- **Off unless you choose them**, because they're the first thing you see in those folders: `vexward bait add early-documents` (and `early-desktop`, `early-pictures`, `early-downloads`), or the app's catalog under *Ransomware*. Leave them there; opening one yourself in Word or Photos is noted, not stopped.
 
 ## Phone alerts
 
 ntfy (free, no account), Discord webhook, Pushover, Telegram (a bot of your own: paste the token @BotFather gives you, write to the bot once, VexWard finds the chat) or email (SMTP with TLS). A second recipient (a parent, a partner, or a second way to you) can get everything yours gets. They're in the language of VexWard's popups (the app's language, else your system's). Your phone also hears when VexWard is switched off by anything but VexWard itself (an update, an uninstall), and when it's back; never for a shutdown or a restart. Secrets are stored DPAPI-encrypted in a file only SYSTEM and Administrators can read. VexWard remembers the alert server's IP addresses, so alerts still get out when the PC is isolated and DNS is blocked.
 
-**Checks VexWard does by itself** (both on unless switched off, Settings › Upkeep): once a month the system's own scanner (Microsoft Defender on Windows, ClamAV on Linux if installed) scans the whole computer, in the day and at the lowest priority (`aba full-scan`, `aba full-scan now`, `aba full-scan off`); once a week a harmless fake stealer quietly reads one of VexWard's baits to prove VexWard still catches it (`aba self-test off`). Your phone hears at once when the scan finds something or the self-test isn't caught, and both are in the weekly summary.
+**Checks VexWard does by itself** (both on unless switched off, Settings › Upkeep): once a month the system's own scanner (Microsoft Defender on Windows, ClamAV on Linux if installed) scans the whole computer, in the day and at the lowest priority (`vexward full-scan`, `vexward full-scan now`, `vexward full-scan off`); once a week a harmless fake stealer quietly reads one of VexWard's baits to prove VexWard still catches it (`vexward self-test off`). Your phone hears at once when the scan finds something or the self-test isn't caught, and both are in the weekly summary.
 
-Optional **weekly summary** (off unless you switch it on: Settings › Phone alerts, or `aba phone weekly on`): one short message on Sunday evening, counts only ("All quiet this week: 20 baits armed, 0 catches, NetShield blocked 1,240 unwanted sites"), never a file, a program or a site.
+Optional **weekly summary** (off unless you switch it on: Settings › Phone alerts, or `vexward phone weekly on`): one short message on Sunday evening, counts only ("All quiet this week: 20 baits armed, 0 catches, NetShield blocked 1,240 unwanted sites"), never a file, a program or a site.
 
-Your phone gets what your PC shows you, from the level you choose (suspicious and critical, by default): anything VexWard froze, cut off or popped up about. What the PC only notes quietly (a signed, installed program such as Copilot or Edge reading the password list it sees on your Desktop) stays in `aba alerts` and never goes to the phone, whatever you chose; neither does a program you haven't answered about reading the same bait again within 12 hours.
+Your phone gets what your PC shows you, from the level you choose (suspicious and critical, by default): anything VexWard froze, cut off or popped up about. What the PC only notes quietly (a signed, installed program such as Copilot or Edge reading the password list it sees on your Desktop) stays in `vexward alerts` and never goes to the phone, whatever you chose; neither does a program you haven't answered about reading the same bait again within 12 hours.
 
 ## Updates
 
-On Windows VexWard keeps itself up to date automatically from the start (turn it off in the app's welcome tour or Settings, with `aba update auto off`, or with Setup's `/AUTOUPDATE=0`); the terminal setup (Linux, macOS) asks. Run `aba update` yourself any time.
+On Windows VexWard keeps itself up to date automatically from the start (turn it off in the app's welcome tour or Settings, with `vexward update auto off`, or with Setup's `/AUTOUPDATE=0`); the terminal setup (Linux, macOS) asks. Run `vexward update` yourself any time.
 
 When it's on, the service checks GitHub about once a day. A new version is only installed if:
 
@@ -360,7 +360,7 @@ When it's on, the service checks GitHub about once a day. A new version is only 
 
 So a swapped release file, a compromised mirror or a proxy can't get code onto your PC. The update swaps the binaries, restarts the service, and **rolls back automatically** if the new version doesn't start. It never downgrades, ignores pre-releases (a PC you switched to the beta channel also takes betas, see below), and never updates in the middle of an incident (while something is frozen or the PC is isolated).
 
-Want new versions a few days early? Turn on **Get new versions early (beta)** in the app's Settings → Updates, or run `aba update channel beta`. Betas are signed and checked exactly like releases, and you move to the release when it's out: see [docs/beta.md](docs/beta.md).
+Want new versions a few days early? Turn on **Get new versions early (beta)** in the app's Settings → Updates, or run `vexward update channel beta`. Betas are signed and checked exactly like releases, and you move to the release when it's out: see [docs/beta.md](docs/beta.md).
 
 ## Honest limitations
 
@@ -374,7 +374,7 @@ Want new versions a few days early? Turn on **Get new versions early (beta)** in
 - **If the service is killed mid-incident, what it froze is ended.** A hold that nobody is left to release would otherwise stay frozen for good. That only happens if the service crashes or is killed; stopping, updating or reinstalling it releases holds properly (frozen programs stay suspended).
 - **Injection is judged by its results, not watched as it happens.** Seeing one process write code into another needs a kernel driver or Microsoft's protected-antivirus signing, which VexWard doesn't have. It catches injected stealers by what they read (sweeps) and, inside Windows programs, by the injected code they leave in memory. A stealer injected into an app you trusted that reads *only* the one bait you trusted that app with would get through; nothing real works that way, but it's possible. The memory check skips programs that legitimately generate code (.NET, Java, browsers), and newer tricks that disguise injected code as a file on disk (module stomping, process ghosting) aren't detected by it; the sweep rule still applies to them. Windows' own desktop processes (`explorer.exe` and a few others) are never frozen even with code injected into them: their internet is cut instead.
 - **Desktop popups need you to be signed in.** Detections are always logged and phone alerts always go out, and responses happen either way.
-- **Some legit software reads files** (backup, sync, search tools, Edge after it starts). If it's signed, installed software, VexWard notes it quietly and doesn't interrupt you; anything else asks, and one click on *It's mine* handles that. Noting such reads quietly also means a stealer hiding inside an installed program that reads one bait and stops there doesn't make a popup; one that goes on to read several apps' data still does. A backup tool that copies your whole AppData looks like a sweep; allow it to read everything with `aba ignore add "<path>" --signer <publisher>` (or *It's mine* on the sweep alert, for signed programs).
+- **Some legit software reads files** (backup, sync, search tools, Edge after it starts). If it's signed, installed software, VexWard notes it quietly and doesn't interrupt you; anything else asks, and one click on *It's mine* handles that. Noting such reads quietly also means a stealer hiding inside an installed program that reads one bait and stops there doesn't make a popup; one that goes on to read several apps' data still does. A backup tool that copies your whole AppData looks like a sweep; allow it to read everything with `vexward ignore add "<path>" --signer <publisher>` (or *It's mine* on the sweep alert, for signed programs).
 - **Coding agents are trusted to read.** A known coding agent at work is never stopped (see [Coding agents](docs/coding-agents.md)), so whatever makes the agent read for it is too: a prompt injection, a command someone talks you into pasting, a malicious extension running inside VS Code or Cursor. Anything unsigned between the agent and the read, and anything untrusted that starts it, is still judged as before.
 - **`~/.aws/credentials` is read by every AWS SDK** (OpenCode, Claude Code, VS Code, Terraform…), so a *signed* program reading it is only logged. Unsigned programs, script hosts and runtimes still trip it, and the other baits are unaffected.
 - **The autopsy can only say what VexWard could see.** The flight recorder sees a program *open* a file, not what it read. It doesn't see a program that reads the disk underneath the file system, reads a shadow copy, or has your browser hand over its data (through its debugging port, or code injected into it): the opener is then the browser. There's no autopsy at all for the browser you're using when it's left running: it reads your real cookies all day, which would look like theft. It only knows the places in its catalog; data kept anywhere else isn't watched. It can't vouch for anything from before it started, or (on Windows and Linux) for a new browser profile folder until its next check, within 5 minutes. A program that had exited by the time VexWard looked can't be tied to an open with certainty, and isn't. The network record sees what the program and the programs it started send, not data it handed to another program that was already running (code injected into your browser): "nothing left this PC" means nothing left from them. On Linux and macOS there's no network record, so only the connections still open when it was frozen are known. On macOS, reading a frozen program's memory fails for programs built with Apple's hardened runtime (most stealers aren't).
@@ -393,9 +393,9 @@ Want new versions a few days early? Turn on **Get new versions early (beta)** in
 | Evidence | `C:\ProgramData\FileAccessMonitor\evidence` (admins only): one folder per caught program | kept unless `--purge` |
 | Baits | your folders + fake app folders | ✓ (files you made yourself are kept) |
 | Firewall filters | WFP provider "VexWard" (only while responding) | ✓ |
-| Name rules (miner trap on) | Name Resolution Policy Table rules `{ABA0A0A0-…}` under `HKLM\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsPolicyConfig`, for mining pools' names only | ✓ (and by `aba miners off`) |
+| Name rules (miner trap on) | Name Resolution Policy Table rules `{ABA0A0A0-…}` under `HKLM\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsPolicyConfig`, for mining pools' names only | ✓ (and by `vexward miners off`) |
 | Shadow copies (ransomware undo on) | Volume Shadow Copies of the disk holding your folders, VexWard's own (listed in its state and its journal `undo\copies.log`); Windows' shadow storage limit raised by VexWard's cap (never lowered below what it was) | ✓ VexWard's copies deleted; the limit put back unless copies now use the room (then it says so) |
-| Icon by the clock | `aba-app.exe --tray`, started as you by the service when you sign in (no Run key, no scheduled task; `aba tray off` hides it) | ✓ closed by uninstall |
+| Icon by the clock | `aba-app.exe --tray`, started as you by the service when you sign in (no Run key, no scheduled task; `vexward tray off` hides it) | ✓ closed by uninstall |
 | Installed apps & Start menu | **VexWard** entry in Windows' Installed apps and Start menu | ✓ |
 | PATH | adds the program folder | ✓ |
 
@@ -418,10 +418,10 @@ Yes: it asks your VPN's DNS server, so your VPN's own names keep working and not
 It's VexWard's background service, not malware. `famsvc.exe` is an identical copy of `aba.exe` that Windows runs as the service **File Access Monitor** (`FileAccessMonitor`), as LocalSystem, from `C:\Program Files\File Access Monitor\famsvc.exe`. The neutral name is on purpose: a stealer listing services doesn't see "antivirus" there, while Installed apps and the Start menu show VexWard by name. To check yours:
 
 - Right-click it, **Properties → Details**: product name *VexWard*, original file name `aba.exe`, the version, and this project's address.
-- `aba doctor` names the service and the exact program it runs, and says so if that was ever changed.
+- `vexward doctor` names the service and the exact program it runs, and says so if that was ever changed.
 - Releases aren't code-signed, so compare its SHA-256 with the release's `SHA256SUMS.txt` (the line for `aba_<version>_windows_amd64.exe`, or `arm64`): `(Get-FileHash "C:\Program Files\File Access Monitor\famsvc.exe").Hash`. That list itself carries VexWard's release signature, which the updater checks.
 
-On macOS the same service is the launchd daemon `com.fileaccessmonitor.service`, running `famsvc` inside `/Library/Application Support/File Access Monitor/File Access Monitor.app` (the name you switch on under Full Disk Access). On Linux it's the systemd unit `file-access-monitor.service`, running `/usr/local/lib/file-access-monitor/famsvc`. `sudo aba doctor` shows both, and `/usr/local/bin/aba` is a link to that same program.
+On macOS the same service is the launchd daemon `com.fileaccessmonitor.service`, running `famsvc` inside `/Library/Application Support/File Access Monitor/File Access Monitor.app` (the name you switch on under Full Disk Access). On Linux it's the systemd unit `file-access-monitor.service`, running `/usr/local/lib/file-access-monitor/famsvc`. `sudo vexward doctor` shows both, and `/usr/local/bin/aba` is a link to that same program.
 
 ## Linux and macOS (early)
 
@@ -429,9 +429,9 @@ Windows is where VexWard started and where it's been used longest. Its core prot
 
 ### macOS 14 or newer
 
-Download **[VexWard-macOS.pkg](https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-macOS.pkg)** (Apple silicon and Intel) and open it. It isn't code-signed, so the first time macOS says it can't check the package: open *System Settings → Privacy & Security*, scroll down, click **Open Anyway** next to the message about VexWard-macOS.pkg, and open it again. Check its SHA-256 against `SHA256SUMS-macos.txt` first (`shasum -a 256 VexWard-macOS.pkg`). Then switch on **Full Disk Access** for **File Access Monitor** in *System Settings → Privacy & Security → Full Disk Access*: without it, macOS doesn't tell VexWard who opens a file. Because VexWard isn't signed, macOS may take an updated VexWard for a different program and stop its Full Disk Access; VexWard then warns you on the desktop and your phone, and `sudo aba doctor --fix` opens the setting (switch it off and on again). On macOS 27 the installer may not be allowed to make some bait folders in `~/Library/Application Support`; setup then leaves those baits out, and VexWard plants them by itself once it has Full Disk Access (`sudo aba doctor` lists the ones still waiting).
+Download **[VexWard-macOS.pkg](https://github.com/4inzOoalGown/VexWard/releases/latest/download/VexWard-macOS.pkg)** (Apple silicon and Intel) and open it. It isn't code-signed, so the first time macOS says it can't check the package: open *System Settings → Privacy & Security*, scroll down, click **Open Anyway** next to the message about VexWard-macOS.pkg, and open it again. Check its SHA-256 against `SHA256SUMS-macos.txt` first (`shasum -a 256 VexWard-macOS.pkg`). Then switch on **Full Disk Access** for **File Access Monitor** in *System Settings → Privacy & Security → Full Disk Access*: without it, macOS doesn't tell VexWard who opens a file. Because VexWard isn't signed, macOS may take an updated VexWard for a different program and stop its Full Disk Access; VexWard then warns you on the desktop and your phone, and `sudo vexward doctor --fix` opens the setting (switch it off and on again). On macOS 27 the installer may not be allowed to make some bait folders in `~/Library/Application Support`; setup then leaves those baits out, and VexWard plants them by itself once it has Full Disk Access (`sudo vexward doctor` lists the ones still waiting).
 
-- **What works:** noticing a bait being opened through Apple's **`eslogger`**, a few milliseconds after the open, including reads through hard links and copies made through Finder, traced back to the script that asked Finder for them (Finder's copy helper is frozen with that script, and only then). Freezing with **`pid_suspend`**, which the program's own user can't undo. The flight recorder and the autopsy (what a caught program had already opened, staged and was sending to, from its memory too; not yet whether anything left the Mac, which needs the network record Windows has). Closing a frozen program's connections, and in Strict mode cutting the whole Mac off with **`pf`** while VexWard's phone alerts still get out. Judging programs by their **code signature** (Apple, Developer ID, App Store) and by what started them. Desktop popups, phone alerts, **NetShield** (through macOS's own DNS settings, as a temporary setting macOS drops the moment VexWard's service stops or hangs), a **launchd** service, automatic updates, and `aba uninstall [--purge]`. If iCloud Drive syncs your Desktop and Documents, setup asks before planting decoys there, since they would show up on your other Apple devices.
+- **What works:** noticing a bait being opened through Apple's **`eslogger`**, a few milliseconds after the open, including reads through hard links and copies made through Finder, traced back to the script that asked Finder for them (Finder's copy helper is frozen with that script, and only then). Freezing with **`pid_suspend`**, which the program's own user can't undo. The flight recorder and the autopsy (what a caught program had already opened, staged and was sending to, from its memory too; not yet whether anything left the Mac, which needs the network record Windows has). Closing a frozen program's connections, and in Strict mode cutting the whole Mac off with **`pf`** while VexWard's phone alerts still get out. Judging programs by their **code signature** (Apple, Developer ID, App Store) and by what started them. Desktop popups, phone alerts, **NetShield** (through macOS's own DNS settings, as a temporary setting macOS drops the moment VexWard's service stops or hangs), a **launchd** service, automatic updates, and `vexward uninstall [--purge]`. If iCloud Drive syncs your Desktop and Documents, setup asks before planting decoys there, since they would show up on your other Apple devices.
 - **Not there yet:** pausing the opener inside its open, before it reads (that needs an Endpoint Security entitlement from Apple, requested), cutting just one program's internet (needs a Network Extension entitlement), and the injected-code check. Secrets are kept in a file only root can read, not in the system keychain.
 
 ### Linux (with systemd)
@@ -440,11 +440,11 @@ Download **[VexWard-macOS.pkg](https://github.com/4inzOoalGown/VexWard/releases/
 curl -fsSL https://raw.githubusercontent.com/4inzOoalGown/VexWard/main/install.sh | sh
 ```
 
-The script downloads the latest release for your machine, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and runs the setup ([read it first](install.sh)). There are also `.deb`, `.rpm` and tarball files on [Releases](https://github.com/4inzOoalGown/VexWard/releases/latest), for amd64 and arm64: install one, then run `sudo aba install`.
+The script downloads the latest release for your machine, checks that its checksum list carries a valid signature from VexWard's release key, checks the download against it, and runs the setup ([read it first](install.sh)). There are also `.deb`, `.rpm` and tarball files on [Releases](https://github.com/4inzOoalGown/VexWard/releases/latest), for amd64 and arm64: install one, then run `sudo vexward install`.
 
-- **What works:** the kernel (**fanotify**) stops a program inside its `open()` of a bait until VexWard has judged it, so a stealer is frozen before it reads a byte; hard links and renamed copies are recognised. Freezing in a **cgroup v2** group only root controls, so the program's user can't thaw it. Cutting a frozen program off the internet, and in Strict mode isolating the machine, with **nftables** (VexWard's phone alerts still get out). Linux has no code signatures, so VexWard goes by **who installed the program** (a package: `dpkg`, `rpm`, `pacman`, `apk`, snap or system flatpak, in folders only root can write) and **what started it**: `cat` typed in your terminal is a warning, the same `cat` run by a script from a download is a stealer. Desktop popups with the same choices as on Windows, a deleted or replaced bait put back within a second (naming who did it), trust for a scheduled backup pinned to its exact command, a fake profile inside your real Firefox and Chromium-based browsers, a **systemd** service, automatic updates, and `aba uninstall [--purge]`. The flight recorder and the autopsy, as on Windows, with fanotify folder marks (not yet the network record: the autopsy can't say whether anything left).
+- **What works:** the kernel (**fanotify**) stops a program inside its `open()` of a bait until VexWard has judged it, so a stealer is frozen before it reads a byte; hard links and renamed copies are recognised. Freezing in a **cgroup v2** group only root controls, so the program's user can't thaw it. Cutting a frozen program off the internet, and in Strict mode isolating the machine, with **nftables** (VexWard's phone alerts still get out). Linux has no code signatures, so VexWard goes by **who installed the program** (a package: `dpkg`, `rpm`, `pacman`, `apk`, snap or system flatpak, in folders only root can write) and **what started it**: `cat` typed in your terminal is a warning, the same `cat` run by a script from a download is a stealer. Desktop popups with the same choices as on Windows, a deleted or replaced bait put back within a second (naming who did it), trust for a scheduled backup pinned to its exact command, a fake profile inside your real Firefox and Chromium-based browsers, a **systemd** service, automatic updates, and `vexward uninstall [--purge]`. The flight recorder and the autopsy, as on Windows, with fanotify folder marks (not yet the network record: the autopsy can't say whether anything left).
 - **Not there yet:** secrets are kept in a file only root can read, not encrypted with a machine key; without nftables (iptables-only systems) VexWard still freezes, but can't cut the internet, and says so.
-- **SELinux** (Fedora, RHEL, CentOS Stream): setup labels VexWard's program folder `bin_t`, so that systemd runs the service as an ordinary service (with a `semanage fcontext` rule when `semanage` is installed; `sudo aba uninstall` removes it). Tested on Fedora 45 (enforcing) and Ubuntu 24.04 and 26.04 (AppArmor needs nothing). `sudo aba doctor` shows the label and the service's domain.
+- **SELinux** (Fedora, RHEL, CentOS Stream): setup labels VexWard's program folder `bin_t`, so that systemd runs the service as an ordinary service (with a `semanage fcontext` rule when `semanage` is installed; `sudo vexward uninstall` removes it). Tested on Fedora 45 (enforcing) and Ubuntu 24.04 and 26.04 (AppArmor needs nothing). `sudo vexward doctor` shows the label and the service's domain.
 
 ## Building
 

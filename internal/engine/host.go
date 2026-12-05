@@ -329,7 +329,7 @@ func (e *Engine) lockHost(inst *procinfo.BrowserInstance) func() {
 var errReadOnly = errors.New("read only")
 
 // undone reports whether what ABA did about alert a has all been undone
-// since (`aba resume`, `aba release`, `aba trust`): then the case is closed,
+// since (`vexward resume`, `vexward release`, `vexward trust`): then the case is closed,
 // and what that program does next is a new alert, with a new response, not
 // a line added to one nobody is looking at any more. An alert that did
 // nothing that stays in place (alert only) is never undone.

@@ -17,7 +17,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/appapi"
 )
 
-// Client is the app's side (and `aba app grant`'s).
+// Client is the app's side (and `vexward app grant`'s).
 type Client struct {
 	Socket string // "" is SocketPath()
 	Ticket string // (set it with SetTicket once calls may be running)

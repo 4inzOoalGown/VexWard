@@ -8,7 +8,7 @@ package main
 // decided in package tray, from what anyone may read (config.Public and the
 // service's state); the only thing it does is open the app the usual way
 // (the app asks Windows for administrator rights), or, from its menu, ask
-// Windows to run `aba tray off` as administrator.
+// Windows to run `vexward tray off` as administrator.
 
 import (
 	"errors"
@@ -36,7 +36,7 @@ const (
 	trayEvery = 2 * time.Second
 
 	wmTrayIcon = 0x8000 + 1 // WM_APP+1: the icon's messages
-	wmTrayDone = 0x8000 + 2 // WM_APP+2: `aba tray off` was asked for
+	wmTrayDone = 0x8000 + 2 // WM_APP+2: `vexward tray off` was asked for
 
 	menuOpen   = 1
 	menuLatest = 2
@@ -515,7 +515,7 @@ func bringForward() bool {
 }
 
 // hide takes the icon away for good: Windows asks for administrator rights
-// to run `aba tray off` (the setting is the PC's). Said no to, it goes all
+// to run `vexward tray off` (the setting is the PC's). Said no to, it goes all
 // the same until the next sign-in.
 func (t *trayApp) hide() {
 	if t.hiding {

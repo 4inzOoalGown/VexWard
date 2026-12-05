@@ -41,7 +41,7 @@ func TestNotedAlertIsCalm(t *testing.T) {
 		t.Fatalf("list:\n%s", got)
 	}
 	got := AlertDetail(a)
-	for _, want := range []string{"Noted quietly", "aba trust ab12"} {
+	for _, want := range []string{"Noted quietly", "vexward trust ab12"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}

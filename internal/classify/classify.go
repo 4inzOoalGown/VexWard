@@ -138,7 +138,7 @@ type Classifier struct {
 
 // SweepExempt reports whether a reader may go through many apps' baits:
 // Defender and Windows Search, or a program you trusted for all baits (e.g. a
-// backup tool, with `aba ignore add` or by trusting it from a sweep alert).
+// backup tool, with `vexward ignore add` or by trusting it from a sweep alert).
 // Rules from trusting an app's single alert cover only that bait, so they
 // don't exempt it. sig may be nil (not checked yet).
 func (c *Classifier) SweepExempt(image string, pid uint32, sig *provenance.Result) bool {

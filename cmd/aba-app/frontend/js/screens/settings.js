@@ -1,4 +1,4 @@
-// Settings: everything `aba configure` and the CLI's switches do, one thing
+// Settings: everything `vexward configure` and the CLI's switches do, one thing
 // at a time, in tabs: Protection (the knob, your own response, learning
 // mode, the safe test), Traps (each trap with its own test, canary tokens,
 // Recent files, a bait wallet's key), NetShield, Undo (ransomware undo:
@@ -264,7 +264,7 @@ export function createSettings(app) {
     v => { if (v !== String(S.undo.capPercent)) undoSet('undo-cap', 'ud.chCap')(v); }, { cls: 'sm' });
   let capEarlier = 0, uCap = capSeg(0);
   let undoBusy = false;
-  // (one decimal for GB, as `aba undo status` writes it)
+  // (one decimal for GB, as `vexward undo status` writes it)
   const size = n => n >= 1 << 30 ? t('size.GB', { v: num(n / (1 << 30), 1, 1) }) : n >= 1 << 20 ? t('size.MB', { v: num(Math.round(n / (1 << 20))) }) : t('size.KB', { v: num(Math.max(0, Math.round(n / 1024))) });
   // What ABA's service wrote about it (English): a sentence, as one.
   const sentence = w => goN(w.replace(/^./, c => c.toUpperCase()).replace(/([^.])$/, '$1.'));

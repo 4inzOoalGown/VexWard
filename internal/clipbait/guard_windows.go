@@ -108,7 +108,7 @@ type Skipped string
 
 func (s Skipped) Error() string { return "no bait this time: " + string(s) }
 
-// TestResult is how a bait put out on request (`aba clipboard test`) went,
+// TestResult is how a bait put out on request (`vexward clipboard test`) went,
 // when no clipper was caught.
 type TestResult struct {
 	Time time.Time `json:"time"`
@@ -159,7 +159,7 @@ type Guard struct {
 	// whose keys ABA holds. Nil: lookalikes (invalid addresses; see Lookalike).
 	NewBait func(Coin) string
 	// AsUser starts this program with args as the person logged on to the
-	// session, to save and put back their clipboard (`aba clipboard-keeper`,
+	// session, to save and put back their clipboard (`vexward clipboard-keeper`,
 	// see RunKeeper). As SYSTEM, the Guard can read the plain text of what
 	// most programs copy but not the rest (a browser's HTML, say), and won't
 	// put out a bait over what it couldn't put back. Nil, or when it fails:

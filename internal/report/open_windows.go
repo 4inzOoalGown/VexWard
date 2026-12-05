@@ -23,7 +23,7 @@ func Where() string {
 
 // Open opens url in the default browser, as the person at the screen.
 //
-// Run as administrator (`aba report` asks Windows for that, to read the
+// Run as administrator (`vexward report` asks Windows for that, to read the
 // report), it doesn't start the browser itself, which would then run with
 // administrator rights too: it asks Explorer, which hands the address to
 // the browser in your own, ordinary rights.

@@ -33,7 +33,7 @@ import (
 // needed): one planted on the way to a bait would turn an administrator's
 // write into a DLL dropped in Program Files, an owner change into someone
 // else's file handed to the person, an adopted file into an admin-only file
-// read back through `aba bait show`, and a cleanup into an arbitrary folder
+// read back through `vexward bait show`, and a cleanup into an arbitrary folder
 // deleted (which is all it takes to become SYSTEM). Taking on the person's
 // identity instead isn't possible here: the CLI may be another account's
 // (an administrator's password typed for a standard user) and the service

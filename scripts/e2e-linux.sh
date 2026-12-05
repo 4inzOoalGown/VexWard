@@ -230,6 +230,7 @@ say "Install"
 sudo "$ABA_BIN" install --yes --preset balanced --learning 0 --auto-update=false || fail "aba install"
 check "the service is running" test "$(systemctl is-active "$UNIT")" = active
 check "aba is on the PATH" test "$(readlink -f /usr/local/bin/aba)" = "$PROG/aba"
+check "vexward is on the PATH" test "$(readlink -f /usr/local/bin/vexward)" = "$PROG/aba"
 check "the program belongs to root" test "$(stat -c '%U %a' "$PROG/famsvc")" = "root 755"
 check "state can't be read without root" bash -c "! cat $DATA/state.json >/dev/null 2>&1"
 check "alerts can't be listed without root" bash -c "! ls $DATA/alerts >/dev/null 2>&1"
@@ -727,7 +728,7 @@ say "Uninstall"
 cleanup_units
 sudo aba uninstall --yes --purge || fail "aba uninstall"
 left=()
-for p in "/etc/systemd/system/$UNIT" "$PROG" /usr/local/bin/aba "$DATA" /run/file-access-monitor "/sys/fs/cgroup/$FROZEN" /sys/fs/cgroup/file-access-monitor.blocked; do
+for p in "/etc/systemd/system/$UNIT" "$PROG" /usr/local/bin/aba /usr/local/bin/vexward "$DATA" /run/file-access-monitor "/sys/fs/cgroup/$FROZEN" /sys/fs/cgroup/file-access-monitor.blocked; do
   [ -e "$p" ] || [ -L "$p" ] && left+=("$p")
 done
 for f in "${BAIT_FILES[@]}" "${BAIT_DIRS[@]}"; do [ -e "$f" ] && left+=("$f"); done

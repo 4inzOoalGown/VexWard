@@ -49,7 +49,7 @@ func Run() []Result {
 
 	cfg, err := config.LoadConfig()
 	if err != nil {
-		add(Problem, "Installed", err.Error(), "aba install")
+		add(Problem, "Installed", err.Error(), "vexward install")
 		return out
 	}
 	add(OK, "Installed", "since "+cfg.InstalledAt.Format("Jan 2, 2006")+" for "+cfg.User.Name, "")
@@ -58,11 +58,11 @@ func Run() []Result {
 	// Binary version vs installed.
 	self, _ := os.Executable()
 	if real, err := filepath.EvalSymlinks(self); err == nil {
-		self = real // `aba` on the PATH is a link to the installed one (macOS, Linux)
+		self = real // `vexward` on the PATH is a link to the installed one (macOS, Linux)
 	}
 	_, svcErr := os.Stat(paths.InstalledService())
 	if svcErr != nil {
-		add(Problem, "Program files", "missing "+paths.InstalledService()+": another antivirus may have quarantined it. Run VexWard's setup again to repair", "aba install")
+		add(Problem, "Program files", "missing "+paths.InstalledService()+": another antivirus may have quarantined it. Run VexWard's setup again to repair", "vexward install")
 	} else if !paths.Under(self, paths.InstallDir()) {
 		add(Note, "Program files", "you're running a copy from "+filepath.Dir(self)+"; the installed one is in "+paths.InstallDir(), "")
 	}
@@ -75,7 +75,7 @@ func Run() []Result {
 		if prog, err := svcctl.Program(); err == nil && prog != "" {
 			runs = ": " + svcctl.Name() + " runs " + prog
 			if !paths.Same(prog, paths.InstalledService()) {
-				add(Problem, "Service program", svcctl.Name()+" is set to run "+prog+", not VexWard's "+paths.InstalledService(), "aba doctor --fix")
+				add(Problem, "Service program", svcctl.Name()+" is set to run "+prog+", not VexWard's "+paths.InstalledService(), "vexward doctor --fix")
 			}
 		}
 	}
@@ -84,14 +84,14 @@ func Run() []Result {
 		add(Problem, "Service", err.Error(), "")
 	case s == svcctl.Running:
 		if st != nil && time.Since(st.Heartbeat) > 3*time.Minute {
-			add(Warning, "Service", "running but no heartbeat since "+st.Heartbeat.Format("15:04")+" (see "+paths.LogFile()+")", "aba doctor --fix")
+			add(Warning, "Service", "running but no heartbeat since "+st.Heartbeat.Format("15:04")+" (see "+paths.LogFile()+")", "vexward doctor --fix")
 		} else {
 			add(OK, "Service", "running"+runs, "")
 		}
 	case svcErr != nil:
-		add(Problem, "Service", string(s)+": VexWard isn't protecting this "+platform.PC+" (its program is gone)", "aba install")
+		add(Problem, "Service", string(s)+": VexWard isn't protecting this "+platform.PC+" (its program is gone)", "vexward install")
 	default:
-		add(Problem, "Service", string(s)+": VexWard isn't protecting this "+platform.PC, "aba doctor --fix")
+		add(Problem, "Service", string(s)+": VexWard isn't protecting this "+platform.PC, "vexward doctor --fix")
 	}
 	// What the system lets run (Windows: Smart App Control, S mode).
 	checkAppControl(s == svcctl.Running, add)
@@ -99,7 +99,7 @@ func Run() []Result {
 	if ok, detail := watchdog.Status(); ok {
 		add(OK, "Stopped warning", detail, "")
 	} else if admin && s != svcctl.NotInstalled {
-		add(Warning, "Stopped warning", "nothing would tell you if VexWard stopped: "+detail, "aba doctor --fix")
+		add(Warning, "Stopped warning", "nothing would tell you if VexWard stopped: "+detail, "vexward doctor --fix")
 	}
 
 	// What the operating system needs switched on to notice bait reads at all
@@ -127,9 +127,9 @@ func Run() []Result {
 		}
 		switch {
 		case missing > 0:
-			add(Warning, "Baits", fmt.Sprintf("%d file(s) missing (the service restores them every 5 minutes)", missing), "aba doctor --fix")
+			add(Warning, "Baits", fmt.Sprintf("%d file(s) missing (the service restores them every 5 minutes)", missing), "vexward doctor --fix")
 		case noAudit > 0:
-			add(Warning, "Baits", fmt.Sprintf(lostTripwire, noAudit), "aba doctor --fix")
+			add(Warning, "Baits", fmt.Sprintf(lostTripwire, noAudit), "vexward doctor --fix")
 		default:
 			d := fmt.Sprintf("%d active", total)
 			if retired > 0 {
@@ -161,17 +161,17 @@ func Run() []Result {
 		if recent == "" {
 			// nothing of the kind on this system
 		} else if n > 0 {
-			add(Warning, "Recent files", fmt.Sprintf("%d shortcut(s) point at baits; apps like Copilot read these", n), "aba doctor --fix")
+			add(Warning, "Recent files", fmt.Sprintf("%d shortcut(s) point at baits; apps like Copilot read these", n), "vexward doctor --fix")
 		} else {
 			add(OK, "Recent files", "no shortcuts to baits", "")
 		}
 
 		// Active responses.
 		if st.Isolation != nil {
-			add(Warning, "Network", platform.Capital(platform.PC)+" is isolated since "+st.Isolation.Since.Format("Jan 2 15:04"), "aba release")
+			add(Warning, "Network", platform.Capital(platform.PC)+" is isolated since "+st.Isolation.Since.Format("Jan 2 15:04"), "vexward release")
 		}
 		if len(st.Frozen) > 0 {
-			add(Warning, "Frozen processes", fmt.Sprintf("%d still frozen", len(st.Frozen)), "aba alerts")
+			add(Warning, "Frozen processes", fmt.Sprintf("%d still frozen", len(st.Frozen)), "vexward alerts")
 		}
 	}
 
@@ -194,13 +194,13 @@ func Run() []Result {
 					synced = " Your " + filepath.Base(d) + " folder is synced by OneDrive, so OneDrive will read baits there."
 				}
 			}
-			add(Note, "Sync & backup", strings.Join(names, ", ")+" running: if they trip baits, learning mode suggests an ignore rule."+synced, "aba learn")
+			add(Note, "Sync & backup", strings.Join(names, ", ")+" running: if they trip baits, learning mode suggests an ignore rule."+synced, "vexward learn")
 		}
 	}
 
 	// Notifications.
 	if cfg.Learning(time.Now()) {
-		add(Note, "Learning mode", Until(cfg.LearningUntil)+": only critical readers are stopped, the rest just raise an alert", "aba learn")
+		add(Note, "Learning mode", Until(cfg.LearningUntil)+": only critical readers are stopped, the rest just raise an alert", "vexward learn")
 	}
 	checkTraps(cfg, add)
 	checkNetShield(cfg, add)
@@ -208,16 +208,16 @@ func Run() []Result {
 	if admin {
 		if sec, err := config.LoadSecrets(); err == nil {
 			if why := sec.Phone.SendProblem(); sec.Phone.Enabled() && why != "" {
-				add(Warning, "Phone alerts", why, "aba phone")
+				add(Warning, "Phone alerts", why, "vexward phone")
 			} else if sec.Phone.Enabled() {
-				add(OK, "Phone alerts", sec.Phone.Describe(), "aba phone test")
+				add(OK, "Phone alerts", sec.Phone.Describe(), "vexward phone test")
 			} else {
-				add(Note, "Phone alerts", "off", "aba configure")
+				add(Note, "Phone alerts", "off", "vexward configure")
 			}
 			if why := sec.PhoneExtra.SendProblem(); sec.PhoneExtra.Enabled() && why != "" {
-				add(Warning, "Phone alerts (second)", why, "aba phone")
+				add(Warning, "Phone alerts (second)", why, "vexward phone")
 			} else if sec.PhoneExtra.Enabled() {
-				add(OK, "Phone alerts (second)", sec.PhoneExtra.Describe(), "aba phone test")
+				add(OK, "Phone alerts (second)", sec.PhoneExtra.Describe(), "vexward phone test")
 			}
 		}
 	}
@@ -230,7 +230,7 @@ func checkTraps(cfg *config.Config, add func(l Level, name, detail, fix string))
 		if cfg.ClipboardBait {
 			add(OK, "Clipboard bait", "on: clippers are caught", "")
 		} else {
-			add(Note, "Clipboard bait", "off", "aba clipboard on")
+			add(Note, "Clipboard bait", "off", "vexward clipboard on")
 		}
 	}
 	if !minertrap.Supported() {
@@ -247,11 +247,11 @@ func checkTraps(cfg *config.Config, add func(l Level, name, detail, fix string))
 	case cfg.MinerTrap && n == want:
 		add(OK, "Miner trap", fmt.Sprintf("on: %d mining pools' names lead to VexWard's fake pool", len(minertrap.Pools())), "")
 	case cfg.MinerTrap:
-		add(Warning, "Miner trap", fmt.Sprintf("on, but the redirect isn't fully in place (%d of %d rules): the service puts it back within a minute", n, want), "aba doctor --fix")
+		add(Warning, "Miner trap", fmt.Sprintf("on, but the redirect isn't fully in place (%d of %d rules): the service puts it back within a minute", n, want), "vexward doctor --fix")
 	case n > 0:
-		add(Warning, "Miner trap", fmt.Sprintf("off, but %d of its redirect rules are left", n), "aba miners off")
+		add(Warning, "Miner trap", fmt.Sprintf("off, but %d of its redirect rules are left", n), "vexward miners off")
 	default:
-		add(Note, "Miner trap", "off", "aba miners on")
+		add(Note, "Miner trap", "off", "vexward miners on")
 	}
 }
 
@@ -266,13 +266,13 @@ func checkNetShield(cfg *config.Config, add func(l Level, name, detail, fix stri
 	ns := cfg.NetShield
 	switch {
 	case !ns.On && engaged:
-		add(Warning, "NetShield", "off, but its DNS setting is still in place", "aba doctor --fix")
+		add(Warning, "NetShield", "off, but its DNS setting is still in place", "vexward doctor --fix")
 	case !ns.On:
-		add(Note, "NetShield", "off", "aba netshield on")
+		add(Note, "NetShield", "off", "vexward netshield on")
 	case ns.Paused(time.Now()):
-		add(Note, "NetShield", "paused until "+ns.PausedUntil.Local().Format("15:04"), "aba netshield pause off")
+		add(Note, "NetShield", "paused until "+ns.PausedUntil.Local().Format("15:04"), "vexward netshield pause off")
 	case !serviceRunning():
-		add(Warning, "NetShield", "on, but VexWard's service isn't running: lookups go straight to your DNS servers, unfiltered, until it is", "aba doctor --fix")
+		add(Warning, "NetShield", "on, but VexWard's service isn't running: lookups go straight to your DNS servers, unfiltered, until it is", "vexward doctor --fix")
 	case !engaged:
 		why := "the service switches it in once its lists are downloaded and it answers"
 		if c := netshield.Conflict(); c != "" {
@@ -295,17 +295,17 @@ func checkUndo(cfg *config.Config, st *config.State, add func(l Level, name, det
 		if us.Copies == 1 {
 			left = "off; VexWard's copy is left to age out"
 		}
-		add(Note, "Ransomware undo", left, "aba undo on")
+		add(Note, "Ransomware undo", left, "vexward undo on")
 	case !us.On:
-		add(Note, "Ransomware undo", "off", "aba undo on")
+		add(Note, "Ransomware undo", "off", "vexward undo on")
 	case undo.ServiceProblem() != "":
 		add(Problem, "Ransomware undo", "on, but "+undo.ServiceProblem(), "")
 	case us.Problem != "":
-		add(Warning, "Ransomware undo", "on, but "+us.Problem, "aba doctor --fix")
+		add(Warning, "Ransomware undo", "on, but "+us.Problem, "vexward doctor --fix")
 	case us.Warn != "":
 		add(Warning, "Ransomware undo", "on, but "+us.Warn, "")
 	case us.Copies == 0:
-		add(Note, "Ransomware undo", "on; the first copy is being taken", "aba undo now")
+		add(Note, "Ransomware undo", "on; the first copy is being taken", "vexward undo now")
 	default:
 		add(OK, "Ransomware undo", fmt.Sprintf("on: %d copies, the newest from %s", us.Copies, us.Newest.Local().Format("Mon 15:04")), "")
 	}
@@ -381,7 +381,7 @@ func Fix() []string {
 	if s, _ := svcctl.Status(); s != svcctl.NotInstalled {
 		if prog, err := svcctl.Program(); err == nil && prog != "" && !paths.Same(prog, paths.InstalledService()) {
 			if _, err := os.Stat(paths.InstalledService()); err != nil {
-				did = append(did, "the service runs "+prog+", and VexWard's own program is missing: run `aba install`")
+				did = append(did, "the service runs "+prog+", and VexWard's own program is missing: run `vexward install`")
 			} else if err := svcctl.InstallOrUpdate(paths.InstalledService()); err != nil {
 				did = append(did, "could not set the service back to VexWard's program: "+err.Error())
 			} else {

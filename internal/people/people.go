@@ -16,7 +16,7 @@
 //     screen (macOS), the account sudo was called from, the account it runs
 //     as. An SSH login is its own login session: its account.
 //
-// An administrator can name the person outright: `aba install --user <name>`
+// An administrator can name the person outright: `vexward install --user <name>`
 // (Setup: /USER=), or on Linux and macOS ABA_USER in root's environment.
 package people
 
@@ -51,7 +51,7 @@ func Fallback() string { return fallback }
 var fallback string
 
 // ByName is the account called name, with its folders: whom an
-// administrator names outright (`aba install --user`).
+// administrator names outright (`vexward install --user`).
 func ByName(name string) (config.UserInfo, error) { return byName(cleanName(name)) }
 
 // Named reports whether the person was named outright with ABA_USER (Linux

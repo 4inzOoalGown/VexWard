@@ -4,7 +4,7 @@
 // The plan (program files, settings, baits, service) is the same on every
 // operating system and lives in this file. install_<os>.go has the steps and
 // lookups that aren't: who the user is and where their folders are, what has
-// to be switched on for bait opens to be noticed, putting `aba` on the PATH,
+// to be switched on for bait opens to be noticed, putting `vexward` on the PATH,
 // and deleting a program that's still running.
 package install
 
@@ -71,7 +71,7 @@ type Options struct {
 	// on when someone chose it.
 	Undo    *bool
 	Version string // this build's version, shown where the system lists installed programs
-	// User names the person to protect (`aba install --user`, Setup's
+	// User names the person to protect (`vexward install --user`, Setup's
 	// /USER=): an administrator's choice. "": the person at this computer,
 	// or whom ABA protects already (see Person).
 	User string
@@ -218,7 +218,7 @@ func Steps(o Options) []Step {
 			if !cfg.MinerTrap {
 				// The service puts the redirect in place when the trap is on;
 				// off, there must be none, service or not. (The service
-				// removes it too, and `aba doctor` says if any is left.)
+				// removes it too, and `vexward doctor` says if any is left.)
 				minertrap.Remove()
 			}
 			if o.NetShield != nil {
@@ -236,7 +236,7 @@ func Steps(o Options) []Step {
 					cfg.Undo.OnSince = time.Now()
 				}
 				if !*o.Undo && cfg.Undo.On && undo.Sys().Supported() == nil {
-					// Off, as `aba undo off` does it: no new copies; ABA's
+					// Off, as `vexward undo off` does it: no new copies; ABA's
 					// copies age out (the service lets them go and says it
 					// went off), the storage limit goes back where it safely can.
 					undo.Off(undo.Sys())
@@ -334,7 +334,7 @@ func Steps(o Options) []Step {
 			}
 			return "\"" + paths.ServiceDisplayName + "\", starts with " + platform.OSName(), AppControlHint(svcctl.Start())
 		}},
-		Step{Name: "Adding aba to your PATH", Soft: true, Run: func() (string, error) { return "", AddToPath(paths.InstallDir()) }},
+		Step{Name: "Adding vexward and aba to your PATH", Soft: true, Run: func() (string, error) { return "", AddToPath(paths.InstallDir()) }},
 		// Says so on the screen if the service ever isn't running (stopped,
 		// removed, its program quarantined): see package watchdog.
 		Step{Name: "Setting up the \"VexWard isn't running\" warning", Soft: true, Run: watchdog.Install},
@@ -357,7 +357,7 @@ func Steps(o Options) []Step {
 	if o.Phone.Enabled() && o.Phone != prevPhone {
 		steps = append(steps, Step{Name: "Sending a test to your phone", Soft: true, Run: func() (string, error) {
 			if err := SendTest(o.Phone); err != nil {
-				return "", fmt.Errorf("couldn't reach %s: %v (check the settings with `aba configure`, retry with `aba phone test`)", o.Phone.Describe(), err)
+				return "", fmt.Errorf("couldn't reach %s: %v (check the settings with `vexward configure`, retry with `vexward phone test`)", o.Phone.Describe(), err)
 			}
 			return "sent via " + o.Phone.Describe() + ": check your phone", nil
 		}})
@@ -473,12 +473,12 @@ func settleNames(cfg *config.Config, spec baits.Spec, planted map[string]bool) {
 	}
 }
 
-// AddCatalogBait switches on one bait from the catalog (`aba bait add
+// AddCatalogBait switches on one bait from the catalog (`vexward bait add
 // chrome-profile`) without going through setup again.
 func AddCatalogBait(cfg *config.Config, id string) error {
 	spec, ok := baits.ByID(id)
 	if !ok {
-		return fmt.Errorf("no bait %q in the catalog (see `aba bait catalog`)", id)
+		return fmt.Errorf("no bait %q in the catalog (see `vexward bait catalog`)", id)
 	}
 	selected := map[string]bool{id: true}
 	for _, b := range cfg.Baits {
@@ -637,7 +637,7 @@ func ReplantBait(cfg *config.Config, id string) (string, error) {
 		return "", err
 	}
 	if bs := st.Baits[id]; bs == nil || bs.Status != "ok" {
-		return "", fmt.Errorf("%s was taken away but couldn't be planted again: aba doctor --fix tries once more", id)
+		return "", fmt.Errorf("%s was taken away but couldn't be planted again: vexward doctor --fix tries once more", id)
 	}
 	return "planted again with fresh fake content: " + strings.Join(names, ", "), nil
 }
@@ -770,7 +770,7 @@ func syncBaitsIn(st *config.State, cfg *config.Config, sec *config.Secrets) plan
 				if err := baits.Remove(bs, st.OwnerOf(bs, cfg.User)); err != nil {
 					// Keep it on record (and watched) rather than leave a decoy
 					// nobody knows about: the next change to the baits, or
-					// `aba bait remove` again, tries once more.
+					// `vexward bait remove` again, tries once more.
 					if away {
 						// Still watched where it is, and put right there.
 						notes = append(notes, fmt.Sprintf("%s stays in the other account's folders for now (%v)", bs.Name, err))
@@ -899,6 +899,23 @@ func ourPools(src string) ([]byte, error) {
 	return b, nil
 }
 
+// sameContent: both files are there and hold the same bytes.
+func sameContent(a, b string) bool {
+	fa, err := os.Stat(a)
+	if err != nil {
+		return false
+	}
+	if fb, err := os.Stat(b); err != nil || fa.Size() != fb.Size() {
+		return false
+	}
+	x, err := os.ReadFile(a)
+	if err != nil {
+		return false
+	}
+	y, err := os.ReadFile(b)
+	return err == nil && bytes.Equal(x, y)
+}
+
 // CopyFile installs src at dst, moving a running dst out of the way first.
 func CopyFile(src, dst string) error {
 	in, err := os.Open(src)
@@ -925,7 +942,7 @@ func copyInto(in io.Reader, dst string) error {
 	if err := out.Close(); err != nil {
 		return err
 	}
-	// The old binary may be running (e.g. this is `aba install` from PATH);
+	// The old binary may be running (e.g. this is `vexward install` from PATH);
 	// it can be renamed out of the way while it runs (Windows allows that too).
 	// Old copies can still be in use (e.g. an alert popup nobody clicked), so
 	// each gets a unique name and is deleted now or at the next reboot.
@@ -1145,7 +1162,7 @@ func AppControlHint(err error) error {
 	case sysenv.SMode():
 		return fmt.Errorf("%w. Windows is in S mode, which only runs apps from the Microsoft Store, so VexWard can't run here", err)
 	case sysenv.SmartAppControl() == "on":
-		return fmt.Errorf("%w. Smart App Control is on: it blocks programs that aren't signed or known to Microsoft, and VexWard's aren't signed yet (see `aba doctor`)", err)
+		return fmt.Errorf("%w. Smart App Control is on: it blocks programs that aren't signed or known to Microsoft, and VexWard's aren't signed yet (see `vexward doctor`)", err)
 	}
 	return err
 }

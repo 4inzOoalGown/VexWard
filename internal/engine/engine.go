@@ -143,18 +143,18 @@ type Ops interface {
 	SuspendTreeSparing(root uint32, spare func(pid uint32, image string) bool) []uint32
 }
 
-// TestRequest marks a reader process started by `aba test`.
+// TestRequest marks a reader process started by `vexward test`.
 type TestRequest struct {
 	PID   uint32    `json:"pid"`
 	Nonce string    `json:"nonce"`
 	Since time.Time `json:"since"`
-	// Clipboard: `aba clipboard test`. The reader is a fake clipper, and the
+	// Clipboard: `vexward clipboard test`. The reader is a fake clipper, and the
 	// clipboard guards put a bait out now instead of waiting for a quiet moment.
 	Clipboard bool `json:"clipboard,omitempty"`
-	// Miner: `aba miners test`. The reader is a fake miner that logs in at
+	// Miner: `vexward miners test`. The reader is a fake miner that logs in at
 	// the miner trap's fake pool.
 	Miner bool `json:"miner,omitempty"`
-	// Quiet: the weekly self-test (`aba test --self-test`, started by the
+	// Quiet: the weekly self-test (`vexward test --self-test`, started by the
 	// service). Caught like any test, but nobody is told.
 	Quiet bool `json:"quiet,omitempty"`
 }
@@ -428,7 +428,7 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 	}
 	if tr := e.Ops.PendingTest(); tr != nil && tr.PID == pid {
 		e.claim(pid)
-		return true, image + " is the `aba test` reader"
+		return true, image + " is the `vexward test` reader"
 	}
 	if !cfg.InstantFreeze {
 		return false, "instant freeze is off"
@@ -1070,7 +1070,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	}
 	// One of your rules covers it: done, unless it used a trick to dodge
 	// detection (decided further down). Only a rule an administrator made for
-	// exactly that covers a trick (`aba ignore add --allow-tricks`), and none
+	// exactly that covers a trick (`vexward ignore add --allow-tricks`), and none
 	// covers a copy of ABA.
 	tricky := oa.Alias != "" || e.evasion(oa.PID) != ""
 	tricksOK := false
@@ -1900,7 +1900,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		return // (not even to a phone set to "Everything": it's not news)
 	}
 	if quiet {
-		// It's in the history (`aba alerts`), where it can be trusted from;
+		// It's in the history (`vexward alerts`), where it can be trusted from;
 		// nobody is interrupted for a program that looks legitimate, on this
 		// computer or on the phone, whatever the phone is set to: Copilot
 		// reading the password list it sees on your Desktop after every start
@@ -1935,7 +1935,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		e.Ops.RetireDecoy(baitID, a.Summary)
 	}
 	if test {
-		// Now, not after the autopsy, which takes a second or two: `aba test`
+		// Now, not after the autopsy, which takes a second or two: `vexward test`
 		// has its alert already, and the next test's request may arrive
 		// meanwhile. Clearing later would wipe that one.
 		e.Ops.ClearTest()
@@ -2118,7 +2118,7 @@ func (e *Engine) did(a *alerts.Alert, hit alerts.BaitHit) (*alerts.Alert, bool) 
 	return &cp, true
 }
 
-// wantsAutopsy: a program caught as a stealer or clipper (or `aba test`'s),
+// wantsAutopsy: a program caught as a stealer or clipper (or `vexward test`'s),
 // or anything frozen, gets looked into. A warning about a program that's
 // still running free doesn't: it's no verdict that it stole anything.
 //
@@ -2532,7 +2532,7 @@ func (e *Engine) SweepSuspect(path string, pids []uint32) uint32 {
 
 // sweepable: a sweep only counts for ordinary programs in a user session.
 // Services and admin tools (backup, antivirus) are out of reach of a
-// user-level stealer, and `aba test` is a test.
+// user-level stealer, and `vexward test` is a test.
 func (e *Engine) sweepable(pid uint32) bool {
 	if tr := e.Ops.PendingTest(); tr != nil && tr.PID == pid {
 		return false
@@ -2826,7 +2826,7 @@ func swapVerdict(sw *detect.Swap) classify.Verdict {
 		reasons = append(reasons, "the address it swapped in (the attacker's): "+sw.Replacement)
 	}
 	if sw.Keyed {
-		reasons = append(reasons, "the bait address: "+sw.Bait+" (a real one, whose key VexWard holds: anything sent to it isn't lost, see `aba clipboard key`)")
+		reasons = append(reasons, "the bait address: "+sw.Bait+" (a real one, whose key VexWard holds: anything sent to it isn't lost, see `vexward clipboard key`)")
 	} else {
 		reasons = append(reasons, "the bait address: "+sw.Bait+" (invalid on purpose: no wallet accepts it)")
 	}
@@ -2899,7 +2899,7 @@ func mineVerdict(m *detect.Mine, image string, system bool) classify.Verdict {
 	if m.Wallet != "" {
 		reasons = append(reasons, "you can report the wallet to the pool: pools block wallets that malware mines for")
 	}
-	reasons = append(reasons, "mining on purpose? Then this is your own miner, caught by VexWard's miner trap: turn the trap off with `aba miners off`, then let the program go (answer this alert \"It's mine\", or `aba resume` with its number)")
+	reasons = append(reasons, "mining on purpose? Then this is your own miner, caught by VexWard's miner trap: turn the trap off with `vexward miners off`, then let the program go (answer this alert \"It's mine\", or `vexward resume` with its number)")
 	return classify.Verdict{Tier: config.TierCritical, Reasons: reasons}
 }
 

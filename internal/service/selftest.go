@@ -31,7 +31,7 @@ func selfTestDue(now time.Time, st config.SelfTestState) bool {
 	return now.Sub(st.Tried) >= selfTestEvery
 }
 
-// selfTestCheck runs the weekly self-test when it's due: `aba test
+// selfTestCheck runs the weekly self-test when it's due: `vexward test
 // --self-test`, the safe test with nobody told. Its result is in the
 // weekly summary; one where ABA didn't react goes to the phone at once.
 func (s *server) selfTestCheck(ctx context.Context) {

@@ -24,7 +24,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 )
 
-// The steps of `aba configure`, one command each, without questions: what
+// The steps of `vexward configure`, one command each, without questions: what
 // the desktop app runs (internal/appapi/PARITY.md), and handy in scripts.
 // Secrets come on standard input as JSON, never on the command line, where
 // every program on the PC can read them.
@@ -84,21 +84,21 @@ func phoneSetCmd() *cobra.Command {
 		Short: "Set up phone alerts from JSON on standard input",
 		Long: "Reads phone alerts' settings as JSON on standard input, saves them and sends a test.\n" +
 			"A secret left out (token, webhook, keys, password) keeps the one saved now, if phone alerts\n" +
-			"already go the same way. The guided way is `aba configure`.\n\n" +
+			"already go the same way. The guided way is `vexward configure`.\n\n" +
 			"\"slot\":\"extra\" sets up a second way alerts go (someone else, or you another way): it gets\n" +
 			"everything the first gets. Telegram: make a bot with @BotFather, write to it once, then give\n" +
 			"its token; VexWard finds your chat with it.",
-		Example: `  echo {"kind":"ntfy","ntfy":{"topic":"my-secret-topic"}} | aba phone set` + "\n" +
-			`  aba phone set < discord.json      {"kind":"discord","discord":{"webhookUrl":"<the webhook address you copied from Discord>"}}` + "\n" +
-			`  aba phone set < email.json        {"kind":"email","email":{"host":"smtp.gmail.com","port":587,"username":"…","password":"…","to":"me@example.com"},"minTier":"critical"}` + "\n" +
-			`  aba phone set < telegram.json     {"kind":"telegram","telegram":{"botToken":"123456789:AA…"},"slot":"extra"}`,
+		Example: `  echo {"kind":"ntfy","ntfy":{"topic":"my-secret-topic"}} | vexward phone set` + "\n" +
+			`  vexward phone set < discord.json      {"kind":"discord","discord":{"webhookUrl":"<the webhook address you copied from Discord>"}}` + "\n" +
+			`  vexward phone set < email.json        {"kind":"email","email":{"host":"smtp.gmail.com","port":587,"username":"…","password":"…","to":"me@example.com"},"minTier":"critical"}` + "\n" +
+			`  vexward phone set < telegram.json     {"kind":"telegram","telegram":{"botToken":"123456789:AA…"},"slot":"extra"}`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdminHere(); err != nil {
 				return err
 			}
 			var in config.PhoneSetting
-			if err := readStdinJSON(&in, `echo {"kind":"ntfy","ntfy":{"topic":"my-secret-topic"}} | aba phone set`); err != nil {
+			if err := readStdinJSON(&in, `echo {"kind":"ntfy","ntfy":{"topic":"my-secret-topic"}} | vexward phone set`); err != nil {
 				return err
 			}
 			return phoneSet(in, !noTest)
@@ -193,7 +193,7 @@ func phoneSet(in config.PhoneSetting, test bool) error {
 	if err := install.Reload(); err != nil {
 		fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved, but the service didn't pick it up yet ("+err.Error()+")."))
 	}
-	if test && changed { // the same settings again: `aba phone test` sends one
+	if test && changed { // the same settings again: `vexward phone test` sends one
 		if err := install.SendTest(p); err != nil {
 			details["testError"] = err.Error()
 			fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render("Saved, but the test didn't get through: "+err.Error()))
@@ -253,7 +253,7 @@ func phoneOffCmd() *cobra.Command {
 			}); err != nil {
 				return err
 			}
-			fmt.Println(ui.Good.Render(ui.IconOK) + " Phone alerts off. " + ui.Hint("Set them up again:", "aba configure"))
+			fmt.Println(ui.Good.Render(ui.IconOK) + " Phone alerts off. " + ui.Hint("Set them up again:", "vexward configure"))
 			return install.Reload()
 		},
 	}
@@ -273,12 +273,12 @@ func phoneTierCmd() *cobra.Command {
 				return err
 			}
 			if len(args) == 0 {
-				fmt.Println("Your phone gets " + ui.Bold.Render(tierWords(cfg.PhoneMinTier)) + ".  " + ui.Hint("Change:", "aba phone tier info|warn|critical"))
+				fmt.Println("Your phone gets " + ui.Bold.Render(tierWords(cfg.PhoneMinTier)) + ".  " + ui.Hint("Change:", "vexward phone tier info|warn|critical"))
 				return nil
 			}
 			t := config.Tier(strings.ToLower(args[0]))
 			if !config.ValidTier(t) {
-				return exitf("use `aba phone tier info` (everything this " + platform.PC + " shows you), `warn` (suspicious and critical) or `critical`")
+				return exitf("use `vexward phone tier info` (everything this " + platform.PC + " shows you), `warn` (suspicious and critical) or `critical`")
 			}
 			cfg.PhoneMinTier = t
 			if err := config.SaveConfig(cfg); err != nil {
@@ -313,7 +313,7 @@ func phoneWeeklyCmd() *cobra.Command {
 					w = "on"
 				}
 				setDetails(map[string]any{"on": cfg.WeeklySummary})
-				fmt.Println("The weekly summary is " + ui.Bold.Render(w) + ".  " + ui.Hint("Change:", "aba phone weekly on|off"))
+				fmt.Println("The weekly summary is " + ui.Bold.Render(w) + ".  " + ui.Hint("Change:", "vexward phone weekly on|off"))
 				return nil
 			}
 			on := false
@@ -322,12 +322,12 @@ func phoneWeeklyCmd() *cobra.Command {
 				on = true
 			case "off":
 			default:
-				return exitf("use `aba phone weekly on` or `off`")
+				return exitf("use `vexward phone weekly on` or `off`")
 			}
 			if on {
 				sec, err := config.LoadSecrets()
 				if err != nil || !sec.AnyPhone() {
-					return exitf("phone alerts aren't set up: set them up first (aba phone set, or the app's Settings), then switch the weekly summary on")
+					return exitf("phone alerts aren't set up: set them up first (vexward phone set, or the app's Settings), then switch the weekly summary on")
 				}
 			}
 			if on != cfg.WeeklySummary {
@@ -360,7 +360,7 @@ func canaryCmd() *cobra.Command {
 		Long: "Canary tokens are fake AWS keys and a link, made with the free canarytokens.org service and hidden in\n" +
 			"your baits. If a stealer gets away with your files and uses them later, you get an email, even if this\n" +
 			"computer never got the chance to warn you. Your email address is shared with canarytokens.org.\n\n" +
-			"`aba canary on --email you@example.com` makes them (or the address as JSON on standard input:\n" +
+			"`vexward canary on --email you@example.com` makes them (or the address as JSON on standard input:\n" +
 			"{\"email\": \"you@example.com\"}). Baits planted from then on carry them. Once made, a token can only be\n" +
 			"switched off at canarytokens.org.",
 		Args: cobra.MaximumNArgs(1),
@@ -376,7 +376,7 @@ func canaryCmd() *cobra.Command {
 				return err
 			}
 			if len(sec.Canary.Tokens) == 0 {
-				fmt.Println("Canary tokens are " + ui.Bad.Render("off") + ".  " + ui.Hint("Make them:", "aba canary on --email you@example.com"))
+				fmt.Println("Canary tokens are " + ui.Bad.Render("off") + ".  " + ui.Hint("Make them:", "vexward canary on --email you@example.com"))
 				return nil
 			}
 			kinds := []string{}
@@ -398,7 +398,7 @@ func canaryCmd() *cobra.Command {
 				var in struct {
 					Email string `json:"email"`
 				}
-				if err := readStdinJSON(&in, `aba canary on --email you@example.com`); err != nil {
+				if err := readStdinJSON(&in, `vexward canary on --email you@example.com`); err != nil {
 					return err
 				}
 				email = in.Email
@@ -426,7 +426,7 @@ func canaryCmd() *cobra.Command {
 				fmt.Println(ui.Warn.Render("!") + " " + ui.Plain.Render(err.Error()))
 			}
 			if made > 0 {
-				fmt.Println(ui.Dim.Render("Baits planted from now on carry them (`aba bait remove` and `aba bait add` plant one again)."))
+				fmt.Println(ui.Dim.Render("Baits planted from now on carry them (`vexward bait remove` and `vexward bait add` plant one again)."))
 			}
 			return install.Reload()
 		},
@@ -458,7 +458,7 @@ func recentCmd() *cobra.Command {
 				if cfg.CleanRecent {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println("Keeping baits out of Recent files is " + state + ".  " + ui.Hint("Change:", "aba recent on|off"))
+				fmt.Println("Keeping baits out of Recent files is " + state + ".  " + ui.Hint("Change:", "vexward recent on|off"))
 				return nil
 			}
 			switch strings.ToLower(args[0]) {
@@ -467,7 +467,7 @@ func recentCmd() *cobra.Command {
 			case "off":
 				cfg.CleanRecent = false
 			default:
-				return exitf("use `aba recent on` or `aba recent off`")
+				return exitf("use `vexward recent on` or `vexward recent off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -503,7 +503,7 @@ func hideBaitsCmd() *cobra.Command {
 					on, state = "on", ui.Good.Render("on")
 				}
 				setDetails(map[string]any{"value": on})
-				fmt.Println("Hiding the bait documents in Explorer is " + state + ".  " + ui.Hint("Change:", "aba hide-baits on|off"))
+				fmt.Println("Hiding the bait documents in Explorer is " + state + ".  " + ui.Hint("Change:", "vexward hide-baits on|off"))
 				return nil
 			}
 			switch strings.ToLower(args[0]) {
@@ -512,7 +512,7 @@ func hideBaitsCmd() *cobra.Command {
 			case "off":
 				cfg.HideBaits = false
 			default:
-				return exitf("use `aba hide-baits on` or `aba hide-baits off`")
+				return exitf("use `vexward hide-baits on` or `vexward hide-baits off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -562,7 +562,7 @@ func actionList() string {
 
 // ---- what --json gives programs ----
 
-// DoctorCheck is one line of `aba doctor`.
+// DoctorCheck is one line of `vexward doctor`.
 type DoctorCheck struct {
 	Level  string `json:"level"` // ok | note | warning | problem
 	Name   string `json:"name"`
@@ -607,7 +607,7 @@ func ruleDetails(rules []config.IgnoreRule, names map[string]string) []RuleDetai
 	return out
 }
 
-// SuggestionDetail is one program `aba learn` offers to trust.
+// SuggestionDetail is one program `vexward learn` offers to trust.
 type SuggestionDetail struct {
 	ID          string            `json:"id"`
 	Rule        config.IgnoreRule `json:"rule"`

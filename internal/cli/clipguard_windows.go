@@ -33,7 +33,7 @@ import (
 //	     {"test": {...}}     how a bait asked for went, if nothing was caught (clipbait.TestResult)
 //	     {"log": "..."}      for the service's log
 //	in:  done                the service has dealt with the last finding
-//	     bait                put a bait out now (`aba clipboard test`)
+//	     bait                put a bait out now (`vexward clipboard test`)
 //
 // It ends when its input closes (the service stopped, or the bait was
 // switched off), putting the clipboard back first if a bait is out.
@@ -201,7 +201,7 @@ func runClipGuard(in io.Reader, out io.Writer, t clipGuardTiming) error {
 	}
 }
 
-// clipboardTestFailed says why `aba clipboard test` caught nothing, in the
+// clipboardTestFailed says why `vexward clipboard test` caught nothing, in the
 // guard's own words, and what to do about it.
 func clipboardTestFailed(r *clipbait.TestResult) error {
 	bad := func(s string) { fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render(s)) }
@@ -235,18 +235,18 @@ func clipboardTestFailed(r *clipbait.TestResult) error {
 	return exitf("test failed")
 }
 
-// runClipboardTest is `aba clipboard test`: a harmless fake clipper, and a
-// bait put out right away, the way `aba test` works for file baits.
+// runClipboardTest is `vexward clipboard test`: a harmless fake clipper, and a
+// bait put out right away, the way `vexward test` works for file baits.
 func runClipboardTest() error {
 	if s, _ := svcctl.Status(); s != svcctl.Running {
-		return exitf("the service isn't running (%s); try `aba doctor --fix`", s)
+		return exitf("the service isn't running (%s); try `vexward doctor --fix`", s)
 	}
 	cfg, err := mustConfig()
 	if err != nil {
 		return err
 	}
 	if !cfg.ClipboardBait {
-		return exitf("the clipboard bait is off: switch it on with `aba clipboard on`")
+		return exitf("the clipboard bait is off: switch it on with `vexward clipboard on`")
 	}
 	self, _ := os.Executable()
 	b, err := os.ReadFile(self)
@@ -317,6 +317,6 @@ func runClipboardTest() error {
 		fmt.Printf(" %s %s %s\n", ui.Good.Bold(true).Render(ui.IconOK), ui.Plain.Render(fmt.Sprintf("%-11s", r[0])), r[1])
 	}
 	fmt.Println("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") +
-		ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]))
+		ui.Code.Render("vexward alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]))
 	return nil
 }

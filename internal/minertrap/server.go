@@ -334,7 +334,7 @@ func (t *Trap) recentNames() []string {
 // HTTP (over HTTPS it first warns about the certificate, which is right: it
 // isn't the pool's).
 const blockedPage = "This is a crypto-mining pool's address. VexWard's miner trap is on, so on this PC it leads to a fake pool.\n" +
-	"If you mine on purpose, turn the trap off: open a terminal as administrator and run  aba miners off\n"
+	"If you mine on purpose, turn the trap off: open a terminal as administrator and run  vexward miners off\n"
 
 func (t *Trap) serve(c net.Conn) {
 	ap, _ := netip.ParseAddrPort(c.RemoteAddr().String())

@@ -103,7 +103,7 @@ func TestAlias(t *testing.T) {
 }
 
 // What happened to a file before it became a bait (its own program writing
-// it, just before `aba bait add --file`) isn't reported when eslogger tells
+// it, just before `vexward bait add --file`) isn't reported when eslogger tells
 // of it a moment later; what happens after is.
 func TestBeforeItWasABait(t *testing.T) {
 	bait := "/Users/a/Library/Application Support/Exodus/exodus.wallet/seed.seco"

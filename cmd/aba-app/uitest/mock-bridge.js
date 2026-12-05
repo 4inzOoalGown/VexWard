@@ -216,7 +216,7 @@
       case 'netshield-forget': await wait(300); NS.recent = []; return { ok: true, message: 'The list of recently blocked sites is cleared.' };
       case 'miners-test': await wait(2500); return { ok: true, message: 'VexWard caught the fake miner at its fake pool.' };
       case 'clipboard-key': await wait(300); if (!/^(bc1|[13]|0x|T)[A-Za-z0-9]{20,}$/.test(id)) return { ok: false, message: `${id} isn't an address VexWard put out as a bait.` }; return { ok: true, message: 'Shown in a window of its own.' };
-      // ransomware undo: the plan is a real `aba undo preview --json` (testdata/undo-plan.json)
+      // ransomware undo: the plan is a real `vexward undo preview --json` (testdata/undo-plan.json)
       case 'undo': { await wait(600); if (arg !== 'on' && arg !== 'off') break; const u = settings.undo; u.on = arg === 'on'; snap.traps.undo.on = u.on;
         if (u.on) { u.copies = Math.max(1, u.copies); u.newest = u.newest || snap.now; u.oldest = u.oldest || snap.now; }
         return { ok: true, message: u.on ? 'Ransomware undo on. Copy taken.' : "Ransomware undo off: no new copies; VexWard's copies stay until they age out" }; }

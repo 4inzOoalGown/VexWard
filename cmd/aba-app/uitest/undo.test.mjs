@@ -1,5 +1,5 @@
 // UI tests for ransomware undo (docs/ransomware-undo.md): Settings › Undo,
-// and the report's "Undo the damage" (the plan is a real `aba undo preview`
+// and the report's "Undo the damage" (the plan is a real `vexward undo preview`
 // from the Windows lab, testdata/undo-plan.json). Same rules as ui.test.mjs:
 // the real page, the app's CSP, the mock bridge; any console error, CSP
 // violation, dialog or request leaving the app fails.

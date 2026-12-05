@@ -50,7 +50,7 @@ func script() string {
 // in, every hour, and when VexWard's service stops unexpectedly, with Windows'
 // own script host, so it works even if VexWard's programs are gone. It only
 // reads the service's state and shows a message: it changes nothing.
-// Made by VexWard's setup; ` + "`aba uninstall`" + ` removes it. (Task version ` + fmt.Sprint(taskVersion) + `.)
+// Made by VexWard's setup; ` + "`vexward uninstall`" + ` removes it. (Task version ` + fmt.Sprint(taskVersion) + `.)
 var SERVICE = ` + jsString(paths.ServiceName) + `;
 var NAME = ` + jsString(paths.ServiceDisplayName) + `;
 var PROGRAM = ` + jsString(paths.InstalledService()) + `;
@@ -99,7 +99,7 @@ func taskXML() string {
 <Task version="1.3" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
     <Author>VexWard</Author>
-    <Description>` + esc.Replace("Tells you when VexWard (its service, "+paths.ServiceDisplayName+") isn't running. Runs Windows' own script host as you, at sign-in and every hour; it changes nothing. Made by VexWard's setup; `aba uninstall` removes it.") + `</Description>
+    <Description>` + esc.Replace("Tells you when VexWard (its service, "+paths.ServiceDisplayName+") isn't running. Runs Windows' own script host as you, at sign-in and every hour; it changes nothing. Made by VexWard's setup; `vexward uninstall` removes it.") + `</Description>
     <URI>\` + esc.Replace(Name) + `</URI>
   </RegistrationInfo>
   <Triggers>

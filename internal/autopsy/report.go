@@ -1,7 +1,7 @@
 package autopsy
 
 // The report in words: the short form for a notification, the full form
-// for `aba autopsy` and the full report page (package report), which both
+// for `vexward autopsy` and the full report page (package report), which both
 // show exactly these sections.
 
 import (
@@ -239,7 +239,7 @@ func Render(a *alerts.Alert) []Section {
 		if ap.MemoryImage {
 			ev = append(ev, "It includes a copy of the program's memory, which holds whatever it collected: maybe your own passwords and cookies. Keep it to yourself.")
 		}
-		ev = append(ev, "To share what's safe to share: aba export-ioc "+a.ID)
+		ev = append(ev, "To share what's safe to share: vexward export-ioc "+a.ID)
 	}
 	add(SecEvidence, "Evidence", ev...)
 	add(SecNotes, "Notes", ap.Notes...)
@@ -385,7 +385,7 @@ func kindWord(kind string) string {
 
 // reportHints say how the stealer's own mailbox can be shut down, when it
 // was sending to a Discord webhook or a Telegram bot: by the person, from
-// here (`aba ioc`), or by the company that runs it.
+// here (`vexward ioc`), or by the company that runs it.
 func reportHints(a *alerts.Alert) []string {
 	ap := a.Autopsy
 	var out []string
@@ -399,12 +399,12 @@ func reportHints(a *alerts.Alert) []string {
 			if len(out) >= 4 {
 				continue
 			}
-			out = append(out, fmt.Sprintf("The Discord webhook is the stealer's own mailbox, not yours. Shut it down (Discord lets whoever has its address delete it; nothing of yours is sent): aba ioc webhook-delete %s %d. Or report it to Discord's Trust & Safety (dis.gd/request).", id, i+1))
+			out = append(out, fmt.Sprintf("The Discord webhook is the stealer's own mailbox, not yours. Shut it down (Discord lets whoever has its address delete it; nothing of yours is sent): vexward ioc webhook-delete %s %d. Or report it to Discord's Trust & Safety (dis.gd/request).", id, i+1))
 		case KindTelegram:
 			if len(out) >= 4 {
 				continue
 			}
-			out = append(out, fmt.Sprintf("The Telegram bot is the stealer's own, not yours. Only Telegram can shut it down: aba ioc bot-report %s %d writes the report to send to %s.", id, i+1, "abuse@telegram.org"))
+			out = append(out, fmt.Sprintf("The Telegram bot is the stealer's own, not yours. Only Telegram can shut it down: vexward ioc bot-report %s %d writes the report to send to %s.", id, i+1, "abuse@telegram.org"))
 		}
 	}
 	return out

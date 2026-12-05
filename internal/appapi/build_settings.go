@@ -11,7 +11,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/trust"
 )
 
-// The rest of `aba configure`, the bait catalog and the trusted programs
+// The rest of `vexward configure`, the bait catalog and the trusted programs
 // (see PARITY.md).
 
 func actionIDs(acts []config.Action) []string {

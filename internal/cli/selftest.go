@@ -14,7 +14,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 )
 
-// runSelfTest is the weekly self-test (`aba test --self-test`, which the
+// runSelfTest is the weekly self-test (`vexward test --self-test`, which the
 // service starts): the safe test's harmless fake stealer reads a bait, with
 // nobody told (no popup, no phone: engine.TestRequest.Quiet). What came of
 // it goes on record (State.SelfTest) for the weekly summary; its alert is

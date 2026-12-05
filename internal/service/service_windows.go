@@ -66,7 +66,7 @@ func (h *handler) Execute(args []string, req <-chan svc.ChangeRequest, status ch
 	ctl := make(chan svcctl.Signal, 4)
 	go func() { done <- s.run(ctx, ctl) }()
 	// Report "running" only once bait access is actually being watched, so
-	// `aba install` returns when protection is live, not before.
+	// `vexward install` returns when protection is live, not before.
 	select {
 	case <-s.ready:
 	case err := <-done:

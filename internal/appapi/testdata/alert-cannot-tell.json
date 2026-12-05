@@ -257,9 +257,9 @@
           "Done: Froze it and 1 process(es) it started",
           "Done: Cut its internet",
           "To answer it, type one of these in a command window opened as administrator (or answer VexWard's first popup about it):",
-          "aba kill c41e  it's malware: end it (it stays cut off)",
-          "aba trust c41e  it's yours: undo everything and stop alerting about it",
-          "aba resume c41e  not sure: let it run again, without trusting it"
+          "vexward kill c41e  it's malware: end it (it stays cut off)",
+          "vexward trust c41e  it's yours: undo everything and stop alerting about it",
+          "vexward resume c41e  not sure: let it run again, without trusting it"
         ]
       },
       {

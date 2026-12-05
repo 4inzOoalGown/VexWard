@@ -25,9 +25,9 @@ func updateCmd() *cobra.Command {
 		Short: "Install the latest signed version",
 		Long: "Checks GitHub for a newer release. Updates are only installed if the release is signed\n" +
 			"with VexWard' release key and the download matches its signed checksum.\n" +
-			"Automatic updates can be turned on or off with `aba configure`.\n" +
-			"`aba update channel beta` also takes betas, a few days before everyone else.",
-		Example: "  aba update\n  aba update --check\n  aba update channel beta",
+			"Automatic updates can be turned on or off with `vexward configure`.\n" +
+			"`vexward update channel beta` also takes betas, a few days before everyone else.",
+		Example: "  vexward update\n  vexward update --check\n  vexward update channel beta",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !check {
 				if err := requireAdmin(); err != nil {
@@ -53,7 +53,7 @@ func updateCmd() *cobra.Command {
 				if cfg.AutoUpdate {
 					fmt.Println(ui.Dim.Render("Automatic updates are on."))
 				} else {
-					fmt.Println(ui.Dim.Render("Automatic updates are off. Turn them on with ") + ui.Code.Render("aba configure"))
+					fmt.Println(ui.Dim.Render("Automatic updates are off. Turn them on with ") + ui.Code.Render("vexward configure"))
 				}
 			}
 			setDetails(map[string]any{"current": Version, "latest": rel.Tag, "url": rel.HTMLURL, "channel": channel,
@@ -74,7 +74,7 @@ func updateCmd() *cobra.Command {
 			}
 			fmt.Printf("%s %s is available (you have %s)\n  %s\n", ui.Warn.Render(ui.IconArr), ui.Bold.Render(rel.Tag), Version, ui.Dim.Render(rel.HTMLURL))
 			if check {
-				fmt.Println(ui.Hint("Install it with", "aba update"))
+				fmt.Println(ui.Hint("Install it with", "vexward update"))
 				return nil
 			}
 			if !yesMode && ui.IsTTY() {
@@ -106,7 +106,7 @@ func updateCmd() *cobra.Command {
 						return "", err
 					}
 					oweAppNews(arrives)
-					log.Printf("update: %s -> %s (aba update)", Version, rel.Tag)
+					log.Printf("update: %s -> %s (vexward update)", Version, rel.Tag)
 					recordUpdated(Version, rel.Tag)
 					return "", nil
 				}},
@@ -190,7 +190,7 @@ func recordUpdated(from, to string) {
 	})
 }
 
-// updateAutoCmd switches automatic updates on or off (what `aba configure`
+// updateAutoCmd switches automatic updates on or off (what `vexward configure`
 // asks), without questions.
 func updateAutoCmd() *cobra.Command {
 	return &cobra.Command{
@@ -210,7 +210,7 @@ func updateAutoCmd() *cobra.Command {
 				if cfg.AutoUpdate {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println("Automatic updates are " + state + ".  " + ui.Hint("Change:", "aba update auto on|off"))
+				fmt.Println("Automatic updates are " + state + ".  " + ui.Hint("Change:", "vexward update auto on|off"))
 				return nil
 			}
 			switch strings.ToLower(args[0]) {
@@ -219,7 +219,7 @@ func updateAutoCmd() *cobra.Command {
 			case "off":
 				cfg.AutoUpdate = false
 			default:
-				return exitf("use `aba update auto on` or `aba update auto off`")
+				return exitf("use `vexward update auto on` or `vexward update auto off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -240,7 +240,7 @@ func updateChannelCmd() *cobra.Command {
 			"else, signed and checked exactly like releases. When the release comes out, it moves to it.\n" +
 			"Back on stable, a PC that runs a beta stays on it until a release at least as new is out:\n" +
 			"VexWard never installs an older version.",
-		Example: "  aba update channel\n  aba update channel beta\n  aba update channel stable",
+		Example: "  vexward update channel\n  vexward update channel beta\n  vexward update channel stable",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := requireAdmin(); err != nil {
@@ -257,12 +257,12 @@ func updateChannelCmd() *cobra.Command {
 				if cur == update.Beta {
 					word = "beta (new versions a few days early)"
 				}
-				fmt.Println("Update channel: " + ui.Bold.Render(word) + ".  " + ui.Hint("Change:", "aba update channel stable|beta"))
+				fmt.Println("Update channel: " + ui.Bold.Render(word) + ".  " + ui.Hint("Change:", "vexward update channel stable|beta"))
 				return nil
 			}
 			want := strings.ToLower(strings.TrimSpace(args[0]))
 			if want != update.Stable && want != update.Beta {
-				return exitf("use `aba update channel stable` or `aba update channel beta`")
+				return exitf("use `vexward update channel stable` or `vexward update channel beta`")
 			}
 			setDetails(map[string]any{"channel": want})
 			if want != cur {

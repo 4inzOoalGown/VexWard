@@ -328,7 +328,7 @@ func TestTheWholeStealerIsFrozen(t *testing.T) {
 	}
 	for _, pid := range []uint32{100, 90, 80, 110} {
 		if !hasPID(onRecord, pid) || !hasPID(f.held, pid) {
-			t.Errorf("pid %d must be on record and held (so `aba resume`/`kill` cover it): record=%v held=%v", pid, onRecord, f.held)
+			t.Errorf("pid %d must be on record and held (so `vexward resume`/`kill` cover it): record=%v held=%v", pid, onRecord, f.held)
 		}
 	}
 	if !strings.Contains(a.Actions[0].Detail, "loader.exe") {

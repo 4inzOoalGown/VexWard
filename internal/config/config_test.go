@@ -63,7 +63,7 @@ func TestTrayDefaults(t *testing.T) {
 // "Alert only" has no responses at all. Read back, its empty list must stay
 // empty: decoding it over the defaults merged Balanced's freeze + internet cut
 // for critical readers back in (lab 2026-11-30: Setup /PRESET=alert, and
-// `aba preset alert`, both still froze a stealer). A config that doesn't say
+// `vexward preset alert`, both still froze a stealer). A config that doesn't say
 // what to do at all keeps the default preset's responses.
 func TestAlertOnlyStaysAlertOnlyWhenRead(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.json")

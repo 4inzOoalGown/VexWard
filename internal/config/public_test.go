@@ -69,7 +69,7 @@ func TestPublicStatusGivesNothingAway(t *testing.T) {
 	if c2.Preset != "" || len(c2.Responses) != 0 || !c2.LearningUntil.IsZero() || len(s2.Baits) != 2 || healthy != 1 || len(s2.Frozen) != 1 || s2.Isolation == nil || s2.ServiceVersion != "v9.9.9" {
 		t.Fatalf("view: %+v %+v", c2, s2)
 	}
-	// The update channel is there for `aba update --check` without admin
+	// The update channel is there for `vexward update --check` without admin
 	// rights: always said, so an empty one means an older service.
 	if p.UpdateChannel != "stable" {
 		t.Errorf("channel %q", p.UpdateChannel)

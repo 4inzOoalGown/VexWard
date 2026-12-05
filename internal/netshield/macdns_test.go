@@ -237,7 +237,7 @@ func TestGuardFailsOpen(t *testing.T) {
 		t.Fatalf("why %q", why)
 	}
 
-	// Someone takes the key out (`aba netshield off` from the CLI).
+	// Someone takes the key out (`vexward netshield off` from the CLI).
 	g = startGuard(t, ok)
 	g.wait(t, "ready")
 	g.f.removed.Store(true)

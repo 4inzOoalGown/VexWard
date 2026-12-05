@@ -69,7 +69,7 @@ func AppOffFile() string { return filepath.Join(SupportDir(), AppOffName) }
 func InstallDir() string { return filepath.Join(AppBundle(), "Contents", "MacOS") }
 
 // DataDir holds config, state, alerts and the log. Only root can read them:
-// they list every bait and every program you trusted. What `aba` shows
+// they list every bait and every program you trusted. What `vexward` shows
 // without root comes from PublicStatusFile.
 func DataDir() string { return filepath.Join(SupportDir(), "Data") }
 

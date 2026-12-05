@@ -9,7 +9,7 @@ import (
 )
 
 // Status is ransomware undo at a glance, from ABA's files alone (no call to
-// the system): for `aba undo`, the app, doctor and the health list.
+// the system): for `vexward undo`, the app, doctor and the health list.
 type Status struct {
 	Supported  bool              `json:"supported"`
 	Why        string            `json:"why,omitempty"` // why it isn't supported

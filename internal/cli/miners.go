@@ -42,10 +42,10 @@ func minersCmd() *cobra.Command {
 				if cfg.MinerTrap {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println("The miner trap is " + state + ".  " + ui.Hint("Change:", "aba miners on|off"))
+				fmt.Println("The miner trap is " + state + ".  " + ui.Hint("Change:", "vexward miners on|off"))
 				if cfg.MinerTrap {
 					if list, err := minertrap.LoadPools(); err != nil {
-						fmt.Println(ui.Warn.Render(fmt.Sprintf("%v.", err)) + ui.Dim.Render(" See `aba doctor`."))
+						fmt.Println(ui.Warn.Render(fmt.Sprintf("%v.", err)) + ui.Dim.Render(" See `vexward doctor`."))
 					} else {
 						fmt.Println(ui.Dim.Render(fmt.Sprintf("%d mining pools' names lead to VexWard's fake pool on this %s.", len(list), platform.PC)))
 					}
@@ -58,7 +58,7 @@ func minersCmd() *cobra.Command {
 			case "off":
 				cfg.MinerTrap = false
 			default:
-				return exitf("use `aba miners on` or `aba miners off`")
+				return exitf("use `vexward miners on` or `vexward miners off`")
 			}
 			if err := config.SaveConfig(cfg); err != nil {
 				return err
@@ -71,7 +71,7 @@ func minersCmd() *cobra.Command {
 				}
 				fmt.Println(ui.Good.Render(ui.IconOK) + " Miner trap off" + ui.Dim.Render(": mining pools' names work normally again"))
 			} else {
-				fmt.Println(ui.Good.Render(ui.IconOK) + " Miner trap on" + ui.Dim.Render(".  Watch it work: ") + ui.Code.Render("aba miners test"))
+				fmt.Println(ui.Good.Render(ui.IconOK) + " Miner trap on" + ui.Dim.Render(".  Watch it work: ") + ui.Code.Render("vexward miners test"))
 			}
 			return install.Reload()
 		},

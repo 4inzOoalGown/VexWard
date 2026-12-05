@@ -201,10 +201,10 @@ func TestWriteNew(t *testing.T) {
 func TestDetails(t *testing.T) {
 	d := doctorDetails(true, []string{"Restarted the service"}, []doctor.Result{
 		{Level: doctor.OK, Name: "Service", Detail: "running"},
-		{Level: doctor.Problem, Name: "Baits", Detail: "2 missing", Fix: "aba doctor --fix"},
+		{Level: doctor.Problem, Name: "Baits", Detail: "2 missing", Fix: "vexward doctor --fix"},
 	})
 	b, _ := json.Marshal(d)
-	want := `{"checks":[{"level":"ok","name":"Service","detail":"running"},{"level":"problem","name":"Baits","detail":"2 missing","fix":"aba doctor --fix"}],"fixed":["Restarted the service"]}`
+	want := `{"checks":[{"level":"ok","name":"Service","detail":"running"},{"level":"problem","name":"Baits","detail":"2 missing","fix":"vexward doctor --fix"}],"fixed":["Restarted the service"]}`
 	if string(b) != want {
 		t.Fatalf("got  %s\nwant %s", b, want)
 	}

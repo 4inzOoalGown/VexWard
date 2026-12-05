@@ -135,7 +135,7 @@ func TestRepairAndRemoveDontFollowALaterJunction(t *testing.T) {
 	}
 }
 
-// A file you make a bait is read (kept for `aba bait show`) only if it's
+// A file you make a bait is read (kept for `vexward bait show`) only if it's
 // yours and has no other name: not a hard link to an admin-only file.
 func TestAdoptOnlyYourOwnFiles(t *testing.T) {
 	u, outside := guardSetup(t)

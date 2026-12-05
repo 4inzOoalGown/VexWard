@@ -201,7 +201,7 @@ type IgnoreRule struct {
 	// Tricks: the rule also covers reads that look like evasion (an open that
 	// refuses to be paused, a read through a hard link), for the rare backup or
 	// security tool that really works that way. Only an administrator's
-	// `aba ignore add --allow-tricks` sets it; trusting an alert never does.
+	// `vexward ignore add --allow-tricks` sets it; trusting an alert never does.
 	Tricks bool   `json:"tricks,omitempty"`
 	Note   string `json:"note,omitempty"`
 }
@@ -219,9 +219,9 @@ func (r IgnoreRule) CoversBait(id string) bool {
 	return false
 }
 
-// ID names the rule for `aba ignore remove <id>` and the app: the first 12
+// ID names the rule for `vexward ignore remove <id>` and the app: the first 12
 // hex digits of a hash of everything it matches on (not its note). Unlike
-// the number `aba ignore list` shows, it can't come to mean another rule
+// the number `vexward ignore list` shows, it can't come to mean another rule
 // when one before it is removed.
 func (r IgnoreRule) ID() string {
 	bs := make([]string, len(r.Baits))
@@ -357,7 +357,7 @@ func (c *Config) Sound() string {
 // Version 6 added NetShield, which setup asks about the same way.
 // Version 7 added ransomware undo, which setup asked about the same way
 // until 2026-12-01; since then nothing asks (it's turned on in Settings ›
-// Undo or with `aba undo on`), and the version stays 7.
+// Undo or with `vexward undo on`), and the version stays 7.
 const CurrentConfigVersion = 7
 
 // NetShieldAskedSince is the config version from which setup has asked
@@ -559,7 +559,7 @@ func loadConfigFrom(path string) (*Config, error) {
 
 func SaveConfig(c *Config) error { return writeJSONAtomic(paths.ConfigFile(), c) }
 
-var ErrNotInstalled = errors.New("VexWard is not installed (run `aba install`)")
+var ErrNotInstalled = errors.New("VexWard is not installed (run `vexward install`)")
 
 // writeJSONAtomic writes v to path via a temp file + rename so readers never
 // see a half-written file.

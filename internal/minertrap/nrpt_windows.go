@@ -38,7 +38,7 @@ const (
 	// NRPT rules keeps each one short, and so does ABA.
 	perRule = 50
 
-	ruleComment = "VexWard: miner trap. Sends the names of crypto-mining pools to VexWard's fake pool on this PC. Removed by `aba miners off` and `aba uninstall`."
+	ruleComment = "VexWard: miner trap. Sends the names of crypto-mining pools to VexWard's fake pool on this PC. Removed by `vexward miners off` and `vexward uninstall`."
 )
 
 func ruleName(i int) string { return fmt.Sprintf("%s0000%02X}", rulePrefix, i+1) }
@@ -98,7 +98,7 @@ func Remove() (removed int, err error) {
 	return n1 + n2, errors.Join(err1, err2)
 }
 
-// Installed counts the trap's rules in place (for `aba doctor`).
+// Installed counts the trap's rules in place (for `vexward doctor`).
 func Installed() (int, error) {
 	n, err := countAt(registry.LOCAL_MACHINE, nrptLocal)
 	if err != nil {

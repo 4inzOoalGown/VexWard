@@ -196,7 +196,20 @@ func migrateLegacy() (string, error) {
 
 const envKey = `SYSTEM\CurrentControlSet\Control\Session Manager\Environment`
 
-func AddToPath(dir string) error      { return editPath(dir, true) }
+func AddToPath(dir string) error {
+	return errors.Join(editPath(dir, true), AddAlias(dir))
+}
+
+// AddAlias puts vexward.exe next to aba.exe: a copy, which VexWard knows as
+// itself by its hash, like famsvc.exe.
+func AddAlias(dir string) error {
+	src, dst := filepath.Join(dir, paths.CLIExe), filepath.Join(dir, paths.AliasName+".exe")
+	if sameContent(src, dst) {
+		return nil
+	}
+	return CopyFile(src, dst)
+}
+
 func RemoveFromPath(dir string) error { return editPath(dir, false) }
 
 func editPath(dir string, add bool) error {

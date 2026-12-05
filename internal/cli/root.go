@@ -14,6 +14,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 	"github.com/vulnix0x4/a-better-antivirus/internal/install"
 	"github.com/vulnix0x4/a-better-antivirus/internal/netshield"
+	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/service"
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 )
@@ -50,7 +51,7 @@ func Execute() int {
 
 func newRoot() *cobra.Command {
 	root := &cobra.Command{
-		Use:   "aba",
+		Use:   paths.AliasName,
 		Short: "It's not an antivirus. It's a better one.",
 		Long: "VexWard plants fake passwords, wallets and app data that honest software has no reason to read.\n" +
 			"When something touches them, it freezes the reader, cuts its internet and alerts you.\n\n" +
@@ -115,14 +116,14 @@ func newRoot() *cobra.Command {
 func welcome() error {
 	fmt.Print(renderWelcome())
 	if !ui.IsTTY() {
-		fmt.Println("\n" + ui.Hint(" Install with", "aba install"))
+		fmt.Println("\n" + ui.Hint(" Install with", "vexward install"))
 		return nil
 	}
 	fmt.Println()
 	ok := true
-	if err := huh.NewConfirm().Title("Set it up now?").Description("Takes about a minute. You can change everything later with aba configure.").
+	if err := huh.NewConfirm().Title("Set it up now?").Description("Takes about a minute. You can change everything later with vexward configure.").
 		Affirmative("Set it up").Negative("Not now").Value(&ok).WithTheme(theme()).Run(); err != nil || !ok {
-		fmt.Println(ui.Hint(" Whenever you're ready:", "aba install"))
+		fmt.Println(ui.Hint(" Whenever you're ready:", "vexward install"))
 		return nil
 	}
 	return runInstall(false, installFlags{})
@@ -142,7 +143,7 @@ func renderWelcome() string {
 	return b.String()
 }
 
-// rootHelp is `aba --help`: the commands people actually use, grouped and aligned.
+// rootHelp is `vexward --help`: the commands people actually use, grouped and aligned.
 func rootHelp(root *cobra.Command) string {
 	var b strings.Builder
 	b.WriteString("\n" + ui.Banner(ui.Tagline) + "\n\n")
@@ -153,7 +154,7 @@ func rootHelp(root *cobra.Command) string {
 	w := 0
 	for _, c := range root.Commands() {
 		if !c.Hidden && c.GroupID != "" {
-			w = max(w, lipgloss.Width("aba "+c.Use))
+			w = max(w, lipgloss.Width(paths.AliasName+" "+c.Use))
 		}
 	}
 	for _, g := range root.Groups() {
@@ -163,7 +164,7 @@ func rootHelp(root *cobra.Command) string {
 			if c.GroupID != g.ID || c.Hidden {
 				continue
 			}
-			rows = append(rows, row{"aba " + c.Name(), strings.TrimPrefix(c.Use, c.Name()), c.Short})
+			rows = append(rows, row{paths.AliasName + " " + c.Name(), strings.TrimPrefix(c.Use, c.Name()), c.Short})
 		}
 		b.WriteString("\n " + ui.Section.Render(g.Title) + "\n")
 		for _, r := range rows {
@@ -171,7 +172,7 @@ func rootHelp(root *cobra.Command) string {
 			b.WriteString("   " + ui.Code.Render(r.name) + ui.Fainter.Render(r.args) + pad + "   " + ui.Dim.Render(r.short) + "\n")
 		}
 	}
-	b.WriteString("\n " + ui.Hint("Run", "aba") + ui.Dim.Render(" on its own for the live dashboard, and ") + ui.Code.Render("aba <command> --help") + ui.Dim.Render(" for details.") + "\n\n")
+	b.WriteString("\n " + ui.Hint("Run", paths.AliasName) + ui.Dim.Render(" on its own for the live dashboard, and ") + ui.Code.Render("vexward <command> --help") + ui.Dim.Render(" for details.") + "\n\n")
 	return b.String()
 }
 

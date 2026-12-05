@@ -21,7 +21,7 @@ type rect struct{ Left, Top, Right, Bottom int32 }
 // process's desktop that someone can see: shown, and either minimized to the
 // taskbar or with some part on a screen. (Windows on another desktop, or
 // placed far off every screen, don't count.) It must run in the person's
-// session: see the hidden `aba window-check`, which the service runs there.
+// session: see the hidden `vexward window-check`, which the service runs there.
 func VisibleWindows(pids []uint32) (int, error) {
 	want := map[uint32]bool{}
 	for _, p := range pids {

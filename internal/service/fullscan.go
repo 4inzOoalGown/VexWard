@@ -17,7 +17,7 @@ var fullScanning atomic.Bool
 
 // fullScanCheck starts the monthly full scan when it's due (package
 // fullscan). What it found goes to the phone at once; the weekly summary
-// and `aba full-scan` say how it went either way.
+// and `vexward full-scan` say how it went either way.
 func (s *server) fullScanCheck(ctx context.Context) {
 	s.mu.Lock()
 	cfg := s.cfg

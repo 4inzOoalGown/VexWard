@@ -3,7 +3,7 @@
 // scanner the system has to look at everything once a month, Microsoft
 // Defender on Windows and ClamAV on Linux where it's installed, and keeps
 // what it found (config.State.FullScan) for the weekly summary, the phone
-// and `aba full-scan`. macOS has no scanner a program can start this way
+// and `vexward full-scan`. macOS has no scanner a program can start this way
 // (XProtect checks files as they're opened).
 package fullscan
 

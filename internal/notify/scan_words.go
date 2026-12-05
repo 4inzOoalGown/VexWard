@@ -23,7 +23,7 @@ func FullScanFoundIn(lang string, st config.FullScanState, pc string) (title, bo
 		}
 		b.WriteString("\n")
 		if st.Scanner == "ClamAV" {
-			b.WriteString(tr("ClamAV only reports: the files are where they were. `sudo aba full-scan` on the %s lists them.", tr(pc)))
+			b.WriteString(tr("ClamAV only reports: the files are where they were. `sudo vexward full-scan` on the %s lists them.", tr(pc)))
 		} else {
 			b.WriteString(tr("Microsoft Defender has dealt with it as it's set up to: Windows Security › Protection history on the %s says what it did.", tr(pc)))
 		}
@@ -47,7 +47,7 @@ func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body
 		}
 		b.WriteString("\n")
 		if sc.Scanner == "ClamAV" {
-			b.WriteString(tr("ClamAV only reports: the files are where they were. `sudo aba full-scan` on the %s lists them.", tr(pc)))
+			b.WriteString(tr("ClamAV only reports: the files are where they were. `sudo vexward full-scan` on the %s lists them.", tr(pc)))
 		} else {
 			b.WriteString(tr("Microsoft Defender has dealt with it as it's set up to: Windows Security › Protection history on the %s says what it did.", tr(pc)))
 		}
@@ -61,7 +61,7 @@ func CatchScanFoundIn(lang, exe string, sc *alerts.Scan, pc string) (title, body
 func SelfTestMissedIn(lang, pc string) (title, body string) {
 	inLang(lang, func() {
 		title = titled(tr("VexWard missed its weekly self-test"))
-		body = tr("A harmless fake stealer read one of VexWard's baits on this %s, and VexWard didn't react. Run `aba doctor` there to find out why.", tr(pc))
+		body = tr("A harmless fake stealer read one of VexWard's baits on this %s, and VexWard didn't react. Run `vexward doctor` there to find out why.", tr(pc))
 	})
 	return title, body
 }

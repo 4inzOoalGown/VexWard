@@ -30,7 +30,7 @@ func listsDir() string { return filepath.Join(Dir(), "lists") }
 // IndexFile records, per source, the copy in use and the last try.
 func IndexFile() string { return filepath.Join(Dir(), "lists.json") }
 
-// ForgetFile asks the service to forget the recent blocks (`aba netshield
+// ForgetFile asks the service to forget the recent blocks (`vexward netshield
 // forget`).
 func ForgetFile() string { return filepath.Join(Dir(), "forget-recent") }
 
@@ -85,7 +85,7 @@ func writeFile(path string, b []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	// A temp file of its own: the service and `aba netshield update` may
+	// A temp file of its own: the service and `vexward netshield update` may
 	// write the same list at once (the last rename wins, whole).
 	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.part")
 	if err != nil {
@@ -163,7 +163,7 @@ func LoadList(id string) ([]uint64, error) {
 }
 
 // RemoveLists deletes every list, the counters and the recent blocks
-// (uninstall, and `aba netshield off --forget`).
+// (uninstall, and `vexward netshield off --forget`).
 func RemoveLists() error { return os.RemoveAll(Dir()) }
 
 // ---- fetching ----

@@ -6,7 +6,7 @@ Thanks for helping make stealers' lives harder. Bug reports, new bait ideas and 
 
 - **Security issues:** privately, see [SECURITY.md](SECURITY.md). Not in public issues.
 - **Bugs:** use the [bug report form](https://github.com/4inzOoalGown/VexWard/issues/new?template=bug_report.yml).
-  It asks for `aba --version`, your system, what you expected and what happened, and `aba doctor --json`.
+  It asks for `vexward --version`, your system, what you expected and what happened, and `vexward doctor --json`.
 - **False positives:** use the [false positive form](https://github.com/4inzOoalGown/VexWard/issues/new?template=false_positive.yml):
   which program tripped which bait, and whether it's a well-known app. These usually become a built-in rule.
 - **New baits:** tell us which stealer families look where. Links to public malware analyses are perfect.
@@ -93,7 +93,7 @@ system has to provide:
 | `baits` | The `Catalog` (where each app keeps its data there), making a planted file look used, a tripwire on the file if the system needs one, and `asOwner`: planting in the user's folders without an administrator's rights being led elsewhere |
 | `paths`, `config` | Where ABA lives and how names compare; encrypting the secrets, closing the data folder to non-admins, the state lock |
 | `svcctl`, `install`, `doctor` | Registering, starting and signalling the service; the install steps and user lookup that differ; the system's own health check |
-| `session`, `notify`, `cli` | Showing a popup to whoever is logged in; asking for administrator rights; the fake stealer of `aba test` |
+| `session`, `notify`, `cli` | Showing a popup to whoever is logged in; asking for administrator rights; the fake stealer of `vexward test` |
 | `update` | `sumsName`: the signed checksum list of this system's release files |
 | `words_<os>.go` | In `cli`, `engine`, `trust`, `doctor`, `provenance`, `platform`: the words for how the system does things ("Windows' own file auditing", "signed by", "PC"). A new system starts from a copy of the Windows file |
 
@@ -113,7 +113,7 @@ GOOS=darwin go vet ./...
 
 - Keep the SYSTEM service boring and safe: never act on system processes or on ABA itself, never trust paths
   or data a non-admin user can write, and fail closed.
-- Anything that changes the system's settings must be undone by `aba uninstall`.
+- Anything that changes the system's settings must be undone by `vexward uninstall`.
 - User-facing text: plain words, short sentences, say what happened and what to do next.
 - Add a test for anything that decides whether something is malicious.
 

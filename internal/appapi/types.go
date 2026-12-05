@@ -282,7 +282,7 @@ type HistoryCounts struct {
 // AlertRow is an alert in a list.
 type AlertRow struct {
 	ID       string    `json:"id"`
-	ShortID  string    `json:"shortId"` // what `aba kill` takes
+	ShortID  string    `json:"shortId"` // what `vexward kill` takes
 	Time     time.Time `json:"time"`
 	Category string    `json:"category"` // see Category*
 	Tier     string    `json:"tier"`     // info | warn | critical
@@ -313,7 +313,7 @@ const (
 	// in a browser's install folder).
 	CategoryDefender = "defender"
 	CategoryBait     = "bait" // a bait went missing, lost its tripwire, was retired
-	CategoryTest     = "test" // `aba test`
+	CategoryTest     = "test" // `vexward test`
 )
 
 // How an alert ended (or stands).
@@ -667,7 +667,7 @@ type Report struct {
 	Notes    []string `json:"notes"` // what couldn't be looked at
 
 	// Sections are the whole report as text, section by section (what
-	// `aba autopsy` prints): for "Copy", and for anything above the page
+	// `vexward autopsy` prints): for "Copy", and for anything above the page
 	// doesn't lay out.
 	Sections []Section `json:"sections"`
 }
@@ -892,7 +892,7 @@ type Settings struct {
 	Learning  bool           `json:"learning"`
 	Absent    []string       `json:"absent"`
 
-	// The rest of `aba configure` (PARITY.md).
+	// The rest of `vexward configure` (PARITY.md).
 
 	// LearningUntil is when learning mode ends (absent when it's off);
 	// LearningMatters: it changes anything with these responses (only when
@@ -1028,7 +1028,7 @@ type PhoneEmail struct {
 // ---- Bait catalog ----
 
 // Catalog is every bait ABA knows, whether it fits this PC and which are
-// planted: the "Add a bait" list (`aba bait catalog`).
+// planted: the "Add a bait" list (`vexward bait catalog`).
 type Catalog struct {
 	Schema     int           `json:"schema"`
 	Categories []string      `json:"categories"` // in order
@@ -1060,8 +1060,8 @@ type CatalogItem struct {
 
 // ---- Trusted programs ----
 
-// Trusted is the programs ABA leaves alone (`aba ignore list`), the ones
-// it suggests trusting (`aba learn`), and learning mode.
+// Trusted is the programs ABA leaves alone (`vexward ignore list`), the ones
+// it suggests trusting (`vexward learn`), and learning mode.
 type Trusted struct {
 	Schema      int               `json:"schema"`
 	Rules       []TrustRule       `json:"rules"`
@@ -1082,7 +1082,7 @@ type TrustRule struct {
 	Baits       []BaitRef `json:"baits"` // empty: every bait
 	Tricks      bool      `json:"tricks"`
 	Note        string    `json:"note,omitempty"`
-	Says        string    `json:"says"` // in plain words, as `aba ignore list` says it
+	Says        string    `json:"says"` // in plain words, as `vexward ignore list` says it
 }
 
 // BaitRef names a bait.

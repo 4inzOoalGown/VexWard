@@ -199,7 +199,7 @@ func (s *Server) Serve(ctx context.Context, ln *net.UnixListener) error {
 // How many connections may be open at once: anyone may connect, so each
 // account has a few of its own and none can use up root's or the app's.
 const (
-	rootSlots    = 8  // root: `aba app grant`
+	rootSlots    = 8  // root: `vexward app grant`
 	grantedSlots = 16 // the app
 	otherSlots   = 16 // everyone else, together…
 	perUIDSlots  = 4  // …and each account on its own

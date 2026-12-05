@@ -42,7 +42,7 @@ is a vulnerability:
 - Releases are built by GitHub Actions from a tagged commit ([release.yml](.github/workflows/release.yml)).
 - Every release ships `SHA256SUMS.txt` and `SHA256SUMS.txt.sig`: an ed25519 signature over the checksum list,
   made with the release key. The public key is compiled into VexWard ([internal/update](internal/update/update.go)).
-- The auto-updater (and `aba update`) only installs a release whose signature verifies and whose `.exe` matches
+- The auto-updater (and `vexward update`) only installs a release whose signature verifies and whose `.exe` matches
   the signed hash. It refuses downgrades, drafts, pre-releases (except betas, on a PC switched to the beta channel)
   and downloads from anywhere but GitHub, and rolls back if the new version fails to start.
 - Betas (`vX.Y.Z-beta.N`) are built by the same workflow and signed with the same key, and go through the same

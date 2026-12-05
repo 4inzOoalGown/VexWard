@@ -235,7 +235,7 @@ func Details(a *alerts.Alert) string {
 		}
 	}
 	if a.Learning {
-		fmt.Fprintln(&b, "\nLearning mode: nothing was blocked. Review with `aba learn`.")
+		fmt.Fprintln(&b, "\nLearning mode: nothing was blocked. Review with `vexward learn`.")
 	}
 	return b.String()
 }
@@ -271,7 +271,7 @@ func ShowPopup(a *alerts.Alert, cli string) {
 			"Hidden miners come with cracked games, cheats and \"free\" tools. Whatever started this one may still be on this %s and start it again: run a full antivirus scan.\n\n"+
 			"Kill it?\n"+
 			"Yes = Kill it (recommended)\n"+
-			"No = It's my own miner: unfreeze it (then turn the miner trap off with `aba miners off`, or it has nowhere to mine)\n"+
+			"No = It's my own miner: unfreeze it (then turn the miner trap off with `vexward miners off`, or it has nowhere to mine)\n"+
 			"Cancel = Decide later (it stays frozen)", a.ExeName(), tr(platform.PC))
 		if isolated {
 			text += isolatedNote()
@@ -400,7 +400,7 @@ func ShowPopup(a *alerts.Alert, cli string) {
 		} else {
 			ask += tr("Yes = It was me (just this once)\n")
 		}
-		ask += tr("No = Not sure: keep alerting (review later with `aba alerts`)")
+		ask += tr("No = Not sure: keep alerting (review later with `vexward alerts`)")
 		if showBox(title, body+ask, mbYesNo|icon) == idYes && cli != "" {
 			if forGood {
 				RunElevated(cli, "trust", a.ID)
@@ -419,7 +419,7 @@ func ShowPopup(a *alerts.Alert, cli string) {
 			_, why := trust.Rule(a)
 			ask += tr("Yes = It's mine (just this once: %s)\n", why)
 		}
-		ask += tr("No = Not sure: keep alerting (review later with `aba alerts`)") + warnings(a)
+		ask += tr("No = Not sure: keep alerting (review later with `vexward alerts`)") + warnings(a)
 		if !a.Process.Signature.Valid || a.Tier == config.TierCritical {
 			icon = mbIconError
 		}
@@ -444,9 +444,9 @@ func browserPopup(a *alerts.Alert, body string) (text string, flags uint32, yes,
 	isolated := a.Did(config.ActionIsolate) || a.Did(config.ActionDisableAdapters)
 	isoNote := ""
 	if isolated {
-		isoNote = tr("\n\nYour %s is isolated from the network too. When it's safe, run `aba release` as admin.", tr(platform.PC))
+		isoNote = tr("\n\nYour %s is isolated from the network too. When it's safe, run `vexward release` as admin.", tr(platform.PC))
 	}
-	check := tr("Check %s's extensions and remove any you don't know. If you didn't add one lately, something on this %s is running its code inside %s: follow the steps in `aba alerts show %s`.", b, tr(platform.PC), b, a.ID)
+	check := tr("Check %s's extensions and remove any you don't know. If you didn't add one lately, something on this %s is running its code inside %s: follow the steps in `vexward alerts show %s`.", b, tr(platform.PC), b, a.ID)
 	inj := alerts.InjectorNames(a)
 	switch {
 	case a.Verdict.OnScreen && frozen:
@@ -489,7 +489,7 @@ func browserPopup(a *alerts.Alert, body string) (text string, flags uint32, yes,
 	if a.Process != nil && a.Process.Exited {
 		what = tr("Nothing of that %s is left to stop now.", b)
 	}
-	text = body + "\n" + what + tr(" Something on this %s starts %s to run its own code inside it: follow the steps in `aba alerts show %s`.", tr(platform.PC), b, a.ID) + isoNote
+	text = body + "\n" + what + tr(" Something on this %s starts %s to run its own code inside it: follow the steps in `vexward alerts show %s`.", tr(platform.PC), b, a.ID) + isoNote
 	return text, mbOK | mbIconError, nil, nil
 }
 
@@ -510,7 +510,7 @@ func baitWhat(a *alerts.Alert) string {
 
 // isolatedNote is the line about the PC being cut off from the network.
 func isolatedNote() string {
-	return tr("\n\nYour %s is isolated from the network. When it's safe, run `aba release` as admin.", tr(platform.PC))
+	return tr("\n\nYour %s is isolated from the network. When it's safe, run `vexward release` as admin.", tr(platform.PC))
 }
 
 // warnings are the red flags worth repeating next to the question.

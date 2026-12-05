@@ -295,7 +295,7 @@ func detailsLocalized(a *alerts.Alert) string {
 		}
 	}
 	if a.Learning {
-		b.WriteString("\n" + tr("Learning mode: nothing was blocked. Review with `aba learn`.") + "\n")
+		b.WriteString("\n" + tr("Learning mode: nothing was blocked. Review with `vexward learn`.") + "\n")
 	}
 	return b.String()
 }

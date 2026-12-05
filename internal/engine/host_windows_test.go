@@ -87,7 +87,7 @@ func TestBrowserCreatedSuspendedIsFrozenWithItsStarter(t *testing.T) {
 		t.Fatalf("want Chrome frozen from its main process, then ghost.exe: %v", f.suspended)
 	}
 	if fr := frozenPIDs(f); !hasP(fr, 1000) || !hasP(fr, 900) {
-		t.Fatalf("on record as frozen (what `aba kill` ends): %v", fr)
+		t.Fatalf("on record as frozen (what `vexward kill` ends): %v", fr)
 	}
 	if len(f.blocked) != 1 || f.blocked[0] != ghostExe {
 		t.Fatalf("blocked %v: want the stealer, never chrome.exe", f.blocked)
@@ -242,7 +242,7 @@ func TestTheBrowserYoureUsingFreezesWhatPutItsCodeIn(t *testing.T) {
 	if got := alerts.Answers(a, f.state); strings.Join(got, ",") != "kill,resume" {
 		t.Fatalf("answers %v", got)
 	}
-	if steps := alerts.NextSteps(a); len(steps) != 2 || !strings.HasPrefix(steps[0][0], "aba kill") || !strings.Contains(steps[0][1], "Chrome keeps running") {
+	if steps := alerts.NextSteps(a); len(steps) != 2 || !strings.HasPrefix(steps[0][0], "vexward kill") || !strings.Contains(steps[0][1], "Chrome keeps running") {
 		t.Fatalf("next steps %v", steps)
 	}
 	// The autopsy looks into ghost.exe, never Chrome.
@@ -762,7 +762,7 @@ func TestProfileAddedInTheBrowserTimeline(t *testing.T) {
 	}
 }
 
-// After `aba resume` gave the browser you're using its internet back, the
+// After `vexward resume` gave the browser you're using its internet back, the
 // same browser going through the fake profile again (here from its network
 // service, one of its own processes) is a new alert, and its internet is
 // cut again: not a line added to the old one.
@@ -775,7 +775,7 @@ func TestAgainAfterResumeIsANewAlert(t *testing.T) {
 	if first == nil || !first.Verdict.KeepRunning || len(f.blocked) != 1 {
 		t.Fatalf("first: %+v", first)
 	}
-	// `aba resume <id>`: its internet is back.
+	// `vexward resume <id>`: its internet is back.
 	f.state.Blocked = nil
 	e.HandleAccess(ev(1002, chromeExe, bait, 1))
 	if len(f.saved) != 2 || len(f.blocked) != 2 || len(f.desktop) != 2 {
@@ -841,7 +841,7 @@ func TestInstantCatchResumedThenReadsAgain(t *testing.T) {
 		t.Fatal("not frozen inside the open")
 	}
 	e.HandleOpen(100, desktopBait, time.Now(), []uint32{100})
-	f.state.Frozen, f.state.Blocked = nil, nil // `aba resume <id>`
+	f.state.Frozen, f.state.Blocked = nil, nil // `vexward resume <id>`
 	e.HandleAccess(ev(100, img, discordBait, 1))
 	if len(f.saved) != 2 || len(f.suspended) != 1 {
 		t.Fatalf("alerts %d, suspended %v", len(f.saved), f.suspended)
@@ -863,7 +863,7 @@ func TestLateWordOfTheSameOpenAfterResumeIsNotANewAlert(t *testing.T) {
 		t.Fatal("not frozen inside the open")
 	}
 	e.HandleOpen(100, desktopBait, time.Now(), []uint32{100})
-	f.state.Frozen, f.state.Blocked = nil, nil // `aba resume <id>`
+	f.state.Frozen, f.state.Blocked = nil, nil // `vexward resume <id>`
 	e.HandleAccess(late)
 	if len(f.saved) != 1 || len(f.suspended) != 0 || len(f.desktop) != 1 {
 		t.Fatalf("alerts %d, suspended %v, popups %d", len(f.saved), f.suspended, len(f.desktop))
@@ -874,7 +874,7 @@ func TestLateWordOfTheSameOpenAfterResumeIsNotANewAlert(t *testing.T) {
 	lateCookies := ev(1001, chromeExe, cookiesOf(bait), 1)
 	time.Sleep(20 * time.Millisecond)
 	e.HandleAccess(ev(1000, chromeExe, bait, 1))
-	f.state.Blocked = nil // `aba resume <id>`
+	f.state.Blocked = nil // `vexward resume <id>`
 	e.HandleAccess(lateCookies)
 	if len(f.saved) != 1 || len(f.blocked) != 1 || len(f.desktop) != 1 {
 		t.Fatalf("browser: alerts %d, blocked %v, popups %d", len(f.saved), f.blocked, len(f.desktop))

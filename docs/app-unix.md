@@ -64,7 +64,7 @@ the process's start time required to be before the connection was accepted
 it (`/proc/<pid>/exe`; `proc_pidpath` on macOS), which must be the
 installed app and a root-owned file. Anyone may connect, so no one may
 starve it: each account has at most 4 connections open and all other
-accounts 16 together; root (`aba app grant`) and the app (its program, or a
+accounts 16 together; root (`vexward app grant`) and the app (its program, or a
 process bound to a grant) have slots of their own; a request has to come
 within 2 seconds.
 
@@ -77,11 +77,11 @@ within 2 seconds.
   command line;
 - from the launcher, the app asks for an administrator's password (Linux:
   `pkexec /usr/local/lib/file-access-monitor/aba-grant`, a root-owned
-  script that only runs `aba app grant` for the person pkexec says asked;
+  script that only runs `vexward app grant` for the person pkexec says asked;
   polkit's action with VexWard's own words is for that program alone, so
-  `pkexec aba <anything else>` gets polkit's generic prompt; macOS: an
+  `pkexec vexward <anything else>` gets polkit's generic prompt; macOS: an
   AppleScript `do shell script … with administrator privileges`), and the
-  root `aba app grant` asks the service for a ticket and prints it to the
+  root `vexward app grant` asks the service for a ticket and prints it to the
   app.
 
 A ticket not used within 2 minutes is dropped. The first app process (of the
@@ -211,7 +211,7 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
 - Linux: the .deb/.rpm and the tarball carry the app
   (`/usr/lib/a-better-antivirus/aba-app` in the packages) and recommend
   WebKitGTK (`libwebkit2gtk-4.1-0` / `webkit2gtk4.1`), so a server without a
-  desktop doesn't pull GTK in. `aba install` copies it to
+  desktop doesn't pull GTK in. `vexward install` copies it to
   `/usr/local/lib/file-access-monitor/aba-app` (only a copy root put there:
   every folder on the way root's alone; otherwise it fetches the release's,
   checked against the signed list), and writes the launcher entry
@@ -219,7 +219,7 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
   (`/usr/local/share/icons/hicolor/256x256/apps/aba.png`).
 - macOS: the .pkg puts `ABA.app` in `/Applications` (root's, so the person
   can't change what's inside; the service also checks the bundle is root's
-  before starting it). `aba install`, updates and uninstall make or take
+  before starting it). `vexward install`, updates and uninstall make or take
   apart the bundle in VexWard's root-only folder on the same volume and swap it
   in or out whole (`renamex_np` `RENAME_SWAP` / `RENAME_EXCL`), since the
   admin group may rename what's in `/Applications`. Unsigned like the rest for now; notarization comes
@@ -228,14 +228,14 @@ WKWebView on macOS, WebKitGTK 4.1 on Linux (`-tags webkit2_41`: Ubuntu
   Windows); an install without it gets its version's (KeepApp).
   `aba-app.off` next to the program, or `ABA_NO_APP=1` at install, leaves it
   out.
-- `aba uninstall` removes the app, the launcher entry and icon (Linux) or
+- `vexward uninstall` removes the app, the launcher entry and icon (Linux) or
   `/Applications/ABA.app` (macOS).
 
 ## Status (2026-11-30)
 
 Built: `internal/apphelp` (the socket, peer checks, grants, actions with
 their output handed over), the service's side (`internal/service/app_unix.go`,
-logind/console sessions in `internal/session/app_*.go`), `aba app grant`,
+logind/console sessions in `internal/session/app_*.go`), `vexward app grant`,
 the app's host for macOS and Linux (`cmd/aba-app/*_unix.go`, guards in
 `guard_linux.c` / `guard_darwin.m`), the page's words and paths per system
 (`frontend/js/os.js`), install/update/uninstall of the app
@@ -251,7 +251,7 @@ Tested for real (screenshots in `~/aba-vm-lab/app-unix/`):
 |---|---|---|
 | installed from the package (.deb / .pkg), launcher entry / ABA.app | yes | yes |
 | opened from the launcher: admin password, then the welcome tour | yes (polkit) | yes (Spotlight, macOS prompt) |
-| `aba test` and a fake stealer: the service opens the app on the catch, full view, no password | yes (both sessions) | yes |
+| `vexward test` and a fake stealer: the service opens the app on the catch, full view, no password | yes (both sessions) | yes |
 | already open: the catch goes to the open window | yes | yes |
 | Kill it from the app | yes | yes |
 | tour: NetShield turned on from it; the safe test from it | yes | (tour skipped) |
@@ -284,7 +284,7 @@ Security review of PR #72, re-tested in the same VMs (screenshots
 - polkit: `pkexec …/aba doctor` gets polkit's generic prompt; the launcher
   (`aba-grant`) gets VexWard's, and gives the full view.
 - Socket: one account flooding it holds at most 4 connections, dropped
-  after 2 s; root's `aba app grant` still answered.
+  after 2 s; root's `vexward app grant` still answered.
 - macOS: the catch opens the full view (audit-token pid, proc_pidpath,
   root-owned program on binding); an update swaps a new ABA.app in from the
   root-only folder (new inode, valid signature, staging folder empty, the
@@ -298,7 +298,7 @@ Not done yet:
 
 - Fedora (SELinux: the app's unit is started in the person's own context,
   untested), KDE, and a second person signed in at the same time.
-- `aba update` bringing the app, and `update.KeepApp` fetching it, need a
+- `vexward update` bringing the app, and `update.KeepApp` fetching it, need a
   real release (unit tests cover Download/Apply/rollback with the app).
 - The popup's "Show full report" opening the app on Linux/macOS (written,
   not tried in a VM). On macOS an alert that comes while the welcome tour is

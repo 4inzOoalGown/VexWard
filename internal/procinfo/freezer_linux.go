@@ -18,7 +18,7 @@ package procinfo
 // therefore only records what this service is responsible for.
 //
 // Where each process came from is noted in a root-only folder under /run, so
-// the CLI (`aba resume`, `aba release`), which runs as root itself, can put it
+// the CLI (`vexward resume`, `vexward release`), which runs as root itself, can put it
 // back where it was.
 //
 // Machines without a usable cgroup v2 tree: on a "hybrid" system the v2 tree

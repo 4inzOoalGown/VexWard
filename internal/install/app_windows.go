@@ -5,7 +5,7 @@ package install
 //
 // Like everything else, ABA installs and removes it itself, whichever way ABA
 // came onto the PC: VexWard-Setup.exe, install.ps1 and a release's download put
-// aba-app.exe next to the aba.exe that runs `aba install`, and an update
+// aba-app.exe next to the aba.exe that runs `vexward install`, and an update
 // brings the new one along (package update). A PC that has none (updated by
 // a version from before the app, or set up from a bare aba.exe) gets its
 // version's from the release, checked against the signed checksum list
@@ -349,7 +349,7 @@ var (
 	sparedAppSID string
 )
 
-// SpareCallingApp: this uninstall was asked for in the app (aba uninstall
+// SpareCallingApp: this uninstall was asked for in the app (vexward uninstall
 // --from-app), which waits for its result to show the canary tokens' links
 // in a window of its own. If the program that started this one is indeed
 // the installed app, closeApp leaves it open (the app quits itself once the

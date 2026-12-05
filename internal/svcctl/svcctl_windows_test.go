@@ -57,11 +57,11 @@ func TestOnlyAdminsMaySendTheServiceCommands(t *testing.T) {
 			}
 		}
 		if !rights["LC"] {
-			t.Errorf("%s can't see whether the service runs: `aba status` needs that without admin rights", acct)
+			t.Errorf("%s can't see whether the service runs: `vexward status` needs that without admin rights", acct)
 		}
 	}
 	if others == 0 {
-		t.Error("nobody but admins can see the service: `aba status` would break without admin rights")
+		t.Error("nobody but admins can see the service: `vexward status` would break without admin rights")
 	}
 }
 

@@ -4,7 +4,7 @@ package install
 
 // The desktop app on macOS and Linux (docs/app-unix.md): installed by ABA
 // itself, like on Windows, whichever way ABA came. The .deb and .rpm put it
-// in /usr/lib/a-better-antivirus and `aba install` copies it into the
+// in /usr/lib/a-better-antivirus and `vexward install` copies it into the
 // program folder with a launcher entry; the macOS .pkg puts ABA.app in
 // /Applications. A copy is only taken from a place root alone could have
 // put it (every folder on the way root's): anything else next to aba (a

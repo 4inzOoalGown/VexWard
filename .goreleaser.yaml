@@ -88,7 +88,7 @@ checksum:
   algorithm: sha256
   # The installer's hash goes in the same signed list as everything else, and
   # so does the miner trap's list of mining pools: plain data that installed
-  # copies (and `aba update`) check against this list like the program.
+  # copies (and `vexward update`) check against this list like the program.
   extra_files:
     - glob: ./dist/installer/VexWard-Setup.exe
     - glob: ./internal/minertrap/miner-pools.txt
@@ -120,7 +120,7 @@ release:
     {{- if .Prerelease }}
 
     > **This is a beta.** It goes to PCs that chose to get new versions early (Settings → Updates in the app,
-    > or `aba update channel beta`), a few days before the release. It's signed and checked exactly like a release.
+    > or `vexward update channel beta`), a few days before the release. It's signed and checked exactly like a release.
     > For everyone else: the latest release is at [releases/latest](https://github.com/4inzOoalGown/VexWard/releases/latest).
     {{- end }}
 
@@ -144,9 +144,9 @@ release:
     ```
     or use the `.deb`, `.rpm` or tarball below.
 
-    Then try it safely with `aba test`. {{ if .Prerelease }}On the beta channel with automatic updates on? You'll get
-    this version within a day, or run `aba update` now.{{ else }}Already installed with automatic updates on? You'll get
-    this version within a day, or run `aba update` now.{{ end }}
+    Then try it safely with `vexward test`. {{ if .Prerelease }}On the beta channel with automatic updates on? You'll get
+    this version within a day, or run `vexward update` now.{{ else }}Already installed with automatic updates on? You'll get
+    this version within a day, or run `vexward update` now.{{ end }}
 
     ### What's new
 

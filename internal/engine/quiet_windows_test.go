@@ -98,7 +98,7 @@ func TestOnlyLegitimateReadsAreQuiet(t *testing.T) {
 	if a := only(f); a == nil || a.Kind != alerts.KindDecoyRetired || len(f.desktop) != 1 {
 		t.Fatalf("decoy retired: %+v popups %v", a, f.desktop)
 	}
-	// `aba test`.
+	// `vexward test`.
 	e, f = setup("balanced")
 	f.test = &TestRequest{PID: 100}
 	e.HandleAccess(ev(100, `C:\Users\bob\AppData\Local\Temp\aba-test-1.exe`, desktopBait, 1))

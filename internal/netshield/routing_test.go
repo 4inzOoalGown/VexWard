@@ -223,7 +223,7 @@ func TestSelfBlocked(t *testing.T) {
 }
 
 // The DNS bypass list warns about VPN apps wherever it can be switched on:
-// its caveat (the app's NetShield tab, `aba netshield lists`) and a few words
+// its caveat (the app's NetShield tab, `vexward netshield lists`) and a few words
 // next to its switch (the terminal setup, the app's welcome tour).
 func TestBypassWarnsAboutVPNs(t *testing.T) {
 	c, ok := CategoryByID("bypass")

@@ -13,7 +13,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/apphelp"
 )
 
-// appCmds: `aba app grant`, what the desktop app runs through the system's
+// appCmds: `vexward app grant`, what the desktop app runs through the system's
 // administrator prompt (pkexec on Linux, AppleScript's "with administrator
 // privileges" on macOS) when it's opened from the launcher: a one-time
 // ticket from the service that gives that app its full view

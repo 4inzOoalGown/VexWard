@@ -17,7 +17,7 @@ package netshield
 //     crashed, stopped by launchd, updated, uninstalled);
 //   - when ABA's resolver stops answering (a service that hangs, or is
 //     stopped with SIGSTOP): three missed questions, one a second;
-//   - when it's asked to (`aba netshield off`, the service stopping).
+//   - when it's asked to (`vexward netshield off`, the service stopping).
 //
 // And the service kills a guard that stops telling it it's alive, and
 // starts a fresh one. Killing the guard ends its scutil's session too.
@@ -299,7 +299,7 @@ func Lost() string {
 }
 
 // Disengage takes it out: the guard ends, and the key goes with it. The key
-// is also removed itself (another process's guard: `aba netshield off`
+// is also removed itself (another process's guard: `vexward netshield off`
 // while the service runs, uninstall).
 func Disengage() (bool, error) {
 	guard.Lock()

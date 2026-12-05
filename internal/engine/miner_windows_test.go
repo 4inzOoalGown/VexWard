@@ -40,7 +40,7 @@ func TestMinerInsideSignedSystemProgramIsCaught(t *testing.T) {
 		t.Errorf("bait hit: %+v", a.Baits)
 	}
 	why := strings.Join(a.Verdict.Reasons, " | ")
-	for _, want := range []string{"tried to mine cryptocurrency", "43iNancbmDEMOkv43M", "XMRig/6.24.0", "pool.hashvault.pro", "conhost.exe is part of Windows, and Windows' own programs never mine", "aba miners off", "VexWard sent nothing anywhere"} {
+	for _, want := range []string{"tried to mine cryptocurrency", "43iNancbmDEMOkv43M", "XMRig/6.24.0", "pool.hashvault.pro", "conhost.exe is part of Windows, and Windows' own programs never mine", "vexward miners off", "VexWard sent nothing anywhere"} {
 		if !strings.Contains(why, want) {
 			t.Errorf("the alert should say %q: %v", want, a.Verdict.Reasons)
 		}
@@ -113,7 +113,7 @@ func TestMinerAgainJoinsTheAlert(t *testing.T) {
 	}
 }
 
-// `aba miners test`: frozen, reported as a test, then ended.
+// `vexward miners test`: frozen, reported as a test, then ended.
 func TestMinerTest(t *testing.T) {
 	e, f := setup("strict")
 	img := `C:\Users\bob\AppData\Local\Temp\aba-test-0011223344556677.exe`

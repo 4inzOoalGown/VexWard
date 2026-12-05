@@ -10,6 +10,7 @@ import (
 
 	"github.com/vulnix0x4/a-better-antivirus/internal/config"
 	"github.com/vulnix0x4/a-better-antivirus/internal/install"
+	"github.com/vulnix0x4/a-better-antivirus/internal/paths"
 	"github.com/vulnix0x4/a-better-antivirus/internal/platform"
 	"github.com/vulnix0x4/a-better-antivirus/internal/ui"
 )
@@ -67,7 +68,7 @@ func attentionCmds() []*cobra.Command {
 	return []*cobra.Command{sound, flash, game}
 }
 
-// choiceSetting is `aba <name> [choice]` for a setting in the config that
+// choiceSetting is `vexward <name> [choice]` for a setting in the config that
 // the service follows (install.Reload): without a choice, it says which.
 func choiceSetting(name, short, long string, choices []string, supported bool, get func(*config.Config) string, set func(*config.Config, string), words map[string]string) *cobra.Command {
 	return &cobra.Command{
@@ -89,7 +90,7 @@ func choiceSetting(name, short, long string, choices []string, supported bool, g
 			if len(args) == 0 {
 				v := get(cfg)
 				setDetails(map[string]any{"value": v})
-				fmt.Println(short + ": " + ui.Good.Render(v) + ".  " + ui.Hint("Change:", "aba "+name+" "+strings.Join(choices, "|")))
+				fmt.Println(short + ": " + ui.Good.Render(v) + ".  " + ui.Hint("Change:", paths.AliasName+" "+name+" "+strings.Join(choices, "|")))
 				return nil
 			}
 			v := strings.ToLower(args[0])

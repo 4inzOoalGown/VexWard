@@ -23,7 +23,7 @@ var words = struct {
 	unsigned:          "  NO VALID SIGNATURE",
 	learnWarning:      "Only ignore software you recognise. Programs without a valid signature are almost never safe to ignore.",
 	noRules:           "No ignore rules (Spotlight, Time Machine, XProtect and known antivirus scanners are always ignored).",
-	ignoreExample:     `  sudo aba ignore add "/Applications/Your Backup.app/**" --signer "Your Backup's developer"`,
+	ignoreExample:     `  sudo vexward ignore add "/Applications/Your Backup.app/**" --signer "Your Backup's developer"`,
 	tricks:            "--allow-tricks needs --signer for a program in a folder you can write to: anything could be put at that path later",
 	catalogShort:      "Every bait VexWard knows and whether it fits this Mac",
 	renameShort:       "Give the baits new file names, this Mac's own",

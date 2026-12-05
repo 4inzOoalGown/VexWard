@@ -26,7 +26,7 @@ the owner can answer, each with my recommendation.
 
 VexWard protects exactly **one account**, `config.Config.User`
 (`internal/config/config.go`, `UserInfo`). Every bait, the flight recorder,
-the autopsy's staged-file search, `aba doctor` and the uninstaller work only
+the autopsy's staged-file search, `vexward doctor` and the uninstaller work only
 on that person's folders.
 
 The person is chosen by `install.CurrentUser()`:
@@ -51,7 +51,7 @@ What goes wrong today:
 2. **Running Setup again from another admin account switches the protected
    person.** `install.Steps` ("Saving your settings",
    `internal/install/install.go:127`) does `cfg.User = u` on every run,
-   including `aba install --yes --keep-settings`, which is how VexWard-Setup.exe
+   including `vexward install --yes --keep-settings`, which is how VexWard-Setup.exe
    upgrades or repairs. If Alex installed VexWard and Sam (also an admin) later
    runs a newer VexWard-Setup.exe, VexWard now protects Sam. Alex's baits stay on
    disk and on record, but:
@@ -62,7 +62,7 @@ What goes wrong today:
    - uninstall calls `baits.Remove(bs, cfg.User)` with Sam, so **Alex's baits
      are left behind** after uninstall, still carrying their audit rule;
    - the flight recorder now watches Sam's real browsers, not Alex's.
-   The same happens with `aba configure` run from Sam's account.
+   The same happens with `vexward configure` run from Sam's account.
 3. **Every other account has no baits at all.** A stealer running in Sam's
    account steals Sam's real browser passwords and VexWard sees nothing. A
    standard account can't even open the protected person's profile
@@ -88,7 +88,7 @@ Some features don't depend on `cfg.User` and already work for everyone:
 
 ### Desktop alerts and the app
 
-- Popups (`aba notify`) and the desktop app go to **every active session**
+- Popups (`vexward notify`) and the desktop app go to **every active session**
   (`session.ActiveSessions`, `internal/session/helper_windows.go:13`; used
   by `NotifyDesktop` and `openApp` in `internal/service`).
 - On Windows 10/11 (not Server), **only one session is active at a time**.
@@ -132,7 +132,7 @@ Bait names (`User.Variant`) belong to the one protected person.
   `internal/install/app_windows.go:253`).
 - Auto-update replaces the program files only. It never re-runs
   `CurrentUser()`, so updates don't change who is protected. Only VexWard-Setup /
-  `aba install` / `aba configure` do.
+  `vexward install` / `vexward configure` do.
 
 ---
 
@@ -338,7 +338,7 @@ What the standard user gets, beyond the locked view:
   rule to everyone ("Trust for every account").
 - Rules with a path inside a profile (`C:\Users\sam\AppData\...`) only ever
   match that profile anyway. Nothing special is needed.
-- `aba ignore add` gets `--person <name>`. Without it the rule covers
+- `vexward ignore add` gets `--person <name>`. Without it the rule covers
   everyone, as today, so scripts keep working.
 
 ### 2.9 Learning mode
@@ -368,7 +368,7 @@ new account's everyday apps on Strict don't get frozen on day one.
 
 - An auto-update brings the new service. On first start it migrates the
   config and state (Part 3), then plants for the other accounts (2.2).
-- Re-running VexWard-Setup or `aba configure` **never changes who is protected**.
+- Re-running VexWard-Setup or `vexward configure` **never changes who is protected**.
   It adds the account it runs as (and, on Windows, the account signed in to
   the session it runs in) if they're missing. That fixes problems 1 and 2
   from Part 1.
@@ -448,7 +448,7 @@ Config version: **7** (NetShield takes 6).
    on the list too.
 6. **Trust rules**: all existing rules load with `People: nil` (everyone), so
    they behave exactly as before.
-7. `aba doctor` gets a "People" section: who is protected, who isn't and why.
+7. `vexward doctor` gets a "People" section: who is protected, who isn't and why.
 
 ---
 
@@ -508,7 +508,7 @@ Each is a goal question with my recommendation first.
   in for older installs by path (`people.FillOwners`: Windows profile list; on
   Linux/macOS the owner of the home folder above). Repair, retire, blend and
   uninstall use the bait's own person (`State.OwnerOf`).
-- **Naming the person**: `aba install --user <name>` / Setup `/USER=<name>`
+- **Naming the person**: `vexward install --user <name>` / Setup `/USER=<name>`
   (an administrator's choice); `ABA_USER` only on Linux and macOS, from
   root's environment. Windows drops it (`sysenv.Clean`): a person's own
   environment mustn't pick whose files are protected.

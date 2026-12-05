@@ -206,7 +206,7 @@ func setBaseline(v string, used int64) {
 }
 
 // NoteDisks records each of the person's disks' room (for the app and
-// `aba undo`, which read it from ABA's state).
+// `vexward undo`, which read it from ABA's state).
 func NoteDisks(sys System, cfg *config.Config) {
 	vols, err := Volumes(sys, cfg.User)
 	if err != nil {
@@ -596,7 +596,7 @@ func ReleaseFor(alertID string) {
 	update(func(u *config.UndoState) { u.Copies = Release(u.Copies, alertID) })
 }
 
-// Off is undo turned off (from the app, `aba undo off`, Setup's /UNDO=0):
+// Off is undo turned off (from the app, `vexward undo off`, Setup's /UNDO=0):
 // no new copies, and ABA's copies stay until they're older than "keep",
 // when the service lets them go (so something that turns undo off can't
 // take the copies with it). The shadow storage limits stay as they are
@@ -865,7 +865,7 @@ func PlanFor(sys System, cfg *config.Config, st *config.State, req Request) (*Pl
 			}
 		}
 		if chosen == nil {
-			return nil, nil, fmt.Errorf("there's no copy %q (see `aba undo list`)", req.From)
+			return nil, nil, fmt.Errorf("there's no copy %q (see `vexward undo list`)", req.From)
 		}
 		pick = func(vol string) (Copy, bool) { return *chosen, strings.EqualFold(vol, chosen.Volume) }
 		if req.Alert == nil {
@@ -873,7 +873,7 @@ func PlanFor(sys System, cfg *config.Config, st *config.State, req Request) (*Pl
 			p.From, p.To, p.Stopped = chosen.Created, req.Now, true
 		}
 	case req.Alert == nil:
-		return nil, nil, errors.New("say which copy to restore from (--from, see `aba undo list`)")
+		return nil, nil, errors.New("say which copy to restore from (--from, see `vexward undo list`)")
 	}
 	knownStart := true
 	if req.Alert != nil {

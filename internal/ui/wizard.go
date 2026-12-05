@@ -52,7 +52,7 @@ type WizardInput struct {
 	Plan     []baits.Availability
 	Existing *config.Config  // nil on first install
 	Secrets  *config.Secrets // may be empty
-	Change   bool            // `aba configure`: start on "Change settings"
+	Change   bool            // `vexward configure`: start on "Change settings"
 }
 
 // Setup modes. A first install offers Recommended (three questions) or
@@ -86,7 +86,7 @@ func RunWizard(in WizardInput) (install.Options, bool, error) {
 
 // KeepOptions is the "Keep my settings" answer without showing the form:
 // what's installed now is repaired or upgraded in place, and nothing is asked
-// (`aba install --yes --keep-settings`, which the setup program uses).
+// (`vexward install --yes --keep-settings`, which the setup program uses).
 func KeepOptions(in WizardInput) install.Options {
 	o, _ := newWizard(in).finish()
 	if in.Existing != nil {
@@ -280,7 +280,7 @@ func newWizard(in WizardInput) *wizard {
 	shieldAsked := func() bool { return shieldOK && (mode != modeKeep || shieldUnasked) }
 	shieldField := huh.NewMultiSelect[string]().Title(shieldTitle).Description(shieldWhy).Options(shieldOpts...).Value(&shieldCats).Height(len(shieldOpts) + 4)
 	// Ransomware undo isn't asked: it uses disk space, so it's turned on
-	// with `aba undo on` (or the app's Settings › Undo), never offered here
+	// with `vexward undo on` (or the app's Settings › Undo), never offered here
 	// (owner decision 2026-12-01). The review only says how it is.
 	undoOK := UndoAvailable()
 	undoNow := ex != nil && ex.Undo.On
@@ -559,21 +559,21 @@ func (t trapAnswers) rows() [][2]string {
 		if t.clippers {
 			rows = append(rows, [2]string{"Clippers", "detected" + Fainter.Render("  ·  a fake wallet address when you're away from your PC")})
 		} else {
-			rows = append(rows, [2]string{"Clippers", Fainter.Render("not watched  ·  turn on later with ") + Code.Render("aba clipboard on")})
+			rows = append(rows, [2]string{"Clippers", Fainter.Render("not watched  ·  turn on later with ") + Code.Render("vexward clipboard on")})
 		}
 	}
 	if t.minerOK {
 		if t.miners {
 			rows = append(rows, [2]string{"Miners", "detected" + Fainter.Render("  ·  a fake mining pool on this "+platform.PC)})
 		} else {
-			rows = append(rows, [2]string{"Miners", Fainter.Render("not watched  ·  turn on later with ") + Code.Render("aba miners on")})
+			rows = append(rows, [2]string{"Miners", Fainter.Render("not watched  ·  turn on later with ") + Code.Render("vexward miners on")})
 		}
 	}
 	if t.undoOK {
 		if t.undo {
 			rows = append(rows, [2]string{"Ransomware undo", "on" + Fainter.Render("  ·  copies of your disk, to put files back after a catch")})
 		} else {
-			rows = append(rows, [2]string{"Ransomware undo", Fainter.Render("off  ·  uses disk space; if you want it: ") + Code.Render("aba undo on")})
+			rows = append(rows, [2]string{"Ransomware undo", Fainter.Render("off  ·  uses disk space; if you want it: ") + Code.Render("vexward undo on")})
 		}
 	}
 	if t.shieldOK {
@@ -585,7 +585,7 @@ func (t trapAnswers) rows() [][2]string {
 			}
 			rows = append(rows, [2]string{"NetShield", "blocks " + strings.Join(names, ", ")})
 		} else {
-			rows = append(rows, [2]string{"NetShield", Fainter.Render("off  ·  turn on later with ") + Code.Render("aba netshield on")})
+			rows = append(rows, [2]string{"NetShield", Fainter.Render("off  ·  turn on later with ") + Code.Render("vexward netshield on")})
 		}
 	}
 	return rows
@@ -611,7 +611,7 @@ func reviewSummary(mode string, nBaits int, preset, phone, topic string, canary,
 	}
 	switch phone {
 	case "":
-		rows = append(rows, [2]string{"Phone", Fainter.Render("off  ·  turn on later with ") + Code.Render("aba configure")})
+		rows = append(rows, [2]string{"Phone", Fainter.Render("off  ·  turn on later with ") + Code.Render("vexward configure")})
 	case "ntfy":
 		rows = append(rows, [2]string{"Phone", "ntfy, topic " + topic + Fainter.Render("  ·  a test is sent at the end")})
 	default:
@@ -624,7 +624,7 @@ func reviewSummary(mode string, nBaits int, preset, phone, topic string, canary,
 	if autoUpdate {
 		rows = append(rows, [2]string{"Updates", "automatic" + Fainter.Render("  ·  signed releases only")})
 	} else {
-		rows = append(rows, [2]string{"Updates", "manual" + Fainter.Render("  ·  ") + Code.Render("aba update")})
+		rows = append(rows, [2]string{"Updates", "manual" + Fainter.Render("  ·  ") + Code.Render("vexward update")})
 	}
 	rows = append(rows, [2]string{"Installs to", paths.InstallDir()})
 	return KV(rows)

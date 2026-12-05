@@ -24,7 +24,7 @@ const (
 
 	// AppOffName, in the program folder, says the app was left out on
 	// purpose (install.ps1 with ABA_NO_APP), so updates don't bring it back.
-	// Next to an aba.exe that runs `aba install`, it asks for that.
+	// Next to an aba.exe that runs `vexward install`, it asks for that.
 	AppOffName = "aba-app.off"
 
 	// Windows compares file names ignoring case.
@@ -39,7 +39,7 @@ func InstallDir() string {
 
 // DataDir holds config, state, alerts and logs. Only SYSTEM and
 // Administrators can get in: it lists every bait and every program you
-// trusted, which is exactly what a stealer would like to read. What `aba`
+// trusted, which is exactly what a stealer would like to read. What `vexward`
 // shows without admin rights comes from PublicStatusFile.
 //
 // ProgramData comes from the machine's settings, never the environment: a

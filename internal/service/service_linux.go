@@ -47,7 +47,7 @@ func Run(console bool) error {
 	}
 	if !console {
 		// Under systemd a crash would otherwise leave its trace only in the
-		// journal, which `aba doctor` doesn't point at.
+		// journal, which `vexward doctor` doesn't point at.
 		os.MkdirAll(paths.DataDir(), 0o711)
 		if f, err := os.OpenFile(filepath.Join(paths.DataDir(), "crash.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); err == nil {
 			fmt.Fprintf(f, "--- service %s started %s (pid %d)\n", Version, time.Now().Format(time.RFC3339), os.Getpid())
@@ -75,7 +75,7 @@ func Run(console bool) error {
 	done := make(chan error, 1)
 	go func() { done <- s.run(ctx, ctl) }()
 	// Tell systemd "started" only once baits are being watched, so that
-	// `aba install` returns when protection is live, not before.
+	// `vexward install` returns when protection is live, not before.
 	go func() {
 		select {
 		case <-s.ready:
@@ -163,7 +163,7 @@ func policyHint() string {
 	}
 	dom := selinux.ProcessType(os.Getpid())
 	if len(selinux.Mislabelled(paths.InstallDir())) > 0 || dom == "init_t" {
-		return fmt.Sprintf("SELinux runs the service as %s, not as an ordinary service, because its program files aren't labelled %s: run `sudo aba doctor --fix`", dom, selinux.ProgramType)
+		return fmt.Sprintf("SELinux runs the service as %s, not as an ordinary service, because its program files aren't labelled %s: run `sudo vexward doctor --fix`", dom, selinux.ProgramType)
 	}
 	return "SELinux (the service runs as " + dom + ") or another security policy refused it: `sudo ausearch -m avc -ts recent` shows what"
 }
@@ -327,7 +327,7 @@ func (s *server) onBaitGone(c fanwatch.Change) {
 		img, _ = procinfo.ImagePath(c.PID)
 	}
 	if img != "" && s.IsSelf(img) && procinfo.Elevated(c.PID) {
-		return // `aba bait remove`, `aba uninstall`: ABA's own tooling, as root
+		return // `vexward bait remove`, `vexward uninstall`: ABA's own tooling, as root
 	}
 	s.log.Printf("bait %s: %s by pid %d (%s)", c.Path, c.What, c.PID, img)
 	if c.PID != 0 {
@@ -361,7 +361,7 @@ func (s *server) repairSoon() {
 		s.repairMu.Lock()
 		s.repairT = nil
 		s.repairMu.Unlock()
-		unix.Kill(os.Getpid(), unix.SIGUSR1) // the same as `aba doctor --fix` asking
+		unix.Kill(os.Getpid(), unix.SIGUSR1) // the same as `vexward doctor --fix` asking
 	})
 }
 
@@ -631,7 +631,7 @@ func (s *server) watchEscapes(ctx context.Context) {
 				pid, img := pid, img
 				go s.safe("escape alert", func() {
 					s.eng.SystemAlert(alerts.KindTamper, config.TierCritical, "Ended a frozen program that something kept un-freezing",
-						fmt.Sprintf("%s (pid %d), which VexWard froze, was moved out of the frozen group three times within a minute by another program, and ran for a moment each time. VexWard ended it. Something running as you is helping it: look at what else is frozen with `aba alerts`.", img, pid), nil)
+						fmt.Sprintf("%s (pid %d), which VexWard froze, was moved out of the frozen group three times within a minute by another program, and ran for a moment each time. VexWard ended it. Something running as you is helping it: look at what else is frozen with `vexward alerts`.", img, pid), nil)
 				})
 				continue
 			}
@@ -652,7 +652,7 @@ var ttyName = regexp.MustCompile(`^/dev/(pts/\d+|tty\d+)$`)
 // tellTerminal writes a line to the terminal a just-frozen program runs in.
 // A server has no desktop to show an alert on, and a command that silently
 // stops in the middle of someone's terminal explains nothing. (It doesn't say
-// which file: that's for `aba alerts`, as root.)
+// which file: that's for `vexward alerts`, as root.)
 //
 // The terminal is opened through /proc/PID/fd/N, not by the name the link
 // shows: that name is only meaningful in the program's own mount namespace,
@@ -681,8 +681,8 @@ func tellTerminal(pid uint32) {
 			// The program named itself, and a name can carry escape
 			// sequences that would work the terminal.
 			msg := fmt.Sprintf("\r\n[VexWard] %s (pid %d) was frozen: it opened a decoy file that only a password stealer has a reason to open.\r\n"+
-				"  What happened:  sudo aba alerts\r\n"+
-				"  It was you:     sudo aba trust <id>     Not sure: sudo aba resume <id>     End it: sudo aba kill <id>\r\n",
+				"  What happened:  sudo vexward alerts\r\n"+
+				"  It was you:     sudo vexward trust <id>     Not sure: sudo vexward resume <id>     End it: sudo vexward kill <id>\r\n",
 				alerts.Visible(filepath.Base(img)), pid)
 			unix.Write(t, []byte(msg))
 		}

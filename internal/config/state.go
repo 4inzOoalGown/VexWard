@@ -367,7 +367,7 @@ func LoadState() (*State, error) {
 // by the service and the CLI: lockState, in protect_<os>.go) and saves the
 // result. Requires admin (the data dir is admin-write-only).
 // SlowLock, if set, is told whenever the state lock is held for more than 2 s
-// (the service logs it). Long holds block `aba release` and friends.
+// (the service logs it). Long holds block `vexward release` and friends.
 var SlowLock func(held time.Duration, caller string)
 
 // LockAlerts holds the lock on the alert files, between the service (which

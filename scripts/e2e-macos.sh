@@ -150,6 +150,7 @@ sudo "$ABA_BIN" install --yes --preset balanced --learning 0 --auto-update=false
 check "the daemon is running" test -n "$(service_pid)"
 check "it's watching the baits (it has Full Disk Access)" test "$(sudo cat "$DATA/watching" 2>/dev/null)" = "$(service_pid)"
 check "aba is on the PATH" test "$(readlink /usr/local/bin/aba)" = "$PROG/famsvc"
+check "vexward is on the PATH" test "$(readlink /usr/local/bin/vexward)" = "$PROG/famsvc"
 check "the app holds one program" test "$(ls "$PROG")" = famsvc
 check "the program belongs to root" test "$(stat -f '%Su %Lp' "$PROG/famsvc")" = "root 755"
 check "the app bundle is signed" codesign --verify "$SUPPORT/File Access Monitor.app"
@@ -480,6 +481,7 @@ check "launchd doesn't know it" bash -c "! launchctl print system/$LABEL >/dev/n
 check "no program" test ! -e "$SUPPORT/File Access Monitor.app"
 check "no data" test ! -e "$DATA"
 check "no aba on the PATH" test ! -e /usr/local/bin/aba
+check "no vexward on the PATH" test ! -e /usr/local/bin/vexward
 for f in "${BAIT_FILES[@]}"; do [ -e "$f" ] && fail "bait left behind: $f"; done
 ok "every bait is gone (${#BAIT_FILES[@]} files)"
 check "no pf rules" test -z "$(sudo pfctl -a "$ANCHOR" -s rules 2>/dev/null)"

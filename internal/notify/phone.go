@@ -283,7 +283,7 @@ func (s *Sender) ntfy(ctx context.Context, m Message) error {
 	// was kept to your own network: the alert and the topic would cross the
 	// internet readable by anyone on the way.)
 	if err := config.CheckNtfyServer(ntfyServer(n)); err != nil {
-		return fmt.Errorf("not sent: %w; change it with `aba phone` (or the app's Settings)", err)
+		return fmt.Errorf("not sent: %w; change it with `vexward phone` (or the app's Settings)", err)
 	}
 	// The title as a query parameter: a header is ASCII only, and a title in
 	// German or French ("Wochenübersicht", "gelé") would lose its letters.

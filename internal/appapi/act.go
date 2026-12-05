@@ -176,7 +176,7 @@ func Prepare(kind, id, arg string, ex Exists) (Invocation, error) {
 	switch kind {
 	case ActTrust:
 		// arg "once": the app said "It's mine" lets it run this once
-		// (trustForGood false): `aba trust --once`, whatever ABA has
+		// (trustForGood false): `vexward trust --once`, whatever ABA has
 		// learnt about the program since.
 		switch err = alert(); {
 		case err != nil:

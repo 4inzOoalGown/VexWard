@@ -9,7 +9,7 @@ import (
 	"github.com/vulnix0x4/a-better-antivirus/internal/procinfo"
 )
 
-// The fake stealer for `aba test` is written into Temp by a process running
+// The fake stealer for `vexward test` is written into Temp by a process running
 // as administrator. Until it has started, nothing may be able to change it.
 func TestTestReaderCantBeSwapped(t *testing.T) {
 	self, err := os.ReadFile(filepath.Join(os.Getenv("SystemRoot"), `System32\ping.exe`))

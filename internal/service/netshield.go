@@ -331,7 +331,7 @@ func (s *server) watchUpstreams(ctx context.Context) {
 			if why := netshield.Lost(); why != "" {
 				// (macOS's guard ended: the service was stopped for a moment,
 				// or someone took the setting out.) Back in at once, unless
-				// NetShield was switched off meanwhile (`aba netshield off`
+				// NetShield was switched off meanwhile (`vexward netshield off`
 				// takes the setting out before the service hears of it).
 				s.log.Printf("netshield: its DNS setting went away (%s)", why)
 				shield.engaged = false
@@ -371,7 +371,7 @@ func (s *server) watchUpstreams(ctx context.Context) {
 	}
 }
 
-// shieldWanted: NetShield is on in the settings on disk (`aba netshield
+// shieldWanted: NetShield is on in the settings on disk (`vexward netshield
 // off` takes the system's switch out and saves "off" before the service
 // hears of it: the switch mustn't go back in meanwhile).
 func shieldWanted() bool {

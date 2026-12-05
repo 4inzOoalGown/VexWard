@@ -30,7 +30,7 @@ func SystemHooks(memoryImage bool) Hooks {
 }
 
 // CaseFrom rebuilds an autopsy's Case from a saved alert (for an autopsy the
-// CLI runs itself: `aba autopsy --now`, or `aba kill` saving the evidence).
+// CLI runs itself: `vexward autopsy --now`, or `vexward kill` saving the evidence).
 func CaseFrom(a *alerts.Alert, cfg *config.Config, st *config.State) (Case, error) {
 	if a.Process == nil || a.Process.PID == 0 {
 		return Case{}, errors.New("this alert isn't about a program")

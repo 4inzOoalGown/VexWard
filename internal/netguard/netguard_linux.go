@@ -23,7 +23,7 @@ package netguard
 // out; the DHCP and IPv6 neighbour traffic that keeps the machine's address,
 // so that the service still can. Like Windows' filters, it leaves connections
 // that were open before alone: an administrator's SSH session to a server
-// survives isolating it, so they can still run `aba release` on it. DNS goes
+// survives isolating it, so they can still run `vexward release` on it. DNS goes
 // through the system's resolver, which is cut off too; ABA reaches the alert
 // server by the addresses it remembered (see notify.Dialer).
 //

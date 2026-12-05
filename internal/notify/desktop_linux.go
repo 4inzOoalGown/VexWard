@@ -186,7 +186,7 @@ func messageBox(title, text string, flags uint32) int32 {
 	body, answers := buttons(text, flags)
 	if len(answers) == 0 || !d.actions {
 		if len(answers) > 0 {
-			body += tr("\n\nThis desktop doesn't show buttons on notifications: answer in a terminal (sudo aba alerts).")
+			body += tr("\n\nThis desktop doesn't show buttons on notifications: answer in a terminal (sudo vexward alerts).")
 		}
 		d.show(lastID, icon, title, body, nil, urgency, 0)
 		return 0

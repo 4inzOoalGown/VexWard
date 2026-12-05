@@ -81,7 +81,7 @@ export function createReport(app) {
 
   /* ---- what to do ---- */
   // a.todo: the steps with their ticks (Act step-done / step-undo, kept by
-  // ABA: they're there after a restart, and in `aba alerts show`).
+  // ABA: they're there after a restart, and in `vexward alerts show`).
   function todo(a, r) {
     const T = a.todo && a.todo.steps.length ? a.todo : null;
     const steps = T ? T.steps : (r && r.steps.length ? r.steps : a.checklist).map(w => ({ id: '', text: w, done: false }));
@@ -376,7 +376,7 @@ export function createReport(app) {
   const SHOW = 40;
   // (a list that scrolls takes the focus, so the keyboard can scroll it)
   const pathList = (items, label, cls = '') => h('ul.r-list.ud-files', { class: cls, tabindex: '0', 'aria-label': label }, items.slice(0, SHOW).map(it => h('li', h('span.mono.sel', it.path), it.why ? h('small', ' ', goN(it.why)) : null)));
-  const more = (n, shown) => n > shown ? h('p.fine', ...tx('ud.more', { n: n - shown, cmd: h('span.mono', 'aba undo preview') })) : null;
+  const more = (n, shown) => n > shown ? h('p.fine', ...tx('ud.more', { n: n - shown, cmd: h('span.mono', 'vexward undo preview') })) : null;
   async function undoPreview(a) {
     U.busy = 'preview'; U.err = null; U.out = null; update(A, true);
     const r = await app.bridge.act('undo-preview', a.id);

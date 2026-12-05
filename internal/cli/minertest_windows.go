@@ -27,7 +27,7 @@ const testWallet = "ABA-TEST-not-a-real-wallet"
 
 func minerCmds() []*cobra.Command {
 	return []*cobra.Command{{
-		// The fake miner of `aba miners test`.
+		// The fake miner of `vexward miners test`.
 		Use:    "test-miner",
 		Hidden: true,
 		Args:   cobra.NoArgs,
@@ -68,7 +68,7 @@ func trapLookup(pool string, wait time.Duration) (bool, string) {
 // fakeMiner logs in at the trap, the way XMRig does, and waits. It connects
 // only if the pool's name led to the trap: never to a real pool.
 func fakeMiner(stay time.Duration) error {
-	// `aba miners test` can only tell the service which process is the test
+	// `vexward miners test` can only tell the service which process is the test
 	// once this one is running. Logging in before that lands would be taken
 	// for a real miner (and the test would wait in vain), so wait for it.
 	waitToldIsTest(10 * time.Second)
@@ -120,22 +120,22 @@ func waitToldIsTest(wait time.Duration) {
 	}
 }
 
-// runMinerTest is `aba miners test`: a harmless fake miner, caught the way a
+// runMinerTest is `vexward miners test`: a harmless fake miner, caught the way a
 // real one would be.
 func runMinerTest() error {
 	if s, _ := svcctl.Status(); s != svcctl.Running {
-		return exitf("the service isn't running (%s); try `aba doctor --fix`", s)
+		return exitf("the service isn't running (%s); try `vexward doctor --fix`", s)
 	}
 	cfg, err := mustConfig()
 	if err != nil {
 		return err
 	}
 	if !cfg.MinerTrap {
-		return exitf("the miner trap is off: switch it on with `aba miners on`")
+		return exitf("the miner trap is off: switch it on with `vexward miners on`")
 	}
 	pool, err := testPool()
 	if err != nil {
-		return exitf("%v; `aba doctor` says more", err)
+		return exitf("%v; `vexward doctor` says more", err)
 	}
 	fmt.Println()
 	fmt.Println(ui.Banner("safe test"))
@@ -145,7 +145,7 @@ func runMinerTest() error {
 	fmt.Println()
 	if ok, why := trapLookup(pool, 20*time.Second); !ok {
 		fmt.Println(" " + ui.Bad.Bold(true).Render(ui.IconBad) + " " + ui.Plain.Render(pool+" doesn't lead to the trap: "+why+"."))
-		fmt.Println("   " + ui.Dim.Render("The fake miner wasn't started. `aba doctor` says what's wrong; the log says more: "+paths.LogFile()))
+		fmt.Println("   " + ui.Dim.Render("The fake miner wasn't started. `vexward doctor` says what's wrong; the log says more: "+paths.LogFile()))
 		return exitf("test failed")
 	}
 	self, _ := os.Executable()
@@ -192,6 +192,6 @@ func runMinerTest() error {
 		fmt.Printf(" %s %s %s\n", ui.Good.Bold(true).Render(ui.IconOK), ui.Plain.Render(fmt.Sprintf("%-11s", r[0])), r[1])
 	}
 	fmt.Println("\n " + ui.Plain.Render("That's what happens to a real one.") + ui.Dim.Render(" Everything VexWard saw: ") +
-		ui.Code.Render("aba alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]))
+		ui.Code.Render("vexward alerts show "+found.ID[strings.LastIndex(found.ID, "-")+1:]))
 	return nil
 }

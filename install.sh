@@ -7,7 +7,7 @@
 # SHA256SUMS-linux.txt carries a valid signature from VexWard's release key (the
 # same key the automatic updates check, its public half written out below),
 # checks the download against that list, and runs `sudo aba install`.
-# Afterwards `aba` works in this terminal.
+# Afterwards `vexward` (and `aba`) works in this terminal.
 #
 # Pass other arguments with ABA_ARGS, e.g. for a throwaway test machine:
 #   curl -fsSL …/install.sh | ABA_ARGS='install --yes --preset strict --learning 0' sh
@@ -163,7 +163,7 @@ set -e
 printf '\n'
 if [ "$CODE" = 0 ] && [ -x /usr/local/lib/file-access-monitor/aba ]; then
   say "VexWard is installed."
-  printf '   %sType%s aba%s for the dashboard, or%s aba test%s to watch it catch a fake stealer.%s\n\n' "$D" "$G" "$D" "$G" "$D" "$N"
+  printf '   %sType%s vexward%s for the dashboard, or%s vexward test%s to watch it catch a fake stealer.%s\n\n' "$D" "$G" "$D" "$G" "$D" "$N"
 elif [ "$CODE" != 0 ]; then
   printf ' %s✗ Setup didn'"'"'t finish (exit code %s).%s  %sRun the command again to retry.%s\n\n' "$R" "$CODE" "$N" "$D" "$N"
   exit "$CODE"

@@ -210,7 +210,7 @@ func TestAdoptedProfileIsNoticed(t *testing.T) {
 	}
 }
 
-// `aba bait rename` replants exactly the baits whose files moved.
+// `vexward bait rename` replants exactly the baits whose files moved.
 func TestMovedTellsWhichBaitsToReplant(t *testing.T) {
 	u := testUser(t)
 	u.Variant = "0123456789abcdef"
