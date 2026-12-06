@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.12.5
+
+**Instant freeze on PCs with OneDrive**
 
 - Instant freeze finds the program that opened a bait right away more often, on PCs with OneDrive in particular.
   OneDrive (and other programs that watch for file changes) often woke at the same moment as a stealer writing
