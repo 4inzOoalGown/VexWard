@@ -9,7 +9,10 @@
 //     wait began at that moment and are still stuck a few ms later.
 //  4. VexWard lets go. The opener wakes at that exact instant; an innocent thread
 //     that happened to get stuck at the same time (e.g. reading a pipe) does
-//     not. Whoever woke is the opener, identified precisely.
+//     not. Whoever woke is the opener, identified precisely. When several woke
+//     (a program reacting to what the opener did next, like OneDrive syncing
+//     the file it wrote), the one that ran first, clearly, is the opener:
+//     letting go wakes it, the others only follow it (firstrun_windows.go).
 //  5. The service applies the usual verdict and freezes it a few ms after it
 //     opened the bait, without waiting for the event log (0.2-1 s).
 //
@@ -548,15 +551,24 @@ func (w *Watcher) guard(path string, stop windows.Handle) {
 				continue
 			}
 		}
-		g.Release()
-		pids := Woke(stuck, 0, 3*time.Millisecond)
+		rw := watchRuns(stuck)
+		rw.release(g.Release, 3*time.Millisecond)
+		rw.close()
+		pids := Woke(stuck, 0, 0)
+		// Mehrere wach: wer lief zuerst los?
+		if !own && len(pids) > 1 {
+			if p := rw.first(pids); p != 0 {
+				w.logf("instant: %s: %v woke at once, pid %d ran first (%s)", path, pids, p, rw.times(pids))
+				pids = []uint32{p}
+			}
+		}
 		switch {
 		case own:
 			pids = nil // our own read
 		case len(pids) > 1:
 			// More than one program woke at that instant: don't guess. The
 			// event-log path still catches whichever one actually reads.
-			w.logf("instant: %s opened, but %v all woke at once; leaving it to the event log", path, pids)
+			w.logf("instant: %s opened, but %v all woke at once (%s); leaving it to the event log", path, pids, rw.times(pids))
 			pids = nil
 		case len(pids) == 1 && !hasPID(holders, pids[0]):
 			w.logf("instant: %s opened by pid %d", path, pids[0])
