@@ -265,7 +265,7 @@ func TestRefreshAppRenamesTheOldShortcuts(t *testing.T) {
 	if err := os.Rename(e.shortcut(), old); err != nil {
 		t.Fatal(err)
 	}
-	oldReports := filepath.Join(e.menuDir, "VexWard reports.lnk")
+	oldReports := filepath.Join(e.menuDir, "ABA reports.lnk")
 	if err := os.Rename(e.reportsShortcut(), oldReports); err != nil {
 		t.Fatal(err)
 	}
