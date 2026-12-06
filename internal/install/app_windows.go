@@ -388,7 +388,7 @@ func processSID(pid uint32) string {
 	return tu.User.Sid.String()
 }
 
-// removeAppData deletes the app's WebView2 profile (%LocalAppData%\VexWard\webview,
+// removeAppData deletes the app's WebView2 profile (%LocalAppData%\ABA\webview,
 // see appsec.WebViewDir) for every person on this PC who may have opened it.
 // It holds nothing VexWard needs: a cache and the page's own storage.
 func removeAppData() (string, error) {
@@ -424,7 +424,7 @@ func removeAppData() (string, error) {
 	return msg, errors.Join(errs...)
 }
 
-// removeWebViewProfile deletes <u.LocalAppData>\VexWard\webview, and VexWard's folder
+// removeWebViewProfile deletes <u.LocalAppData>\ABA\webview, and VexWard's folder
 // there once it's empty. That folder belongs to the person, who can put a
 // junction or link anywhere in it (or on the way to it): an administrator
 // deleting through one would delete whatever it points at. So it goes
@@ -434,7 +434,7 @@ func removeWebViewProfile(u config.UserInfo) (bool, error) {
 	if u.LocalAppData == "" {
 		return false, nil
 	}
-	vexward := filepath.Join(u.LocalAppData, paths.ProductName)
+	vexward := filepath.Join(u.LocalAppData, paths.AppDataFolder)
 	profile := filepath.Join(vexward, "webview")
 	tries := 10
 	if sparedApp != 0 && strings.EqualFold(u.SID, sparedAppSID) {

@@ -20,6 +20,9 @@ import (
 const (
 	ProductName = "VexWard"
 
+	// Ordner der App unter %LocalAppData%, bleibt für bestehende Installationen
+	AppDataFolder = "ABA"
+
 	ServiceName        = "FileAccessMonitor"
 	ServiceDisplayName = "File Access Monitor"
 	// Anything running as you can read a service's description. It used to say
