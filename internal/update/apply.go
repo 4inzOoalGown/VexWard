@@ -26,7 +26,7 @@ var (
 	serviceStop   = svcctl.Stop
 	serviceStart  = svcctl.Start
 	labelProgram  = install.LabelProgramFiles
-	addAlias      = func() error { return install.AddAlias(paths.InstallDir()) }
+	dropAlias     = func() error { return install.DropAlias(paths.InstallDir()) }
 )
 
 // Apply installs the verified exe at src as the CLI and the service binary,
@@ -114,9 +114,9 @@ func Apply(src string, logf func(string, ...any)) error {
 		}
 		return fmt.Errorf("the new version failed to start, so the previous one was restored: %w", err)
 	}
-	// vexward, the second name (an update from before it existed gets it now).
-	if err := addAlias(); err != nil {
-		logf("update: the vexward command wasn't set up: %v", err)
+	// Alten Befehl aba entfernen
+	if err := dropAlias(); err != nil {
+		logf("update: the old aba command wasn't removed: %v", err)
 	}
 	return nil
 }

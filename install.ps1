@@ -10,7 +10,7 @@
 # nothing, like VexWard-Setup.exe: the recommended baits, the Balanced response
 # and automatic updates; then the VexWard app opens, and its welcome tour offers
 # phone alerts, two more traps and NetShield. An install that's there already
-# is updated or repaired, its settings kept. Afterwards `vexward` (and `aba`) works in this
+# is updated or repaired, its settings kept. Afterwards `vexward` works in this
 # window too.
 # Pass other arguments with $env:VEXWARD_ARGS, e.g. for a test VM (the app isn't
 # opened then):
@@ -191,11 +191,6 @@
         $tag = $rel.tag_name
         $name = "vexward_${tag}_windows_$arch.exe"
         $asset = $rel.assets | Where-Object name -eq $name
-        if (-not $asset) {
-            # A release from before v0.12.4 names it aba_….
-            $name = "aba_${tag}_windows_$arch.exe"
-            $asset = $rel.assets | Where-Object name -eq $name
-        }
         $sums = $rel.assets | Where-Object name -eq 'SHA256SUMS.txt'
         $sig = $rel.assets | Where-Object name -eq 'SHA256SUMS.txt.sig'
         if (-not $asset -or -not $sums) { Stop-Install "Release $tag has no build for this PC ($arch)." }
@@ -205,10 +200,6 @@
         $appAsset = $null
         if (-not $noApp) {
             $appAsset = $rel.assets | Where-Object name -eq $appName
-            if (-not $appAsset) {
-                $appName = "aba-app_${tag}_windows_$arch.exe"
-                $appAsset = $rel.assets | Where-Object name -eq $appName
-            }
         }
         if (-not $sig) { Stop-Install "Release $tag has no signature, so nothing was downloaded." 'Please open an issue on GitHub.' }
 

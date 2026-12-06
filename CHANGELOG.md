@@ -1,16 +1,15 @@
 # Changelog
 
-## Unreleased
+## v0.12.4
 
 **VexWard's name everywhere, the program files too**
 
 - The program files are called VexWard as well: `vexward.exe` and `vexward-app.exe` on Windows, `vexward` and
-  `vexward-app` on Linux, `VexWard.app` on macOS, and `vexward_…`/`vexward-app_…` in the releases. An installed
-  copy moves over by itself with this update: the old files are removed, shortcuts and the Start menu point to
-  the new ones, your settings and alerts stay.
-- `aba` still works as a second name for the command.
-- This release also carries the old `aba_…` and `aba-app_…` files once, so copies on v0.12.3 or older can
-  still update themselves. From the next release on they're gone.
+  `vexward-app` on Linux, `VexWard.app` on macOS, and `vexward_…`/`vexward-app_…` in the releases. Your settings
+  and alerts stay; the old files are removed, shortcuts and the Start menu point to the new ones.
+- The command is only `vexward` now: the old second name `aba` is removed. The Linux package is called `vexward`.
+- Coming from v0.12.3 or older: install this version once with `VexWard-Setup.exe` (or `install.ps1`/`install.sh`),
+  it doesn't arrive as an automatic update. From here on updates come by themselves again.
 - What was left of the old name in VexWard's texts, the report pages, the website and the docs now says VexWard.
 
 **NetShield: more say in what's blocked**

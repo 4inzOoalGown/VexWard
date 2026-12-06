@@ -11,19 +11,18 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// aba, the second name people can type, is a link next to vexward's.
-const aliasLink = "/usr/local/bin/" + paths.AliasName
+// Alter Befehl aba
+const aliasLink = "/usr/local/bin/" + paths.LegacyAlias
 
-// AddToPath makes `vexward` and `aba` in dir something people can type in a terminal.
-func AddToPath(dir string) error { return errors.Join(addCommandLink(dir), AddAlias(dir)) }
+// AddToPath makes `vexward` in dir something people can type in a terminal.
+func AddToPath(dir string) error { return errors.Join(addCommandLink(dir), DropAlias(dir)) }
 
 // RemoveFromPath undoes AddToPath.
-func RemoveFromPath(dir string) error { return errors.Join(removeCommandLink(dir), removeAlias(dir)) }
+func RemoveFromPath(dir string) error { return errors.Join(removeCommandLink(dir), DropAlias(dir)) }
 
-// AddAlias links /usr/local/bin/aba to the program in dir. A link of
-// VexWard's to an older place or name is replaced; anything else is left alone.
-func AddAlias(dir string) error {
-	return linkAlias(aliasLink, filepath.Join(dir, paths.CLIExe))
+// Link aba weg (nur unserer)
+func DropAlias(dir string) error {
+	return unlinkAlias(aliasLink, filepath.Join(dir, paths.CLIExe))
 }
 
 func linkAlias(link, target string) error {
@@ -42,10 +41,6 @@ func linkAlias(link, target string) error {
 		return err
 	}
 	return os.Symlink(target, link)
-}
-
-func removeAlias(dir string) error {
-	return unlinkAlias(aliasLink, filepath.Join(dir, paths.CLIExe))
 }
 
 func unlinkAlias(link, target string) error {

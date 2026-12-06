@@ -27,9 +27,8 @@ const (
 	ServiceDescription = "Monitors file access and reports unusual activity."
 )
 
-// AliasName is the second name people can type for the CLI: aba, the
-// original project's name for it.
-const AliasName = "aba"
+// Alter zweiter Befehl, wird entfernt
+const LegacyAlias = "aba"
 
 func InstalledCLI() string     { return filepath.Join(InstallDir(), CLIExe) }
 func InstalledService() string { return filepath.Join(InstallDir(), ServiceExe) }

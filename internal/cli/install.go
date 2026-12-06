@@ -2,7 +2,6 @@ package cli
 
 import (
 	"fmt"
-	"github.com/4inzOoalGown/VexWard/internal/paths"
 	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"strings"
 
@@ -347,14 +346,14 @@ func renderDoneCard(cfg *config.Config, st *config.State, sec *config.Secrets, f
 		"",
 		ui.Cmd([][2]string{
 			{"vexward test", "watch it catch a harmless fake stealer"},
-			{paths.AliasName, "live dashboard: health and alerts"},
+			{"vexward", "live dashboard: health and alerts"},
 			{"vexward doctor", "check that everything is armed"},
 		}),
 		"",
 		ui.Callout("Don't open the bait files yourself: that counts as a read. To look at one safely: "+ui.Code.Render("vexward bait show <id>"), inner),
 	}
 	card := lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(ui.Leaf).Padding(1, 2).Width(w)
-	return card.Render(strings.Join(body, "\n")) + "\n" + ui.Fainter.Render("  New terminal windows have the vexward command (and aba) on their PATH.")
+	return card.Render(strings.Join(body, "\n")) + "\n" + ui.Fainter.Render("  New terminal windows have the vexward command on their PATH.")
 }
 
 // responseLine says in a few words what happens to a critical reader.

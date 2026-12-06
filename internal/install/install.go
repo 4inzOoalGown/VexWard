@@ -335,7 +335,7 @@ func Steps(o Options) []Step {
 			}
 			return "\"" + paths.ServiceDisplayName + "\", starts with " + platform.OSName(), AppControlHint(svcctl.Start())
 		}},
-		Step{Name: "Adding vexward and aba to your PATH", Soft: true, Run: func() (string, error) { return "", AddToPath(paths.InstallDir()) }},
+		Step{Name: "Adding vexward to your PATH", Soft: true, Run: func() (string, error) { return "", AddToPath(paths.InstallDir()) }},
 		// Says so on the screen if the service ever isn't running (stopped,
 		// removed, its program quarantined): see package watchdog.
 		Step{Name: "Setting up the \"VexWard isn't running\" warning", Soft: true, Run: watchdog.Install},

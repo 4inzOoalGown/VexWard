@@ -7,7 +7,7 @@
 # SHA256SUMS-linux.txt carries a valid signature from VexWard's release key (the
 # same key the automatic updates check, its public half written out below),
 # checks the download against that list, and runs `sudo vexward install`.
-# Afterwards `vexward` (and `aba`) works in this terminal.
+# Afterwards `vexward` works in this terminal.
 #
 # Pass other arguments with VEXWARD_ARGS, e.g. for a throwaway test machine:
 #   curl -fsSL …/install.sh | VEXWARD_ARGS='install --yes --preset strict --learning 0' sh
@@ -82,9 +82,7 @@ case "$TAG" in *[!A-Za-z0-9._-]*|"") stop "The release has an odd name ($TAG); n
 
 NAME="vexward_${TAG}_linux_${ARCH}"
 SUMS=SHA256SUMS-linux.txt
-# A release from before v0.12.4 names it aba_….
-fetch "$BASE/$NAME" "$DIR/vexward" 2>/dev/null || { NAME="aba_${TAG}_linux_${ARCH}"; true; }
-[ -s "$DIR/vexward" ] || fetch "$BASE/$NAME" "$DIR/vexward" && fetch "$BASE/$SUMS" "$DIR/$SUMS" && fetch "$BASE/$SUMS.sig" "$DIR/$SUMS.sig" \
+fetch "$BASE/$NAME" "$DIR/vexward" && fetch "$BASE/$SUMS" "$DIR/$SUMS" && fetch "$BASE/$SUMS.sig" "$DIR/$SUMS.sig" \
   || stop "Release $TAG has no build for this machine ($ARCH), or the download didn't finish." "Check your internet connection and run the command again."
 say "Downloaded $TAG" "$(du -k "$DIR/vexward" | cut -f1) KB, $ARCH"
 

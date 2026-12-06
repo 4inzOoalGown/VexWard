@@ -31,11 +31,6 @@ archives:
   - id: bin
     formats: [binary]
     name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
-  # The same under its name before v0.12.4, which the updates of v0.12.3 and
-  # older look for. Only for v0.12.4: take it out after.
-  - id: bin-legacy
-    formats: [binary]
-    name_template: "aba_{{ .Tag }}_linux_{{ .Arch }}"
   - id: tarball
     formats: [tar.gz]
     name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
@@ -52,9 +47,7 @@ archives:
 
 nfpms:
   - id: packages
-    # Not renamed: a package of another name would replace this one, and
-    # removing it takes VexWard off the machine (preremove.sh).
-    package_name: a-better-antivirus
+    package_name: vexward
     file_name_template: "vexward_{{ .Tag }}_linux_{{ .Arch }}"
     vendor: VexWard
     homepage: https://github.com/4inzOoalGown/VexWard
@@ -69,9 +62,6 @@ nfpms:
     formats: [deb, rpm]
     bindir: /usr/bin
     contents:
-      - src: /usr/bin/vexward
-        dst: /usr/bin/aba
-        type: symlink
       - src: "dist-app/vexward-app_linux_{{ .Arch }}"
         dst: /usr/lib/vexward/vexward-app
         file_info:
@@ -94,10 +84,6 @@ checksum:
       name_template: "vexward-app_{{ .Tag }}_linux_amd64"
     - glob: dist-app/vexward-app_linux_arm64
       name_template: "vexward-app_{{ .Tag }}_linux_arm64"
-    - glob: dist-app/vexward-app_linux_amd64
-      name_template: "aba-app_{{ .Tag }}_linux_amd64"
-    - glob: dist-app/vexward-app_linux_arm64
-      name_template: "aba-app_{{ .Tag }}_linux_arm64"
 
 signs:
   - id: checksums
@@ -118,10 +104,6 @@ release:
       name_template: "vexward-app_{{ .Tag }}_linux_amd64"
     - glob: dist-app/vexward-app_linux_arm64
       name_template: "vexward-app_{{ .Tag }}_linux_arm64"
-    - glob: dist-app/vexward-app_linux_amd64
-      name_template: "aba-app_{{ .Tag }}_linux_amd64"
-    - glob: dist-app/vexward-app_linux_arm64
-      name_template: "aba-app_{{ .Tag }}_linux_arm64"
 
 changelog:
   disable: true

@@ -34,7 +34,7 @@ ok()   { printf '   \033[32mok\033[0m  %s\n' "$*"; }
 fail() { printf '\n\033[31mFAILED: %s\033[0m\n' "$*" >&2; cleanup; exit 1; }
 cleanup() {
   [ -n "${SERVER:-}" ] && kill "$SERVER" 2>/dev/null
-  if dpkg -s a-better-antivirus >/dev/null 2>&1; then sudo apt-get remove -y -qq a-better-antivirus >/dev/null 2>&1; fi
+  if dpkg -s vexward >/dev/null 2>&1; then sudo apt-get remove -y -qq vexward >/dev/null 2>&1; fi
   rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -80,7 +80,6 @@ for arch in amd64 arm64; do
   mkdir -p "$WORK/deb-$arch" "$WORK/tar-$arch"
   dpkg-deb -x "$DIST/vexward_${TAG}_linux_$arch.deb" "$WORK/deb-$arch" || fail "can't unpack the $arch .deb"
   [ "$(sha256sum "$WORK/deb-$arch/usr/bin/vexward" | cut -d' ' -f1)" = "$want" ] || fail "/usr/bin/vexward in the $arch .deb isn't vexward_${TAG}_linux_$arch"
-  [ "$(readlink "$WORK/deb-$arch/usr/bin/aba")" = /usr/bin/vexward ] || fail "/usr/bin/aba in the $arch .deb isn't a link to vexward"
   tar -xzf "$DIST/vexward_${TAG}_linux_$arch.tar.gz" -C "$WORK/tar-$arch" || fail "can't unpack the $arch tarball"
   [ "$(sha256sum "$WORK/tar-$arch/vexward" | cut -d' ' -f1)" = "$want" ] || fail "vexward in the $arch tarball isn't vexward_${TAG}_linux_$arch"
   [ -x "$WORK/tar-$arch/vexward" ] && [ -f "$WORK/tar-$arch/install.sh" ] || fail "the $arch tarball's vexward isn't executable, or install.sh is missing"
@@ -147,9 +146,9 @@ sudo apt-get install -y -qq "$deb" > "$WORK/apt.txt" 2>&1 ||
   { echo "      (WebKitGTK couldn't be fetched: installing without the Recommends)"; sudo apt-get install -y -qq --no-install-recommends "$deb" > "$WORK/apt.txt" 2>&1; } ||
   { cat "$WORK/apt.txt"; fail "the .deb didn't install"; }
 grep -q "sudo vexward install" "$WORK/apt.txt" || { cat "$WORK/apt.txt"; fail "the package didn't say how to set VexWard up"; }
-[ "$(dpkg-query -W -f '${Status}' a-better-antivirus)" = "install ok installed" ] || fail "dpkg doesn't list the package as installed"
+[ "$(dpkg-query -W -f '${Status}' vexward)" = "install ok installed" ] || fail "dpkg doesn't list the package as installed"
 [ "$(readlink -f "$(command -v vexward)")" = /usr/bin/vexward ] || fail "vexward on the PATH isn't the package's: $(command -v vexward)"
-ok "installed: $(dpkg-query -W -f '${Package} ${Version}' a-better-antivirus), /usr/bin/vexward"
+ok "installed: $(dpkg-query -W -f '${Package} ${Version}' vexward), /usr/bin/vexward"
 sudo vexward install --yes --preset balanced --learning 0 --auto-update=false > "$WORK/install.txt" 2>&1 || { cat "$WORK/install.txt"; fail "sudo vexward install from the package"; }
 [ "$(systemctl is-active "$UNIT")" = active ] || fail "the service isn't running after setting up from the package"
 # The desktop app, from the package: in the program folder, with its launcher entry.
@@ -161,7 +160,7 @@ if [ -s /usr/lib/vexward/vexward-app ]; then
 fi
 sudo vexward doctor | sed 's/^/      /'
 ok "set up from the package: the service runs"
-sudo apt-get remove -y -qq a-better-antivirus > "$WORK/remove.txt" 2>&1 || { cat "$WORK/remove.txt"; fail "removing the package"; }
+sudo apt-get remove -y -qq vexward > "$WORK/remove.txt" 2>&1 || { cat "$WORK/remove.txt"; fail "removing the package"; }
 sed 's/^/      /' "$WORK/remove.txt"
 left=()
 for p in "/etc/systemd/system/$UNIT" /usr/local/lib/file-access-monitor /usr/local/bin/vexward /usr/bin/vexward /run/file-access-monitor /sys/fs/cgroup/file-access-monitor.frozen \

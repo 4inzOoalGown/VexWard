@@ -150,7 +150,7 @@ sudo "$VEXWARD_BIN" install --yes --preset balanced --learning 0 --auto-update=f
 check "the daemon is running" test -n "$(service_pid)"
 check "it's watching the baits (it has Full Disk Access)" test "$(sudo cat "$DATA/watching" 2>/dev/null)" = "$(service_pid)"
 check "vexward is on the PATH" test "$(readlink /usr/local/bin/vexward)" = "$PROG/famsvc"
-check "aba is on the PATH" test "$(readlink /usr/local/bin/aba)" = "$PROG/famsvc"
+check "no aba on the PATH" test ! -e /usr/local/bin/aba
 check "the app holds one program" test "$(ls "$PROG")" = famsvc
 check "the program belongs to root" test "$(stat -f '%Su %Lp' "$PROG/famsvc")" = "root 755"
 check "the app bundle is signed" codesign --verify "$SUPPORT/File Access Monitor.app"

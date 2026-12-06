@@ -82,16 +82,6 @@ archives:
     ids: [vexward-app]
     formats: [binary]
     name_template: "vexward-app_{{ .Tag }}_windows_{{ .Arch }}"
-  # The same two under their names before v0.12.4, which the updates of
-  # v0.12.3 and older look for. Only for v0.12.4: take them out after.
-  - id: exe-legacy
-    ids: [vexward]
-    formats: [binary]
-    name_template: "aba_{{ .Tag }}_windows_{{ .Arch }}"
-  - id: app-legacy
-    ids: [vexward-app]
-    formats: [binary]
-    name_template: "aba-app_{{ .Tag }}_windows_{{ .Arch }}"
 
 checksum:
   name_template: "SHA256SUMS.txt"
