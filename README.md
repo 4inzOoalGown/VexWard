@@ -221,7 +221,7 @@ vexward phone test
 vexward uninstall [--purge]
 ```
 
-Most commands ask for administrator rights (a Windows prompt): what touched which bait, and where the baits are, is exactly what an infostealer would like to read, so VexWard's files are closed to everything not running as admin. Plain `vexward` works without: it shows whether you're protected and whether anything is waiting for you. `aba`, the original project's name for the command, still works the same.
+Most commands ask for administrator rights (a Windows prompt): what touched which bait, and where the baits are, is exactly what an infostealer would like to read, so VexWard's files are closed to everything not running as admin. Plain `vexward` works without: it shows whether you're protected and whether anything is waiting for you.
 
 **Don't open your bait files**: that's a read. Use `vexward bait show <id>` instead; it prints the content without touching the file. If you do open one, Windows adds it to *Recent files*, and apps like Copilot then read it (that's how we found out). VexWard removes those shortcuts automatically.
 

@@ -126,7 +126,7 @@ func frontLD(page []byte) ([]byte, error) {
 	source := obj{
 		"@type":               "SoftwareSourceCode",
 		"@id":                 repo,
-		"name":                "a-better-antivirus",
+		"name":                "VexWard",
 		"codeRepository":      repo,
 		"programmingLanguage": "Go",
 		"license":             "https://opensource.org/license/mit",

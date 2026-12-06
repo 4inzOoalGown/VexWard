@@ -9,7 +9,6 @@ import (
 
 	"github.com/4inzOoalGown/VexWard/internal/config"
 	"github.com/4inzOoalGown/VexWard/internal/install"
-	"github.com/4inzOoalGown/VexWard/internal/paths"
 	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
@@ -64,7 +63,7 @@ func onOffSetting(name, short, long string, get func(*config.Config) bool, set f
 				if on {
 					state = ui.Good.Render("on")
 				}
-				fmt.Println(short + ": " + state + ".  " + ui.Hint("Change:", paths.AliasName+" "+name+" on|off"))
+				fmt.Println(short + ": " + state + ".  " + ui.Hint("Change:", "vexward "+name+" on|off"))
 				return nil
 			}
 			var on bool

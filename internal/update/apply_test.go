@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/4inzOoalGown/VexWard/internal/install"
 )
 
 // fakeInstall points Apply at a program folder and an updates folder of the
@@ -16,9 +14,9 @@ import (
 func fakeInstall(t *testing.T, failStarts int) (updates string, log *[]string) {
 	t.Helper()
 	old := []any{dirOf, cliTarget, serviceTarget, poolsTarget, serviceStop, serviceStart}
-	oldAlias := addAlias
+	oldAlias := dropAlias
 	t.Cleanup(func() {
-		addAlias = oldAlias
+		dropAlias = oldAlias
 		dirOf, cliTarget, serviceTarget, poolsTarget = old[0].(func() string), old[1].(func() string), old[2].(func() string), old[3].(func() string)
 		serviceStop, serviceStart = old[4].(func() error), old[5].(func() error)
 	})
@@ -31,7 +29,7 @@ func fakeInstall(t *testing.T, failStarts int) (updates string, log *[]string) {
 	serviceTarget = func() string { return filepath.Join(prog, "famsvc.exe") }
 	poolsTarget = func() string { return filepath.Join(prog, "pools.txt") }
 	serviceStop = func() error { l = append(l, "stop"); return nil }
-	addAlias = func() error { return install.CopyFile(cliTarget(), filepath.Join(prog, "vexward.exe")) }
+	dropAlias = func() error { return nil }
 	serviceStart = func() error {
 		l = append(l, "start service "+read(t, serviceTarget()))
 		if failStarts > 0 {

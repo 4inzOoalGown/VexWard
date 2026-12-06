@@ -10,7 +10,6 @@ import (
 
 	"github.com/4inzOoalGown/VexWard/internal/config"
 	"github.com/4inzOoalGown/VexWard/internal/install"
-	"github.com/4inzOoalGown/VexWard/internal/paths"
 	"github.com/4inzOoalGown/VexWard/internal/platform"
 	"github.com/4inzOoalGown/VexWard/internal/ui"
 )
@@ -90,7 +89,7 @@ func choiceSetting(name, short, long string, choices []string, supported bool, g
 			if len(args) == 0 {
 				v := get(cfg)
 				setDetails(map[string]any{"value": v})
-				fmt.Println(short + ": " + ui.Good.Render(v) + ".  " + ui.Hint("Change:", paths.AliasName+" "+name+" "+strings.Join(choices, "|")))
+				fmt.Println(short + ": " + ui.Good.Render(v) + ".  " + ui.Hint("Change:", "vexward "+name+" "+strings.Join(choices, "|")))
 				return nil
 			}
 			v := strings.ToLower(args[0])

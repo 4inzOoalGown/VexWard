@@ -31,17 +31,14 @@ func Migrate() error {
 	return errors.Join(errs...)
 }
 
-// vexward.exe und aba.exe
+// vexward.exe aktuell, aba.exe weg
 func syncCommands(dir string) error {
-	src := filepath.Join(dir, paths.ServiceExe)
+	src, dst := filepath.Join(dir, paths.ServiceExe), filepath.Join(dir, paths.CLIExe)
 	var errs []error
-	for _, name := range []string{paths.CLIExe, paths.AliasName + ".exe"} {
-		dst := filepath.Join(dir, name)
-		if !sameContent(src, dst) {
-			errs = append(errs, CopyFile(src, dst))
-		}
+	if !sameContent(src, dst) {
+		errs = append(errs, CopyFile(src, dst))
 	}
-	return errors.Join(errs...)
+	return errors.Join(append(errs, DropAlias(dir))...)
 }
 
 func migrateApp(oldApp string) error {

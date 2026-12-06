@@ -230,7 +230,7 @@ say "Install"
 sudo "$VEXWARD_BIN" install --yes --preset balanced --learning 0 --auto-update=false || fail "vexward install"
 check "the service is running" test "$(systemctl is-active "$UNIT")" = active
 check "vexward is on the PATH" test "$(readlink -f /usr/local/bin/vexward)" = "$PROG/vexward"
-check "aba is on the PATH" test "$(readlink -f /usr/local/bin/aba)" = "$PROG/vexward"
+check "no aba on the PATH" test ! -e /usr/local/bin/aba
 check "the program belongs to root" test "$(stat -c '%U %a' "$PROG/famsvc")" = "root 755"
 check "state can't be read without root" bash -c "! cat $DATA/state.json >/dev/null 2>&1"
 check "alerts can't be listed without root" bash -c "! ls $DATA/alerts >/dev/null 2>&1"

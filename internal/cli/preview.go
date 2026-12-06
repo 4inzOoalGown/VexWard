@@ -73,7 +73,7 @@ func Previews() []Screen {
 		{"Turning on Windows file auditing", "running", ""},
 		{"Planting baits", "pending", ""},
 		{"Starting the background service", "pending", ""},
-		{"Adding vexward and aba to your PATH", "pending", ""},
+		{"Adding vexward to your PATH", "pending", ""},
 		{"Sending a test to your phone", "pending", ""},
 	}
 	add("20-install-running", header+ui.PreviewSteps("Setting up VexWard", steps, 0))

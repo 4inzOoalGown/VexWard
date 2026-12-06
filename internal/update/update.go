@@ -134,29 +134,19 @@ func AppAssetName(tag string) string {
 	return name
 }
 
-// Alter Name vor v0.12.4
-func legacyName(name string) string { return strings.Replace(name, "vexward", "aba", 1) }
-
-// Programmdatei, neu oder alt
+// Programmdatei
 func (r *Release) programAsset() (string, bool) {
-	for _, name := range []string{AssetName(r.Tag), legacyName(AssetName(r.Tag))} {
-		if _, ok := r.asset(name); ok {
-			return name, true
-		}
-	}
-	return "", false
+	name := AssetName(r.Tag)
+	_, ok := r.asset(name)
+	return name, ok
 }
 
-// Neu oder alt in den Summen
+// In den Summen
 func listed(sums []byte, name string) (string, error) {
-	_, err := lookup(sums, name)
-	if err == nil {
-		return name, nil
+	if _, err := lookup(sums, name); err != nil {
+		return "", err
 	}
-	if _, e := lookup(sums, legacyName(name)); e == nil {
-		return legacyName(name), nil
-	}
-	return "", err
+	return name, nil
 }
 
 // AppBeside is where Download puts the desktop app that goes with the

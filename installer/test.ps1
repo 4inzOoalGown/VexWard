@@ -149,7 +149,7 @@ Check ($code -eq 0) 'the installer reported success (exit code 0)'
 Step 'VexWard is installed and healthy'
 Check (Test-Path $vexward) "vexward.exe is in $installDir"
 Check ((Sha $vexward) -eq $expected) "it is the $Arch build, byte for byte the vexward_<tag>_windows_$Arch.exe of this release"
-Check ((Sha (Join-Path $installDir 'aba.exe')) -eq $expected) 'and so is aba.exe, the second name for the command'
+Check (-not (Test-Path (Join-Path $installDir 'aba.exe'))) 'no aba.exe (the old second name)'
 Check ((Sha (Join-Path $installDir 'famsvc.exe')) -eq $expected) 'and so is the copy the service runs'
 $svc = Get-Service FileAccessMonitor -ErrorAction SilentlyContinue
 Check ($svc -and $svc.Status -eq 'Running') 'the service is running'

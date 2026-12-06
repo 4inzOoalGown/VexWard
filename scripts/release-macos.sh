@@ -255,19 +255,11 @@ fi
 # VexWard-Setup.exe on Windows. Copied after stapling, so it carries the ticket.
 cp "$PKG" "$OUT/VexWard-macOS.pkg"
 
-# The programs again under their names before v0.12.4, which the updates of
-# v0.12.3 and older look for. Only for v0.12.4: take this out after.
-for arch in arm64 amd64; do
-  cp "$OUT/vexward_${TAG}_darwin_$arch" "$OUT/aba_${TAG}_darwin_$arch"
-  cp "$OUT/vexward-app_${TAG}_darwin_$arch" "$OUT/aba-app_${TAG}_darwin_$arch"
-done
-
 # ---- the checksum list ----
 say "Checksums"
 (
   cd "$OUT"
   files=(vexward_${TAG}_darwin_arm64 vexward_${TAG}_darwin_amd64 vexward-app_${TAG}_darwin_arm64 vexward-app_${TAG}_darwin_amd64 "VexWard-$TAG.pkg" "VexWard-macOS.pkg")
-  files+=(aba_${TAG}_darwin_arm64 aba_${TAG}_darwin_amd64 aba-app_${TAG}_darwin_arm64 aba-app_${TAG}_darwin_amd64)
   shasum -a 256 "${files[@]}" > SHA256SUMS-macos.txt
   cat SHA256SUMS-macos.txt
 )
@@ -280,6 +272,6 @@ fi
 if [ "$UPLOAD" = --upload ]; then
   say "Uploading to the release $TAG"
   [ -n "${VEXWARD_SIGNING_KEY:-}" ] || { echo "refusing to publish an unsigned checksum list"; exit 1; }
-  files=("$OUT"/vexward_${TAG}_darwin_* "$OUT"/vexward-app_${TAG}_darwin_* "$OUT"/aba_${TAG}_darwin_* "$OUT"/aba-app_${TAG}_darwin_* "$PKG" "$OUT/VexWard-macOS.pkg" "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig")
+  files=("$OUT"/vexward_${TAG}_darwin_* "$OUT"/vexward-app_${TAG}_darwin_* "$PKG" "$OUT/VexWard-macOS.pkg" "$OUT/SHA256SUMS-macos.txt" "$OUT/SHA256SUMS-macos.txt.sig")
   gh release upload "$TAG" "${files[@]}" --clobber
 fi
