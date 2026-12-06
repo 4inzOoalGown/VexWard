@@ -99,7 +99,7 @@ func TestOwnReadIsNotBlamedOnOthers(t *testing.T) {
 		bait := filepath.Join(dir, "passwords.txt")
 		os.WriteFile(bait, []byte("email / hunter2\r\n"), 0o644)
 		got := make(chan []uint32, 4)
-		w := &Watcher{Self: uint32(os.Getpid()), OnOpen: func(_ string, _ time.Time, _ Intent, pids []uint32) { got <- pids }}
+		w := &Watcher{Self: uint32(os.Getpid()), Logf: t.Logf, OnOpen: func(_ string, _ time.Time, _ Intent, pids []uint32) { got <- pids }}
 		w.Sync([]string{bait})
 		time.Sleep(100 * time.Millisecond)
 
@@ -188,7 +188,7 @@ func TestPinpointsOpenerNotBystander(t *testing.T) {
 		os.WriteFile(bait, []byte("email / hunter2\r\n"), 0o644)
 
 		got := make(chan []uint32, 4)
-		w := &Watcher{Self: uint32(os.Getpid()), OnOpen: func(_ string, _ time.Time, _ Intent, pids []uint32) { got <- pids }}
+		w := &Watcher{Self: uint32(os.Getpid()), Logf: t.Logf, OnOpen: func(_ string, _ time.Time, _ Intent, pids []uint32) { got <- pids }}
 		w.Sync([]string{bait})
 		time.Sleep(100 * time.Millisecond)
 

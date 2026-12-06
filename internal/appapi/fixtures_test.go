@@ -23,6 +23,8 @@ var updateFixtures = flag.Bool("update", false, "write the fixtures in testdata/
 
 func TestMain(m *testing.M) {
 	time.Local = time.UTC // the report's sections show clock times
+	// Wie auf einem englischen PC, egal welche Sprache dieser hat
+	autopsyHeadlines = func(*alerts.Alert) map[string]string { return map[string]string{} }
 	os.Exit(m.Run())
 }
 

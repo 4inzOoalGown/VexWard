@@ -47,14 +47,28 @@ func (s *Server) Start() error {
 		return err
 	}
 	host := s.Addr.String()
-	pc, err := net.ListenPacket("udp", net.JoinHostPort(host, strconv.Itoa(s.Port)))
-	if err != nil {
-		return err
+	var (
+		pc     net.PacketConn
+		l      net.Listener
+		at     netip.AddrPort
+		tcpErr error
+	)
+	// Port 0: einen Port suchen, der für UDP und TCP frei ist
+	for try := 0; ; try++ {
+		var err error
+		pc, err = net.ListenPacket("udp", net.JoinHostPort(host, strconv.Itoa(s.Port)))
+		if err != nil {
+			return err
+		}
+		at = netip.MustParseAddrPort(pc.LocalAddr().String())
+		l, tcpErr = net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(int(at.Port()))))
+		if tcpErr == nil || s.Port != 0 || try == 9 {
+			break
+		}
+		pc.Close()
 	}
-	at := netip.MustParseAddrPort(pc.LocalAddr().String())
-	l, err := net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(int(at.Port()))))
-	if err != nil && s.Logf != nil {
-		s.Logf("netshield: no DNS over TCP (%v); UDP only", err)
+	if tcpErr != nil && s.Logf != nil {
+		s.Logf("netshield: no DNS over TCP (%v); UDP only", tcpErr)
 	}
 	s.udp, s.tcp, s.at, s.running = pc, l, at, true
 	s.ctx, s.cancel = context.WithCancel(context.Background())
