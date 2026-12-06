@@ -21,6 +21,17 @@ func firstThread(t *testing.T, pid uint32) SysThread {
 	return th
 }
 
+// waitParked waits until a thread created suspended is parked by the kernel:
+// only once it's first scheduled is it "waiting, suspended" instead of
+// "ready". On a busy machine (CI running other packages' tests alongside)
+// that can take a moment; VexWard only ever asks long after a process started.
+func waitParked(t *testing.T, pid uint32) {
+	t.Helper()
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end) && firstThread(t, pid).State != ThreadWaiting; {
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
 // A process created suspended that never ran counts as "created suspended";
 // once it runs it no longer does; and one suspended after it ran (the way
 // VexWard freezes a program) never does. Harmless: a console that would ping
@@ -39,13 +50,7 @@ func TestCreatedSuspended(t *testing.T) {
 
 	sus := start(windows.CREATE_SUSPENDED)
 	pid := uint32(sus.Process.Pid)
-	// A thread created suspended is parked by the kernel only once it's first
-	// scheduled: until then it's "ready", not yet "waiting, suspended". On a
-	// busy machine (CI running other packages' tests alongside) that can take
-	// a moment; VexWard only ever asks long after a process started.
-	for end := time.Now().Add(2 * time.Second); time.Now().Before(end) && firstThread(t, pid).State != ThreadWaiting; {
-		time.Sleep(10 * time.Millisecond)
-	}
+	waitParked(t, pid)
 	if got, err := CreatedSuspended(pid); err != nil || !got {
 		t.Fatalf("created suspended: %v, %v (first thread %+v)", got, err, firstThread(t, pid))
 	}
@@ -85,6 +90,7 @@ func TestBrowserFacts(t *testing.T) {
 	}
 	defer func() { KillTree(uint32(cmd.Process.Pid)); cmd.Wait() }()
 	pid := uint32(cmd.Process.Pid)
+	waitParked(t, pid)
 	img, _ := ImagePath(pid)
 	b, err := Browser(pid, img)
 	if err != nil {

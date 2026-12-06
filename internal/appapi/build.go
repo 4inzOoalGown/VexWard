@@ -779,10 +779,13 @@ func dir(p string) string {
 	return ""
 }
 
+// Tests setzen hier eine feste Sprache
+var autopsyHeadlines = notify.AutopsyHeadlines
+
 func report(a *alerts.Alert, st *config.State) *Report {
 	ap := a.Autopsy
 	out := &Report{Pending: ap.Finished.IsZero(), Started: ap.Started, Finished: tp(ap.Finished), Answer: ap.Answer,
-		Tone: autopsy.Tone(ap), Headline: ap.Headline, Headlines: notify.AutopsyHeadlines(a), Summary: nonNil(ap.Summary), Steps: nonNil(ap.Steps),
+		Tone: autopsy.Tone(ap), Headline: ap.Headline, Headlines: autopsyHeadlines(a), Summary: nonNil(ap.Summary), Steps: nonNil(ap.Steps),
 		StepsUrgent: ap.Answer == alerts.AnswerRead, Unsure: nonNil(ap.Unsure), Leads: nonNil(ap.Leads),
 		DataLeft: ap.Sent, DataLeftWhy: nonNil(ap.SentWhy), BaitAt: tp(ap.BaitAt), ProcessStart: tp(ap.ProcessStart),
 		Timeline: []TimelineEvent{}, Reads: []Read{}, Sends: []Send{}, Addresses: []Address{}, Staged: []Staged{},

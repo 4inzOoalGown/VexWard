@@ -129,15 +129,14 @@ func (t *Trap) Start() error {
 		t.mu.Lock()
 		t.dnsAt = t.ExternalDNS
 		t.mu.Unlock()
-	} else if pc, err := net.ListenPacket("udp4", net.JoinHostPort(host, dnsPort)); err != nil {
+	} else if pc, l, err := listenDNS(host, t.DNSPort); err != nil {
 		t.fail("DNS (udp " + dnsPort + "): " + err.Error())
 	} else {
 		at := pc.LocalAddr().String()
 		t.keep(pc)
 		go t.dnsUDP(pc)
 		// The same port over TCP, which a resolver falls back to.
-		_, p, _ := net.SplitHostPort(at)
-		if l, err := net.Listen("tcp4", net.JoinHostPort(host, p)); err == nil {
+		if l != nil {
 			t.keep(l)
 			go t.accept(l, sem, t.dnsTCP)
 		}
@@ -206,6 +205,27 @@ func (t *Trap) isStopped() bool {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	return t.stopped
+}
+
+// listenDNS opens the DNS responder's UDP port and, if it can, the same port
+// over TCP (l is nil when it can't).
+func listenDNS(host string, port int) (pc net.PacketConn, l net.Listener, err error) {
+	// Port 0: einen Port suchen, der für UDP und TCP frei ist
+	for try := 0; ; try++ {
+		pc, err = net.ListenPacket("udp4", net.JoinHostPort(host, strconv.Itoa(port)))
+		if err != nil {
+			return nil, nil, err
+		}
+		_, p, _ := net.SplitHostPort(pc.LocalAddr().String())
+		l, err = net.Listen("tcp4", net.JoinHostPort(host, p))
+		if err == nil {
+			return pc, l, nil
+		}
+		if port != 0 || try == 9 {
+			return pc, nil, nil
+		}
+		pc.Close()
+	}
 }
 
 func (t *Trap) accept(l net.Listener, sem chan struct{}, serve func(net.Conn)) {

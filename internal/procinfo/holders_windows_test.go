@@ -12,6 +12,10 @@ import (
 // in it) is listed as its holder, with the rights it has; a handle that can
 // only look isn't.
 func TestHandleHolders(t *testing.T) {
+	// Ohne Admin versteckt Windows (24H2) die Adressen der Handles
+	if !windows.GetCurrentProcessToken().IsElevated() {
+		t.Skip("needs administrator rights: Windows hides the handles' kernel addresses otherwise")
+	}
 	cmd := exec.Command("cmd.exe", "/c", "ping -n 30 127.0.0.1 >nul")
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)

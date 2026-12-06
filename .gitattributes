@@ -17,3 +17,6 @@ internal/baits/storelist.bin binary
 # fails those checks.
 site/** -text
 scripts/sitei18n/** -text
+
+# Die App-Testdaten werden Byte fuer Byte verglichen
+internal/appapi/testdata/** -text
