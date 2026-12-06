@@ -213,7 +213,7 @@ func (s *server) run(ctx context.Context, ctl <-chan svcctl.Signal) error {
 			s.log.Printf("the \"VexWard isn't running\" warning is in place")
 		}
 	})
-	// An install from before VexWard's names (vexward, and aba beside it).
+	// Umzug auf die VexWard-Namen
 	go s.safe("VexWard's names", func() {
 		if !paths.Same(s.selfExe, paths.InstalledService()) {
 			return

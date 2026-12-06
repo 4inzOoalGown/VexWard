@@ -72,13 +72,18 @@ const (
 	ActUninstall     = "uninstall"
 
 	// NetShield (docs/netshield.md).
-	ActNetShield        = "netshield"         // arg on/off
-	ActNetShieldList    = "netshield-list"    // id: a list (category), arg on/off
-	ActNetShieldAllow   = "netshield-allow"   // arg: a site
-	ActNetShieldUnallow = "netshield-unallow" // arg: a site
-	ActNetShieldPause   = "netshield-pause"   // arg: minutes (1-1440) or off
-	ActNetShieldUpdate  = "netshield-update"  // fetch the lists now
-	ActNetShieldForget  = "netshield-forget"  // clear the recent blocks
+	ActNetShield        = "netshield"          // arg on/off
+	ActNetShieldList    = "netshield-list"     // id: a list (category), arg on/off
+	ActNetShieldAllow   = "netshield-allow"    // arg: a site
+	ActNetShieldUnallow = "netshield-unallow"  // arg: a site
+	ActNetShieldPause   = "netshield-pause"    // arg: minutes (1-1440) or off
+	ActNetShieldUpdate  = "netshield-update"   // fetch the lists now
+	ActNetShieldForget  = "netshield-forget"   // clear the recent blocks
+	ActNetShieldLevel   = "netshield-level"    // arg: normal, strong or strict
+	ActNetShieldBlock   = "netshield-block"    // arg: a site
+	ActNetShieldUnblock = "netshield-unblock"  // arg: a site
+	ActNetShieldCustom  = "netshield-custom"   // arg: a list's https:// address (add it)
+	ActNetShieldUncust  = "netshield-uncustom" // arg: a list's address (remove it)
 
 	// Ransomware undo (docs/ransomware-undo.md).
 	ActUndo        = "undo"         // arg on/off (off deletes VexWard's copies)

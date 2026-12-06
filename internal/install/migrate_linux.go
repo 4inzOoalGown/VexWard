@@ -8,9 +8,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// Migrate moves an install over to VexWard's names. An update is installed
-// by the version before it, which puts the new program where it looked (aba,
-// aba-app): the new service, as it starts, does the rest. Safe to repeat.
+// Umzug auf die VexWard-Namen
 func Migrate() error {
 	dir := paths.InstallDir()
 	var errs []error

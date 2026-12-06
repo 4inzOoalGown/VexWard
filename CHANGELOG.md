@@ -13,6 +13,13 @@
   still update themselves. From the next release on they're gone.
 - What was left of the old name in VexWard's texts, the report pages, the website and the docs now says VexWard.
 
+**NetShield: more say in what's blocked**
+
+- Ads & trackers in three strengths: Normal (as before), Strong and Strict.
+- Block sites yourself, next to unblocking them (at most 500).
+- Up to 5 lists of your own by address (https), updated daily like the others.
+- The last 30 days and a total since the start, next to today's count.
+
 ## v0.12.3
 
 **Dark by default, the `vexward` command, and the downloads are called VexWard**

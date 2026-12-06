@@ -47,7 +47,8 @@ var shield struct {
 	// live is res, for the listener: answers never wait on the lock (the
 	// lists loading, macOS's guard asking the resolver while it switches in).
 	live     atomic.Pointer[netshield.Resolver]
-	cats     []string  // the categories the set in use was built for
+	key      string    // the choice the set in use was built for (Choice.Key)
+	mine     int       // how many sites the person blocked themselves
 	index    time.Time // lists.json's time when it was built
 	missing  []string  // sources without a copy yet
 	engaged  bool
@@ -139,7 +140,7 @@ func (s *server) netShield(cfg *config.Config) {
 	}
 	shield.Lock()
 	defer shield.Unlock()
-	on := cfg.NetShield.On && netshield.Supported() && len(cfg.NetShield.Categories) > 0
+	on := cfg.NetShield.On && netshield.Supported() && cfg.NetShield.Blocks()
 	if !on {
 		s.shieldOffLocked("off")
 		s.dnsListen(s.dnsNeeded())
@@ -167,32 +168,36 @@ func (s *server) netShield(cfg *config.Config) {
 	}
 	res.SetOn(true)
 	res.SetAllow(cfg.NetShield.Allow)
+	res.SetBlock(cfg.NetShield.Block)
+	shield.mine = len(cfg.NetShield.Block)
 	res.SetPausedUntil(cfg.NetShield.PausedUntil)
 	s.mu.Lock()
 	sec := s.secrets
 	s.mu.Unlock()
+	hosts := netshield.CustomHosts(cfg.NetShield.Lists)
 	if sec != nil {
-		netshield.Protect(notify.NewSenders(sec, nil).Hosts())
+		hosts = append(hosts, notify.NewSenders(sec, nil).Hosts()...)
 	}
+	netshield.Protect(hosts)
 
-	// The lists: (re)built when the categories or the stored copies changed.
-	cats := netshield.NormalizeCategories(cfg.NetShield.Categories)
+	// The lists: (re)built when the choice or the stored copies changed.
+	choice := netshield.Choice{Categories: cfg.NetShield.Categories, Level: cfg.NetShield.Level, Lists: cfg.NetShield.Lists}
 	var ixTime time.Time
 	if fi, err := os.Stat(netshield.IndexFile()); err == nil {
 		ixTime = fi.ModTime()
 	}
-	if !slices.Equal(cats, shield.cats) || !ixTime.Equal(shield.index) || res.CurrentSet() == nil {
-		set, missing := netshield.LoadSet(cats)
+	if choice.Key() != shield.key || !ixTime.Equal(shield.index) || res.CurrentSet() == nil {
+		set, missing := netshield.LoadSet(choice)
 		res.SetSet(set)
-		tlds, routed, total := netshield.RouteTLDs(cats, netshield.MaxRouteTLDs)
+		tlds, routed, total := netshield.RouteTLDs(choice, netshield.MaxRouteTLDs)
 		netshield.SetRouteTLDs(tlds)
 		if runtime.GOOS == "linux" && total > 0 {
 			s.log.Printf("netshield: while a VPN claims every name, %d top-level domains come here only: %.2f%% of the listed names (the rest go to NetShield and the VPN's server at once)", len(tlds), 100*float64(routed)/float64(total))
 		}
-		shield.cats, shield.index, shield.missing = cats, ixTime, missing
-		s.log.Printf("netshield: %d names blocked (%s); %.1f MB", set.Len(), fmt.Sprint(cats), float64(set.Bytes())/1e6)
+		shield.key, shield.index, shield.missing = choice.Key(), ixTime, missing
+		s.log.Printf("netshield: %d names blocked (%s); %.1f MB", set.Len(), choice.Key(), float64(set.Bytes())/1e6)
 	}
-	s.fetchLists(cats, len(shield.missing) > 0)
+	s.fetchLists(choice, len(shield.missing) > 0)
 
 	if !shield.watching {
 		ctx, cancel := context.WithCancel(context.Background())
@@ -216,7 +221,7 @@ func (s *server) engageLocked(at string) {
 		e := dns.err
 		dns.Unlock()
 		why = "its DNS listener couldn't start on " + minertrap.Addr + " port 53 (" + e + ")"
-	case res.CurrentSet().Len() == 0:
+	case res.CurrentSet().Len() == 0 && shield.mine == 0:
 		why = "its block lists aren't downloaded yet"
 	case len(up.Default) == 0:
 		why = "no DNS server is known for this network yet"
@@ -276,7 +281,7 @@ func (s *server) shieldOffLocked(why string) {
 		s.saveShieldStatsLocked()
 		shield.res = nil
 		shield.live.Store(nil)
-		shield.cats = nil
+		shield.key = ""
 		s.log.Printf("netshield: off")
 	}
 }
@@ -376,15 +381,15 @@ func (s *server) watchUpstreams(ctx context.Context) {
 // hears of it: the switch mustn't go back in meanwhile).
 func shieldWanted() bool {
 	cfg, err := config.LoadConfig()
-	return err == nil && cfg.NetShield.On && len(cfg.NetShield.Categories) > 0
+	return err == nil && cfg.NetShield.On && cfg.NetShield.Blocks()
 }
 
 // fetchLists downloads the lists that are due, in the background, and
 // rebuilds the set when any changed.
-func (s *server) fetchLists(cats []string, missing bool) {
+func (s *server) fetchLists(choice netshield.Choice, missing bool) {
 	ix := netshield.LoadIndex()
 	due := false
-	for _, src := range netshield.Sources(cats) {
+	for _, src := range netshield.Sources(choice) {
 		// Due, or its copy gone or damaged (LoadSet skipped it): fetched now,
 		// whatever the last fetch's date says.
 		if netshield.Due(ix.Sources[src.ID], time.Now()) || !netshield.HaveList(src.ID) {
@@ -398,7 +403,7 @@ func (s *server) fetchLists(cats []string, missing bool) {
 		defer shield.fetching.Store(false)
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 		defer cancel()
-		changed, err := netshield.Update(ctx, cats, false, s.log.Printf)
+		changed, err := netshield.Update(ctx, choice, false, s.log.Printf)
 		if err != nil && s.once("netshield-fetch|"+err.Error(), 6*time.Hour) {
 			s.log.Printf("netshield: lists: %v", err)
 		}

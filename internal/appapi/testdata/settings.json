@@ -135,7 +135,9 @@
     "today": {
       "blocked": 415,
       "answered": 2380,
-      "avgMs": 18.4
+      "avgMs": 18.4,
+      "custom": 0,
+      "mine": 0
     },
     "recent": [
       {
@@ -167,7 +169,159 @@
       }
     ],
     "source": "HaGeZi's DNS blocklists (github.com/hagezi/dns-blocklists, GPL-3.0)",
-    "maxAllow": 500
+    "maxAllow": 500,
+    "level": "normal",
+    "levels": [
+      {
+        "id": "normal",
+        "label": "Normal",
+        "says": "Ads and trackers; sites keep working.",
+        "names": 180102
+      },
+      {
+        "id": "strong",
+        "label": "Strong",
+        "says": "More trackers and ad networks. Now and then a site needs unblocking.",
+        "names": 0
+      },
+      {
+        "id": "strict",
+        "label": "Strict",
+        "says": "As much as it can. Some sites and apps need unblocking.",
+        "names": 0
+      }
+    ],
+    "block": [],
+    "maxBlock": 500,
+    "custom": [],
+    "maxCustom": 5,
+    "history": {
+      "days": [
+        {
+          "day": "2026-10-29",
+          "blocked": 0
+        },
+        {
+          "day": "2026-10-30",
+          "blocked": 0
+        },
+        {
+          "day": "2026-10-31",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-01",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-02",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-03",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-04",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-05",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-06",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-07",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-08",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-09",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-10",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-11",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-12",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-13",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-14",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-15",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-16",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-17",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-18",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-19",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-20",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-21",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-22",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-23",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-24",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-25",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-26",
+          "blocked": 0
+        },
+        {
+          "day": "2026-11-27",
+          "blocked": 415
+        }
+      ],
+      "week": 415,
+      "month": 415,
+      "allTime": 0
+    }
   },
   "phone": {
     "on": true,

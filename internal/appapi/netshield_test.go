@@ -19,6 +19,11 @@ func TestNetShieldActs(t *testing.T) {
 		{ActNetShieldPause, "", "off", []string{"netshield", "pause", "off", "--json", "--yes"}},
 		{ActNetShieldUpdate, "", "", []string{"netshield", "update", "--json", "--yes"}},
 		{ActNetShieldForget, "", "", []string{"netshield", "forget", "--json", "--yes"}},
+		{ActNetShieldLevel, "", "strict", []string{"netshield", "level", "strict", "--json", "--yes"}},
+		{ActNetShieldBlock, "", "https://Ads.Example.com/x", []string{"netshield", "block", "--json", "--yes", "--", "ads.example.com"}},
+		{ActNetShieldUnblock, "", "ads.example.com", []string{"netshield", "unblock", "--json", "--yes", "--", "ads.example.com"}},
+		{ActNetShieldCustom, "", "https://Example.com/list.txt#x", []string{"netshield", "custom", "add", "--json", "--yes", "--", "https://example.com/list.txt"}},
+		{ActNetShieldUncust, "", "https://example.com/list.txt", []string{"netshield", "custom", "remove", "--json", "--yes", "--", "https://example.com/list.txt"}},
 	}
 	for _, c := range ok {
 		got, err := Command(c.kind, c.id, c.arg, Exists{})
@@ -33,6 +38,9 @@ func TestNetShieldActs(t *testing.T) {
 		{ActNetShieldAllow, "", "javascript:alert(1)"}, {ActNetShieldAllow, "", "1.2.3.4"},
 		{ActNetShieldPause, "", "0"}, {ActNetShieldPause, "", "1441"}, {ActNetShieldPause, "", "060"}, {ActNetShieldPause, "", "-5"},
 		{ActNetShieldUpdate, "", "x"}, {ActNetShieldForget, "x", ""},
+		{ActNetShieldLevel, "", "max"}, {ActNetShieldLevel, "x", "strong"}, {ActNetShieldBlock, "", "com"}, {ActNetShieldBlock, "", "--json"},
+		{ActNetShieldCustom, "", "http://example.com/list.txt"}, {ActNetShieldCustom, "", "https://user:pw@example.com/l"},
+		{ActNetShieldCustom, "", "https://1.2.3.4/l"}, {ActNetShieldCustom, "", "--json"}, {ActNetShieldCustom, "", "file:///etc/hosts"},
 	}
 	for _, c := range bad {
 		if got, err := Command(c.kind, c.id, c.arg, Exists{}); err == nil {

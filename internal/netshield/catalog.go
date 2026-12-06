@@ -43,6 +43,8 @@ type Source struct {
 	// much smaller or bigger than it ever is was cut short, or is something
 	// else (a captive portal's page, a mirror's error).
 	MinEntries, MaxEntries int
+	// Eigene Liste: fremde Zeilen überspringen
+	Lenient bool
 }
 
 // Category is one switch: what the person picks.
@@ -113,6 +115,62 @@ var Categories = []Category{
 		Caveat:  "Can stop your own VPN app from connecting or signing in (it blocks VPN providers' sites), and iCloud Private Relay. Use a VPN? Leave this off, or unblock your VPN's site in Lately blocked.",
 		Warn:    "can stop VPN apps",
 		Sources: []Source{hagezi("doh-vpn-proxy-bypass", "Encrypted DNS/VPN/Tor/Proxy Bypass", 2_000, 200_000)}},
+}
+
+// Werbeblock-Stufen
+type Level struct {
+	ID     string
+	Label  string
+	Says   string
+	Source Source
+}
+
+var Levels = []Level{
+	{ID: "normal", Label: "Normal", Says: "Ads and trackers; sites keep working.",
+		Source: hagezi("multi", "Multi NORMAL", 50_000, 1_500_000)},
+	{ID: "strong", Label: "Strong", Says: "More trackers and ad networks. Now and then a site needs unblocking.",
+		Source: hagezi("pro", "Multi PRO", 50_000, 2_000_000)},
+	{ID: "strict", Label: "Strict", Says: "As much as it can. Some sites and apps need unblocking.",
+		Source: hagezi("pro.plus", "Multi PRO++", 50_000, 2_000_000)},
+}
+
+func LevelByID(id string) Level {
+	for _, l := range Levels {
+		if l.ID == id {
+			return l
+		}
+	}
+	return Levels[0]
+}
+
+func ValidLevel(id string) bool {
+	for _, l := range Levels {
+		if l.ID == id {
+			return true
+		}
+	}
+	return false
+}
+
+// Quellen je Stufe
+func (c Category) SourcesAt(level string) []Source {
+	if c.ID != "ads" {
+		return c.Sources
+	}
+	out := slices.Clone(c.Sources)
+	out[0] = LevelByID(level).Source
+	return out
+}
+
+// Auswahl
+type Choice struct {
+	Categories []string
+	Level      string
+	Lists      []string
+}
+
+func (ch Choice) Key() string {
+	return strings.Join(NormalizeCategories(ch.Categories), ",") + "|" + LevelByID(ch.Level).ID + "|" + strings.Join(ch.Lists, " ")
 }
 
 // SaysHere is what c says on this system (a Mac has no Defender).
@@ -212,7 +270,7 @@ func NormalizeCategories(ids []string) []string {
 	return out
 }
 
-// catIndex is a category's bit in Set.cats (at most 8 categories).
+// catIndex is a category's bit in Set.cats.
 func catIndex(id string) int {
 	for i, c := range Categories {
 		if c.ID == id {
@@ -223,8 +281,8 @@ func catIndex(id string) int {
 }
 
 // Mask is the bits of the categories ids.
-func Mask(ids []string) uint8 {
-	var m uint8
+func Mask(ids []string) uint16 {
+	var m uint16
 	for _, id := range ids {
 		if i := catIndex(id); i >= 0 {
 			m |= 1 << i
@@ -234,11 +292,14 @@ func Mask(ids []string) uint8 {
 }
 
 // CategoryOfBit is the ID of the lowest category bit in m.
-func CategoryOfBit(m uint8) string {
+func CategoryOfBit(m uint16) string {
 	for i := range Categories {
 		if m&(1<<i) != 0 {
 			return Categories[i].ID
 		}
+	}
+	if m&customBit != 0 {
+		return CustomCategory
 	}
 	return ""
 }

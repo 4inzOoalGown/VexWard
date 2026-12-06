@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/netip"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -87,6 +88,7 @@ func (u Upstreams) Equal(o Upstreams) bool {
 type Resolver struct {
 	set       atomic.Pointer[Set]
 	allow     atomic.Pointer[[]string]
+	block     atomic.Pointer[[]string]
 	upstreams atomic.Pointer[Upstreams]
 	paused    atomic.Int64 // unix seconds; 0: not paused
 	on        atomic.Bool
@@ -111,6 +113,7 @@ func NewResolver(self netip.Addr) *Resolver {
 	r := &Resolver{Stats: NewStats(), Self: self, NextAfter: 400 * time.Millisecond, GiveUpAfter: 4 * time.Second}
 	r.SetUpstreams(Upstreams{})
 	r.SetAllow(nil)
+	r.SetBlock(nil)
 	return r
 }
 
@@ -136,6 +139,12 @@ func (r *Resolver) SetPausedUntil(t time.Time) {
 func (r *Resolver) SetAllow(names []string) {
 	c := slices.Clone(names)
 	r.allow.Store(&c)
+}
+
+// Selbst gesperrt
+func (r *Resolver) SetBlock(names []string) {
+	c := slices.Clone(names)
+	r.block.Store(&c)
 }
 
 // SetUpstreams sets where questions go (the resolver's own address is
@@ -189,19 +198,32 @@ func (r *Resolver) Decide(name string) Verdict {
 	if p := r.paused.Load(); p != 0 && time.Now().Unix() < p {
 		return Verdict{Why: "paused"}
 	}
-	for _, a := range *r.allow.Load() {
-		if Under(name, a) {
-			return Verdict{Why: "allowed", Listed: a}
-		}
+	// Genauerer Eintrag gewinnt
+	allowed, mine := closest(name, *r.allow.Load()), closest(name, *r.block.Load())
+	if allowed != "" && len(allowed) >= len(mine) {
+		return Verdict{Why: "allowed", Listed: allowed}
 	}
 	if ok, p := Protected(name); ok {
 		return Verdict{Why: "protected", Listed: p}
+	}
+	if mine != "" {
+		return Verdict{Blocked: true, Category: MineCategory, Listed: mine}
 	}
 	cats, listed := r.set.Load().Lookup(name)
 	if cats == 0 {
 		return Verdict{}
 	}
 	return Verdict{Blocked: true, Category: CategoryOfBit(cats), Listed: listed}
+}
+
+func closest(name string, names []string) string {
+	best := ""
+	for _, n := range names {
+		if len(n) > len(best) && Under(name, n) {
+			best = n
+		}
+	}
+	return best
 }
 
 // Handle answers one DNS message m (over TCP when tcp). nil: no answer at
@@ -486,18 +508,67 @@ type Stats struct {
 	// answers (UpstreamMs/UpstreamN is the average).
 	UpstreamMs float64 `json:"upstreamMs"`
 	Recent     []Block `json:"recent"`
-	dirty      bool
+	// Verlauf
+	Days    []DayCount `json:"days"`
+	AllTime int        `json:"allTime"`
+	Since   string     `json:"since"`
+	dirty   bool
 }
 
+// Ein Tag
+type DayCount struct {
+	Day     string `json:"day"` // 2006-01-02, local
+	Blocked int    `json:"blocked"`
+}
+
+const KeepDays = 30
+
 // NewStats makes empty counters for today.
-func NewStats() *Stats { return &Stats{Day: today(), Blocked: map[string]int{}, Recent: []Block{}} }
+func NewStats() *Stats {
+	return &Stats{Day: today(), Blocked: map[string]int{}, Recent: []Block{}, Days: []DayCount{}}
+}
 
 func today() string { return time.Now().Format("2006-01-02") }
 
-func (s *Stats) roll() {
-	if d := today(); d != s.Day {
-		s.Day, s.Blocked, s.Answered, s.Failed, s.UpstreamN, s.UpstreamMs = d, map[string]int{}, 0, 0, 0, 0
+// Neuer Tag
+func (s *Stats) rollTo(d string) {
+	if d == s.Day {
+		return
 	}
+	n := 0
+	for _, c := range s.Blocked {
+		n += c
+	}
+	s.Days = keepDays(append(s.Days, DayCount{Day: s.Day, Blocked: n}), d)
+	s.Day, s.Blocked, s.Answered, s.Failed, s.UpstreamN, s.UpstreamMs = d, map[string]int{}, 0, 0, 0, 0
+	s.dirty = true
+}
+
+func keepDays(days []DayCount, today string) []DayCount {
+	t, err := time.ParseInLocation("2006-01-02", today, time.Local)
+	if err != nil {
+		return []DayCount{}
+	}
+	first := t.AddDate(0, 0, -KeepDays).Format("2006-01-02")
+	seen := map[string]int{}
+	out := []DayCount{}
+	for _, d := range days {
+		if d.Day == "" || d.Day < first || d.Day >= today {
+			continue
+		}
+		if i, ok := seen[d.Day]; ok {
+			out[i].Blocked += d.Blocked
+			continue
+		}
+		seen[d.Day] = len(out)
+		out = append(out, d)
+	}
+	slices.SortFunc(out, func(a, b DayCount) int { return strings.Compare(a.Day, b.Day) })
+	return out
+}
+
+func (s *Stats) roll() {
+	s.rollTo(today())
 	s.dirty = true
 }
 
@@ -507,6 +578,10 @@ func (s *Stats) Block(name, listed, cat string) {
 	defer s.mu.Unlock()
 	s.roll()
 	s.Blocked[cat]++
+	s.AllTime++
+	if s.Since == "" {
+		s.Since = s.Day
+	}
 	if listed == name {
 		listed = ""
 	}
@@ -541,10 +616,9 @@ func (s *Stats) Forwarded(took time.Duration, ok bool) {
 func (s *Stats) Snapshot() StatsView {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if d := today(); d != s.Day {
-		s.Day, s.Blocked, s.Answered, s.Failed, s.UpstreamN, s.UpstreamMs = d, map[string]int{}, 0, 0, 0, 0
-	}
-	v := StatsView{Day: s.Day, Blocked: map[string]int{}, Answered: s.Answered, Failed: s.Failed, Recent: slices.Clone(s.Recent)}
+	s.rollTo(today())
+	v := StatsView{Day: s.Day, Blocked: map[string]int{}, Answered: s.Answered, Failed: s.Failed, Recent: slices.Clone(s.Recent),
+		Days: slices.Clone(s.Days), AllTime: s.AllTime, Since: s.Since}
 	for k, n := range s.Blocked {
 		v.Blocked[k] = n
 		v.BlockedTotal += n
@@ -555,7 +629,7 @@ func (s *Stats) Snapshot() StatsView {
 	return v
 }
 
-// Restore takes counters saved earlier today (after a restart).
+// Restore takes counters saved earlier (after a restart).
 func (s *Stats) Restore(v StatsView) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -567,9 +641,21 @@ func (s *Stats) Restore(v StatsView) {
 		b.Name, b.Listed, b.Category = SafeName(b.Name), SafeName(b.Listed), SafeName(b.Category)
 		s.Recent = append(s.Recent, b)
 	}
+	s.AllTime, s.Since = max(v.AllTime, 0), v.Since
+	if s.Since != "" {
+		if _, err := time.Parse("2006-01-02", s.Since); err != nil {
+			s.Since = ""
+		}
+	}
+	days := slices.Clone(v.Days)
 	if v.Day != today() {
+		if v.Day != "" {
+			days = append(days, DayCount{Day: v.Day, Blocked: v.BlockedTotal})
+		}
+		s.Days = keepDays(days, s.Day)
 		return
 	}
+	s.Days = keepDays(days, s.Day)
 	s.Day, s.Answered, s.Failed = v.Day, v.Answered, v.Failed
 	s.Blocked = map[string]int{}
 	for k, n := range v.Blocked {
@@ -603,6 +689,9 @@ type StatsView struct {
 	Failed        int            `json:"failed"`
 	UpstreamAvgMs float64        `json:"upstreamAvgMs"`
 	Recent        []Block        `json:"recent"`
+	Days          []DayCount     `json:"days,omitempty"` // the days before Day, oldest first
+	AllTime       int            `json:"allTime,omitempty"`
+	Since         string         `json:"since,omitempty"`
 }
 
 // BlockedToday is the counters' total, or 0 when they're from another day.
@@ -611,6 +700,25 @@ func (v StatsView) BlockedToday() int {
 		return 0
 	}
 	return v.BlockedTotal
+}
+
+// Letzte n Tage
+func (v StatsView) History(day string, n int) []DayCount {
+	t, err := time.ParseInLocation("2006-01-02", day, time.Local)
+	if err != nil || n <= 0 {
+		return nil
+	}
+	by := map[string]int{}
+	for _, d := range v.Days {
+		by[d.Day] += d.Blocked
+	}
+	by[v.Day] += v.BlockedTotal
+	out := make([]DayCount, n)
+	for i := range out {
+		d := t.AddDate(0, 0, i-n+1).Format("2006-01-02")
+		out[i] = DayCount{Day: d, Blocked: by[d]}
+	}
+	return out
 }
 
 // clean is a name as it may be shown: printable, at most 253 bytes.

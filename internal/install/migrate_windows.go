@@ -12,10 +12,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// Migrate moves an install over to VexWard's names. An update is installed
-// by the version before it, which puts the new program where it looked
-// (aba.exe, aba-app.exe): the new service, as it starts, does the rest.
-// Safe to repeat; anything it can't do now it tries again next start.
+// Umzug auf die VexWard-Namen
 func Migrate() error {
 	dir := paths.InstallDir()
 	errs := []error{syncCommands(dir)}
@@ -34,8 +31,7 @@ func Migrate() error {
 	return errors.Join(errs...)
 }
 
-// syncCommands makes vexward.exe and aba.exe the program the service runs
-// (famsvc.exe, the same file).
+// vexward.exe und aba.exe
 func syncCommands(dir string) error {
 	src := filepath.Join(dir, paths.ServiceExe)
 	var errs []error
@@ -54,7 +50,7 @@ func migrateApp(oldApp string) error {
 			return err
 		}
 	}
-	// Still open in a session, maybe: moved aside, gone at the next restart.
+	// Beim Neustart weg
 	gone := fmt.Sprintf("%s.old-%d", oldApp, time.Now().UnixNano())
 	if err := os.Rename(oldApp, gone); err != nil {
 		return err

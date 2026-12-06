@@ -84,7 +84,9 @@ var ErrBadList = errors.New("the list is refused")
 // more than 2% of the lines aren't names (an error page, a different format),
 // or that lists a name VexWard must never block (Critical): a list that would
 // block Windows Update or GitHub is broken, whatever else is in it.
-func ParseList(r io.Reader, maxEntries int) (*List, error) {
+func ParseList(r io.Reader, maxEntries int) (*List, error) { return parseList(r, maxEntries, false) }
+
+func parseList(r io.Reader, maxEntries int, lenient bool) (*List, error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64<<10), 64<<10)
 	out := &List{TLDs: map[string]int{}}
@@ -134,7 +136,10 @@ func ParseList(r io.Reader, maxEntries int) (*List, error) {
 		}
 		return nil, err // the download broke off: the mirror may do better
 	}
-	if lines > 0 && out.Invalid*50 > lines {
+	if lenient && lines > 0 && out.Invalid*4 > lines*3 {
+		return nil, fmt.Errorf("%w: %d of its %d lines aren't names", ErrBadList, out.Invalid, lines)
+	}
+	if !lenient && lines > 0 && out.Invalid*50 > lines {
 		return nil, fmt.Errorf("%w: %d of its %d lines aren't names", ErrBadList, out.Invalid, lines)
 	}
 	slices.Sort(out.Hashes)
@@ -145,6 +150,12 @@ func ParseList(r io.Reader, maxEntries int) (*List, error) {
 // lineName is the name on one line ("" for a line to skip quietly), or
 // false when the line isn't one.
 func lineName(line []byte) (string, bool) {
+	// Seiten-Regeln (example.com##.banner)
+	for _, c := range []string{"##", "#@#", "#?#", "#$#", "#%#"} {
+		if bytes.Contains(line, []byte(c)) {
+			return "", false
+		}
+	}
 	if i := bytes.IndexByte(line, '#'); i >= 0 {
 		line = bytes.TrimSpace(line[:i])
 	}
@@ -184,7 +195,7 @@ func publicSuffix(name string) bool {
 // and for each the categories that list it (a bit each).
 type Set struct {
 	hashes []uint64
-	cats   []uint8
+	cats   []uint16
 }
 
 // Build merges lists (one per source, with the category bit it's for).
@@ -195,7 +206,7 @@ func Build(lists []TaggedList) *Set {
 	for _, l := range lists {
 		n += len(l.Hashes)
 	}
-	s := &Set{hashes: make([]uint64, 0, n), cats: make([]uint8, 0, n)}
+	s := &Set{hashes: make([]uint64, 0, n), cats: make([]uint16, 0, n)}
 	at := make([]int, len(lists))
 	for {
 		best, found := uint64(0), false
@@ -207,7 +218,7 @@ func Build(lists []TaggedList) *Set {
 		if !found {
 			break
 		}
-		var c uint8
+		var c uint16
 		for i, l := range lists {
 			for at[i] < len(l.Hashes) && l.Hashes[at[i]] == best {
 				c |= l.Bit
@@ -227,7 +238,7 @@ func Build(lists []TaggedList) *Set {
 // TaggedList is a source's hashes and its category's bit.
 type TaggedList struct {
 	Hashes []uint64
-	Bit    uint8
+	Bit    uint16
 }
 
 // Len is how many distinct names are listed.
@@ -243,10 +254,10 @@ func (s *Set) Bytes() int {
 	if s == nil {
 		return 0
 	}
-	return cap(s.hashes)*8 + cap(s.cats)
+	return cap(s.hashes)*8 + cap(s.cats)*2
 }
 
-func (s *Set) find(h uint64) uint8 {
+func (s *Set) find(h uint64) uint16 {
 	lo, hi := 0, len(s.hashes)
 	for lo < hi {
 		m := int(uint(lo+hi) >> 1)
@@ -265,7 +276,7 @@ func (s *Set) find(h uint64) uint8 {
 // Lookup says which categories list name or a name above it (its parent
 // domains, down to two labels), and which of those names it was. name is
 // lower case, without the final dot.
-func (s *Set) Lookup(name string) (cats uint8, listed string) {
+func (s *Set) Lookup(name string) (cats uint16, listed string) {
 	if s == nil || len(s.hashes) == 0 {
 		return 0, ""
 	}

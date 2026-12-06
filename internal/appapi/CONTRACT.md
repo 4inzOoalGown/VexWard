@@ -290,7 +290,12 @@ downloaded), updated, problem (the last download was refused or failed: the
 copy in use stays), blockedToday}, `allow[]` (sites unblocked), `maxAllow`,
 `today` {blocked, answered, avgMs}, `recent[]` {time, name, listed, category,
 count} newest first (names come from lookups programs made: text only),
-`source` (who makes the lists, and their license).
+`source` (who makes the lists, and their license), `level` and `levels[]`
+{id, label, says, names} (Ads & trackers: normal, strong, strict), `block[]`
+(sites blocked by hand) and `maxBlock`, `custom[]` {address, name, names,
+updated, problem} (lists of your own) and `maxCustom`, `history` {days[]
+{day, blocked} (30, today last), week, month, allTime, since}; `today` also
+has `custom` and `mine` (blocked by your lists, by your sites).
 
 `undo` (`settings-undo.json`; docs/ransomware-undo.md): `supported` (`why`
 when not: hide the tab), `on`, `everyHours`, `keepDays`, `capPercent`
@@ -431,6 +436,9 @@ string holding a JSON object (unknown fields are refused, 8 KB at most).
 | `netshield-pause` | | `1`–`1440` (minutes) or `off` | block nothing until then | |
 | `netshield-update` | | | fetch the lists now (up to ~10 min) | |
 | `netshield-forget` | | | clear the recent blocks | |
+| `netshield-level` | | `normal`/`strong`/`strict` | how hard Ads & trackers blocks | |
+| `netshield-block` `netshield-unblock` | | a site | block it yourself (and everything under it), or take it off | |
+| `netshield-custom` `netshield-uncustom` | | a list's `https://` address | add a list of your own, or remove it | |
 | `undo` | | `on`/`off` | ransomware undo on (takes the first copy, a few seconds) or off (no new copies; VexWard's age out). Only from Settings › Undo: the tour and the What's new card never turn it on | |
 | `undo-now` | | | take a copy now | |
 | `undo-every` `undo-keep` `undo-cap` | | hours `2`/`4`/`8`/`24`; days `1`/`3`/`7`; percent `2`/`3`/`5` | how often, how long, how much of the disk (VexWard's own copies, Windows) | |

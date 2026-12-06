@@ -485,6 +485,40 @@ func prepareMore(kind, id, arg string, ex Exists) (args []string, stdin []byte, 
 			verb = "unallow"
 		}
 		return []string{"netshield", verb, "--", site}, nil, nil
+	case ActNetShieldBlock, ActNetShieldUnblock:
+		if err := onlyArg(); err != nil {
+			return nil, nil, err
+		}
+		site, err := netshield.ParseSite(arg)
+		if err != nil {
+			return nil, nil, err
+		}
+		verb := "block"
+		if kind == ActNetShieldUnblock {
+			verb = "unblock"
+		}
+		return []string{"netshield", verb, "--", site}, nil, nil
+	case ActNetShieldLevel:
+		if err := onlyArg(); err != nil {
+			return nil, nil, err
+		}
+		if !netshield.ValidLevel(arg) {
+			return nil, nil, errors.New("netshield-level takes normal, strong or strict")
+		}
+		return []string{"netshield", "level", arg}, nil, nil
+	case ActNetShieldCustom, ActNetShieldUncust:
+		if err := onlyArg(); err != nil {
+			return nil, nil, err
+		}
+		addr, err := netshield.ParseListURL(arg)
+		if err != nil {
+			return nil, nil, err
+		}
+		verb := "add"
+		if kind == ActNetShieldUncust {
+			verb = "remove"
+		}
+		return []string{"netshield", "custom", verb, "--", addr}, nil, nil
 	case ActNetShieldPause:
 		if err := onlyArg(); err != nil {
 			return nil, nil, err
