@@ -374,6 +374,17 @@ type NetShield struct {
 	Allow []string `json:"allow,omitempty"`
 	// PausedUntil: nothing is blocked until then ("pause for an hour").
 	PausedUntil time.Time `json:"pausedUntil,omitzero"`
+	// Werbeblock-Stufe
+	Level string `json:"level,omitempty"`
+	// Selbst gesperrt
+	Block []string `json:"block,omitempty"`
+	// Eigene Listen
+	Lists []string `json:"lists,omitempty"`
+}
+
+// Etwas zu sperren
+func (n NetShield) Blocks() bool {
+	return len(n.Categories) > 0 || len(n.Lists) > 0 || len(n.Block) > 0
 }
 
 // Undo is ransomware undo's settings (docs/ransomware-undo.md). Zero
@@ -429,8 +440,11 @@ func (u Undo) Cap() int {
 	return pick(u.CapPercent, UndoCap)
 }
 
-// MaxAllow is the most sites NetShield's allowlist holds.
-const MaxAllow = 500
+// Höchstzahlen
+const (
+	MaxAllow = 500
+	MaxBlock = 500
+)
 
 // Paused reports whether NetShield is paused at t.
 func (n NetShield) Paused(t time.Time) bool {

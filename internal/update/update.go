@@ -134,12 +134,10 @@ func AppAssetName(tag string) string {
 	return name
 }
 
-// legacyName is a release file's name before v0.12.4 (aba_…, aba-app_…):
-// what an older release has in place of name.
+// Alter Name vor v0.12.4
 func legacyName(name string) string { return strings.Replace(name, "vexward", "aba", 1) }
 
-// programAsset is the name of r's program for this PC: VexWard's, or in a
-// release from before v0.12.4, the old one.
+// Programmdatei, neu oder alt
 func (r *Release) programAsset() (string, bool) {
 	for _, name := range []string{AssetName(r.Tag), legacyName(AssetName(r.Tag))} {
 		if _, ok := r.asset(name); ok {
@@ -149,7 +147,7 @@ func (r *Release) programAsset() (string, bool) {
 	return "", false
 }
 
-// listed is name, or its name before v0.12.4, whichever sums lists.
+// Neu oder alt in den Summen
 func listed(sums []byte, name string) (string, error) {
 	_, err := lookup(sums, name)
 	if err == nil {

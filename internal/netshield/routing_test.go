@@ -173,7 +173,7 @@ func TestRouteTLDsFromIndex(t *testing.T) {
 	if err := SaveIndex(ix); err != nil {
 		t.Fatal(err)
 	}
-	tlds, routed, total := RouteTLDs([]string{"malware", "ads"}, 2)
+	tlds, routed, total := RouteTLDs(Choice{Categories: []string{"malware", "ads"}}, 2)
 	if !slices.Equal(tlds, []string{"com", "ru"}) || routed != 80 || total != 120 {
 		t.Fatalf("tlds %v routed %d total %d", tlds, routed, total)
 	}

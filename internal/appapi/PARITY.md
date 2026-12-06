@@ -74,6 +74,9 @@ command line (where any program on the PC can read them).
 | `vexward netshield pause [minutes/off]` | `Settings().netshield.pausedUntil` | `netshield-pause` (arg `1`–`1440` or `off`) | |
 | `vexward netshield update` | `Settings().netshield.lists[].updated` | `netshield-update` | |
 | `vexward netshield forget` | | `netshield-forget` | clears the recent blocks |
+| `vexward netshield level [normal/strong/strict]` | `Settings().netshield.level`, `.levels` | `netshield-level` (arg) | |
+| `vexward netshield block/unblock <site>` | `Settings().netshield.block` | `netshield-block` / `netshield-unblock` (arg: the site) | checked in Go (`netshield.ParseSite`) |
+| `vexward netshield custom [add/remove <address>]` | `Settings().netshield.custom` | `netshield-custom` / `netshield-uncustom` (arg: the address) | checked in Go (`netshield.ParseListURL`): https only |
 | `vexward undo`, `undo on/off`, `vexward install --undo` (Setup's `/UNDO=1`) | `Settings().undo`, `Snapshot().traps.undo` | `undo` (`on`/`off`) | Settings › Undo only (never offered by setup, the welcome tour or What's new); docs/ransomware-undo.md |
 | `vexward undo now` | `Settings().undo.newest` | `undo-now` | |
 | `vexward undo set --every/--keep/--cap` | `Settings().undo.everyHours`, `.keepDays`, `.capPercent` | `undo-every` / `undo-keep` / `undo-cap` | |

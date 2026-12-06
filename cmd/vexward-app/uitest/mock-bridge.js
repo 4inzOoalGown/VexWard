@@ -70,6 +70,11 @@
   let news = Q.has('whatsnew') ? clone(F.whatsnew).filter(it => Q.get('whatsnew') === '1' || Q.get('whatsnew').split(',').includes(it.id)) : [];
   if (news.some(it => it.id === 'netshield')) { NS.on = false; NS.filtering = false; for (const l of NS.lists) { l.on = false; l.blockedToday = 0; } NS.today.blocked = 0; NS.recent = []; }
   if (Q.has('nsempty')) { NS.recent = []; NS.allow = []; NS.today = { blocked: 0, answered: 0, avgMs: 0 }; for (const l of NS.lists) l.blockedToday = 0; }
+  // Verlauf, eigene Listen, selbst gesperrt
+  NS.history.days.forEach((d, i) => { d.blocked = i === NS.history.days.length - 1 ? NS.today.blocked : 300 + ((i * 97) % 260); });
+  NS.history.week = NS.history.days.slice(-7).reduce((a, d) => a + d.blocked, 0); NS.history.month = NS.history.days.reduce((a, d) => a + d.blocked, 0);
+  NS.history.allTime = NS.history.month + 4210; NS.history.since = '2026-09-14';
+  if (Q.has('nsown')) { NS.block = ['tracker.example.net']; NS.custom = [{ address: 'https://lists.example.org/extra.txt', name: 'lists.example.org › extra.txt', names: 4821, updated: snap.now }]; NS.today.mine = 3; }
   if (Q.has('nspaused')) NS.pausedUntil = new Date(Date.parse(snap.now) + 3600000).toISOString();
   if (Q.has('nsstarting')) { NS.filtering = false; NS.problem = 'its block lists aren’t downloaded yet'; }
   function nsSync() { // Home's tile follows the Settings model
@@ -213,6 +218,11 @@
       case 'netshield-unallow': { await wait(350); NS.allow = NS.allow.filter(a => a !== arg); return { ok: true, message: `${arg} is up to the lists again.` }; }
       case 'netshield-pause': await wait(350); NS.pausedUntil = arg === 'off' ? undefined : new Date(Date.parse(snap.now) + (+arg) * 60000).toISOString(); nsSync(); return { ok: true, message: arg === 'off' ? 'NetShield is blocking again.' : 'NetShield paused.' };
       case 'netshield-update': await wait(1500); return { ok: true, message: 'Block lists up to date: 1139755 names (0 changed).' };
+      case 'netshield-level': await wait(300); if (!['normal', 'strong', 'strict'].includes(arg)) break; NS.level = arg; return { ok: true, message: `Ads & trackers: ${arg}.` };
+      case 'netshield-block': { await wait(350); const s2 = String(arg).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[/?#:].*$/, ''); if (!/^([a-z0-9_-]+\.)+[a-z]{2,}$/.test(s2)) return { ok: false, message: `"${arg}" isn't a site's name (like example.com)` }; if (!NS.block.includes(s2)) NS.block.push(s2); NS.block.sort(); NS.allow = NS.allow.filter(a => a !== s2); return { ok: true, message: `${s2} blocked, and everything under it. Give it up to a minute.` }; }
+      case 'netshield-unblock': await wait(350); NS.block = NS.block.filter(a => a !== arg); return { ok: true, message: `${arg} is up to the lists again.` };
+      case 'netshield-custom': { await wait(400); if (!/^https:\/\/[a-z0-9.-]+\.[a-z]+(\/|$)/i.test(String(arg))) return { ok: false, message: 'a list is only fetched over https://' }; const a = String(arg).trim(); if (!NS.custom.some(c => c.address === a)) NS.custom.push({ address: a, name: a.replace(/^https:\/\//, '').replace(/\/.*\//, ' › ').replace(/\//, ' › '), names: 0 }); return { ok: true, message: 'added: it downloads in the background.' }; }
+      case 'netshield-uncustom': await wait(350); NS.custom = NS.custom.filter(c => c.address !== arg); return { ok: true, message: 'removed' };
       case 'netshield-forget': await wait(300); NS.recent = []; return { ok: true, message: 'The list of recently blocked sites is cleared.' };
       case 'miners-test': await wait(2500); return { ok: true, message: 'VexWard caught the fake miner at its fake pool.' };
       case 'clipboard-key': await wait(300); if (!/^(bc1|[13]|0x|T)[A-Za-z0-9]{20,}$/.test(id)) return { ok: false, message: `${id} isn't an address VexWard put out as a bait.` }; return { ok: true, message: 'Shown in a window of its own.' };

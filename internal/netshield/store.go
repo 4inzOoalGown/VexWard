@@ -246,7 +246,7 @@ func fetchFrom(ctx context.Context, raw string, src Source, prev SourceState) (*
 	}
 	h := sha256.New()
 	lr := &io.LimitedReader{R: resp.Body, N: MaxDownload + 1}
-	l, err := ParseList(bufio.NewReader(io.TeeReader(lr, h)), src.MaxEntries)
+	l, err := parseList(bufio.NewReader(io.TeeReader(lr, h)), src.MaxEntries, src.Lenient)
 	if err != nil {
 		return nil, err
 	}
@@ -279,21 +279,37 @@ func Sane(n int, src Source, prev SourceState, now time.Time) error {
 	return nil
 }
 
-// Sources is every source the categories ids need, each once.
-func Sources(ids []string) []Source {
-	var out []Source
+type tagged struct {
+	src Source
+	bit uint16
+}
+
+// Quellen mit Bit
+func sourcesOf(ch Choice) []tagged {
+	var out []tagged
 	seen := map[string]bool{}
-	for _, id := range ids {
-		c, ok := CategoryByID(id)
-		if !ok {
-			continue
-		}
-		for _, s := range c.Sources {
+	for _, id := range NormalizeCategories(ch.Categories) {
+		c, _ := CategoryByID(id)
+		for _, s := range c.SourcesAt(ch.Level) {
 			if !seen[s.ID] {
 				seen[s.ID] = true
-				out = append(out, s)
+				out = append(out, tagged{s, uint16(1) << catIndex(id)})
 			}
 		}
+	}
+	for _, a := range ch.Lists {
+		if s := CustomSource(a); !seen[s.ID] {
+			seen[s.ID] = true
+			out = append(out, tagged{s, customBit})
+		}
+	}
+	return out
+}
+
+func Sources(ch Choice) []Source {
+	var out []Source
+	for _, t := range sourcesOf(ch) {
+		out = append(out, t.src)
 	}
 	return out
 }
@@ -316,13 +332,13 @@ func Due(st SourceState, now time.Time) bool {
 	return st.LastTry.IsZero() || now.Sub(st.LastTry) > time.Hour || !st.LastTry.After(st.Fetched)
 }
 
-// Update fetches every source of ids that's due (all of them when force),
+// Update fetches every source of ch that's due (all of them when force),
 // stores the good ones and records every try. It says how many changed.
-func Update(ctx context.Context, ids []string, force bool, logf func(string, ...any)) (changed int, err error) {
+func Update(ctx context.Context, ch Choice, force bool, logf func(string, ...any)) (changed int, err error) {
 	ix := LoadIndex()
 	now := time.Now()
 	var errs []error
-	for _, src := range Sources(ids) {
+	for _, src := range Sources(ch) {
 		st := ix.Sources[src.ID]
 		if !force && !Due(st, now) && HaveList(src.ID) {
 			continue
@@ -377,25 +393,18 @@ func oneLine(s string) string {
 	return s
 }
 
-// LoadSet builds the set of the categories ids from the stored lists. It
-// says which sources had no copy yet.
-func LoadSet(ids []string) (*Set, []string) {
+// LoadSet builds the set of the stored lists. It says which sources had
+// no copy yet.
+func LoadSet(ch Choice) (*Set, []string) {
 	var lists []TaggedList
 	var missing []string
-	for _, id := range ids {
-		c, ok := CategoryByID(id)
-		if !ok {
+	for _, t := range sourcesOf(ch) {
+		h, err := LoadList(t.src.ID)
+		if err != nil {
+			missing = append(missing, t.src.ID)
 			continue
 		}
-		bit := uint8(1) << catIndex(id)
-		for _, s := range c.Sources {
-			h, err := LoadList(s.ID)
-			if err != nil {
-				missing = append(missing, s.ID)
-				continue
-			}
-			lists = append(lists, TaggedList{Hashes: h, Bit: bit})
-		}
+		lists = append(lists, TaggedList{Hashes: h, Bit: t.bit})
 	}
 	return Build(lists), missing
 }
@@ -433,7 +442,7 @@ var neverRouteTLDs = map[string]bool{"local": true, "arpa": true, "localhost": t
 	"internal": true, "test": true, "invalid": true, "example": true, "onion": true, "localdomain": true, "corp": true}
 
 // RouteTLDs is the n top-level domains with the most blocked names in the
-// lists of the categories ids, most names first. On Linux, while a network
+// lists of ch, most names first. On Linux, while a network
 // (a full-tunnel VPN) claims every name for its own DNS server, NetShield's
 // setting names these as its own: more specific than the VPN's "every
 // name", so systemd-resolved asks only NetShield about names under them,
@@ -441,10 +450,10 @@ var neverRouteTLDs = map[string]bool{"local": true, "arpa": true, "localhost": t
 // NetShield's block). routed and total: how many listed names are under
 // them, and in all (names under other top-level domains still go to both
 // at once then, and the first answer wins).
-func RouteTLDs(ids []string, n int) (tlds []string, routed, total int) {
+func RouteTLDs(ch Choice, n int) (tlds []string, routed, total int) {
 	ix := LoadIndex()
 	sum := map[string]int{}
-	for _, src := range Sources(ids) {
+	for _, src := range Sources(ch) {
 		st := ix.Sources[src.ID]
 		total += st.TLDOthers
 		for t, c := range st.TLDs {

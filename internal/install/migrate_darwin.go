@@ -8,9 +8,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 )
 
-// Migrate moves an install over to VexWard's names: the commands (vexward,
-// and aba beside it), and the app, which before v0.12.4 was ABA.app (the
-// service fetches VexWard.app; the old one goes once it's there).
+// Umzug auf die VexWard-Namen
 func Migrate() error {
 	errs := []error{AddToPath(paths.InstallDir())}
 	if old := filepath.Join(paths.SupportDir(), paths.LegacyAppOffName); fileExists(old) {

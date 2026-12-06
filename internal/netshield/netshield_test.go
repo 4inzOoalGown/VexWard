@@ -129,7 +129,7 @@ func TestLookupSubdomains(t *testing.T) {
 	}
 	cases := []struct {
 		name, listed string
-		cats         uint8
+		cats         uint16
 	}{
 		{"doubleclick.net", "doubleclick.net", Mask([]string{"ads"})},
 		{"stats.g.doubleclick.net", "doubleclick.net", Mask([]string{"ads"})},

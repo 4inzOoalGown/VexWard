@@ -43,6 +43,27 @@ already part of HaGeZi's threat feed.)
 
 All on: 1.85 to 2 million distinct names (the lists grow and shrink daily).
 
+**Strength of Ads & trackers** (`vexward netshield level`, the app's row of
+three): Normal is HaGeZi's Multi NORMAL (~180,000 names, the default),
+Strong is Multi PRO (~235,000), Strict is Multi PRO++ (~250,000). Pop-Up Ads
+stays with each. Stronger blocks more, and now and then a site needs
+unblocking.
+
+**Sites you block** (`vexward netshield block <site>`, at most 500): the
+name and everything under it, whatever the lists say. Of a site you blocked
+and one you unblocked, the nearer one wins (unblocked `example.com`, blocked
+`ads.example.com`). The names VexWard never blocks stay open.
+
+**Lists of your own** (`vexward netshield custom add <https://…>`, at most
+5, 1,000,000 names each): fetched once a day like HaGeZi's, from that
+address only (HTTPS, a host name, no user name or password; redirects stay
+on that host). A name per line, a hosts file or `||name^` rules; other lines
+(comments, `##` page rules, rules with `$` options) are skipped, as long as
+at least a quarter of the lines are names. The same checks as every list:
+a list that would block Windows Update or GitHub is refused whole, and the
+copy in use stays. Their hosts are never blocked. In the counters they're
+one kind, "Your lists"; sites you block are "Blocked by you".
+
 **Fetching.** HTTPS only, from pinned addresses: `raw.githubusercontent.com`
 first, then jsDelivr's copy of the same repository (`cdn.jsdelivr.net/gh/…`).
 Redirects must stay on HTTPS. 64 MB at most per download. A download that
@@ -88,7 +109,7 @@ keeps `discord.com` open even with Social media on, an SMTP server, an ntfy
 server of your own).
 
 **Storage.** Lists are kept as sorted 64-bit FNV-1a hashes of the names, not
-as text (`VexWardNS1` files with a SHA-256 trailer, in
+as text (`ABANS1` files with a SHA-256 trailer, in
 `<data dir>/netshield/lists/`), next to `lists.json` (per list: count,
 version, when, from where, the last error). The data folder is
 administrators-only. Nothing of the lists is ever inside `vexward.exe` (the miner
@@ -477,6 +498,8 @@ blocked (it shows there, under "DNS bypass").
   armed" (blocked today, by kind; hidden while something waits for an answer).
   Welcome tour: step 4, "Block bad sites", with every list's switch.
 - **CLI**: `vexward netshield [on|off|status]` (`on --lists malware,ads`),
+  `level [normal|strong|strict]`, `block <site>`, `unblock <site>`,
+  `custom [add|remove <address>]`,
   `vexward netshield lists [<list> on|off]`, `allow <site>`, `unallow <site>`,
   `pause [minutes|off]`, `update`, `forget` (clear the recent blocks). All take
   `--json --yes`. `vexward install --netshield=<lists>|default|all|off`.
@@ -503,6 +526,9 @@ counted on one line). In `<data dir>/netshield/stats.json`, administrators
 only, written once a minute. Nothing leaves the PC. `vexward netshield forget` or
 "Clear" empties the recent list; uninstalling deletes the folder.
 
+Also kept: how many were blocked on each of the last 30 days, and a total
+since NetShield was first on (numbers only, no names).
+
 ## Measurements
 
 Memory and speed, all eight categories on (1,852,685 distinct names), Apple
@@ -511,7 +537,8 @@ every list): building the set 63 ms; Go heap +16.6 MB (the set itself
 16.7 MB: 9 bytes a name); a lookup (name of 2–10 labels, each parent name
 checked) 0.12 µs. A question through the resolver vs straight to the same
 server, median of 2,000: +10–15 µs. The two defaults alone: 1.02 M names,
-9.2 MB.
+9.2 MB. Measured before own lists came in; since then a name takes 10 bytes
+(about 18.5 MB with everything on).
 
 Real installs (scripts and logs: `~/vexward-vm-lab/netshield/`):
 

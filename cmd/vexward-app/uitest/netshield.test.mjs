@@ -61,7 +61,7 @@ test('netshield: the tab shows today, lately blocked, the lists and unblocked si
   assert.equal(await o.page.locator('.nl-head').getAttribute('aria-expanded'), 'false');
   await o.page.locator('.nl-head').click();
   assert.equal(await o.page.locator('.nl-head').getAttribute('aria-expanded'), 'true');
-  assert.equal(await o.page.locator('.nl-all li').count(), 8);
+  assert.equal(await o.page.locator('.nl-all > li:not(.nl-own)').count(), 8);
   await o.page.locator('.nl-all li[data-list=adult] .tog').click();
   await toast(o.page, /Adult content \(NSFW\)/);
   await o.page.waitForFunction(() => document.querySelector('.nl-all li[data-list=adult]').classList.contains('on'));
@@ -72,9 +72,9 @@ test('netshield: the tab shows today, lately blocked, the lists and unblocked si
   await toast(o.page, /doubleclick\.net unblocked/);
   // unblock a site by hand: checked in the page first, then by VexWard
   const fl = o.page.locator('.ns-allow input');
-  await fl.fill('not a site'); await o.page.locator('.na-add .btn').click();
+  await fl.fill('not a site'); await o.page.locator('.ns-allow .na-add .btn').click();
   assert.match(await text(o.page, '.ns-allow'), /isn’t a site’s name/);
-  await fl.fill('https://www.example.org/page?x=1'); await o.page.locator('.na-add .btn').click();
+  await fl.fill('https://www.example.org/page?x=1'); await o.page.locator('.ns-allow .na-add .btn').click();
   await o.page.waitForFunction(() => [...document.querySelectorAll('.na-list li')].some(l => l.textContent.includes('www.example.org')));
   assert.equal(await fl.inputValue(), '', 'cleared once sent');
   await o.page.locator('.na-list li', { hasText: 'shop.example.com' }).locator('.na-x').click();
@@ -90,6 +90,40 @@ test('netshield: the tab shows today, lately blocked, the lists and unblocked si
   assert.deepEqual(await o.acts(), [
     ['netshield-list', 'adult', 'on'], ['netshield-allow', '', 'doubleclick.net'], ['netshield-allow', '', 'https://www.example.org/page?x=1'],
     ['netshield-unallow', '', 'shop.example.com'], ['netshield-pause', '', '60'], ['netshield-pause', '', 'off'], ['netshield', '', 'off']]);
+  await o.done();
+});
+
+test('netshield: strength, sites you block, lists of your own, the last 30 days', async () => {
+  const o = await open('home=protected&screen=settings&nsown=1');
+  await o.tab('netshield');
+  assert.equal(await o.page.locator('.nh-bars i').count(), 30);
+  assert.match(await text(o.page, '.nh-hist'), /7 days: [\d,]+ · 30 days: [\d,]+[\s\S]*since/);
+  assert.match(await text(o.page, '.nh-legend'), /Blocked by you/);
+  // strength, in the ads row
+  await o.page.locator('.nl-head').click();
+  assert.equal(await o.page.locator('.nl-all li[data-list=ads] .seg button').count(), 3);
+  await o.page.locator('.nl-all li[data-list=ads] .seg button[data-v=strict]').click();
+  await toast(o.page, /Ads & trackers: strict/i);
+  // a list of your own: checked in the page, then added and removed
+  const own = o.page.locator('.nl-own');
+  assert.match(await own.innerText(), /lists\.example\.org › extra\.txt[\s\S]*4,821 sites/);
+  await own.locator('input').fill('http://example.com/l.txt'); await own.locator('.na-add .btn').click();
+  assert.match(await own.innerText(), /isn’t a list’s address with https/);
+  await own.locator('input').fill('https://example.com/more.txt'); await own.locator('.na-add .btn').click();
+  await o.page.waitForFunction(() => /example\.com › more\.txt/.test(document.querySelector('.nl-own').textContent));
+  await own.locator('.no-list li', { hasText: 'lists.example.org' }).locator('.na-x').click();
+  await o.page.waitForFunction(() => !/lists\.example\.org/.test(document.querySelector('.nl-own').textContent));
+  await o.page.locator('.nl-head').click();
+  // sites you block: the other half of the panel
+  await o.page.locator('.ns-allow .seg button[data-v=block]').click();
+  assert.match(await text(o.page, '.ns-allow'), /Blocked \(1\)[\s\S]*tracker\.example\.net/);
+  await o.page.locator('.ns-allow input').fill('ads.example.com'); await o.page.locator('.ns-allow .na-add .btn').click();
+  await o.page.waitForFunction(() => /ads\.example\.com/.test(document.querySelector('.ns-allow').textContent));
+  await o.page.locator('.ns-allow .na-list li', { hasText: 'tracker.example.net' }).locator('.na-x').click();
+  await o.page.waitForFunction(() => !/tracker\.example\.net/.test(document.querySelector('.ns-allow').textContent));
+  assert.deepEqual(await o.acts(), [
+    ['netshield-level', '', 'strict'], ['netshield-custom', '', 'https://example.com/more.txt'], ['netshield-uncustom', '', 'https://lists.example.org/extra.txt'],
+    ['netshield-block', '', 'ads.example.com'], ['netshield-unblock', '', 'tracker.example.net']]);
   await o.done();
 });
 

@@ -32,13 +32,13 @@ func TestMeasure(t *testing.T) {
 	}
 	ctx := context.Background()
 	t0 := time.Now()
-	if _, err := Update(ctx, all, true, t.Logf); err != nil {
+	if _, err := Update(ctx, Choice{Categories: all}, true, t.Logf); err != nil {
 		t.Fatalf("a list was refused or couldn't be fetched: %v", err)
 	}
 	t.Logf("fetched every list in %v", time.Since(t0).Round(time.Millisecond))
 	ix := LoadIndex()
 	total := 0
-	for _, s := range Sources(all) {
+	for _, s := range Sources(Choice{Categories: all}) {
 		st := ix.Sources[s.ID]
 		total += st.Count
 		fi, _ := os.Stat(filepath.Join(dir, "lists", s.ID+".bin"))
@@ -49,7 +49,7 @@ func TestMeasure(t *testing.T) {
 	var m0, m1 runtime.MemStats
 	runtime.ReadMemStats(&m0)
 	t1 := time.Now()
-	s, missing := LoadSet(all)
+	s, missing := LoadSet(Choice{Categories: all})
 	build := time.Since(t1)
 	runtime.GC()
 	runtime.ReadMemStats(&m1)

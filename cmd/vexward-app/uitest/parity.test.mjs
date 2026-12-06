@@ -136,9 +136,11 @@ test('settings: your own response, learning mode, tabs by keyboard', async () =>
 test('traps: each test, Recent files, canary tokens, a bait wallet key', async () => {
   const o = await open('home=protected&screen=settings&settings=custom');
   await o.tab('traps');
+  // Text mitschreiben (fast=1: nur kurz sichtbar)
+  await o.page.evaluate(() => { const el = document.querySelector('.trap[data-trap=clipboard] .tr-res'); window.__seen = []; new MutationObserver(() => window.__seen.push(el.innerText)).observe(el, { childList: true, subtree: true }); });
   await o.page.locator('.trap[data-trap=clipboard] .tr-t .btn').click();
-  assert.match(await text(o.page, '.trap[data-trap=clipboard] .tr-res'), /Hands off/);
   await o.page.waitForSelector('.trap[data-trap=clipboard] .tr-res[data-s=ok]');
+  assert.match((await o.page.evaluate(() => window.__seen)).join('\n'), /Hands off/);
   await o.page.locator('.trap[data-trap=miners] .tr-t .btn').click(); await o.page.waitForSelector('.trap[data-trap=miners] .tr-res[data-s=ok]');
   assert.match(await text(o.page, '.trap[data-trap=miners]'), /The trap works/);
   assert.match(await o.page.locator('.trap[data-trap=clipboard] .tr-res').getAttribute('title'), /Your clipboard is back/, 'the whole story on hover');

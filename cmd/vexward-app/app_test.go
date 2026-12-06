@@ -99,7 +99,7 @@ func TestCSP(t *testing.T) {
 // with an address in them (TestNoDangerousCalls).
 var allowedAddressLiterals = []string{
 	`'http://www.w3.org/2000/svg'`, `xmlns="http://www.w3.org/2000/svg"`,
-	`'https://ntfy.sh'`,
+	`'https://ntfy.sh'`, `'https://example.com/list.txt'`,
 }
 
 func TestNoDangerousCalls(t *testing.T) {

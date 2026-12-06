@@ -309,10 +309,11 @@ func Steps(o Options) []Step {
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 		defer cancel()
-		if _, err := netshield.Update(ctx, cfg.NetShield.Categories, false, nil); err != nil {
+		ch := netshield.Choice{Categories: cfg.NetShield.Categories, Level: cfg.NetShield.Level, Lists: cfg.NetShield.Lists}
+		if _, err := netshield.Update(ctx, ch, false, nil); err != nil {
 			return "", fmt.Errorf("%v (the service tries again by itself)", err)
 		}
-		set, _ := netshield.LoadSet(cfg.NetShield.Categories)
+		set, _ := netshield.LoadSet(ch)
 		return fmt.Sprintf("%d names to block", set.Len()), nil
 	}})
 	steps = append(steps,
