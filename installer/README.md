@@ -21,7 +21,7 @@ adds its own entry to Windows' "Installed apps" list. On a first install it also
 to ask (`welcome-tour.json` in VexWard's admin-only data folder, package `internal/tour`): everything no option decided. It also puts the app that Setup unpacked next to it
 (`vexward-app.exe`) into the program folder, and the Start menu gets one entry, "VexWard", which opens the app (without the
 app: "VexWard" and "VexWard reports" instead). `vexward uninstall`
-takes all of it away again, and the app's WebView2 profile (`%LocalAppData%\VexWard\webview`) too. So Setup puts
+takes all of it away again, and the app's WebView2 profile (`%LocalAppData%\ABA\webview`) too. So Setup puts
 no files on the PC and registers no uninstaller of its own.
 
 The one thing Setup does itself: when this PC has no machine-wide Microsoft Edge WebView2 runtime (the app's

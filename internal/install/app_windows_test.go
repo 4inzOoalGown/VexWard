@@ -162,7 +162,7 @@ func TestAppShortcutOnceBeforeTheListing(t *testing.T) {
 
 func TestRemoveWebViewProfile(t *testing.T) {
 	lad := t.TempDir()
-	profile := filepath.Join(lad, "VexWard", "webview", "EBWebView", "Default")
+	profile := filepath.Join(lad, paths.AppDataFolder, "webview", "EBWebView", "Default")
 	if err := os.MkdirAll(profile, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestRemoveWebViewProfile(t *testing.T) {
 
 func TestRemoveWebViewProfileKeepsOtherFiles(t *testing.T) {
 	lad := t.TempDir()
-	os.MkdirAll(filepath.Join(lad, "VexWard", "webview"), 0o755)
+	os.MkdirAll(filepath.Join(lad, paths.AppDataFolder, "webview"), 0o755)
 	os.WriteFile(filepath.Join(lad, "VexWard", "notes.txt"), []byte("mine"), 0o644)
 	if _, err := removeWebViewProfile(lu(lad)); err != nil {
 		t.Fatal(err)
@@ -204,7 +204,7 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 	if err := os.WriteFile(keep, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	webview := filepath.Join(lad, "VexWard", "webview")
+	webview := filepath.Join(lad, paths.AppDataFolder, "webview")
 	if err := os.MkdirAll(webview, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +219,7 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 
 	lad2 := t.TempDir()
 	os.MkdirAll(filepath.Join(lad2, "VexWard"), 0o755)
-	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, "VexWard", "webview"), victim).CombinedOutput(); err != nil {
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, paths.AppDataFolder, "webview"), victim).CombinedOutput(); err != nil {
 		t.Fatalf("mklink: %v %s", err, out)
 	}
 	removeWebViewProfile(lu(lad2))
@@ -232,11 +232,11 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 func lu(dir string) config.UserInfo { return config.UserInfo{Profile: dir, LocalAppData: dir} }
 
 // A junction on the way to the profile (AppData\Local itself made one, to a
-// folder that has an VexWard\webview of its own) must not be followed either.
+// folder that has an ABA\webview of its own) must not be followed either.
 func TestRemoveWebViewProfileRefusesJunctionOnTheWay(t *testing.T) {
 	prof := t.TempDir()
 	victim := t.TempDir()
-	keep := filepath.Join(victim, "VexWard", "webview", "important.txt")
+	keep := filepath.Join(victim, paths.AppDataFolder, "webview", "important.txt")
 	os.MkdirAll(filepath.Dir(keep), 0o755)
 	if err := os.WriteFile(keep, []byte("keep"), 0o644); err != nil {
 		t.Fatal(err)

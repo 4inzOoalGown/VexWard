@@ -44,7 +44,7 @@ $appExe = Join-Path $installDir 'vexward-app.exe'
 $appShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard.lnk'
 $reportsShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\VexWard reports.lnk'
 # The app's WebView2 profile (internal/appsec WebViewDir): the person's, not admin-only.
-$webview = Join-Path $env:LOCALAPPDATA 'VexWard\webview'
+$webview = Join-Path $env:LOCALAPPDATA 'ABA\webview'
 $logDir = Join-Path ([IO.Path]::GetTempPath()) 'vexward-setup-test'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 

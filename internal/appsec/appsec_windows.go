@@ -252,7 +252,7 @@ func WebViewDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	dir := filepath.Join(u.LocalAppData, "ABA", "webview")
+	dir := filepath.Join(u.LocalAppData, paths.AppDataFolder, "webview")
 	if err := baits.MakeDirFor(u, dir); err != nil {
 		return "", err
 	}
@@ -268,7 +268,7 @@ func RemoveWebViewDir() error {
 	if err != nil {
 		return err
 	}
-	vexward := filepath.Join(u.LocalAppData, "ABA")
+	vexward := filepath.Join(u.LocalAppData, paths.AppDataFolder)
 	var rerr error
 	for try := 0; try < 20; try++ { // the browser processes take a moment to end
 		if _, rerr = baits.RemoveTreeFor(u, filepath.Join(vexward, "webview")); rerr == nil {
