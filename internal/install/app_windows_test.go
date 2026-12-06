@@ -171,7 +171,7 @@ func TestRemoveWebViewProfile(t *testing.T) {
 	if err != nil || !removed {
 		t.Fatalf("removed %v, %v", removed, err)
 	}
-	if exists(filepath.Join(lad, "VexWard")) {
+	if exists(filepath.Join(lad, paths.AppDataFolder)) {
 		t.Error("VexWard's empty folder is still there")
 	}
 	// Nothing there: nothing to do, no error.
@@ -186,11 +186,11 @@ func TestRemoveWebViewProfile(t *testing.T) {
 func TestRemoveWebViewProfileKeepsOtherFiles(t *testing.T) {
 	lad := t.TempDir()
 	os.MkdirAll(filepath.Join(lad, paths.AppDataFolder, "webview"), 0o755)
-	os.WriteFile(filepath.Join(lad, "VexWard", "notes.txt"), []byte("mine"), 0o644)
+	os.WriteFile(filepath.Join(lad, paths.AppDataFolder, "notes.txt"), []byte("mine"), 0o644)
 	if _, err := removeWebViewProfile(lu(lad)); err != nil {
 		t.Fatal(err)
 	}
-	if !exists(filepath.Join(lad, "VexWard", "notes.txt")) {
+	if !exists(filepath.Join(lad, paths.AppDataFolder, "notes.txt")) {
 		t.Error("deleted a file that isn't the WebView2 profile")
 	}
 }
@@ -218,7 +218,7 @@ func TestRemoveWebViewProfileStaysInside(t *testing.T) {
 	}
 
 	lad2 := t.TempDir()
-	os.MkdirAll(filepath.Join(lad2, "VexWard"), 0o755)
+	os.MkdirAll(filepath.Join(lad2, paths.AppDataFolder), 0o755)
 	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(lad2, paths.AppDataFolder, "webview"), victim).CombinedOutput(); err != nil {
 		t.Fatalf("mklink: %v %s", err, out)
 	}
