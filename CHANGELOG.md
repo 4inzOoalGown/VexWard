@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Instant freeze finds the program that opened a bait right away more often, on PCs with OneDrive in particular.
+  OneDrive (and other programs that watch for file changes) often woke at the same moment as a stealer writing
+  what it read, and VexWard then left the stealer to the event log, a few seconds later. Now it checks which one
+  ran first after it let go: the opener, since letting go is what wakes it. When that isn't clear, it still
+  doesn't guess.
+
 ## v0.12.4
 
 **VexWard's name everywhere, the program files too**
