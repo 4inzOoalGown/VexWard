@@ -1,5 +1,7 @@
 <div align="center">
 
+<sub>**English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md)</sub>
+
 # VexWard
 
 VexWard is a free, open-source infostealer detector for Windows, macOS and Linux. It plants fake passwords, crypto wallets, Discord tokens and browser logins where stealers look, and freezes any program that opens one. Use it alongside Windows Defender.
