@@ -64,17 +64,17 @@ func Previews() []Screen {
 	}
 
 	steps := []ui.PreviewStep{
-		{"Checking this PC", "done", `protecting DESKTOP-7Q2\bob · C:\Users\bob`},
-		{"Cleaning up older versions", "done", "nothing to clean up"},
-		{"Stopping the running service", "done", "first install"},
-		{"Installing program files", "done", `C:\Program Files\File Access Monitor`},
-		{"Locking down the data folder", "done", "only admins can change it"},
-		{"Saving your settings", "done", "Balanced (recommended) · 17 baits · automatic updates · clipper and miner traps on"},
-		{"Turning on Windows file auditing", "running", ""},
-		{"Planting baits", "pending", ""},
-		{"Starting the background service", "pending", ""},
-		{"Adding vexward to your PATH", "pending", ""},
-		{"Sending a test to your phone", "pending", ""},
+		{Name: "Checking this PC", State: "done", Detail: `protecting DESKTOP-7Q2\bob · C:\Users\bob`},
+		{Name: "Cleaning up older versions", State: "done", Detail: "nothing to clean up"},
+		{Name: "Stopping the running service", State: "done", Detail: "first install"},
+		{Name: "Installing program files", State: "done", Detail: `C:\Program Files\File Access Monitor`},
+		{Name: "Locking down the data folder", State: "done", Detail: "only admins can change it"},
+		{Name: "Saving your settings", State: "done", Detail: "Balanced (recommended) · 17 baits · automatic updates · clipper and miner traps on"},
+		{Name: "Turning on Windows file auditing", State: "running", Detail: ""},
+		{Name: "Planting baits", State: "pending", Detail: ""},
+		{Name: "Starting the background service", State: "pending", Detail: ""},
+		{Name: "Adding vexward to your PATH", State: "pending", Detail: ""},
+		{Name: "Sending a test to your phone", State: "pending", Detail: ""},
 	}
 	add("20-install-running", header+ui.PreviewSteps("Setting up VexWard", steps, 0))
 	for i := range steps {
