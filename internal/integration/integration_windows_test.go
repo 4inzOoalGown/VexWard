@@ -60,7 +60,10 @@ func TestBaitReadIsDetected(t *testing.T) {
 	go sub.Run(ctx, func(x string) {
 		if e, err := evtlog.Parse(x); err == nil {
 			if oa, ok := e.AsObjectAccess(); ok && strings.EqualFold(oa.ObjectName, bait) {
-				got <- oa
+				select {
+				case got <- oa:
+				default:
+				}
 			}
 		}
 	})
