@@ -2,6 +2,7 @@ package autopsy
 
 import (
 	"path/filepath"
+	"runtime"
 
 	"github.com/4inzOoalGown/VexWard/internal/alerts"
 	"github.com/4inzOoalGown/VexWard/internal/classify"
@@ -13,9 +14,10 @@ import (
 // when its own signature is valid and nothing makes the signature worth less.
 // Not for a critical verdict, a trick, a sweep, a browser something runs
 // inside, a program that runs code it's given (a script host, the operating
-// system's own tools) or a test.
+// system's own tools) or a test. Windows only.
 func SignerFor(a *alerts.Alert) string {
-	if a == nil || a.Test || a.Process == nil {
+	// Nur Windows: dort kennt VexWard die Skript-Hosts
+	if runtime.GOOS != "windows" || a == nil || a.Test || a.Process == nil {
 		return ""
 	}
 	v, p := a.Verdict, a.Process
