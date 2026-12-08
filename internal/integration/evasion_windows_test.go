@@ -99,7 +99,11 @@ func watchBait(t *testing.T) (bait string, events chan *evtlog.ObjectAccess) {
 			return
 		}
 		if got, ok := paths.FileID(oa.ObjectName); ok && got == id {
-			events <- oa
+			// Nie blockieren: sonst wartet sub.Close ewig
+			select {
+			case events <- oa:
+			default:
+			}
 		}
 	})
 	time.Sleep(300 * time.Millisecond)
