@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+**Calmer reports for genuine programs**
+
+- When a program from a known maker touches a bait (an NVIDIA tool that GIGABYTE's Control Center runs from Temp,
+  for example) and VexWard can't tell what it read only because it wasn't watching long enough, the report no
+  longer asks you to change all your passwords. It says it's that maker's genuine program and what to do if you
+  never installed anything from them. VexWard checks that the program and every library it runs are validly
+  signed; script hosts, Windows' own tools and anything with a sign of theft still get the full list.
+- A step that appeared twice in a report (the two parts of Windows' Credential Manager) is listed once.
+
 ## v0.12.5
 
 **Instant freeze on PCs with OneDrive**

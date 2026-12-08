@@ -334,6 +334,9 @@ type Autopsy struct {
 	Steps    []string `json:"steps,omitempty"`   // what to do about what it read (or may have)
 	Unsure   []string `json:"unsure,omitempty"`  // why VexWard can't tell, when it can't
 	Leads    []string `json:"leads,omitempty"`   // things that point to a theft without proving it
+	// Vendor: "can't tell" only for lack of watching, about a program VexWard
+	// vouches for as this publisher's genuine one (no steps then).
+	Vendor string `json:"vendor,omitempty"`
 	// Sent answers whether anything left this PC before the freeze (one of
 	// the Sent* constants; "" when it wasn't looked at), SentWhy why VexWard
 	// can't tell when it can't, and Sends what the network record saw it

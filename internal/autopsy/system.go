@@ -11,6 +11,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 // SystemHooks are the autopsy's hooks into this operating system, without
@@ -22,6 +23,7 @@ func SystemHooks(memoryImage bool) Hooks {
 		ReadMemory:  procinfo.ReadMemory,
 		WorkingDir:  procinfo.WorkingDir,
 		CodeFiles:   procinfo.CodeFiles,
+		Verify:      provenance.Verify,
 		StagingDirs: DefaultStagingDirs,
 		StartupDirs: StartupDirs,
 		EvidenceDir: paths.EvidenceDir(),
@@ -38,7 +40,7 @@ func CaseFrom(a *alerts.Alert, cfg *config.Config, st *config.State) (Case, erro
 	// Only the CLI rebuilds a case (the service has its own): it must never
 	// open a bait (see Case.NoBaitReads).
 	c := Case{AlertID: a.ID, Test: a.Test, PID: a.Process.PID, Image: a.Process.Image, Tree: a.Process.TreePIDs, Conns: a.Process.Connections,
-		BaitFiles: map[string]string{}, Blocked: a.Did(config.ActionBlockProgram), NoBaitReads: true}
+		BaitFiles: map[string]string{}, Blocked: a.Did(config.ActionBlockProgram), NoBaitReads: true, Signer: SignerFor(a)}
 	if len(a.Baits) > 0 {
 		c.BaitAt = a.Baits[0].Time
 	}

@@ -261,6 +261,9 @@ func SecurityVendor(sig provenance.Result) string {
 	return securityVendors[strings.Join(strings.Fields(strings.ToLower(sig.Signer)), " ")]
 }
 
+// OSVendor reports whether signer is the operating system's maker.
+func OSVendor(signer string) bool { return osVendor(signer) }
+
 // Prelim is the instant verdict before the (slower) signature check, assuming
 // the binary is unsigned. Used to decide whether to freeze immediately.
 func (c *Classifier) Prelim(image string, pid uint32, bait Bait) Verdict {
