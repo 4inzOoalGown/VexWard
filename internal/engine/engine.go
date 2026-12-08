@@ -1944,7 +1944,7 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 	if wantsAutopsy(a, v, frozen) {
 		c := autopsy.Case{AlertID: a.ID, Test: test, PID: oa.PID, Image: image, Tree: append([]uint32(nil), a.Process.TreePIDs...),
 			Frozen: append([]uint32(nil), frozen...), BaitAt: oa.Time, Conns: append([]procinfo.Conn(nil), a.Process.Connections...),
-			Blocked: a.Did(config.ActionBlockProgram)}
+			Blocked: a.Did(config.ActionBlockProgram), Signer: autopsy.SignerFor(a)}
 		if oa.Swap != nil {
 			c.Wallet = oa.Swap.Replacement
 		}

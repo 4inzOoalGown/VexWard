@@ -51,6 +51,12 @@ type facts struct {
 	busy            map[uint32]bool
 	frozen, blocked bool
 	alertID         string
+
+	// vendor: the publisher VexWard vouches for as the maker of everything
+	// the program runs (vendorOf). suspect: it left something behind that
+	// starts it again, or carries a bot's or webhook's address.
+	vendor  string
+	suspect bool
 }
 
 // busyLine is the "can't tell" for a store its own, normally running browser
@@ -208,7 +214,13 @@ func decide(f facts, a *alerts.Autopsy) {
 		if len(watched) > 0 && f.recorderOn {
 			a.Summary = append(a.Summary, "It saw no open of "+joinNames(watched)+" by it while it ran.")
 		}
-		if net.state != alerts.SentNothing {
+		if genuine(f, leads, net.state) {
+			// Echtes Programm eines Herstellers: keine Liste zum Passwort-Ändern
+			a.Vendor = f.vendor
+			a.Headline = vendorHeadline(f.vendor)
+			a.Summary = append([]string{"Why VexWard can't tell what it read: " + lower(first)}, a.Summary...)
+			a.Summary = append(a.Summary, vendorLines(f.vendor)...)
+		} else if net.state != alerts.SentNothing {
 			a.Summary = append(a.Summary, "To be safe, treat what VexWard couldn't see as taken:")
 			advised := map[string]bool{}
 			for _, s := range f.ownBusy {
@@ -236,6 +248,32 @@ func decide(f facts, a *alerts.Autopsy) {
 		a.Headline = "No sign it read anything real. VexWard was watching " + joinNames(watched) + since + " the whole time it ran, and saw it open none of them."
 		a.Summary = append(a.Summary, "That's what VexWard saw, not proof: "+limits)
 		netNeutral(net, a)
+	}
+	// Zwei Speicher mit einem Namen: derselbe Schritt nur einmal
+	var steps []string
+	for _, s := range a.Steps {
+		if !hasName(steps, s) {
+			steps = append(steps, s)
+		}
+	}
+	a.Steps = steps
+}
+
+// genuine: "can't tell" only because VexWard wasn't watching long enough, for
+// a program VexWard vouches for (facts.vendor) that nothing points against.
+func genuine(f facts, leads []string, sent string) bool {
+	return f.vendor != "" && !f.suspect && len(leads) == 0 && len(f.stagedReal) == 0 && len(f.res.Doubts) == 0 &&
+		len(f.ownBusy) == 0 && f.hijacked == "" && sent != alerts.SentSome && sent != alerts.SentNothing
+}
+
+func vendorHeadline(vendor string) string {
+	return "VexWard can't tell whether it read anything real, but it's " + vendor + "'s genuine program (its signature and all of its code check out) and nothing points to a theft. You likely don't need to change anything."
+}
+
+func vendorLines(vendor string) []string {
+	return []string{
+		"Programs like this sometimes look through your files (to index, back up or scan them) and touch a bait that way.",
+		"If you never installed anything from " + vendor + ", treat it as a stealer: end it, and change the passwords VexWard couldn't watch.",
 	}
 }
 

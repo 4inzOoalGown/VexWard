@@ -130,7 +130,11 @@ func autopsyAnswer(a *alerts.Alert) (string, []string) {
 			first = ap.Unsure[0]
 		}
 		sum = append(sum, tr("Why VexWard can't tell (in English): %s", first))
-		if ap.Sent != alerts.SentNothing {
+		if ap.Vendor != "" {
+			head = tr("VexWard can't tell whether it read anything real, but it's %s's genuine program (its signature and all of its code check out) and nothing points to a theft. You likely don't need to change anything.", ap.Vendor)
+			sum = append(sum, tr("Programs like this sometimes look through your files (to index, back up or scan them) and touch a bait that way."))
+			sum = append(sum, tr("If you never installed anything from %s, treat it as a stealer: end it, and change the passwords VexWard couldn't watch.", ap.Vendor))
+		} else if ap.Sent != alerts.SentNothing {
 			sum = append(sum, tr("To be safe, treat what VexWard couldn't see as taken:"))
 		}
 		sum = append(sum, sentWords(a, after, before)...)

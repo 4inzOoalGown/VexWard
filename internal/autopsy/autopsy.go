@@ -38,6 +38,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/netrec"
 	"github.com/4inzOoalGown/VexWard/internal/paths"
 	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 	"github.com/4inzOoalGown/VexWard/internal/recorder"
 )
 
@@ -86,6 +87,10 @@ type Case struct {
 	// read inside the browser, whose own opens of its data and sends can't be
 	// told apart from it: the store is "can't tell", and so is what left.
 	Hijacked, HijackedName string
+	// Signer: the caught program is validly signed by this publisher, isn't
+	// one that runs code it's given, and nothing about it was worse than a
+	// warning (see vendorOf). "" otherwise.
+	Signer string
 }
 
 // Hooks are the operating system's part, and the service's.
@@ -100,7 +105,9 @@ type Hooks struct {
 	WorkingDir func(pid uint32) string
 	// CodeFiles lists the program files a process runs code from (its
 	// program and loaded libraries).
-	CodeFiles   func(pid uint32) ([]string, error)
+	CodeFiles func(pid uint32) ([]string, error)
+	// Verify checks a file's signature.
+	Verify      func(path string) provenance.Result
 	StagingDirs func(c *Case) []Dir
 	// StartupDirs are the folders whose programs start at every sign-in: a
 	// file that appears there while it ran is listed as left behind.
@@ -419,12 +426,16 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 			personal[paths.Key(d)] = true
 		}
 	}
+	var codeList []string
 	if h.CodeFiles != nil {
 		for _, m := range members {
 			files, _ := h.CodeFiles(m.PID)
 			for _, f := range files {
 				if systemFile(f) {
 					continue
+				}
+				if !code[paths.Key(f)] {
+					codeList = append(codeList, f)
 				}
 				code[paths.Key(f)] = true
 				if d := paths.Key(filepath.Dir(f)); !personal[d] {
@@ -433,6 +444,7 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 			}
 		}
 	}
+	f.vendor = vendorOf(c, h, codeList, a)
 	var twin func(p string) bool
 	if c.NoBaitReads {
 		twin = newBaitTwins(c.BaitFiles).is
@@ -561,6 +573,13 @@ func Run(c Case, h Hooks) *alerts.Autopsy {
 	}
 	a.Notes = append(a.Notes, "Connections: only the ones still open when it was frozen are known; any it had already closed aren't.")
 
+	// Was es zurückließ oder wohin es schickt, spricht gegen "echt"
+	f.suspect = len(a.Left) > 0
+	for _, ad := range a.Addresses {
+		if ad.Kind == KindTelegram || ad.Kind == KindDiscord {
+			f.suspect = true
+		}
+	}
 	decide(f, a)
 
 	if h.EvidenceDir != "" {
