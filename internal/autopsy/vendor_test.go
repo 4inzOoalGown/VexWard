@@ -1,6 +1,7 @@
 package autopsy
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -91,6 +92,12 @@ func TestVendorOfChecksAllItsCode(t *testing.T) {
 }
 
 func TestSignerFor(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		if s := SignerFor(&alerts.Alert{Process: &alerts.Process{Image: "x", Signature: provenance.Result{Valid: true, Signer: "x"}}}); s != "" {
+			t.Errorf("only on Windows: %q", s)
+		}
+		return
+	}
 	alert := func(tier config.Tier, image, signer string) *alerts.Alert {
 		return &alerts.Alert{Verdict: classify.Verdict{Tier: tier},
 			Process: &alerts.Process{Image: image, Signature: provenance.Result{Valid: signer != "", Signer: signer}}}
