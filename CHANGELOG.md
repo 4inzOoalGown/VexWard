@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.12.7
 
 **Claude Code's short Git Bash commands**
 
