@@ -100,6 +100,15 @@ func (s *server) Lineage(pid uint32, createTime int64) []procinfo.Ancestor {
 	return out
 }
 
+// StartOf is engine.Ops.StartOf.
+func (s *server) StartOf(pid uint32, at time.Time) (int64, string, bool) {
+	if runtime.GOOS != "windows" || s.netRec == nil {
+		return 0, "", false
+	}
+	start, image, ok := s.netRec.StartOf(pid, at)
+	return toFileTime(start), image, ok
+}
+
 // fileTimeEpoch is 1970 in FILETIME's units (100 ns since 1601).
 const fileTimeEpoch = 116444736000000000
 

@@ -62,6 +62,7 @@ type fakeOps struct {
 	// process (Lineage); lineageAsked: the PIDs it was asked about.
 	lineage      map[uint32][]procinfo.Ancestor
 	lineageAsked []uint32
+	recorded     map[uint32]string              // the record's program of an exited process (StartOf)
 	siblings     map[uint32][]procinfo.Ancestor // what an exited parent started around a process
 	running      map[string][]uint32            // image -> pids running it
 	sideDLL      map[uint32]string
@@ -205,6 +206,10 @@ func (f *fakeOps) Lineage(pid uint32, _ int64) []procinfo.Ancestor {
 	f.lineageAsked = append(f.lineageAsked, pid)
 	f.mu.Unlock()
 	return f.lineage[pid]
+}
+func (f *fakeOps) StartOf(pid uint32, _ time.Time) (int64, string, bool) {
+	img, ok := f.recorded[pid]
+	return 1, img, ok
 }
 func (f *fakeOps) Siblings(pid uint32) []procinfo.Ancestor { return f.siblings[pid] }
 func (f *fakeOps) RunningImage(path string) []uint32       { return f.running[path] }

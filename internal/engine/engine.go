@@ -103,6 +103,9 @@ type Ops interface {
 	// parent first, those that have exited since too (Exited set). Nil
 	// where the record can't say for sure.
 	Lineage(pid uint32, createTime int64) []procinfo.Ancestor
+	// StartOf is the process that had pid at at, from the same record: when
+	// it was created and its program (netrec.Record.StartOf).
+	StartOf(pid uint32, at time.Time) (createTime int64, image string, ok bool)
 	// Siblings are the running processes pid's parent started around the
 	// same time as pid, when that parent has exited (procinfo.Siblings).
 	Siblings(pid uint32) []procinfo.Ancestor
@@ -182,6 +185,7 @@ type Engine struct {
 	seen        map[string]time.Time        // program|bait -> last notification, for alerts with no action
 	touched     map[uint32]*sweep           // baits each process opened recently
 	wrecked     map[uint32]*sweep           // folders each process rewrote document baits in recently
+	readAt      map[uint32]time.Time        // when a process last read a bait
 	sids        map[uint32]string           // account a process read baits as (detect.Access.UserID), as the watcher reported it
 	pending     map[uint32]chan struct{}    // instant decisions in progress
 	later       map[uint32][]alerts.BaitHit // what a program caught in its open went on to do, until its alert is on record
@@ -298,7 +302,7 @@ const window = 2 * time.Minute
 
 func New(ops Ops, selfPID uint32) *Engine {
 	return &Engine{Ops: ops, SelfPID: selfPID, incidents: map[uint32]*incident{}, claimed: map[uint32]time.Time{},
-		seen: map[string]time.Time{}, touched: map[uint32]*sweep{}, wrecked: map[uint32]*sweep{}, sids: map[uint32]string{},
+		seen: map[string]time.Time{}, touched: map[uint32]*sweep{}, wrecked: map[uint32]*sweep{}, sids: map[uint32]string{}, readAt: map[uint32]time.Time{},
 		pending: map[uint32]chan struct{}{}, later: map[uint32][]alerts.BaitHit{}, eventFrozen: map[uint32]time.Time{}, marks: map[uint32]mark{},
 		hosts: map[uint32]hostSeen{}, hostLocks: map[string]*hostLock{}, roots: map[uint32][]uint32{}, adoptWait: adoptWait, takeWait: takeWait,
 		detailsWait: detailsWait, stepWait: stepWait, snapWait: snapshotWait,
@@ -312,7 +316,7 @@ func (e *Engine) Configure(cfg *config.Config, st *config.State) {
 	e.cfg = cfg
 	e.classifier = &classify.Classifier{Env: classify.DefaultEnv(), Ignore: cfg.Ignore,
 		Hash: e.Ops.Hash, CommandLine: e.Ops.CommandLine, UserSession: e.userSession,
-		Ancestors: e.ancestors, Verify: e.Ops.Verify, Environ: procinfo.Environ, Product: provenance.ProductName}
+		Ancestors: e.ancestors, Finished: e.finishedAncestors, Verify: e.Ops.Verify, Environ: procinfo.Environ, Product: provenance.ProductName}
 	e.index = baits.Index(st)
 	e.baitNames = map[string]string{}
 	e.baitOwners = map[string]string{}
@@ -873,6 +877,12 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		}
 	}
 
+	e.mu.Lock()
+	if len(e.readAt) > 4096 {
+		e.readAt = map[uint32]time.Time{}
+	}
+	e.readAt[oa.PID] = oa.Time
+	e.mu.Unlock()
 	if oa.UserID != "" {
 		e.mu.Lock()
 		if len(e.sids) > 4096 {
@@ -2597,6 +2607,40 @@ func (e *Engine) ancestors(pid uint32) []procinfo.Ancestor {
 		// (its exit may not have reached the record yet).
 		a.Exited = a.Exited || a.CreateTime == 0 || e.Ops.CreateTime(a.PID) != a.CreateTime
 		out = append(out, a)
+	}
+	return out
+}
+
+// finishedAncestors are what started pid (running image), which read a bait
+// and has exited since: parent first, from the record up to the first one
+// still running, from there on as ancestors has them. Nil where the record
+// can't say for sure.
+func (e *Engine) finishedAncestors(pid uint32, image string) []procinfo.Ancestor {
+	if pid == 0 || e.Ops.CreateTime(pid) != 0 {
+		return nil
+	}
+	e.mu.Lock()
+	at := e.readAt[pid]
+	e.mu.Unlock()
+	if at.IsZero() {
+		return nil
+	}
+	created, img, ok := e.Ops.StartOf(pid, at)
+	if !ok || !strings.EqualFold(filepath.Base(img), filepath.Base(image)) {
+		return nil
+	}
+	var out []procinfo.Ancestor
+	for _, a := range e.Ops.Lineage(pid, created) {
+		a.Exited = a.Exited || a.CreateTime == 0 || e.Ops.CreateTime(a.PID) != a.CreateTime
+		if a.Exited {
+			out = append(out, a)
+			continue
+		}
+		// Der Pfad vom laufenden Prozess, nicht aus der Aufzeichnung
+		if live, err := e.Ops.ImagePath(a.PID); err == nil && live != "" {
+			a.Image = live
+		}
+		return append(append(out, a), e.ancestors(a.PID)...)
 	}
 	return out
 }

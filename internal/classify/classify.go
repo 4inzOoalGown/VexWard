@@ -128,6 +128,9 @@ type Classifier struct {
 	// looked at.
 	Ancestors func(pid uint32) []procinfo.Ancestor
 	Verify    func(image string) provenance.Result
+	// Finished is Ancestors for a reader (image) that has exited, from VexWard's
+	// record. Nil: not looked at.
+	Finished func(pid uint32, image string) []procinfo.Ancestor
 	// Environ is a process's environment (NAME=value), Product the product
 	// name in a Windows program's version information: for telling a coding
 	// agent at work from its program made to run someone else's code (see

@@ -208,6 +208,12 @@ func agentNote(reader, agent, program, signer string) string {
 	return reader + " was started by " + agent + " (" + program + ", " + signer + "), a coding agent: reading and searching your files is its job, so VexWard only notes it and never stops it"
 }
 
+// finishedNote is what's said about a read by a shell of an agent's that had
+// already exited.
+func finishedNote(reader, agent string) string {
+	return reader + " came from a command " + agent + " was running, a coding agent: they read and search your files, so VexWard doesn't stop it. It had already exited, so VexWard couldn't see exactly what it ran and tells you, in case that wasn't you"
+}
+
 // npmNote is what's said about a read by an agent installed with npm, run
 // from a terminal.
 func npmNote(reader, agent, script, shell string) string {

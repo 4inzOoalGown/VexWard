@@ -34,6 +34,7 @@ import (
 	"strings"
 
 	"github.com/4inzOoalGown/VexWard/internal/config"
+	"github.com/4inzOoalGown/VexWard/internal/procinfo"
 	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
@@ -203,8 +204,13 @@ func (c *Classifier) winChain(pid uint32, image string, sig *provenance.Result) 
 	if c.Ancestors == nil || c.Verify == nil || c.CommandLine == nil || image == "" {
 		return nil, false
 	}
+	return c.winLinks(pid, image, sig, c.Ancestors(pid))
+}
+
+// winLinks is winChain with the ancestors given.
+func (c *Classifier) winLinks(pid uint32, image string, sig *provenance.Result, above []procinfo.Ancestor) ([]winLink, bool) {
 	links := []winLink{{pid: pid, image: image}}
-	for _, a := range c.Ancestors(pid) {
+	for _, a := range above {
 		// (Only the running ones: trust is read off each one's command line,
 		// and one that has exited has none, its PID perhaps someone else's.)
 		if a.Image == "" || !strings.Contains(a.Image, `\`) || a.Exited {
@@ -271,12 +277,13 @@ func (l *winLink) winOS() bool {
 	return l.sig.Valid && osVendor(l.sig.Signer) && (l.loc == locSystem || l.name == "pwsh.exe" || l.name == "openconsole.exe")
 }
 
-// git: Git for Windows' programs, signed.
+// git: Git for Windows' programs, signed or where only an administrator can
+// put them (Git's certificate runs out, and most of its tools aren't signed).
 func (l *winLink) git() bool {
 	p := strings.ToLower(l.image)
 	for _, d := range gitDirs {
 		if strings.Contains(p, d) {
-			return l.sig.Valid
+			return l.sig.Valid || l.loc == locProgramFiles
 		}
 	}
 	return false
@@ -316,7 +323,7 @@ func (c *Classifier) serves(links []winLink, i, ai int, pkgDir string) bool {
 	if pkgDir != "" && strings.HasPrefix(strings.ToLower(l.image), strings.ToLower(pkgDir)) {
 		return true
 	}
-	if !l.sig.Valid || neverServes[l.name] {
+	if (!l.sig.Valid && !l.git()) || neverServes[l.name] {
 		return false
 	}
 	var ag *winLink
@@ -445,6 +452,51 @@ func (c *Classifier) byAgent(image string, pid uint32, sig *provenance.Result) (
 		return v, true
 	}
 	return c.npmAgent(links)
+}
+
+// byFinishedAgent is byAgent for one of the short-lived copies Git's bash
+// makes of itself: it has exited, so its own command line is gone. The
+// running shell that started it must be the agent's. A warning, never
+// stopped: the copy could also have run a project's script.
+func (c *Classifier) byFinishedAgent(image string, pid uint32) (Verdict, bool) {
+	if c.Finished == nil || c.Verify == nil || c.CommandLine == nil || !c.gitShell(image, pid) {
+		return Verdict{}, false
+	}
+	above := c.Finished(pid, image)
+	for len(above) > 0 && above[0].Exited {
+		if !c.gitShell(above[0].Image, above[0].PID) {
+			return Verdict{}, false
+		}
+		above = above[1:]
+	}
+	if len(above) == 0 || !c.gitShell(above[0].Image, above[0].PID) {
+		return Verdict{}, false
+	}
+	links, ok := c.winLinks(above[0].PID, above[0].Image, nil, above[1:])
+	if !ok {
+		return Verdict{}, false
+	}
+	if how, _ := shellRun(links[0].name, links[0].args); how != runGiven {
+		return Verdict{}, false
+	}
+	v, ok := c.signedAgent(links)
+	if !ok {
+		return Verdict{}, false
+	}
+	return Verdict{Tier: config.TierWarn, NoStop: true, Agent: v.Agent, Reasons: []string{
+		finishedNote(filepath.Base(image), v.Agent)}}, true
+}
+
+// gitShell: image is Git for Windows' bash or sh, the genuine one.
+func (c *Classifier) gitShell(image string, pid uint32) bool {
+	l := winLink{pid: pid, image: image, name: strings.ToLower(filepath.Base(image))}
+	if l.name != "bash.exe" && l.name != "sh.exe" {
+		return false
+	}
+	if l.loc = c.Env.locate(image, pid); l.loc != locProgramFiles {
+		l.sig = c.Verify(image)
+	}
+	return l.git()
 }
 
 func (c *Classifier) signedAgent(links []winLink) (Verdict, bool) {
