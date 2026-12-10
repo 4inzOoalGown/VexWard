@@ -139,6 +139,7 @@ Being honest about what this trust can't tell apart:
 - **A Node.js debugger can be switched on after start** (a signal to a program run as Node.js). That needs code
   already running as you; it isn't watched for.
 - **Git Bash copies itself** for pipes and lists, and such a copy is often gone before VexWard can read its command
-  line. VexWard then goes by the running shell that started it. The copy could have run a project's script, so this
+  line. VexWard then goes by its record of what started it: nothing but Git's shells, up to one still running the
+  agent's command or to the agent itself. The copy could have run a project's script, so this
   is a warning, not a quiet note.
 - On Linux, Claude Code's and Codex's own installers put them in your home folder: not recognized (see above).

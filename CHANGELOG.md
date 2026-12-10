@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**Claude Code's short Git Bash commands**
+
+- v0.12.6 still took Git Bash for a stealer when Claude Code's whole command was over before Windows reported the
+  read. VexWard now follows its record up to Claude Code itself, and you get a warning instead.
+- VexWard's record of program starts mixed up two programs when Windows gave the second one the first one's process
+  number within a second. It now keeps them apart.
+
 ## v0.12.6
 
 **Calmer reports for genuine programs**

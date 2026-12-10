@@ -227,6 +227,10 @@ func (c *Classifier) winLinks(pid uint32, image string, sig *provenance.Result, 
 	if !maybe {
 		return nil, false
 	}
+	// Zuerst die Befehle: ein kurzer Prozess ist nach der Signaturprüfung weg
+	for i := range links {
+		links[i].args = SplitCommandLine(c.CommandLine(links[i].pid))
+	}
 	for i := range links {
 		l := &links[i]
 		l.loc = c.Env.locate(l.image, l.pid)
@@ -235,7 +239,6 @@ func (c *Classifier) winLinks(pid uint32, image string, sig *provenance.Result, 
 		} else {
 			l.sig = c.Verify(l.image)
 		}
-		l.args = SplitCommandLine(c.CommandLine(l.pid))
 		l.agent = c.winAgentOf(l)
 	}
 	return links, true
@@ -455,9 +458,11 @@ func (c *Classifier) byAgent(image string, pid uint32, sig *provenance.Result) (
 }
 
 // byFinishedAgent is byAgent for one of the short-lived copies Git's bash
-// makes of itself: it has exited, so its own command line is gone. The
-// running shell that started it must be the agent's. A warning, never
-// stopped: the copy could also have run a project's script.
+// makes of itself: it has exited, so its own command line is gone. What
+// started it must be the agent, through nothing but Git's shells: those
+// that have exited too (a short command is over before the event arrives),
+// then one still running the command it was given, or the agent itself. A
+// warning, never stopped: one of them could have run a project's script.
 func (c *Classifier) byFinishedAgent(image string, pid uint32) (Verdict, bool) {
 	if c.Finished == nil || c.Verify == nil || c.CommandLine == nil || !c.gitShell(image, pid) {
 		return Verdict{}, false
@@ -469,15 +474,17 @@ func (c *Classifier) byFinishedAgent(image string, pid uint32) (Verdict, bool) {
 		}
 		above = above[1:]
 	}
-	if len(above) == 0 || !c.gitShell(above[0].Image, above[0].PID) {
+	if len(above) == 0 {
 		return Verdict{}, false
 	}
 	links, ok := c.winLinks(above[0].PID, above[0].Image, nil, above[1:])
 	if !ok {
 		return Verdict{}, false
 	}
-	if how, _ := shellRun(links[0].name, links[0].args); how != runGiven {
-		return Verdict{}, false
+	if links[0].agent == nil {
+		if how, _ := shellRun(links[0].name, links[0].args); how != runGiven || !c.gitShell(links[0].image, links[0].pid) {
+			return Verdict{}, false
+		}
 	}
 	v, ok := c.signedAgent(links)
 	if !ok {

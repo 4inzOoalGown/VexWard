@@ -101,11 +101,11 @@ func (s *server) Lineage(pid uint32, createTime int64) []procinfo.Ancestor {
 }
 
 // StartOf is engine.Ops.StartOf.
-func (s *server) StartOf(pid uint32, at time.Time) (int64, string, bool) {
+func (s *server) StartOf(pid uint32, at time.Time, name string) (int64, string, bool) {
 	if runtime.GOOS != "windows" || s.netRec == nil {
 		return 0, "", false
 	}
-	start, image, ok := s.netRec.StartOf(pid, at)
+	start, image, ok := s.netRec.StartOfNamed(pid, at, name)
 	return toFileTime(start), image, ok
 }
 
