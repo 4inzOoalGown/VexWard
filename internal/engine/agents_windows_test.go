@@ -121,7 +121,21 @@ func TestCodingAgentsAreNeverFrozen(t *testing.T) {
 			t.Fatalf("stopped: suspended=%v blocked=%v isolated=%d", f.suspended, f.blocked, f.isolated)
 		}
 	})
+	t.Run("the whole command over, only Claude Code still running", func(t *testing.T) {
+		e, f := finished("strict", "")
+		f.gone[60] = true
+		f.lineage[70][1].Exited = true
+		e.HandleAccess(ev(70, bash, desktopBait, 1))
+		if a := lastAlert(f); a == nil || a.Tier != config.TierWarn || !a.Verdict.NoStop || len(f.blocked) != 0 {
+			t.Fatalf("%+v blocked=%v", a, f.blocked)
+		}
+	})
 	for name, change := range map[string]func(f *fakeOps){
+		"over, and started by something else": func(f *fakeOps) {
+			f.gone[60] = true
+			f.lineage[70] = append(f.lineage[70][:2:2], typed...)
+			f.lineage[70][1].Exited = true
+		},
 		"its shell ran a script":       func(f *fakeOps) { f.cmdlines[60] = `"` + bash + `" ./setup.sh` },
 		"the record doesn't know it":   func(f *fakeOps) { f.recorded = nil },
 		"the record names another one": func(f *fakeOps) { f.recorded[70] = node },

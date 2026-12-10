@@ -103,9 +103,10 @@ type Ops interface {
 	// parent first, those that have exited since too (Exited set). Nil
 	// where the record can't say for sure.
 	Lineage(pid uint32, createTime int64) []procinfo.Ancestor
-	// StartOf is the process that had pid at at, from the same record: when
-	// it was created and its program (netrec.Record.StartOf).
-	StartOf(pid uint32, at time.Time) (createTime int64, image string, ok bool)
+	// StartOf is the process that had pid at at and ran the program name,
+	// from the same record: when it was created and its program
+	// (netrec.Record.StartOfNamed).
+	StartOf(pid uint32, at time.Time, name string) (createTime int64, image string, ok bool)
 	// Siblings are the running processes pid's parent started around the
 	// same time as pid, when that parent has exited (procinfo.Siblings).
 	Siblings(pid uint32) []procinfo.Ancestor
@@ -2625,7 +2626,7 @@ func (e *Engine) finishedAncestors(pid uint32, image string) []procinfo.Ancestor
 	if at.IsZero() {
 		return nil
 	}
-	created, img, ok := e.Ops.StartOf(pid, at)
+	created, img, ok := e.Ops.StartOf(pid, at, filepath.Base(image))
 	if !ok || !strings.EqualFold(filepath.Base(img), filepath.Base(image)) {
 		return nil
 	}

@@ -207,7 +207,7 @@ func (f *fakeOps) Lineage(pid uint32, _ int64) []procinfo.Ancestor {
 	f.mu.Unlock()
 	return f.lineage[pid]
 }
-func (f *fakeOps) StartOf(pid uint32, _ time.Time) (int64, string, bool) {
+func (f *fakeOps) StartOf(pid uint32, _ time.Time, _ string) (int64, string, bool) {
 	img, ok := f.recorded[pid]
 	return 1, img, ok
 }
