@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.12.6
 
 **Calmer reports for genuine programs**
 
@@ -10,6 +10,16 @@
   never installed anything from them. VexWard checks that the program and every library it runs are validly
   signed; script hosts, Windows' own tools and anything with a sign of theft still get the full list.
 - A step that appeared twice in a report (the two parts of Windows' Credential Manager) is listed once.
+
+**Claude Code's Git Bash is recognized again**
+
+- VexWard took Git's `bash.exe` for a stealer when Claude Code listed your home folder with it: Git's certificate
+  has run out, so its signature no longer checks out. Git installed in Program Files now counts as Git without it,
+  since only an administrator can put files there.
+- Git Bash makes short-lived copies of itself that are gone before VexWard can look at them. When VexWard's record
+  shows that one came from a command Claude Code was running, you get a warning instead of "Possible stealer", and
+  bash keeps its internet.
+- A Microsoft Defender scan that failed is no longer shown as "1 threat found".
 
 ## v0.12.5
 
