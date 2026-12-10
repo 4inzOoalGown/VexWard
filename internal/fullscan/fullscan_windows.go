@@ -47,7 +47,7 @@ var threatRe = regexp.MustCompile(`(?m)^\s*Threat\s*:\s*(.+?)\s*$`)
 
 // run asks Defender for its full scan (-ScanType 2). It deals with what it
 // finds itself (quarantine, as it's set up), and lists it in Windows
-// Security's protection history. Exit code 2: it found something.
+// Security's protection history.
 func run(ctx context.Context, home string) (int, []string, error) {
 	return mpScan(ctx, "-Scan", "-ScanType", "2")
 }
@@ -68,6 +68,15 @@ func scanPaths(ctx context.Context, paths []string) (int, []string, error) {
 	return total, all, nil
 }
 
+// threatsIn is what Defender's output says it found. Exit code 2 alone
+// doesn't: a scan that failed ends with it too.
+func threatsIn(text string) (n int, items []string) {
+	for _, m := range threatRe.FindAllStringSubmatch(text, -1) {
+		items = addItem(items, m[1])
+	}
+	return max(countFound(text), len(items)), items
+}
+
 func mpScan(ctx context.Context, args ...string) (int, []string, error) {
 	exe := mpCmdRun()
 	if exe == "" {
@@ -77,21 +86,14 @@ func mpScan(ctx context.Context, args ...string) (int, []string, error) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000} // CREATE_NO_WINDOW
 	out, err := cmd.CombinedOutput()
 	text := strings.ReplaceAll(string(out), "\r", "")
-	var items []string
-	for _, m := range threatRe.FindAllStringSubmatch(text, -1) {
-		items = addItem(items, m[1])
-	}
+	n, items := threatsIn(text)
 	var ee *exec.ExitError
 	switch {
 	case err == nil:
 		return 0, nil, nil
 	case ctx.Err() != nil:
 		return 0, items, ctx.Err()
-	case errors.As(err, &ee) && ee.ExitCode() == 2:
-		n := countFound(text)
-		if n < len(items) || n == 0 {
-			n = max(len(items), 1)
-		}
+	case errors.As(err, &ee) && ee.ExitCode() == 2 && n > 0:
 		return n, items, nil
 	}
 	why := lastLine(text)
