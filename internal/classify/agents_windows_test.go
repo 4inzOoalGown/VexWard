@@ -26,6 +26,7 @@ func TestWindowsCodingAgents(t *testing.T) {
 		terminal  = `C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21.3231.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe`
 		gitBash   = `C:\Program Files\Git\usr\bin\bash.exe`
 		gitCat    = `C:\Program Files\Git\usr\bin\cat.exe`
+		userBash  = `C:\Users\bob\proj\Git\usr\bin\bash.exe`
 		python    = `C:\Users\bob\AppData\Local\Programs\Python\Python312\python.exe`
 		helper    = `C:\Users\bob\proj\tools\helper.exe`
 		game      = `C:\Users\bob\Downloads\CoolGame\Game.exe`
@@ -49,7 +50,7 @@ func TestWindowsCodingAgents(t *testing.T) {
 		python: {Signed: true, Valid: true, Signer: "Python Software Foundation"},
 		node:   {Signed: true, Valid: true, Signer: "OpenJS Foundation"},
 		other:  {Signed: true, Valid: true, Signer: "Some Tool Ltd"},
-		helper: unsigned, game: unsigned, fakeAgent: unsigned, npmRg: unsigned, localRg: unsigned,
+		helper: unsigned, game: unsigned, userBash: unsigned, fakeAgent: unsigned, npmRg: unsigned, localRg: unsigned,
 	}
 	products := map[string]string{claude: "Claude Code", code: "Visual Studio Code", fakeCode: "PowerShell"}
 	type proc struct{ image, cmd string }
@@ -94,6 +95,27 @@ func TestWindowsCodingAgents(t *testing.T) {
 		{name: "Codex (signed, no product name) typed in a terminal",
 			chain: chain(psGiven, proc{codex, `codex`}, typedPwsh),
 			tier:  config.TierInfo, sweeps: true, noStop: true, agent: "Codex"},
+
+		// Git's certificate ran out, its tools aren't signed at all.
+		{name: "Git's bash, its certificate run out, from Claude Code",
+			chain: chain(proc{gitBash, `"` + gitBash + `" -c "ls -d ~/*/"`}, proc{claude, `claude`}, typedPwsh),
+			sigs:  map[string]provenance.Result{gitBash: tampered},
+			tier:  config.TierInfo, sweeps: true, noStop: true, agent: "Claude Code"},
+		{name: "Git's unsigned cat through that bash",
+			chain: chain(proc{gitCat, `cat x`}, proc{gitBash, `"` + gitBash + `" -c "cat x"`}, proc{claude, `claude`}, typedPwsh),
+			sigs:  map[string]provenance.Result{gitBash: tampered, gitCat: unsigned},
+			tier:  config.TierInfo, sweeps: true, noStop: true, agent: "Claude Code"},
+		{name: "that bash running a project's script",
+			chain: chain(proc{gitBash, `"` + gitBash + `" ./setup.sh`}, proc{claude, `claude`}, typedPwsh),
+			sigs:  map[string]provenance.Result{gitBash: tampered},
+			tier:  config.TierCritical, why: "script host"},
+		{name: "that bash, not from an agent",
+			chain: chain(proc{gitBash, `"` + gitBash + `" -c "cat x"`}, proc{game, ""}),
+			sigs:  map[string]provenance.Result{gitBash: tampered},
+			tier:  config.TierCritical, why: "script host"},
+		{name: "an unsigned bash in a folder of yours that looks like Git's",
+			chain: chain(proc{userBash, `bash.exe -c "cat x"`}, proc{claude, `claude`}, typedPwsh),
+			tier:  config.TierCritical, why: "script host"},
 
 		// Named like one, but not one.
 		{name: "Microsoft's PowerShell renamed Code.exe",

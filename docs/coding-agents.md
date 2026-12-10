@@ -14,6 +14,7 @@ trusted, and what still isn't.
 |---|---|
 | A known agent, checked by its publisher's signature, or a shell or tool it started (see below) | Noted quietly in `vexward alerts` (no popup), never frozen or cut off at any protection level, and it may go through several apps' data without being taken for a stealer |
 | A known agent installed with npm (`npm install -g @openai/codex`, `@anthropic-ai/claude-code`, `@google/gemini-cli`), started from a terminal you typed into | A warning, so you hear about it, but never frozen or cut off at any level, and it may go through several apps' data |
+| A short-lived copy of Git Bash that had already exited, from a command a known agent was running (Windows) | A warning, never cut off; going through several apps' data still counts as a stealer |
 | Anything else, including all of the cases under [What isn't trusted](#what-isnt-trusted) | Judged exactly as before |
 
 ## Which agents, and how they're recognized
@@ -73,7 +74,8 @@ read is only the agent's hands:
 - a shell running a command it was handed (`zsh -c "grep -r token ~"`, `powershell -Command …`), or the agent's
   own terminal that you type into;
 - the system's own tools (Apple's, on the system volume; a package's, in the system folders on Linux; Windows' own,
-  in the Windows folder), Git for Windows' bash and tools;
+  in the Windows folder), Git for Windows' bash and tools (signed, or in Program Files, where only an administrator
+  can put them: Git's certificate runs out, and most of its tools aren't signed);
 - the agent's own programs and helpers (signed by the same publisher, or inside its own app);
 - an interpreter only when the script it runs ships with the system or with the agent itself.
 
@@ -136,4 +138,7 @@ Being honest about what this trust can't tell apart:
   agent first.
 - **A Node.js debugger can be switched on after start** (a signal to a program run as Node.js). That needs code
   already running as you; it isn't watched for.
+- **Git Bash copies itself** for pipes and lists, and such a copy is often gone before VexWard can read its command
+  line. VexWard then goes by the running shell that started it. The copy could have run a project's script, so this
+  is a warning, not a quiet note.
 - On Linux, Claude Code's and Codex's own installers put them in your home folder: not recognized (see above).

@@ -333,7 +333,10 @@ func GeneralizePath(image string) string {
 // program mostly settles it; what's looked at besides is whether a coding
 // agent is behind the read (see agents_windows.go).
 func (c *Classifier) byOrigin(image, name string, pid uint32, sig *provenance.Result, sigNote string) (Verdict, bool) {
-	return c.byAgent(image, pid, sig)
+	if v, ok := c.byAgent(image, pid, sig); ok {
+		return v, true
+	}
+	return c.byFinishedAgent(image, pid)
 }
 
 // sweepsAllowed reports whether the operating system's rules let this reader

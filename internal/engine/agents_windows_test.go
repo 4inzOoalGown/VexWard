@@ -6,6 +6,7 @@ import (
 	"github.com/4inzOoalGown/VexWard/internal/config"
 	"github.com/4inzOoalGown/VexWard/internal/detect"
 	"github.com/4inzOoalGown/VexWard/internal/procinfo"
+	"github.com/4inzOoalGown/VexWard/internal/provenance"
 )
 
 // Coding agents at work (see classify's agents.go): a signed one, and the
@@ -93,6 +94,49 @@ func TestCodingAgentsAreNeverFrozen(t *testing.T) {
 			t.Fatalf("overwrites in two folders: %+v", a)
 		}
 	})
+
+	// Git's bash lists a folder in a copy of itself, gone before the event
+	// arrives; its certificate has run out.
+	const bash = `C:\Program Files\Git\usr\bin\bash.exe`
+	finished := func(preset, cmd string) (*Engine, *fakeOps) {
+		e, f := world(preset)
+		f.sigs[bash] = provenance.Result{Signed: true, Signer: "Johannes Schindelin"}
+		f.gone[70], f.gone[65] = true, true
+		f.recorded = map[uint32]string{70: bash}
+		f.images[60], f.images[30] = bash, claude
+		f.cmdlines[60], f.cmdlines[30], f.cmdlines[20] = cmd, "claude", `"`+pwsh+`"`
+		up := append([]procinfo.Ancestor{{PID: 30, Image: claude, CreateTime: 1}}, typed...)
+		f.parents[60], f.parents[30] = up, typed
+		f.lineage[70] = append([]procinfo.Ancestor{{PID: 65, Image: bash, CreateTime: 1, Exited: true}, {PID: 60, Image: bash, CreateTime: 1}}, up...)
+		return e, f
+	}
+	t.Run("a finished copy of Claude Code's bash", func(t *testing.T) {
+		e, f := finished("strict", `"`+bash+`" -c "ls -d ~/*/ | head"`)
+		e.HandleAccess(ev(70, bash, desktopBait, 1))
+		a := lastAlert(f)
+		if a == nil || a.Tier != config.TierWarn || !a.Verdict.NoStop || a.Verdict.Agent != "Claude Code" {
+			t.Fatalf("%+v", a)
+		}
+		if len(f.suspended) != 0 || len(f.blocked) != 0 || f.isolated != 0 {
+			t.Fatalf("stopped: suspended=%v blocked=%v isolated=%d", f.suspended, f.blocked, f.isolated)
+		}
+	})
+	for name, change := range map[string]func(f *fakeOps){
+		"its shell ran a script":       func(f *fakeOps) { f.cmdlines[60] = `"` + bash + `" ./setup.sh` },
+		"the record doesn't know it":   func(f *fakeOps) { f.recorded = nil },
+		"the record names another one": func(f *fakeOps) { f.recorded[70] = node },
+		"something else in between":    func(f *fakeOps) { f.lineage[70][0].Image = node },
+		"no agent above":               func(f *fakeOps) { f.parents[60] = typed },
+	} {
+		t.Run("a finished bash: "+name, func(t *testing.T) {
+			e, f := finished("balanced", `"`+bash+`" -c "ls -d ~/*/ | head"`)
+			change(f)
+			e.HandleAccess(ev(70, bash, desktopBait, 1))
+			if a := lastAlert(f); a == nil || a.Tier != config.TierCritical || a.Verdict.NoStop {
+				t.Fatalf("%+v", a)
+			}
+		})
+	}
 
 	npm := func(f *fakeOps, started []procinfo.Ancestor) {
 		f.images[60], f.images[50], f.images[45] = rg, codex, node
