@@ -181,6 +181,9 @@ func (r *Record) StartedSeq(pid, ppid uint32, start time.Time, image string, seq
 		seen = start
 	}
 	for _, p := range r.procs[pid] {
+		if seq != 0 && p.seq != 0 && p.seq != seq {
+			continue // another process, given the PID again at once
+		}
 		if !p.start.IsZero() && near(p.start, start) {
 			if p.image == "" {
 				p.image = name
@@ -217,10 +220,8 @@ func (r *Record) SawCommandLine(pid uint32, start time.Time, cmdline string) {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	for _, p := range r.procs[pid] {
-		if !p.start.IsZero() && near(p.start, start) {
-			p.cmdline = cmdline // (the same process, as Started takes it)
-		}
+	if p := r.nearest(pid, start); p != nil {
+		p.cmdline = cmdline // (the same process, as Started takes it)
 	}
 }
 
@@ -356,14 +357,16 @@ func (r *Record) Resolved(at time.Time, pid uint32, name string, addrs []netip.A
 // find is the process pid that was running at at (and started at start, if
 // that's known).
 func (r *Record) find(pid uint32, at, start time.Time) *proc {
+	if !start.IsZero() {
+		if p := r.nearest(pid, start); p != nil {
+			return p
+		}
+	}
 	list := r.procs[pid]
 	for i := len(list) - 1; i >= 0; i-- {
 		p := list[i]
 		if !start.IsZero() && !p.start.IsZero() {
-			if near(p.start, start) {
-				return p
-			}
-			continue
+			continue // (not near: see nearest)
 		}
 		if !p.start.IsZero() && at.Before(p.start.Add(-sameStart)) {
 			continue
@@ -374,6 +377,21 @@ func (r *Record) find(pid uint32, at, start time.Time) *proc {
 		return p
 	}
 	return nil
+}
+
+// nearest is the process pid that started at start, as near as the record
+// has it: Windows may give a PID again within the second.
+func (r *Record) nearest(pid uint32, start time.Time) *proc {
+	var found *proc
+	for _, p := range r.procs[pid] {
+		if p.start.IsZero() || !near(p.start, start) {
+			continue
+		}
+		if found == nil || p.start.Sub(start).Abs() < found.start.Sub(start).Abs() {
+			found = p
+		}
+	}
+	return found
 }
 
 func (r *Record) add(p *proc) {

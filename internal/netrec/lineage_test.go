@@ -214,6 +214,37 @@ func TestLineageKeepsASurrogatesCommandLine(t *testing.T) {
 	}
 }
 
+// Windows gave one PID to git.exe and, within the second, to bash.exe: each
+// is told by its program's name, and has its own parents.
+func TestPIDReusedWithinASecond(t *testing.T) {
+	const (
+		git  = `C:\Program Files\Git\cmd\git.exe`
+		bash = `C:\Program Files\Git\usr\bin\bash.exe`
+	)
+	r := New()
+	r.now = func() time.Time { return at(13) }
+	r.Began(at(0), func(time.Duration) bool { return true })
+	r.StartedSeq(500, 1, at(1), bigo, 41, 1)
+	r.StartedSeq(600, 1, at(1), bash, 42, 1)
+	r.StartedSeq(700, 600, at(12.1), bash, 50, 42)
+	r.Exited(700, at(12.1), at(12.2))
+	r.StartedSeq(700, 500, at(12.4), git, 51, 41)
+	r.Exited(700, at(12.4), at(12.5))
+	if _, _, ok := r.StartOf(700, at(12.15)); ok {
+		t.Error("named one of two")
+	}
+	start, img, ok := r.StartOfNamed(700, at(12.15), "Bash.exe")
+	if !ok || img != bash || !start.Equal(at(12.1)) {
+		t.Fatalf("StartOfNamed = %v %q %v", start, img, ok)
+	}
+	if up := r.Lineage(700, start, 1); len(up) != 1 || up[0].PID != 600 {
+		t.Fatalf("bash's parent: %+v", up)
+	}
+	if _, _, ok := r.StartOfNamed(700, at(12.15), "cat.exe"); ok {
+		t.Error("named a program that never had the PID")
+	}
+}
+
 // StartOf names the process that had a PID at a moment (reg.exe, which set
 // a policy value and left): it waits once for reports still on their way,
 // and never names one of two that may both have had the PID then.

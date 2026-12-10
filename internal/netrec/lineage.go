@@ -1,6 +1,9 @@
 package netrec
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 // Forebear is one process up the chain of what started another, as the
 // record saw it.
@@ -63,12 +66,7 @@ const (
 func (r *Record) lineage(pid uint32, start time.Time, depth int) (out []Forebear, whole bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	var cur *proc
-	for _, p := range r.procs[pid] {
-		if !p.start.IsZero() && near(p.start, start) {
-			cur = p
-		}
-	}
+	cur := r.nearest(pid, start)
 	if cur == nil {
 		return nil, false
 	}
@@ -148,7 +146,13 @@ func (r *Record) heardThrough(p *proc, t time.Time) bool {
 // process start, or more than one process of that PID may have been
 // running then.
 func (r *Record) StartOf(pid uint32, at time.Time) (start time.Time, image string, ok bool) {
-	if start, image, ok = r.startOf(pid, at); ok {
+	return r.StartOfNamed(pid, at, "")
+}
+
+// StartOfNamed is StartOf for a process known to run the program name (a
+// file name): others that had its PID a moment before or after don't count.
+func (r *Record) StartOfNamed(pid uint32, at time.Time, name string) (start time.Time, image string, ok bool) {
+	if start, image, ok = r.startOf(pid, at, name); ok {
 		return
 	}
 	// (What happened a moment ago may not have reached the record yet: see
@@ -160,16 +164,19 @@ func (r *Record) StartOf(pid uint32, at time.Time) (start time.Time, image strin
 	if catchUp == nil || now.Sub(at) > lateReports || !catchUp(lineageWait) {
 		return
 	}
-	return r.startOf(pid, at)
+	return r.startOf(pid, at, name)
 }
 
-func (r *Record) startOf(pid uint32, at time.Time) (start time.Time, image string, ok bool) {
+func (r *Record) startOf(pid uint32, at time.Time, name string) (start time.Time, image string, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	var found *proc
 	for _, p := range r.procs[pid] {
 		if p.start.IsZero() || p.start.After(at.Add(sameStart)) {
 			continue // never heard to start, or started after
+		}
+		if name != "" && !strings.EqualFold(p.image, name) {
+			continue
 		}
 		if !p.exit.IsZero() && p.exit.Before(at.Add(-sameStart)) {
 			continue // had exited before
