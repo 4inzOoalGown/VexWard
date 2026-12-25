@@ -1,6 +1,6 @@
 module github.com/4inzOoalGown/VexWard/cmd/vexward-app
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/4inzOoalGown/VexWard v0.0.0
