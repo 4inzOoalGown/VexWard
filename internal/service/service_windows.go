@@ -717,6 +717,21 @@ func (s *server) detectionHealth(startup bool, add func(name string, ok bool, de
 	}
 }
 
+// WouldLog is engine.Ops.WouldLog.
+func (s *server) WouldLog(path string) bool {
+	s.mu.Lock()
+	on := s.sub != nil
+	s.mu.Unlock()
+	if !on {
+		return false
+	}
+	if f, err := winsec.FileSystemAudit(); err != nil || f&winsec.AuditSuccess == 0 {
+		return false
+	}
+	ok, err := winsec.HasBaitAudit(path)
+	return ok && err == nil
+}
+
 // onOpen gets the program(s) that just opened a bait, identified precisely by
 // package instant. Freeze what deserves it; the alert is raised asynchronously.
 func (s *server) onOpen(path string, at time.Time, intent instant.Intent, pids []uint32) {

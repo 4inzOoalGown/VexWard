@@ -107,6 +107,10 @@ type Ops interface {
 	// from the same record: when it was created and its program
 	// (netrec.Record.StartOfNamed).
 	StartOf(pid uint32, at time.Time, name string) (createTime int64, image string, ok bool)
+	// WouldLog reports whether Windows' log would name whoever reads the bait
+	// at path: it's being read, auditing is on, and so is the bait's rule.
+	// False where there's no such log.
+	WouldLog(path string) bool
 	// Siblings are the running processes pid's parent started around the
 	// same time as pid, when that parent has exited (procinfo.Siblings).
 	Siblings(pid uint32) []procinfo.Ancestor
@@ -182,11 +186,15 @@ type Engine struct {
 	index       map[string]string // lower path -> bait id
 	baitNames   map[string]string
 	incidents   map[uint32]*incident
-	claimed     map[uint32]time.Time        // PIDs the instant path is handling
-	seen        map[string]time.Time        // program|bait -> last notification, for alerts with no action
-	touched     map[uint32]*sweep           // baits each process opened recently
-	wrecked     map[uint32]*sweep           // folders each process rewrote document baits in recently
-	readAt      map[uint32]time.Time        // when a process last read a bait
+	claimed     map[uint32]time.Time      // PIDs the instant path is handling
+	seen        map[string]time.Time      // program|bait -> last notification, for alerts with no action
+	touched     map[uint32]*sweep         // baits each process opened recently
+	wrecked     map[uint32]*sweep         // folders each process rewrote document baits in recently
+	readAt      map[uint32]time.Time      // when a process last read a bait
+	logged      map[uint32]*detect.Access // the last bait access Windows' log named a process for (see bystander)
+	unproven    map[uint32]bool           // frozen in the open on a warning only (see bystander)
+	logWait     time.Duration             // see bystander
+	logGrace    time.Duration
 	sids        map[uint32]string           // account a process read baits as (detect.Access.UserID), as the watcher reported it
 	pending     map[uint32]chan struct{}    // instant decisions in progress
 	later       map[uint32][]alerts.BaitHit // what a program caught in its open went on to do, until its alert is on record
@@ -303,10 +311,10 @@ const window = 2 * time.Minute
 
 func New(ops Ops, selfPID uint32) *Engine {
 	return &Engine{Ops: ops, SelfPID: selfPID, incidents: map[uint32]*incident{}, claimed: map[uint32]time.Time{},
-		seen: map[string]time.Time{}, touched: map[uint32]*sweep{}, wrecked: map[uint32]*sweep{}, sids: map[uint32]string{}, readAt: map[uint32]time.Time{},
+		seen: map[string]time.Time{}, touched: map[uint32]*sweep{}, wrecked: map[uint32]*sweep{}, sids: map[uint32]string{}, readAt: map[uint32]time.Time{}, logged: map[uint32]*detect.Access{}, unproven: map[uint32]bool{},
 		pending: map[uint32]chan struct{}{}, later: map[uint32][]alerts.BaitHit{}, eventFrozen: map[uint32]time.Time{}, marks: map[uint32]mark{},
 		hosts: map[uint32]hostSeen{}, hostLocks: map[string]*hostLock{}, roots: map[uint32][]uint32{}, adoptWait: adoptWait, takeWait: takeWait,
-		detailsWait: detailsWait, stepWait: stepWait, snapWait: snapshotWait,
+		detailsWait: detailsWait, stepWait: stepWait, snapWait: snapshotWait, logWait: logWait, logGrace: logGrace,
 		ownDeletes: map[string]ownDel{}}
 }
 
@@ -598,6 +606,12 @@ func (e *Engine) DecideInstantOpWhy(pid uint32, path string, op detect.Op) (bool
 		done(false)
 		return false, fmt.Sprintf("%s is %s; that tier doesn't freeze right now", image, v.Tier)
 	}
+	e.mu.Lock()
+	delete(e.unproven, pid)
+	if op == detect.OpRead && v.Tier == config.TierWarn && sig.Valid && !v.Host && !v.Evasion && len(v.Swept) == 0 {
+		e.unproven[pid] = true
+	}
+	e.mu.Unlock()
 	done(true)
 	return true, fmt.Sprintf("%s is %s", image, v.Tier)
 }
@@ -709,7 +723,84 @@ func (e *Engine) HandleOpen(pid uint32, path string, at time.Time, frozen []uint
 // HandleOpenOp is HandleOpen for a watcher that knows what the open asked
 // for: to read the bait, only to change it (OpWrite) or only to delete it.
 func (e *Engine) HandleOpenOp(pid uint32, path string, op detect.Op, at time.Time, frozen []uint32) {
+	if e.bystander(pid, path, at, frozen) {
+		return
+	}
 	e.handle(&detect.Access{PID: pid, Path: path, Op: op, Time: at}, frozen)
+}
+
+// logWait is how long after an open Windows' log may take to name the reader
+// (about a second, as a rule), logGrace what it still gets when the freeze
+// itself took longer than that.
+const (
+	logWait  = 4 * time.Second
+	logGrace = 1500 * time.Millisecond
+)
+
+// bystander reports whether pid, frozen in the open of the bait at path on a
+// warning only, was the wrong one, and lets it go again without an alert.
+// The instant path finds the opener by who wakes when the open goes through;
+// a program that happens to wake just then looks the same (OneDrive, while
+// something else touched the bait). Windows' log names whoever really read
+// it: when that works and doesn't name pid, pid didn't. Should it read the
+// bait after all, once it's let go, the log says so and it's handled then.
+// (Never for a critical reader: that one stays frozen, and you're told.)
+func (e *Engine) bystander(pid uint32, path string, at time.Time, frozen []uint32) bool {
+	e.mu.Lock()
+	unproven := e.unproven[pid]
+	delete(e.unproven, pid)
+	e.mu.Unlock()
+	baitID, ok := e.IsBait(path)
+	if !unproven || !ok || len(frozen) == 0 || !e.Ops.WouldLog(path) {
+		return false
+	}
+	image, _ := e.Ops.ImagePath(pid)
+	defer e.pendingHold(frozen, image)()
+	until := at.Add(e.logWait)
+	if t := time.Now().Add(e.logGrace); t.After(until) {
+		until = t
+	}
+	for e.loggedSince(pid, at) == nil {
+		if time.Now().After(until) {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if e.loggedSince(pid, at) != nil || !e.Ops.WouldLog(path) {
+		return false
+	}
+	if dll, _, _ := e.Ops.SideLoaded(pid, image, sideLoadQuick); dll != "" {
+		return false
+	}
+	e.untouch(pid, baitID)
+	e.Ops.Resume(frozen)
+	e.Ops.Logf("instant: %s (pid %d) let go again: Windows' log doesn't name it for %s, so it only woke at the same moment", image, pid, path)
+	e.Unclaim(pid)
+	// (Named just now, while it was still taken for caught: handled here.)
+	if oa := e.loggedSince(pid, at); oa != nil {
+		e.handle(oa, nil)
+	}
+	return true
+}
+
+// loggedSince is the bait access Windows' log named pid for since at (nil:
+// none). A little before counts too: the log has its own clock.
+func (e *Engine) loggedSince(pid uint32, at time.Time) *detect.Access {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if oa := e.logged[pid]; oa != nil && !oa.Time.Before(at.Add(-2*time.Second)) {
+		return oa
+	}
+	return nil
+}
+
+// untouch takes back that pid touched baitID (see touch).
+func (e *Engine) untouch(pid uint32, baitID string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if sw := e.touched[pid]; sw != nil {
+		delete(sw.baits, sweepUnit(baitID))
+	}
 }
 
 func (e *Engine) baitRef(id string) classify.Bait {
@@ -779,6 +870,14 @@ func (e *Engine) HandleAccess(oa *detect.Access) {
 			e.handleBlind(oa)
 		}
 		return
+	}
+	if _, ok := e.IsBait(oa.Path); ok {
+		e.mu.Lock()
+		if len(e.logged) > 4096 {
+			e.logged = map[uint32]*detect.Access{}
+		}
+		e.logged[oa.PID] = oa
+		e.mu.Unlock()
 	}
 	e.handle(oa, nil)
 }

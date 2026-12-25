@@ -84,3 +84,6 @@ func (s *server) sideLoaded(pid uint32, image string, _ time.Duration) (dll, why
 	}
 	return d, why, ""
 }
+
+// WouldLog: only Windows has such a log.
+func (s *server) WouldLog(string) bool { return false }

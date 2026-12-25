@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**No more alerts about programs that only woke at the wrong moment**
+
+- When something touched a bait, instant freeze could take a program that happened to wake at that very moment for
+  the one that opened it (OneDrive, for a wallet bait). A signed program that's only a warning is still frozen at
+  once, but VexWard now waits for Windows' log to name it. When the log is working and doesn't, the program is let
+  go within a few seconds, without an alert. If it reads the bait after that, it's caught as before.
+- Programs that look like stealers are frozen and reported exactly as before.
+
 ## v0.12.7
 
 **Claude Code's short Git Bash commands**
