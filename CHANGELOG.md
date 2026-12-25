@@ -9,6 +9,7 @@
   once, but VexWard now waits for Windows' log to name it. When the log is working and doesn't, the program is let
   go within a few seconds, without an alert. If it reads the bait after that, it's caught as before.
 - Programs that look like stealers are frozen and reported exactly as before.
+- Built with Go 1.27.5, which fixes six vulnerabilities in Go's own library.
 
 ## v0.12.7
 
