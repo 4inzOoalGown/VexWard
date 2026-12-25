@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.12.8
 
 **No more alerts about programs that only woke at the wrong moment**
 
