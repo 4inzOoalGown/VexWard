@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.12.9
+
+**Big programs on a busy PC**
+
+- Claude Code (over 300 MB) could be frozen and cut off from the internet as if it were unsigned when the PC was too
+  busy to check its signature within 5 seconds. A program that takes that long now stays frozen while VexWard
+  finishes the check (up to 30 seconds), and is judged after that. The same goes for the programs that started it.
+- A program whose signature turns out to be missing or can't be checked even then is stopped exactly as before.
+
 ## v0.12.8
 
 **No more alerts about programs that only woke at the wrong moment**
