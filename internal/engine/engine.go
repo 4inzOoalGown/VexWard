@@ -1269,7 +1269,33 @@ func (e *Engine) handle(oa *detect.Access, preFrozen []uint32) {
 		}
 		ownerHeld = sig.Unknown
 	}
-	v := cls.Final(image, oa.PID, ref, sig)
+	judged, slow := watchSlow(cls)
+	v := judged.Final(image, oa.PID, ref, sig)
+	if !ownerHeld && !test && !v.Ignored && !v.NoStop && len(frozen) > 0 && (*slow || sig.NotItsDoing()) {
+		// Signature too slow to check (big program, busy PC): stays frozen meanwhile
+		if longDone == nil {
+			if done, ok := e.longHold(); ok {
+				longDone = done
+			}
+		}
+		if longDone != nil {
+			pending()
+			e.Ops.Logf("%s: signature not checked in time; held frozen while it is", image)
+			until := time.Now().Add(ownerCheck)
+			patient := *cls
+			patient.Verify = func(p string) provenance.Result {
+				if left := time.Until(until); left > time.Second {
+					return e.Ops.VerifyWithin(p, left)
+				}
+				return e.Ops.Verify(p)
+			}
+			cls = &patient
+			if sig.NotItsDoing() {
+				sig = cls.Verify(image)
+			}
+			v = cls.Final(image, oa.PID, ref, sig)
+		}
+	}
 	if ownerHeld {
 		v = classify.Verdict{Tier: config.TierCritical, Reasons: []string{
 			filepath.Base(image) + " is where the genuine app installs, but VexWard couldn't check its signature even in " + ownerCheck.String() + ": it isn't let go on its place alone", sig.String()}}
@@ -2428,6 +2454,18 @@ const ownerCheck = 30 * time.Second
 // make it genuine.
 func ownerSlow(cls *classify.Classifier, image string, ref classify.Bait, sig provenance.Result) bool {
 	return image != "" && sig.NotItsDoing() && cls.UserWritable(image) && cls.OwnerCandidate(image, ref)
+}
+
+// watchSlow is cls, and whether a signature it asked for couldn't be checked
+// in time (or VexWard was too busy).
+func watchSlow(cls *classify.Classifier) (*classify.Classifier, *bool) {
+	c, slow := *cls, new(bool)
+	c.Verify = func(p string) provenance.Result {
+		r := cls.Verify(p)
+		*slow = *slow || r.NotItsDoing()
+		return r
+	}
+	return &c, slow
 }
 
 // partOfIt reports whether a process related to a critical reader (the
